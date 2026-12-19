@@ -1,0 +1,338 @@
+using System.Runtime.CompilerServices;
+using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
+using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Rotation;
+using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Scaling;
+using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.Scalars;
+
+namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D;
+
+/// <summary>
+/// Extension and helper methods for unilinear map 3-D composer values.
+/// </summary>
+public static class LinFloat64UnilinearMap3DComposerUtils
+{
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMapComposer CreateLinUnilinearMapComposer()
+    //{
+    //    return new LinFloat64UnilinearMapComposer();
+    //}
+
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap ToDiagonalLinUnilinearMap(this IEnumerable<double> diagonalVector)
+    //{
+    //    var indexVectorDictionary = new Dictionary<int, Float64Tuple3D>();
+
+    //    var index = 0;
+    //    foreach (var scalar in diagonalVector)
+    //    {
+    //        if (!scalar.IsZero())
+    //            indexVectorDictionary.Add(
+    //                index,
+    //                index.ToTuple3D(scalar)
+    //            );
+
+    //        index++;
+    //    }
+
+    //    return indexVectorDictionary.ToLinUnilinearMap();
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap ToDiagonalLinUnilinearMap(this IReadOnlyDictionary<int, double> diagonalVector)
+    //{
+    //    var indexVectorDictionary =
+    //        diagonalVector
+    //            .Where(p => !p.Value.IsZero())
+    //            .ToDictionary(
+    //                p => p.Key,
+    //                p => p.Key.ToTuple3D(p.Value)
+    //            );
+
+    //    return indexVectorDictionary.ToLinUnilinearMap();
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap ToDiagonalLinUnilinearMap(this Float64Tuple3D diagonalVector)
+    //{
+    //    var indexVectorDictionary =
+    //        diagonalVector
+    //            .ToDictionary(
+    //                p => p.Key,
+    //                p => p.Key.ToTuple3D(p.Value)
+    //            );
+
+    //    return indexVectorDictionary.ToLinUnilinearMap();
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap ToLinUnilinearMap(this double[,] array)
+    //{
+    //    return array
+    //        .ColumnsToLinVectors()
+    //        .ToLinUnilinearMap();
+    //}
+
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap CreateDiagonalLinUnilinearMap(this IEnumerable<double> diagonalVector)
+    //{
+    //    var indexVectorDictionary = new Dictionary<int, Float64Tuple3D>();
+
+    //    var index = 0;
+    //    foreach (var scalar in diagonalVector)
+    //    {
+    //        if (!scalar.IsZero())
+    //            indexVectorDictionary.Add(
+    //                index,
+    //                index.ToTuple3D(scalar)
+    //            );
+
+    //        index++;
+    //    }
+
+    //    return indexVectorDictionary.ToLinUnilinearMap();
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap CreateDiagonalLinUnilinearMap(this IReadOnlyDictionary<int, double> diagonalVector)
+    //{
+    //    var indexVectorDictionary =
+    //        diagonalVector
+    //            .Where(p => !p.Value.IsZero())
+    //            .ToDictionary(
+    //                p => p.Key,
+    //                p => p.Key.ToTuple3D(p.Value)
+    //            );
+
+    //    return indexVectorDictionary.ToLinUnilinearMap();
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap CreateIdentityLinUnilinearMap(this int vSpaceDimensions)
+    //{
+    //    return new LinFloat64UnilinearMap(
+    //        vSpaceDimensions
+    //            .GetRange()
+    //            .ToDictionary(
+    //                i => i,
+    //                i => i.ToTuple3D()
+    //            )
+    //    );
+    //}
+
+    //public static LinFloat64UnilinearMap ToLinUnilinearMap(this IEnumerable<Float64Tuple3D> vectorList)
+    //{
+    //    var indexVectorDictionary = new Dictionary<int, Float64Tuple3D>();
+
+    //    var i = 0;
+    //    foreach (var vector in vectorList)
+    //    {
+    //        if (!vector.IsZero)
+    //            indexVectorDictionary.Add(i, vector);
+
+    //        i++;
+    //    }
+
+    //    if (indexVectorDictionary.Count == 0)
+    //        return new LinFloat64UnilinearMap(
+    //            new EmptyDictionary<int, Float64Tuple3D>()
+    //        );
+
+    //    if (indexVectorDictionary.Count == 1)
+    //        return new LinFloat64UnilinearMap(
+    //            new SingleItemDictionary<int, Float64Tuple3D>(indexVectorDictionary.First())
+    //        );
+
+    //    return new LinFloat64UnilinearMap(
+    //        indexVectorDictionary
+    //    );
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap ToLinUnilinearMap(this IReadOnlyDictionary<int, Float64Tuple3D> indexVectorDictionary)
+    //{
+    //    if (indexVectorDictionary.Count == 0 && indexVectorDictionary is not EmptyDictionary<int, Float64Tuple3D>)
+    //        return new LinFloat64UnilinearMap(
+    //            new EmptyDictionary<int, Float64Tuple3D>()
+    //        );
+
+    //    if (indexVectorDictionary.Count == 1 && indexVectorDictionary is not SingleItemDictionary<int, Float64Tuple3D>)
+    //        return new LinFloat64UnilinearMap(
+    //            new SingleItemDictionary<int, Float64Tuple3D>(
+    //                indexVectorDictionary.First()
+    //            )
+    //        );
+
+    //    return new LinFloat64UnilinearMap(
+    //        indexVectorDictionary
+    //    );
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap CreateLinUnilinearMap(this int vSpaceDimensions, Func<int, Float64Tuple3D> indexVectorMapping)
+    //{
+    //    var indexVectorDictionary = vSpaceDimensions
+    //        .GetRange()
+    //        .ToDictionary(i => i, indexVectorMapping);
+
+    //    return new LinFloat64UnilinearMap(
+    //        indexVectorDictionary
+    //    );
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static LinFloat64UnilinearMap CreateLinUnilinearMap(this int vSpaceDimensions, Func<Float64Tuple3D, Float64Tuple3D> indexVectorMapping)
+    //{
+    //    var indexVectorDictionary = vSpaceDimensions
+    //        .GetRange()
+    //        .ToDictionary(
+    //            i => i,
+    //            i => indexVectorMapping(
+    //                i.ToTuple3D()
+    //            )
+    //        );
+
+    //    return new LinFloat64UnilinearMap(
+    //        indexVectorDictionary
+    //    );
+    //}
+
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static KeyValuePair<IndexPair, double> Transpose(this KeyValuePair<IndexPair, double> pair)
+    //{
+    //    return new KeyValuePair<IndexPair, double>(
+    //        pair.Key.Transpose(),
+    //        pair.Value
+    //    );
+    //}
+
+
+    /// <summary>
+    /// Maps the vectors.
+    /// </summary>
+    /// <param name="map">The map.</param>
+    /// <param name="vectorList">The vector list.</param>
+    /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IReadOnlyList<LinFloat64Vector3D> MapVectors(this ILinFloat64UnilinearMap3D map, params LinFloat64Vector3D[] vectorList)
+    {
+        return [..vectorList.Select(map.MapVector)];
+    }
+
+    /// <summary>
+    /// Maps the vectors.
+    /// </summary>
+    /// <param name="map">The map.</param>
+    /// <param name="vectorList">The vector list.</param>
+    /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IEnumerable<LinFloat64Vector3D> MapVectors(this ILinFloat64UnilinearMap3D map, IEnumerable<LinFloat64Vector3D> vectorList)
+    {
+        return vectorList.Select(map.MapVector);
+    }
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static ILinFloat64DirectionalScalingLinearMap3D CreateDirectionalScaling(this Tuple<double, IReadOnlyList<double>> scalingFactorVectorTuple)
+    //{
+    //    var (scalingFactor, scalingVector) =
+    //        scalingFactorVectorTuple;
+
+    //    return scalingVector.CreateDirectionalScaling3D(scalingFactor);
+    //}
+
+    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    //public static ILinFloat64DirectionalScalingLinearMap3D CreateDirectionalScaling(this IReadOnlyDictionary<int, double> scalingVector, double scalingFactor)
+    //{
+    //    if (scalingFactor.IsZero())
+    //        throw new ArgumentException(nameof(scalingFactor));
+
+    //    var dimensions = scalingVector.Count;
+
+    //    // An identity map
+    //    if (scalingFactor.IsNearOne())
+    //        return LinFloat64IdentityLinearMap3D.Instance;
+
+    //    // Find if the given scaling vector is parallel to a basis vector
+    //    var (scalingVectorIsAxis, _, scalingAxis) =
+    //        scalingVector.TryVectorToAxis();
+
+    //    // A hyper plane reflection
+    //    if (scalingFactor.IsNearMinusOne())
+    //        return scalingVectorIsAxis
+    //            ? LinFloat64HyperPlaneAxisReflection3D.Create(scalingAxis.Index
+    //            )
+    //            : LinFloat64HyperPlaneNormalReflection3D.Create(
+    //                scalingVector
+    //            );
+
+    //    // A general directional scaling
+    //    return scalingVectorIsAxis
+    //        ? LinFloat64AxisDirectionalScaling.Create(
+    //            dimensions,
+    //            scalingFactor,
+    //            scalingAxis.Index
+    //        )
+    //        : LinFloat64VectorDirectionalScaling.Create(
+    //            scalingFactor,
+    //            scalingVector
+    //        );
+    //}
+
+    /// <summary>
+    /// Creates the directional scaling 3-D.
+    /// </summary>
+    /// <param name="scalingVector">The scaling vector.</param>
+    /// <param name="scalingFactor">The scaling factor.</param>
+    /// <returns>The result.</returns>
+    public static ILinFloat64DirectionalScalingLinearMap3D CreateDirectionalScaling3D(this ILinFloat64Vector3D scalingVector, double scalingFactor)
+    {
+        if (scalingFactor.IsZero())
+            throw new ArgumentException(nameof(scalingFactor));
+
+        //var dimensions = scalingVector.Count;
+
+        // An identity map
+        if (scalingFactor.IsNearOne())
+            return LinFloat64IdentityLinearMap3D.Instance;
+
+        // Find if the given scaling vector is parallel to a basis vector
+        var (scalingVectorIsAxis, _, scalingAxis) =
+            scalingVector.TryVectorToAxis();
+
+        // A hyper plane reflection
+        if (scalingFactor.IsNearMinusOne())
+            return scalingVectorIsAxis
+                ? LinFloat64HyperPlaneAxisReflection3D.Create(scalingAxis.Index)
+                : LinFloat64HyperPlaneNormalReflection3D.Create(scalingVector);
+
+        // A general directional scaling
+        return scalingVectorIsAxis
+            ? LinFloat64AxisDirectionalScaling3D.Create(
+                scalingFactor,
+                scalingAxis.Index
+            )
+            : LinFloat64VectorDirectionalScaling3D.Create(
+                scalingFactor,
+                scalingVector
+            );
+    }
+
+    /// <summary>
+    /// Creates the rotation to vector 3-D.
+    /// </summary>
+    /// <param name="vector">The vector.</param>
+    /// <param name="rotatedVector">The rotated vector.</param>
+    /// <param name="useShortArc">The use short arc.</param>
+    /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static LinFloat64Rotation3D CreateRotationToVector3D(this ILinFloat64Vector3D vector, ILinFloat64Vector3D rotatedVector, bool useShortArc = true)
+    {
+        if (vector.VectorSubtract(rotatedVector).IsZeroVector())
+            return LinFloat64IdentityLinearMap3D.Instance;
+
+        return LinFloat64PlanarRotation3D.CreateFromRotatedVector(vector.ToLinVector3D(), rotatedVector.ToLinVector3D(), useShortArc);
+    }
+}

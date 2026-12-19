@@ -1,0 +1,104 @@
+using System.Runtime.CompilerServices;
+using NuGA.NET.GeometricAlgebra.Multivectors;
+using NuGA.NET.Scalars;
+
+namespace NuGA.NET.GeometricAlgebra.Spaces.Conformal;
+
+/// <summary>
+/// Represents a conformal IPNS flat.
+/// </summary>
+public class XGaFloat64ConformalIpnsFlat :
+    XGaFloat64ConformalBlade
+{
+    /// <summary>
+    /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
+    /// </summary>
+    /// <param name="mv">The multivector operand.</param>
+    /// <param name="s">The s.</param>
+    /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static XGaFloat64ConformalIpnsFlat operator *(XGaFloat64ConformalIpnsFlat mv, double s)
+    {
+        return new XGaFloat64ConformalIpnsFlat(
+            mv.Space,
+            mv.Blade.Times(s)
+        );
+    }
+
+    /// <summary>
+    /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
+    /// </summary>
+    /// <param name="s">The s.</param>
+    /// <param name="mv">The multivector operand.</param>
+    /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static XGaFloat64ConformalIpnsFlat operator *(double s, XGaFloat64ConformalIpnsFlat mv)
+    {
+        return new XGaFloat64ConformalIpnsFlat(
+            mv.Space,
+            mv.Blade.Times(s)
+        );
+    }
+        
+    /// <summary>
+    /// Divides the first operand by the second (scalar division or multiplication by the inverse).
+    /// </summary>
+    /// <param name="mv">The multivector operand.</param>
+    /// <param name="s">The s.</param>
+    /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static XGaFloat64ConformalIpnsFlat operator /(XGaFloat64ConformalIpnsFlat mv, double s)
+    {
+        return new XGaFloat64ConformalIpnsFlat(
+            mv.Space,
+            mv.Blade.Divide(s)
+        );
+    }
+
+        
+    /// <inheritdoc />
+    public override XGaFloat64KVector Blade { get; }
+        
+
+    /// <summary>
+    /// Initializes a new instance of the <c>XGaFloat64ConformalIpnsFlat</c> type.
+    /// </summary>
+    /// <param name="space">The geometric space.</param>
+    /// <param name="blade">The blade.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal XGaFloat64ConformalIpnsFlat(XGaFloat64ConformalSpace space, XGaFloat64KVector blade)
+        : base(space)
+    {
+        Blade = blade;
+    }
+
+
+    /// <inheritdoc />
+    public override bool IsValid()
+    {
+        throw new NotImplementedException();
+    }
+        
+    /// <summary>
+    /// Computes the square of the given operand.
+    /// </summary>
+    /// <returns>The resulting scalar.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Float64Scalar Square()
+    {
+        return Blade.SpSquared();
+    }
+
+    /// <summary>
+    /// Converts this object to an OPNS flat.
+    /// </summary>
+    /// <returns>The OPNS flat.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public XGaFloat64ConformalOpnsFlat ToOpnsFlat()
+    {
+        return new XGaFloat64ConformalOpnsFlat(
+            Space,
+            Blade.UnDual(Space.VSpaceDimensions)
+        );
+    }
+}

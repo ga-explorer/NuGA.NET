@@ -1,0 +1,78 @@
+﻿using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
+
+namespace NuGA.NET
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            //EdlMultiPointGeneticOptimizer.Example1();
+            //DiagonalCGaValidations.ValidateAll();
+            //DiagonalCGaDecoderValidations.ValidateAll();
+            //new RealSchurMatrixFunctionsValidator().RunAllValidations();
+            // new SparseSkewSymmetricMatrixSchurReductionValidations2().ValidateAll();
+
+            //WittMetricQuadraticValidations.ValidateAll();
+            //MatrixExpRobustnessEvaluator.RunEvaluations();
+            //RotorPipelineTracer.Trace();
+            //WittSpaceRobustnessEvaluator.TestEvaluation();
+            //WittMetricConverterValidations.ValidateAll();
+
+            // MultiDoubleSelfTest.Run(Console.WriteLine);
+                
+            const int trials = 100;
+            var dimensionList = new[] {2, 3, 4, 5, 6, 7};
+
+            // CanonicalCGaAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // WittCGaAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // CGaImplementationComparisonEvaluator.RunFullComparisons(dimensionList, trials);
+
+            // GrassmannSpaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // GrassmannSubspaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // GrassmannBivectorAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // GrassmannSimilitudeAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // EuclideanSpaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // EuclideanSubspaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // EuclideanBivectorAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // EuclideanSimilitudeAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // CanonicalSpaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // CanonicalSubspaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // CanonicalBivectorAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // CanonicalSimilitudeAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // WittSpaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // WittSubspaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // WittBivectorAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // WittSimilitudeAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // SylvesterSpaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            SylvesterSubspaceAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // SylvesterBivectorAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // SylvesterSimilitudeAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // QuadraticSpacesEuclideanAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticSubspacesEuclideanAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticBivectorsEuclideanAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticSimilitudesEuclideanAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+                
+            // QuadraticSpacesWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticSubspacesWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticBivectorsWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // QuadraticSimilitudesWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // SpacesAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // SubspacesAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // BivectorsAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // SimilitudesAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // PseudoEuclideanAccuracyEvaluator.RunFullBenchmarks(
+            //     [(10, 0), (0, 10), (7, 3), (3, 7), (5, 5)],
+            //     trials
+            // );
+
+            //QuadraticSpaceValidations.ValidateAll();
+        }
+    }
+}

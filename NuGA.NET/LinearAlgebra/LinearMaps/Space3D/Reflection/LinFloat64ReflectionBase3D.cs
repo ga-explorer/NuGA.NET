@@ -1,0 +1,78 @@
+using System.Runtime.CompilerServices;
+using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+
+namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
+
+/// <summary>
+/// The abstract base of all reflection 3-D implementations.
+/// </summary>
+public abstract class LinFloat64ReflectionBase3D :
+    ILinFloat64UnilinearMap3D
+{
+    /// <summary>
+    /// Gets the vector space dimensions.
+    /// </summary>
+    public int VSpaceDimensions
+        => 3;
+
+    /// <summary>
+    /// Gets a value indicating whether swaps handedness.
+    /// </summary>
+    public abstract bool SwapsHandedness { get; }
+
+    /// <summary>
+    /// Determines whether this object is valid.
+    /// </summary>
+    /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
+    public abstract bool IsValid();
+
+    /// <summary>
+    /// Determines whether this object is identity.
+    /// </summary>
+    /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
+    public abstract bool IsIdentity();
+
+    /// <summary>
+    /// Determines whether this object is nearly identity, within the given tolerance.
+    /// </summary>
+    /// <param name="tolerance">The tolerance.</param>
+    /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
+    public abstract bool IsNearIdentity(double tolerance = 1e-12d);
+
+    /// <summary>
+    /// Maps the basis vector.
+    /// </summary>
+    /// <param name="basisIndex">The basis index.</param>
+    /// <returns>The result.</returns>
+    public abstract LinFloat64Vector3D MapBasisVector(int basisIndex);
+
+    /// <summary>
+    /// Maps the vector.
+    /// </summary>
+    /// <param name="vector">The vector.</param>
+    /// <returns>The result.</returns>
+    public abstract LinFloat64Vector3D MapVector(LinFloat64Vector3D vector);
+
+    /// <summary>
+    /// Gets the reflection linear map inverse.
+    /// </summary>
+    /// <returns>The result.</returns>
+    public abstract LinFloat64ReflectionBase3D GetReflectionLinearMapInverse();
+
+
+    /// <summary>
+    /// Gets the inverse map.
+    /// </summary>
+    /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ILinFloat64UnilinearMap3D GetInverseMap()
+    {
+        return GetReflectionLinearMapInverse();
+    }
+
+    /// <summary>
+    /// Converts this object to a hyper plane reflection sequence.
+    /// </summary>
+    /// <returns>The result.</returns>
+    public abstract LinFloat64HyperPlaneNormalReflectionSequence3D ToHyperPlaneReflectionSequence();
+}
