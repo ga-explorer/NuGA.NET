@@ -2684,3 +2684,99 @@ The CGA classes are implemented in the following source files, which sit beside 
 * `CanonicalCGaGeometricSpace.cs` and `WittCGaGeometricSpace.cs`, the two space classes;
 * `CanonicalCGaBladeComponents.cs` and `WittCGaBladeComponents.cs`, the two components types;
 * `CGaBladeKind.cs` and `CGaBladeEncoding.cs`, the two enumerations.
+
+[[sec-signals]]
+== The signals API
+
+The folder `QuadraticSpaces/Signals` holds batched kernels for vector-valued (VV) signals over a Euclidean space. It
+is used for the rotor-based linear-systems theory of Dalal and Sandoval (_Signals_ 6(2):28, 2025) and for related
+planar Fourier transforms. The folder ports NuGApy's `nuga.signals`, which is the reference implementation. NuGA-Rust's
+`nuga::signals` carries the same algorithms, and all three ports replay the same fixtures
+(`fixtures/signals.json` in NuGA-Rust).
+
+`VectorSignals` and `SignalFft` use only the base class library. Arrays are flat, row-major `double[]` with explicit
+sizes:
+
+* a signal of stem:[T] vectors of stem:[\mathbb R^n] is `T·n` values;
+* a matrix sequence is `T·n·n` values;
+* a set of planes stem:[(u,w)] is `P·2·n` values, where a zero stem:[w] marks a line.
+
+=== The polar similitude
+
+Let stem:[e=e_r] be the reference axis (default stem:[r=0]). For stem:[x\neq0], let stem:[c=\hat x\cdot e],
+stem:[s=|\hat x-ce|] and stem:[b=(\hat x-ce)/s]. The polar rotation
+
+[stem]
+++++
+M=I+(c-1)(ee^{\mathsf T}+bb^{\mathsf T})+s\,(be^{\mathsf T}-eb^{\mathsf T})
+++++
+
+is the smallest rotation taking stem:[e] to stem:[\hat x]. The polar similitude stem:[v\mapsto|x|Mv] is Dalal's
+stem:[|x|X^{-1/2}vX^{1/2}] with stem:[X=e\hat x]. In NuGA it is `space.Similitude([m, e], |x|)` with
+stem:[m=\cos(\theta/2)e+\sin(\theta/2)b]; the last column is applied first.
+
+Each sample has a `PolarStatus`:
+
+* `Regular`: there is a unique rotation plane.
+* `Zero`: stem:[|x|] is at most the zero tolerance.
+* `Aligned`: stem:[\hat x=e], so the rotation is the identity.
+* `Antipodal`: stem:[\hat x=-e], so there is no unique plane.
+
+An antipodal sample follows an `AntipodalPolicy`:
+
+* `Skip`, the default: it contributes nothing and is counted.
+* `Raise`: an `ArgumentException` is thrown.
+* `Fallback(p)`: it is rotated by π in stem:[e\wedge p].
+
+The decomposition computes stem:[s] from the off-reference coordinates, after scaling each row by its largest
+coordinate. This avoids cancellation near stem:[-e], as well as overflow and underflow.
+
+[cols="2,3"]
+|===
+|Member |Result
+
+|`VectorSignals.Decompose(x, n, reference, antipodalTolerance, zeroTolerance)` |a `PolarDecomposition`: magnitudes, cosines, sines, angles, plane vectors and status
+|`RotationMatrices(pd, policy)`, `SimilarityMatrices(pd, policy)` |stem:[M_k] and stem:[\lvert x_k\rvert M_k], `T·n·n` values
+|`ReflectionNormals(pd, policy)` |`(Normals, Scaling, Active)`, in NuGA column order
+|`ScaleRotateBatch(pd, v, policy)` |stem:[\lvert x_k\rvert R_{x_k}(v_k)] for all stem:[k] in one call; `v` may be one vector
+|`MapVectorsByReflectionsBatch(normals, k, scaling, v, n)` |one similitude per sample, given by stem:[k] reflection normals
+|`space.PolarSimilitudes(x, …)` (extension) |`EuclideanSimilitude?[]`
+|===
+
+=== VV convolution and Fourier transforms
+
+`VVConvolve(x, h, n, dt, reference, method, policy)` evaluates stem:[y_k=\Delta t\sum_j|x_j|R_{x_j}(h_{k-j})], which
+is Dalal's (4.29f). The impulse response stem:[h=T\{e\,\delta\}] is sampled from stem:[t=0]. The result is a
+`VVConvolutionResult(Y, ZeroCount, AntipodalCount, Method)`.
+
+* The direct method costs stem:[O(TLn)].
+* The FFT method costs stem:[O(n^2(T+L)\log(T+L))]. It writes the sum as a convolution of the similarity matrices
+  with stem:[h], computed by `MatrixSequenceConvolve`.
+* `ConvolutionMethod.Auto` uses FFTs when stem:[\min(T,L)>32] and stem:[TL>4096].
+
+`MatrixSequenceConvolve` accepts any similitude sequence. `VVConvolveAt` evaluates single output samples.
+
+Every transform uses stem:[X(\omega)=\sum_k z(t_k)e^{-i\omega t_k}\Delta t], with stem:[z=x\cdot u+i\,x\cdot w]:
+
+* `CanonicalPlanes(n)` gives the canonical TOPs.
+* `bivector.InvariantPlanes()` (an extension) gives a bivector's planes and rates.
+* `PlanarComponents` gives the complex planar components.
+* `PlanarSpectra` evaluates the spectra at arbitrary frequencies.
+* `PlanarSpectraDft` evaluates them on the DFT grid, by FFT.
+* `PlanarInverseDft` inverts `PlanarSpectraDft`.
+* `SandwichFourierTransform` gives D25 (5.1) in one plane, as vectors.
+
+=== Validations
+
+`VectorSignalsValidations.ValidateClosedForms()` runs the closed-form checks:
+
+* polar rotations are rotations that take stem:[e] to stem:[\hat x];
+* the batched maps agree with the similarity matrices;
+* for stem:[n=2] the VV convolution is complex convolution;
+* the direct method, the FFT method and pointwise evaluation agree;
+* the DFT round trip is exact;
+* the degenerate policies behave as specified.
+
+`ReplayFixtures(path)` compares every case of the NuGApy fixtures to stem:[10^{-8}], relative to
+stem:[\max(1,\max|\text{expected}|)]. `VectorSignalsEuclideanValidations.ValidateAll(path)` adds two checks: the
+polar similitudes against the batch, and the invariant planes.

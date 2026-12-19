@@ -15,6 +15,7 @@ namespace NuGA.NET
             //WittMetricQuadraticValidations.ValidateAll();
             //MatrixExpRobustnessEvaluator.RunEvaluations();
             //RotorPipelineTracer.Trace();
+            //NuGA.NET.QuadraticSpaces.Validations.Signals.VectorSignalsEuclideanValidations.ValidateAll("fixtures/signals.json");
             //WittSpaceRobustnessEvaluator.TestEvaluation();
             //WittMetricConverterValidations.ValidateAll();
 
