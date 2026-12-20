@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 /// <summary>
 /// High-performance dense vector orthonormalizer using Modified Gram-Schmidt 

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace NuGA.NET;
+namespace NuGA.NET.Matrices;
 
 using RealSparseMatrix = MathNet.Numerics.LinearAlgebra.Double.SparseMatrix;
 

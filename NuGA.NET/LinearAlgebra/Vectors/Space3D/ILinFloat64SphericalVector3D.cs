@@ -1,7 +1,7 @@
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// Defines the contract of a spherical vector 3-D.

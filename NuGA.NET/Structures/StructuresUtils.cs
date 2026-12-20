@@ -18,9 +18,8 @@ public static class StructuresUtils
         private readonly TT _obj;
         private readonly HashSet<object> _references;
 
-        private static int PointerSize { get; }
-            = Environment.Is64BitOperatingSystem 
-                ? sizeof(long) 
+        private static int PointerSize { get; } = Environment.Is64BitOperatingSystem
+                ? sizeof(long)
                 : sizeof(int);
 
         public Size(TT obj)

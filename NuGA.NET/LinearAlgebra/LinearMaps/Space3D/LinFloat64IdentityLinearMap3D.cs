@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D;
 
 /// <summary>
 /// Represents an identity linear map 3-D.

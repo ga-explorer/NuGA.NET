@@ -1,9 +1,9 @@
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// A general linear map on R^n stored as a dense square MathNet matrix. Use it when the

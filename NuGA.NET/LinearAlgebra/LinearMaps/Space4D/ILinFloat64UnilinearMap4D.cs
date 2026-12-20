@@ -1,6 +1,6 @@
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D;
 
 /// <summary>
 /// Defines the contract of a unilinear map 4-D.

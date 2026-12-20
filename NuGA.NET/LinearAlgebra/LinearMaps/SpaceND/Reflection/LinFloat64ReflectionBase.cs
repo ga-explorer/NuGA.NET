@@ -1,6 +1,6 @@
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
 
 /// <summary>
 /// Base class of the orthogonal linear maps (M^T M = I) defined procedurally:

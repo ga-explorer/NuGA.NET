@@ -1,6 +1,6 @@
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Similitudes;

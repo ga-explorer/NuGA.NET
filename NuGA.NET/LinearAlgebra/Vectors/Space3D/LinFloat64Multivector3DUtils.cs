@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// Extension and helper methods for multivector 3-D values.

@@ -5,7 +5,7 @@ using System.Text;
 using MathNet.Numerics;
 using NuGA.NET.Structures.Text;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// An immutable 2-tuple of double precision numbers

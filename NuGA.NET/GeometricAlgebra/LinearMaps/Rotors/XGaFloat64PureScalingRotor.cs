@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.IndexSets;
 

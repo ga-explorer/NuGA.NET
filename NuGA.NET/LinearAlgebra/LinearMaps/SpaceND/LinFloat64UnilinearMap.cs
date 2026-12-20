@@ -4,12 +4,12 @@ using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Dictionary;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// An immutable sparse linear map (matrix) of arbitrary dimension, stored column-major: a

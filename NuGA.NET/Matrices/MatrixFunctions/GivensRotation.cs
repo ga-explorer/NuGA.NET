@@ -1,8 +1,8 @@
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealDenseMatrix = MathNet.Numerics.LinearAlgebra.Double.DenseMatrix;
 using RealMatrix = Matrix<double>;

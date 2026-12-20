@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Matrices;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Similitudes;

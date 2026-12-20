@@ -1,6 +1,6 @@
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Scaling;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
 
 /// <summary>
 /// Defines the contract of a directional scaling linear map 4-D.

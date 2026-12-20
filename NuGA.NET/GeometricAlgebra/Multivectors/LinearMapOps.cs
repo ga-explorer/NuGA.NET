@@ -3,7 +3,7 @@ using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.LinearMaps;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 

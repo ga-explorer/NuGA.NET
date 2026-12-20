@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.SubSpaces.Space3D;
+namespace NuGA.NET.LinearAlgebra.SubSpaces.Space3D;
 
 /// <summary>
 /// Gets the i linear Float64 subspace 3-D.

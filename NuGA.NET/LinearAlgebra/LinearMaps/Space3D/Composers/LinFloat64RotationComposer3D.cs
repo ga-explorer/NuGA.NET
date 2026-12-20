@@ -1,14 +1,14 @@
 using System.Collections;
 using System.Runtime.CompilerServices;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Composers;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Composers;
 
 /// <summary>
 /// Represents a rotation composer 3-D.

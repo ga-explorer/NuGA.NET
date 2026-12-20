@@ -1,7 +1,7 @@
 using System.Numerics;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// Defines the contract of a complex vector 3-D.

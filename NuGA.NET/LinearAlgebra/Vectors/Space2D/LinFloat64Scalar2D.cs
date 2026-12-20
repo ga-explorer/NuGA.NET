@@ -2,7 +2,7 @@ using System.Collections;
 using System.Runtime.CompilerServices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space2D;
 
 /// <summary>
 /// Gets the i Float64 scalar.

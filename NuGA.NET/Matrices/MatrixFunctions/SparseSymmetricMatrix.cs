@@ -7,15 +7,14 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.Matrices;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 
 // ReSharper disable CompareOfFloatsByEqualityOperator
 // ReSharper disable InconsistentNaming
 // ReSharper disable ForCanBeConvertedToForeach
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealVector = Vector<double>;
 using RealMatrix = Matrix<double>;

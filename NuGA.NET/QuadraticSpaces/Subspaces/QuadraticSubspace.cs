@@ -5,12 +5,12 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.Matrices;
-using NuGA.NET.Orthogonal;
+using NuGA.NET.Matrices.Orthogonal;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.Scalars;
-using RotationPlane = NuGA.NET.Orthogonal.RotationPlane;
+using RotationPlane = NuGA.NET.Matrices.Orthogonal.RotationPlane;
 
 
 namespace NuGA.NET.QuadraticSpaces.Subspaces;

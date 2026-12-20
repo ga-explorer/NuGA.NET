@@ -3,7 +3,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using MathNet.Numerics.LinearAlgebra.Storage;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 /// <summary>
 /// High-performance sparse vector orthonormalizer using Modified Gram-Schmidt 

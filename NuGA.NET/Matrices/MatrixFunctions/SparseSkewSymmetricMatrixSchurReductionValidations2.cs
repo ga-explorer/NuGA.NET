@@ -2,10 +2,9 @@ using System.Diagnostics;
 using FluentAssertions;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.Matrices;
 using NuGA.NET.Structures.BitManipulation;
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     /// <summary>
     /// Comprehensive tests and validation for the Bivector Schur Decomposition framework

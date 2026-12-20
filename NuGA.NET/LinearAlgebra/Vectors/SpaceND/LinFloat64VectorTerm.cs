@@ -4,7 +4,7 @@ using NuGA.NET.LinearAlgebra.Basis;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Dictionary;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+namespace NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 /// <summary>
 /// Represents a vector term.

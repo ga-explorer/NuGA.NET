@@ -4,7 +4,7 @@ using NuGA.NET.LinearAlgebra.Basis;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
 /// <summary>
 /// A mutable builder that accumulates terms and produces a vector 4-D.

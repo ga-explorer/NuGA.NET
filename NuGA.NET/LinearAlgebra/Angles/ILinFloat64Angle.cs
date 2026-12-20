@@ -1,7 +1,7 @@
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Angles;
+namespace NuGA.NET.LinearAlgebra.Angles;
 
 /// <summary>
 /// Defines the contract for all float64 angle types in the linear algebra framework.

@@ -1,7 +1,7 @@
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.GeometricAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;

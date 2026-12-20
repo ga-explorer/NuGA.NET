@@ -1,4 +1,4 @@
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors;
+namespace NuGA.NET.LinearAlgebra.Vectors;
 
 /// <summary>
 /// Defines the contract of a vector.

@@ -7,7 +7,7 @@ using NuGA.NET.Structures.Dictionary;
 using NuGA.NET.Structures.Random;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+namespace NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 using RealVector = MathNet.Numerics.LinearAlgebra.Vector<double>;
 

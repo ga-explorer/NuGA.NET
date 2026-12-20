@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Composers;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 
 /// <summary>
 /// Represents a simple rotation.

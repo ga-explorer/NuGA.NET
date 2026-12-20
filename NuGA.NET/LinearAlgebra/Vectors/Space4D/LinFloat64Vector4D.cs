@@ -6,7 +6,7 @@ using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Extensions;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
 /// <summary>
 /// Gets the i linear Float64 multivector 4-D.

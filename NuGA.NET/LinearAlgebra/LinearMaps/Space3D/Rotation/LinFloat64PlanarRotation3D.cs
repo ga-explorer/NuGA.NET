@@ -2,15 +2,15 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.SubSpaces.Space3D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
+using NuGA.NET.LinearAlgebra.SubSpaces.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
 
 /// <summary>
 /// This type of rotation is specified very similar to 2D rotations:

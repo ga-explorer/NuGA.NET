@@ -2,14 +2,14 @@ using System.Collections;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Composers;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
 
 /// <summary>
 /// Represents a planar rotation sequence.

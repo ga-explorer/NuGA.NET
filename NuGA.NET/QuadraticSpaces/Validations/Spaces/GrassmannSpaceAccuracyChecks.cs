@@ -24,7 +24,7 @@
 // =====================================================================================================
 
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.Orthogonal;
+using NuGA.NET.Matrices.Orthogonal;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
 using NuGA.NET.Structures.IndexSets;

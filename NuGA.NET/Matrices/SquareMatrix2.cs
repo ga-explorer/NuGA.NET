@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.Scalars;
 
 namespace NuGA.NET.Matrices;

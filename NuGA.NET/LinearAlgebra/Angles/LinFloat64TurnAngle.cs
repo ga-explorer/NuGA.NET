@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Angles;
+namespace NuGA.NET.LinearAlgebra.Angles;
 
 /// <summary>
 /// A turn angle that tracks full rotation cycles and direction (CW/CCW).

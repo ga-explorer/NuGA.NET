@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.Frames;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.IndexSets;
 

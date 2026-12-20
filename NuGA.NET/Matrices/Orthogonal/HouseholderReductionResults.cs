@@ -2,10 +2,9 @@ using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 /// <summary>
 /// The results of reducing a square matrix Q with k Householder similarity transforms:

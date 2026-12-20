@@ -1,9 +1,8 @@
 using System.Diagnostics;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.Matrices;
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     /// <summary>
     /// Comprehensive high-dimensional numerical validation suite for the new sparse Schur decomposition.

@@ -1,16 +1,16 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Composers;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.SubSpaces.SpaceND;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.SubSpaces.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// A basic linear map is either a simple vector-to-vector rotation or a

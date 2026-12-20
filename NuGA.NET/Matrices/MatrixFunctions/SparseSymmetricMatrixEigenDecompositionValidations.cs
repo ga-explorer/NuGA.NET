@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     /// <summary>
     /// Comprehensive tests and validation for the Sparse Symmetric Matrix

@@ -1,13 +1,12 @@
 using System.Diagnostics;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Factorization;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.Matrices;
-using NuGA.NET.MatrixFunctions;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.Orthogonal
+namespace NuGA.NET.Matrices.Orthogonal
 {
     using RealDenseMatrix = MathNet.Numerics.LinearAlgebra.Double.DenseMatrix;
     using RealMatrix = Matrix<double>;

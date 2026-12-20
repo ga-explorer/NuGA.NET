@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
 {
     /// <summary>
     /// Implements the complete dual‑quaternion algebra for points, lines, and planes

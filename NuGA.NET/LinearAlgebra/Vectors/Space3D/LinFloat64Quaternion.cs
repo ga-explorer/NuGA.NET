@@ -2,15 +2,15 @@ using System.Collections;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
 // ReSharper disable CompareOfFloatsByEqualityOperator
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// A quaternion w + x·i + y·j + z·k over <see cref="double"/>, used mainly as a 3-D rotor.

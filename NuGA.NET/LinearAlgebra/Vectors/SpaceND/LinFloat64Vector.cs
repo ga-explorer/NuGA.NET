@@ -6,19 +6,19 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using MathNet.Numerics.LinearAlgebra.Storage;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Dictionary;
 using NuGA.NET.Structures.IndexSets;
 using NuGA.NET.Structures.Text;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+namespace NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 /// <summary>
 /// An immutable vector of arbitrary dimension over <see cref="double"/>, stored densely as a

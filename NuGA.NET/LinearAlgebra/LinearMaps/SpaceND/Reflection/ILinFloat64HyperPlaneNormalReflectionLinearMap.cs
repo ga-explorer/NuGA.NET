@@ -1,7 +1,7 @@
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
 
 /// <summary>
 /// Defines the contract of a hyper plane normal reflection linear map.

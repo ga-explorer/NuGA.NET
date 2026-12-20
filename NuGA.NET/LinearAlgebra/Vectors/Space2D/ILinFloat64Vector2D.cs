@@ -1,6 +1,6 @@
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space2D;
 
 /// <summary>
 /// Defines the contract of a vector 2-D.

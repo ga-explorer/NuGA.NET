@@ -1,13 +1,13 @@
 using System.Collections;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Reflection;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
 
 /// <summary>
 /// Represents a hyper plane normal reflection sequence 3-D.

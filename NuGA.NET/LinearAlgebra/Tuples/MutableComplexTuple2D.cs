@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Text;
 using MathNet.Numerics;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.Structures.Text;
 
 namespace NuGA.NET.LinearAlgebra.Tuples;

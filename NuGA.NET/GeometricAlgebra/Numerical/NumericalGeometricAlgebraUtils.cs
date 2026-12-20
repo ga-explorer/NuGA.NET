@@ -6,7 +6,7 @@ using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Matrices;
-using NuGA.NET.Orthogonal;
+using NuGA.NET.Matrices.Orthogonal;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.IndexSets;

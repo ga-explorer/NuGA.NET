@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Basis;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.Random;
 
-namespace NuGA.NET.LinearAlgebra.Float64;
+namespace NuGA.NET.LinearAlgebra;
 
 /// <summary>
 /// A mutable builder that accumulates terms and produces a random.

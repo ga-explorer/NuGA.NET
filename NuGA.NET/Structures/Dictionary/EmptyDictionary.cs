@@ -28,7 +28,7 @@ public sealed record EmptyDictionary<TKey, TValue> :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryGetValue(TKey key, out TValue value)
     {
-        value = default;
+        value = default!;
         return false;
     }
 

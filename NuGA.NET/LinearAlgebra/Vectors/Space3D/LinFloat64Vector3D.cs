@@ -8,7 +8,7 @@ using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Extensions;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <inheritdoc cref="ILinFloat64Vector3D" />
 /// <summary>

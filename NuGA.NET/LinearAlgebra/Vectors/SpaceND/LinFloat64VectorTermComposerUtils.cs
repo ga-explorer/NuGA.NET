@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Basis;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+namespace NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 /// <summary>
 /// Extension and helper methods for vector term composer values.

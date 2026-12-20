@@ -1,6 +1,6 @@
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
 /// <summary>
 /// Defines the contract of a multivector 4-D.

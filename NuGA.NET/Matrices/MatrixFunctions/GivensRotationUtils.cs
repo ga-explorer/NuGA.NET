@@ -2,7 +2,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     /// <summary>
     /// Extension and utility methods for Givens rotations: zeroing an off-diagonal entry of a

@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Composers;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 
 /// <summary>
 /// Represents a matrix rotation.

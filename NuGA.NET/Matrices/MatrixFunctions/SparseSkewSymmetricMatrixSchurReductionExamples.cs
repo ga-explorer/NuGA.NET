@@ -1,6 +1,6 @@
 using NuGA.NET.GeometricAlgebra.Processors;
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 /// <summary>
 /// Comprehensive examples demonstrating the use of Schur decomposition on skew-symmetric matrices

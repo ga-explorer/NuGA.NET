@@ -1,14 +1,13 @@
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.Multivectors;
-using NuGA.NET.Matrices;
-using NuGA.NET.Orthogonal;
+using NuGA.NET.Matrices.Orthogonal;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.Scalars;
 
 // ReSharper disable InconsistentNaming
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     using RealVector = Vector<double>;
     using RealMatrix = Matrix<double>;

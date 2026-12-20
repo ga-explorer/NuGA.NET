@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 namespace NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 

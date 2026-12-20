@@ -2,10 +2,9 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealVector = Vector<double>;
 using RealMatrix = Matrix<double>;

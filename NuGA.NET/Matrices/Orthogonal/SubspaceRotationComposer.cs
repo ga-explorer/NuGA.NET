@@ -2,7 +2,7 @@ using System.Diagnostics;
 using MathNet.Numerics.Distributions;
 using MathNet.Numerics.LinearAlgebra;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 /// <summary>
 /// Composes rotations that map a k-dimensional source subspace U = span(u) onto a target

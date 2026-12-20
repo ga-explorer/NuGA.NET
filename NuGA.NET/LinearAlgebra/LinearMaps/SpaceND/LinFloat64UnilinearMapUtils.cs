@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// Extension and helper methods for unilinear map values.

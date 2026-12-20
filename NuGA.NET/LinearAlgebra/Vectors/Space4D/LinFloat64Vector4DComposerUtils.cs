@@ -4,7 +4,7 @@ using NuGA.NET.LinearAlgebra.Tuples;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
 /// <summary>
 /// Extension and helper methods for vector 4-D composer values.

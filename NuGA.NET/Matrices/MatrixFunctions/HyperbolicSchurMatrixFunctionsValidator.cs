@@ -7,7 +7,7 @@ using NuGA.NET.Scalars;
 
 // ReSharper disable InconsistentNaming
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealMatrix = Matrix<double>;
 

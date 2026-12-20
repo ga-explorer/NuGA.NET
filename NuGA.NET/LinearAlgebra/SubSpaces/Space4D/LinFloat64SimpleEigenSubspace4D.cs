@@ -3,15 +3,15 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.SubSpaces.Space4D;
+namespace NuGA.NET.LinearAlgebra.SubSpaces.Space4D;
 
 /// <summary>
 /// Represents a simple eigen subspace 4-D.

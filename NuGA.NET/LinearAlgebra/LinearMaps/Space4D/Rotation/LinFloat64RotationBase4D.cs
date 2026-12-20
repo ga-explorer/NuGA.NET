@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Reflection;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
 
 /// <summary>
 /// The abstract base of all rotation 4-D implementations.

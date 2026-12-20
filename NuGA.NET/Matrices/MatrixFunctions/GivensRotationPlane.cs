@@ -1,4 +1,4 @@
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 /// <summary>
 /// Identifies a canonical rotation plane of a matrix, spanned by the coordinate axes RowIndex = i

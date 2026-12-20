@@ -1,8 +1,8 @@
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// Base class for linear maps on R^n that are defined procedurally (rotations,

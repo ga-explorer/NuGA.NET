@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
 
 /// <summary>
 /// The reflection of R^n in the line spanned by a unit vector u:

@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D;
 
 /// <summary>
 /// Represents an identity linear map 4-D.

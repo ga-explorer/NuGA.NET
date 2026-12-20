@@ -1,7 +1,7 @@
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Scaling;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Scaling;
 
 /// <summary>
 /// This class represents the most basic kind of linear operations:

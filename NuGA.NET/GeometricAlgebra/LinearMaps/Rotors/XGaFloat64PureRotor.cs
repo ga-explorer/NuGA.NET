@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.Multivectors;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 
 namespace NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;

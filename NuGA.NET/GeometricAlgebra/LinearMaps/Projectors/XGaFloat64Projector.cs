@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 using NuGA.NET.Structures.IndexSets;
 
 namespace NuGA.NET.GeometricAlgebra.LinearMaps.Projectors;

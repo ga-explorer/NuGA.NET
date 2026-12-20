@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Scaling;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Scaling;
 
 /// <summary>
 /// This class represents the most basic kind of linear operations:

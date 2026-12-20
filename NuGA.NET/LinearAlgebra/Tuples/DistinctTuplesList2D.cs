@@ -1,5 +1,5 @@
 using System.Collections;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Dictionary;
 

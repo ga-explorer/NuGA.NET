@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.Structures.Tuples;
 
 namespace NuGA.NET.LinearAlgebra.Tuples;

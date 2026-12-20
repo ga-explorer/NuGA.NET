@@ -1,6 +1,6 @@
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Scaling;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Scaling;
 
 /// <summary>
 /// Defines the contract of a directional scaling linear map 3-D.

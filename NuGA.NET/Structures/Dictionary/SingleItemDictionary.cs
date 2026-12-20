@@ -47,7 +47,7 @@ public sealed record SingleItemDictionary<TKey, TValue>([NotNull] TKey Key, [Not
             return true;
         }
 
-        value = default;
+        value = default!;
         return false;
     }
 

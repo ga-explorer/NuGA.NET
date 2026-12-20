@@ -1,5 +1,5 @@
 using System.Collections;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Structures.Dictionary;
 
 namespace NuGA.NET.LinearAlgebra.Tuples;

@@ -6,8 +6,7 @@ using System.Runtime.InteropServices;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.Matrices;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.Scalars;
@@ -15,7 +14,7 @@ using NuGA.NET.Scalars;
 // ReSharper disable CompareOfFloatsByEqualityOperator
 // ReSharper disable forControlEvents
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealVector = MathNet.Numerics.LinearAlgebra.Vector<double>;
 using RealMatrix = Matrix<double>;

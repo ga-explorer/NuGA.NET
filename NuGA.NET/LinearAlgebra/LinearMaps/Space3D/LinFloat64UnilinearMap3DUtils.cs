@@ -1,15 +1,15 @@
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Composers;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Composers;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space3D;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D;
 
 /// <summary>
 /// Extension and helper methods for unilinear map 3-D values.

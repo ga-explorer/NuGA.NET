@@ -1,8 +1,7 @@
 using MathNet.Numerics.Distributions;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.Matrices;
 
-namespace NuGA.NET.MatrixExp.Validations.TestCases;
+namespace NuGA.NET.Matrices.MatrixExp.Validations.TestCases;
 
 /// <summary>
 /// Comprehensive test case generator for matrix exponential validation.

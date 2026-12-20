@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
 
 /// <summary>
 /// The abstract base of all simple rotation 4-D implementations.

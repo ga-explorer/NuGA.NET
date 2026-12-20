@@ -2,7 +2,7 @@ using System.Diagnostics;
 using MathNet.Numerics.Distributions;
 using MathNet.Numerics.LinearAlgebra;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 public class FrameRotationComposer
 {

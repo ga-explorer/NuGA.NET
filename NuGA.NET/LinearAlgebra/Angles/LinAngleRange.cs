@@ -1,4 +1,4 @@
-namespace NuGA.NET.LinearAlgebra.Float64.Angles;
+namespace NuGA.NET.LinearAlgebra.Angles;
 
 /// <summary>
 /// Enumerates the angle range options.

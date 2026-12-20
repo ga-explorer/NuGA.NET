@@ -1,10 +1,9 @@
 using System.Diagnostics;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.Matrices;
+using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.Orthogonal;
+namespace NuGA.NET.Matrices.Orthogonal;
 
 /// <summary>
 /// A plane of rotation in n-dimensional Euclidean space, stored as a pair of orthonormal basis

@@ -1,8 +1,7 @@
 using System.Diagnostics;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.Matrices;
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealVector = Vector<double>;
 using RealMatrix = Matrix<double>;

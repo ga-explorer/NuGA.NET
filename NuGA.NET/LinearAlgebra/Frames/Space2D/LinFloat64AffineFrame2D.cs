@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Frames.Space2D;
+namespace NuGA.NET.LinearAlgebra.Frames.Space2D;
 
 /// <summary>
 /// This class represents a directions frame of 2 orthonormal vectors U, V where

@@ -4,7 +4,7 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Matrices;
-using NuGA.NET.MatrixFunctions;
+using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;

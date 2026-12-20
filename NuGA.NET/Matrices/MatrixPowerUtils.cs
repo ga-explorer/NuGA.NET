@@ -1,6 +1,6 @@
 using System.Numerics;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.MatrixFunctions;
+using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.Scalars;
 
 namespace NuGA.NET.Matrices;

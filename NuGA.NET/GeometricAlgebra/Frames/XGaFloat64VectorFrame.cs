@@ -8,7 +8,7 @@ using NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.GeometricAlgebra.Subspaces;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Permutations;
 

@@ -2,7 +2,7 @@ using System.Collections;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.Matrices;
-using NuGA.NET.MatrixFunctions;
+using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Converters;
 using NuGA.NET.QuadraticSpaces.Similitudes;

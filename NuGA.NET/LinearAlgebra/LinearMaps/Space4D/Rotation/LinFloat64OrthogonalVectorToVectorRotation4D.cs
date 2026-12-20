@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Rotation;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
 
 /// <summary>
 /// Represents an orthogonal vector to vector rotation 4-D.

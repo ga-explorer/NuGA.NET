@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.Matrices;
-using NuGA.NET.MatrixFunctions;
+using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 

@@ -1,7 +1,7 @@
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D.Reflection;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Reflection;
 
 /// <summary>
 /// Defines the contract of a hyper plane normal reflection linear map 4-D.

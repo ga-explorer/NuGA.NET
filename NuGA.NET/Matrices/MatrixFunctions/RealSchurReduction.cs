@@ -2,10 +2,10 @@ using System.Runtime.CompilerServices;
 using FluentAssertions;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.Orthogonal;
+using NuGA.NET.Matrices.Orthogonal;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.MatrixFunctions;
+namespace NuGA.NET.Matrices.MatrixFunctions;
 
 using RealMatrix = Matrix<double>;
 

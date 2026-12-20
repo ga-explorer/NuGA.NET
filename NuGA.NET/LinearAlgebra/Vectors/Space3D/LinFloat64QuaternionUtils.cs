@@ -4,7 +4,7 @@ using NuGA.NET.Scalars;
 
 // ReSharper disable CompareOfFloatsByEqualityOperator
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
+namespace NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 /// <summary>
 /// Extension and helper methods for quaternion values.

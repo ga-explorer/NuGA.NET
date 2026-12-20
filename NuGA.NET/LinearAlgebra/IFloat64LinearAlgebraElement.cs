@@ -1,4 +1,4 @@
-namespace NuGA.NET.LinearAlgebra.Float64;
+namespace NuGA.NET.LinearAlgebra;
 
 /// <summary>
 /// Defines the contract of a linear algebra element.

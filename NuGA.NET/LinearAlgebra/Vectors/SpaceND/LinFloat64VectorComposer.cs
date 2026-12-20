@@ -4,7 +4,7 @@ using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Extensions;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+namespace NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 
 using RealVector = MathNet.Numerics.LinearAlgebra.Vector<double>;
 

@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space2D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.Vectors.Space2D;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Structures.Tuples;
 
 

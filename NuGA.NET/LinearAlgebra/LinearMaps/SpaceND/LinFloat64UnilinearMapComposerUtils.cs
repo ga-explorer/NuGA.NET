@@ -1,16 +1,16 @@
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Reflection;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Rotation;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND.Scaling;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Scaling;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.Dictionary;
 using NuGA.NET.Structures.Random;
 using NuGA.NET.Structures.Tuples;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
 /// <summary>
 /// Extension and helper methods for unilinear map composer values.

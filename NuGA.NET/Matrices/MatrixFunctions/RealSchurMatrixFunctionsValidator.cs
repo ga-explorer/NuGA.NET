@@ -6,7 +6,7 @@ using MathNet.Numerics.LinearAlgebra.Double;
 
 // ReSharper disable InconsistentNaming
 
-namespace NuGA.NET.MatrixFunctions
+namespace NuGA.NET.Matrices.MatrixFunctions
 {
     using RealMatrix = Matrix<double>;
    

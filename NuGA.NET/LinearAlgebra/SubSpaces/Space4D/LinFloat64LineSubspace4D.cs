@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.SubSpaces.Space4D;
+namespace NuGA.NET.LinearAlgebra.SubSpaces.Space4D;
 
 /// <summary>
 /// Represents a line subspace 4-D.

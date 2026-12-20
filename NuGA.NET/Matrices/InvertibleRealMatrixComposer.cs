@@ -6,7 +6,7 @@ using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.Random;
 
-namespace NuGA.NET
+namespace NuGA.NET.Matrices
 {
     public class InvertibleRealMatrixComposer
     {

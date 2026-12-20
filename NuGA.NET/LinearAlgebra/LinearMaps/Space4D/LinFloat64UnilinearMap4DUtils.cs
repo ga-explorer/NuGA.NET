@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.LinearAlgebra.Float64.LinearMaps.SpaceND;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.Space4D;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
+using NuGA.NET.LinearAlgebra.Vectors.Space4D;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.LinearMaps.Space4D;
+namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D;
 
 /// <summary>
 /// Extension and helper methods for unilinear map 4-D values.

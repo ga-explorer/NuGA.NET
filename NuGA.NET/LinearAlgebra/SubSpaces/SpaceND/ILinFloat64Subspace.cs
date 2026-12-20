@@ -1,8 +1,8 @@
-using NuGA.NET.LinearAlgebra.Float64.Angles;
-using NuGA.NET.LinearAlgebra.Float64.Vectors.SpaceND;
+using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Scalars;
 
-namespace NuGA.NET.LinearAlgebra.Float64.SubSpaces.SpaceND;
+namespace NuGA.NET.LinearAlgebra.SubSpaces.SpaceND;
 
 /// <summary>
 /// Defines the contract of a subspace.
