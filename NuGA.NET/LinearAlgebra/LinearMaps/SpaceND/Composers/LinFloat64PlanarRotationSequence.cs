@@ -486,22 +486,25 @@ public sealed class LinFloat64PlanarRotationSequence :
     {
         foreach (var rotation in _mapList)
         {
-            var u = rotation.BasisVector1;
-            var t = rotation.BasisVector2;
-            var v = rotation.MapBasisVector1();
+            var u1 = rotation.BasisVector1;
+            var u2 = rotation.BasisVector2;
 
-            //var r = vector.VectorDot(TargetOrthogonalVector);
-            //var s = vector.VectorDot(SourceVector);
+            // Components of the vector inside the rotation plane
+            var s = vector.VectorDot(u1);
+            var r = vector.VectorDot(u2);
 
-            //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
+            // Rotated in-plane components (same formula as MapVectorProjection)
+            var u1Scalar = rotation.RotationAngleCos * s - rotation.RotationAngleSin * r;
+            var u2Scalar = rotation.RotationAngleCos * r + rotation.RotationAngleSin * s;
 
-            var r = vector.VectorDot(t);
-            var s = vector.VectorDot(u);
-            var rsPlus = r + s;
-            var rsMinus = r - s;
+            var d1 = u1Scalar - s;
+            var d2 = u2Scalar - r;
+
+            if (d1.IsZero() && d2.IsZero())
+                continue;
 
             for (var i = 0; i < VSpaceDimensions; i++)
-                vector[i] -= rsPlus * u[i] + rsMinus * v[i];
+                vector[i] += d1 * u1[i] + d2 * u2[i];
         }
 
         return vector;
