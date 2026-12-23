@@ -115,8 +115,15 @@ public static class LinFloat64AngleUtils
     public static double CosToRadiansSin(this double cosAngle, bool isSinPositive = true)
     {
         Debug.Assert(cosAngle is >= -1 and <= 1);
-        
-        var sinAngle = Math.Sqrt(1d - cosAngle * cosAngle);
+
+        // Half-angle identity sin(t) = sqrt(1 - cos t) * sqrt(1 + cos t).
+        // Unlike sqrt(1 - cos^2) this keeps the relative precision of the
+        // sine for angles near 0 and near pi, where 1 - cos^2 suffers
+        // catastrophic cancellation and rounds to zero.
+        var sinAngle =
+            Math.Sqrt(Math.Max(0d, 1d - cosAngle)) *
+            Math.Sqrt(Math.Max(0d, 1d + cosAngle));
+
         return isSinPositive ? sinAngle : -sinAngle;
     }
 
@@ -1628,11 +1635,23 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this IPair<double> v1, IPair<double> v2)
     {
-        var dot = v1.Item1 * v2.Item1 + v1.Item2 * v2.Item2;
-        var t2 = v1.Item1 * v1.Item1 + v1.Item2 * v1.Item2;
-        var t3 = v2.Item1 * v2.Item1 + v2.Item2 * v2.Item2;
+        var s1 = Math.Max(Math.Abs(v1.Item1), Math.Abs(v1.Item2));
+        var s2 = Math.Max(Math.Abs(v2.Item1), Math.Abs(v2.Item2));
 
-        // Swapped (t2*t3).Sqrt() external reliance to System.Math for multi-dimension uniformity 
+        if (s1.IsZero() || s2.IsZero())
+            return 0d;
+
+        // Divide both vectors by their largest components so no intermediate
+        // product can overflow; the angle is scale-invariant
+        var x1 = v1.Item1 / s1;
+        var y1 = v1.Item2 / s1;
+        var x2 = v2.Item1 / s2;
+        var y2 = v2.Item2 / s2;
+
+        var dot = x1 * x2 + y1 * y2;
+        var t2 = x1 * x1 + y1 * y1;
+        var t3 = x2 * x2 + y2 * y2;
+
         return (dot / Math.Sqrt(t2 * t3)).Clamp(-1d, 1d);
     }
     
@@ -1657,9 +1676,24 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this ITriplet<double> v1, ITriplet<double> v2)
     {
-        var t1 = v1.Item1 * v2.Item1 + v1.Item2 * v2.Item2 + v1.Item3 * v2.Item3;
-        var t2 = v1.Item1 * v1.Item1 + v1.Item2 * v1.Item2 + v1.Item3 * v1.Item3;
-        var t3 = v2.Item1 * v2.Item1 + v2.Item2 * v2.Item2 + v2.Item3 * v2.Item3;
+        var s1 = Math.Max(Math.Abs(v1.Item1), Math.Max(Math.Abs(v1.Item2), Math.Abs(v1.Item3)));
+        var s2 = Math.Max(Math.Abs(v2.Item1), Math.Max(Math.Abs(v2.Item2), Math.Abs(v2.Item3)));
+
+        if (s1.IsZero() || s2.IsZero())
+            return 0d;
+
+        // Divide both vectors by their largest components so no intermediate
+        // product can overflow; the angle is scale-invariant
+        var x1 = v1.Item1 / s1;
+        var y1 = v1.Item2 / s1;
+        var z1 = v1.Item3 / s1;
+        var x2 = v2.Item1 / s2;
+        var y2 = v2.Item2 / s2;
+        var z2 = v2.Item3 / s2;
+
+        var t1 = x1 * x2 + y1 * y2 + z1 * z2;
+        var t2 = x1 * x1 + y1 * y1 + z1 * z1;
+        var t3 = x2 * x2 + y2 * y2 + z2 * z2;
 
         return (t1 / Math.Sqrt(t2 * t3)).Clamp(-1d, 1d);
     }
@@ -1673,9 +1707,26 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this IQuad<double> v1, IQuad<double> v2)
     {
-        var t1 = v1.Item1 * v2.Item1 + v1.Item2 * v2.Item2 + v1.Item3 * v2.Item3 + v1.Item4 * v2.Item4;
-        var t2 = v1.Item1 * v1.Item1 + v1.Item2 * v1.Item2 + v1.Item3 * v1.Item3 + v1.Item4 * v1.Item4;
-        var t3 = v2.Item1 * v2.Item1 + v2.Item2 * v2.Item2 + v2.Item3 * v2.Item3 + v2.Item4 * v2.Item4;
+        var s1 = Math.Max(Math.Max(Math.Abs(v1.Item1), Math.Abs(v1.Item2)), Math.Max(Math.Abs(v1.Item3), Math.Abs(v1.Item4)));
+        var s2 = Math.Max(Math.Max(Math.Abs(v2.Item1), Math.Abs(v2.Item2)), Math.Max(Math.Abs(v2.Item3), Math.Abs(v2.Item4)));
+
+        if (s1.IsZero() || s2.IsZero())
+            return 0d;
+
+        // Divide both vectors by their largest components so no intermediate
+        // product can overflow; the angle is scale-invariant
+        var x1 = v1.Item1 / s1;
+        var y1 = v1.Item2 / s1;
+        var z1 = v1.Item3 / s1;
+        var w1 = v1.Item4 / s1;
+        var x2 = v2.Item1 / s2;
+        var y2 = v2.Item2 / s2;
+        var z2 = v2.Item3 / s2;
+        var w2 = v2.Item4 / s2;
+
+        var t1 = x1 * x2 + y1 * y2 + z1 * z2 + w1 * w2;
+        var t2 = x1 * x1 + y1 * y1 + z1 * z1 + w1 * w1;
+        var t3 = x2 * x2 + y2 * y2 + z2 * z2 + w2 * w2;
 
         return (t1 / Math.Sqrt(t2 * t3)).Clamp(-1d, 1d);
     }

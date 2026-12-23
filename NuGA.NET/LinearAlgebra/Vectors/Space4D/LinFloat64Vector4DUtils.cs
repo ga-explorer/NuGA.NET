@@ -278,11 +278,20 @@ public static class LinFloat64Vector4DUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double L2Norm(this IQuad<double> vector)
     {
-        return Math.Sqrt(
-            vector.Item1 * vector.Item1 +
-            vector.Item2 * vector.Item2 +
-            vector.Item3 * vector.Item3 +
-            vector.Item4 * vector.Item4
+        // Scale by the largest component so the squared terms cannot
+        // overflow or underflow (same strategy as the n-D LinFloat64Vector)
+        var s = Math.Max(Math.Max(Math.Max(Math.Abs(vector.Item1), Math.Abs(vector.Item2)), Math.Abs(vector.Item3)), Math.Abs(vector.Item4));
+
+        if (s.IsZero() || !s.IsFinite())
+            return s;
+
+        var x1 = vector.Item1 / s;
+        var x2 = vector.Item2 / s;
+        var x3 = vector.Item3 / s;
+        var x4 = vector.Item4 / s;
+
+        return s * Math.Sqrt(
+            x1 * x1 + x2 * x2 + x3 * x3 + x4 * x4
         );
     }
 

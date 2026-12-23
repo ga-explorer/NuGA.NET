@@ -1960,10 +1960,17 @@ public sealed class LinFloat64Vector :
         // two-step division is used only when the norm product overflows
         var norm = norm1 * norm2;
 
-        return Float64Utils.Clamp(
+        // When the norm product overflows, the dot product may overflow as
+        // well and inf / inf-style divisions clamp to a garbage +/-1.
+        // Normalize both vectors first: the angle is scale-invariant and the
+        // dot product of unit vectors cannot overflow.
+        var angleCos =
             norm.IsFinite()
                 ? uvDot / norm
-                : uvDot / norm1 / norm2,
+                : DivideByENorm().ESp(vector2.DivideByENorm());
+
+        return Float64Utils.Clamp(
+            angleCos,
             -1, 1
         );
     }
@@ -2284,7 +2291,15 @@ public sealed class LinFloat64Vector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector GetBisector(LinFloat64Vector v2, bool assumeEqualNormVectors = false)
     {
-        return (this + v2).Times(0.5d);
+        // For equal-norm vectors the bisector direction is this + v2; for
+        // general vectors both must be normalized first, otherwise the
+        // bisector is skewed towards the larger vector (the parameter was
+        // ignored before and the result could be off by large angles)
+        var bisector = assumeEqualNormVectors
+            ? this + v2
+            : DivideByENorm() + v2.DivideByENorm();
+
+        return bisector.Times(0.5d);
     }
 
     /// <summary>
