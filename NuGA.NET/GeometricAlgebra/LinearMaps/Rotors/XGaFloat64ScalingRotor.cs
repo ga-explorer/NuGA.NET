@@ -29,7 +29,7 @@ public class XGaFloat64ScalingRotor
     }
         
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="mv">The multivector operand.</param>
     /// <returns>The resulting scaling rotor.</returns>
@@ -47,14 +47,8 @@ public class XGaFloat64ScalingRotor
     /// <returns>The Euclidean pure scaling rotor.</returns>
     public static XGaFloat64ScalingRotor CreateEuclideanPureScalingRotor(XGaFloat64Vector sourceVector, XGaFloat64Vector targetVector)
     {
-        var (cosHalfAngle, sinHalfAngle, unitPlane) =
-            XGaFloat64RotorUtils.GetEuclideanRotationHalfAngleAndPlane(sourceVector, targetVector);
-
-        if (sinHalfAngle == 0)
-            return CreateIdentity(sourceVector.Processor);
-
         return new XGaFloat64ScalingRotor(
-            cosHalfAngle + unitPlane.Times(sinHalfAngle)
+            sourceVector.CreatePureScalingRotor(targetVector).Multivector
         );
     }
 
@@ -69,7 +63,7 @@ public class XGaFloat64ScalingRotor
         var (cosHalfAngle, sinHalfAngle) = 
             rotationAngle.HalfPolarAngle();
 
-        var rotationBladeScalar = sinHalfAngle / (-rotationBlade.ESp(rotationBlade)).Sqrt();
+        var rotationBladeScalar = sinHalfAngle / rotationBlade.EMagnitude();
         var rotorStorage = cosHalfAngle + rotationBladeScalar * rotationBlade;
 
         //rotor.IsSimpleScalingRotor();
@@ -87,27 +81,20 @@ public class XGaFloat64ScalingRotor
     /// <returns>The Euclidean pure scaling rotor.</returns>
     public static XGaFloat64ScalingRotor CreateEuclideanPureScalingRotor(XGaFloat64Vector inputVector1, XGaFloat64Vector inputVector2, XGaFloat64Vector rotatedVector1, XGaFloat64Vector rotatedVector2)
     {
-        var inputFrame = 
-            XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(
-                    inputVector1, 
-                    inputVector2
-                );
+        var (rotor1, rotor2) =
+            XGaFloat64RotorUtils.GetEuclideanVectorPairRotors(
+                inputVector1,
+                inputVector2,
+                rotatedVector1,
+                rotatedVector2
+            );
 
-        var rotatedFrame = 
-            XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(
-                    rotatedVector1, 
-                    rotatedVector2
-                );
+        var scalingFactor =
+            rotatedVector1.EMagnitude() / inputVector1.EMagnitude();
 
-        return XGaFloat64PureScalingRotorSequence.CreateFromOrthonormalEuclideanFrames(
-            inputFrame, 
-            rotatedFrame, 
-            true
-        ).GetFinalScalingRotor();
+        return new XGaFloat64ScalingRotor(
+            rotor2.Multivector.EGp(rotor1.Multivector).Times(Math.Sqrt(scalingFactor))
+        );
     }
         
     /// <summary>
@@ -121,21 +108,15 @@ public class XGaFloat64ScalingRotor
     /// <returns>The Euclidean pure scaling rotor.</returns>
     public static XGaFloat64ScalingRotor CreateEuclideanPureScalingRotor(int baseSpaceDimensions, XGaFloat64Vector inputVector1, XGaFloat64Vector inputVector2, XGaFloat64Vector rotatedVector1, XGaFloat64Vector rotatedVector2)
     {
-        var inputFrame = 
-            XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(inputVector1, inputVector2);
+        var subspace =
+            inputVector1.Processor.CreatePseudoScalarSubspace(baseSpaceDimensions);
 
-        var rotatedFrame = 
-            XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(rotatedVector1, rotatedVector2);
-
-        return XGaFloat64PureScalingRotorSequence.CreateFromEuclideanFrames(
-            baseSpaceDimensions, 
-            inputFrame, 
-            rotatedFrame
-        ).GetFinalScalingRotor();
+        return CreateEuclideanPureScalingRotor(
+            subspace.Project(inputVector1),
+            subspace.Project(inputVector2),
+            subspace.Project(rotatedVector1),
+            subspace.Project(rotatedVector2)
+        );
     }
 
     /// <summary>
@@ -149,12 +130,15 @@ public class XGaFloat64ScalingRotor
     /// <returns>The scaled givens rotor.</returns>
     public static XGaFloat64ScalingRotor CreateScaledGivensRotor(XGaFloat64Processor metric, int i, int j, LinFloat64PolarAngle rotationAngle)
     {
-        Debug.Assert(i >= 0 && j > i);
+        Debug.Assert(i >= 0 && j >= 0 && i != j);
 
         var (cosHalfAngle, sinHalfAngle) = 
             rotationAngle.HalfPolarAngle();
 
-        var bladeId = IndexSet.Pair(i, j);
+        // An index set is sorted, so the sign of e_j ^ e_i must be moved to the scalar
+        if (i > j) sinHalfAngle = -sinHalfAngle;
+
+        var bladeId = IndexSet.Pair(Math.Min(i, j), Math.Max(i, j));
 
         var composer = metric.CreateMultivectorComposer();
 
@@ -235,9 +219,11 @@ public class XGaFloat64ScalingRotor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override IXGaFloat64ScalingRotor GetScalingRotorInverse()
     {
+        var scalingFactor = GetScalingFactor();
+
         return new XGaFloat64ScalingRotor(
-            MultivectorReverse, 
-            Multivector
+            MultivectorReverse / scalingFactor, 
+            Multivector / scalingFactor
         );
     }
         
@@ -246,21 +232,21 @@ public class XGaFloat64ScalingRotor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Vector OmMap(XGaFloat64Vector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetVectorPart();
+        return Multivector.Gp(mv).GpVectorPart(MultivectorReverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Bivector OmMap(XGaFloat64Bivector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetBivectorPart();
+        return Multivector.Gp(mv).GpBivectorPart(MultivectorReverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64HigherKVector OmMap(XGaFloat64HigherKVector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetHigherKVectorPart(mv.Grade);
+        return Multivector.Gp(mv).GpHigherKVectorPart(MultivectorReverse, mv.Grade);
     }
         
     /// <inheritdoc />
@@ -289,6 +275,6 @@ public class XGaFloat64ScalingRotor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivectorInverse()
     {
-        return MultivectorReverse;
+        return MultivectorReverse / GetScalingFactor();
     }
 }

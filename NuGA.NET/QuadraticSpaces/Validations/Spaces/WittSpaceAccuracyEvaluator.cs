@@ -20,7 +20,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     int trials = 1000,
     int seed = 42)
 {
-    // ---- NEW ----------------------------------------------------------------------------------------
     private int[]? _referencePartner;
     private double[]? _referenceSign;
 
@@ -106,7 +105,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         => (actual - expected).FrobeniusNorm() / Math.Max(1.0, expected.FrobeniusNorm());
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     public void RunFullBenchmark()
     {
         Console.WriteLine($"--- Accuracy Benchmark: WittQuadraticSpace [{SpaceName}] (dim={Dimensions}, p={Space.PositiveDimensions}, q={Space.NegativeDimensions}, null pairs={Math.Min(Space.PositiveDimensions, Space.NegativeDimensions)}) over {Trials} trials ---");
@@ -214,9 +212,8 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    // Adds the signatures the old catalogue never contained: p < q (negative tail: Lorentzian ordering), p = 0
-    // (anti-Euclidean, metric −I), p = q (split: no tail), and (2, n − 2).
+    // Adds more signatures: p < q (negative tail: Lorentzian ordering), p = 0 (anti-Euclidean, metric −I), p = q
+    // (split: no tail), and (2, n − 2).
     private static List<(string name, WittQuadraticSpace space)> GetSpaces(int minDim, int maxDim)
     {
         var configs = new List<(string, WittQuadraticSpace)>();
@@ -250,7 +247,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>MetricMatrix equals the independently built Witt matrix exactly (pairs, tail sign) and is symmetric.</summary>
     public void RunMetricMatrixStructureBenchmark()
     {
@@ -263,8 +259,7 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Metric Matrix Structure (bit mismatches vs reference Witt matrix)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    /// <summary>GetMetricMatrixDiagonal: 0 on the null pairs, the tail sign on the tail (the old test assumed +1).</summary>
+    /// <summary>GetMetricMatrixDiagonal: 0 on the null pairs, the tail sign on the tail.</summary>
     public void RunGetMetricMatrixDiagonalBenchmark()
     {
         var stats = new DataStatistics(1);
@@ -279,7 +274,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Metric Diagonal (0 on null pairs, tail sign on the tail)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     public void RunMetricMatrixItemsBenchmark()
     {
         var stats = new DataStatistics(1);
@@ -296,7 +290,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Metric Matrix Item Accessors (mismatches)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>IsValid, the item accessors, and their documented IndexOutOfRangeException for indices outside [0, n).</summary>
     public void RunValidityAndMatrixItemsBenchmark()
     {
@@ -316,8 +309,7 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Validity & Metric Matrix Items (+ index range contract)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    /// <summary>⟨u, v⟩ = uᵀ·M_ref·v (the old formula used q pairs and a +1 tail, wrong whenever p &lt; q).</summary>
+    /// <summary>⟨u, v⟩ = uᵀ·M_ref·v.</summary>
     public void RunInnerProductFormulaBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -333,7 +325,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Inner Product Formula (vs uᵀ·M_ref·v)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// GetMetricWeightedVector swaps every null pair and multiplies the tail by the tail sign — exactly, for dense and for
     /// sparse input (separate code paths). Error = number of entries that differ in any bit.
@@ -365,12 +356,11 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Metric-Weighted Vector Swaps Null Pairs / Signs Tail (bit mismatches, dense + sparse)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// IsNullVector against its contract, null ⇔ ‖v‖² ≤ Zero² or |⟨v,v⟩| ≤ Equivalence·max|Mᵢⱼ|·‖v‖²: the zero vector and a
     /// vector of length Zero/2 (null); every null-pair axis e₂ₖ, e₂ₖ₊₁ (null); (e₂ₖ ± e₂ₖ₊₁) (not null: ±2); every tail
     /// axis (not null); the light-like vector of a ± frame pair and its off-cone perturbation; a random vector (contract
-    /// evaluated directly). The old test used |⟨v,v⟩| &lt; Zero (a different rule) and q pairs (wrong for p &lt; q).
+    /// evaluated directly).
     /// </summary>
     public void RunNullVectorDetectionBenchmark()
     {
@@ -436,10 +426,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// IsIsometryMap accepts exp(C·M), an improper product of reference reflections and a signed permutation of the frame,
-    /// and rejects the first scaled by 1 + 10⁻³ (the old test checked exp(small B) only). Error = wrong decisions
+    /// and rejects the first scaled by 1 + 10⁻³. Error = wrong decisions
     /// </summary>
     public void RunIsometryMapBenchmark()
     {
@@ -463,7 +452,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("IsIsometryMap (accepts exp / reflections / permutations, rejects (1+1e-3)·R)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// GetSimilarityMapRatio on S = s·Q, Q a product of reference reflections (s·I, used before, cannot detect a
     /// transposed or permuted Gram computation — and for the Witt metric that is exactly the risk).
@@ -488,11 +476,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// GetOptimalFrameRotationMatrix / ...ViaNewton must reconstruct B = exp(C·M)·A and GetOptimalFrameIsometryMatrix /
-    /// ...ViaNewton must reconstruct B′ = H·A (H improper). The old tests (this one and ...ViaNewton) only checked that
-    /// the result was an isometry, which the identity matrix also satisfies.
+    /// ...ViaNewton must reconstruct B′ = H·A (H improper).
     /// </summary>
     public void RunOptimalFrameRotationBenchmark()
     {
@@ -510,7 +496,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Optimal Frame Rotation/Isometry (improper rotation rate)", improperStats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// GetOptimalSubspaceRotationMatrix: an isometry for every signature; for the Euclidean Witt space it must also map
     /// span(A) onto span(B) (for indefinite metrics the Euclidean principal-vector pairing is not metric-related, so only
@@ -545,11 +530,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// SimilitudeFromBivectorIsometryGeneratorMatrix(L) = exp(L), independent Taylor reference (a reflection product is
-    /// an isometry by construction, so the old isometry-only check could not detect a wrong rotation).
-    /// Error = ‖R − exp(L)‖_F/max(1,‖exp(L)‖_F) + isometry error + |ScalingFactor − 1|
+    /// SimilitudeFromBivectorIsometryGeneratorMatrix(L) = exp(L), independent Taylor reference (a reflection product
+    /// is always an isometry, so a check for an isometry is not enough). Error = ‖R − exp(L)‖_F/max(1,‖exp(L)‖_F) +
+    /// isometry error + |ScalingFactor − 1|
     /// </summary>
     public void RunSimilitudeFromBivectorMatrixBenchmark()
     {
@@ -574,10 +558,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Similitude From Bivector Isometry Generator (‖R - exp(L)‖)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// SimilitudeFromBivector(B = w·a∧b, s) = s·exp(C·M), C = w(a bᵀ − b aᵀ). u, v are unit vectors and w = 2, so the plane
-    /// parameter stays O(1) (the old test skipped null u, v and checked only SᵀMS = s²M).
+    /// parameter stays O(1).
     /// Error = ‖R − s·exp(CM)‖_F/(s·max(1,‖exp(CM)‖_F)) + |ScalingFactor − s|
     /// </summary>
     public void RunSimilitudeFromBivectorBenchmark()
@@ -611,8 +594,7 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Similitude From Bivector Subspace (‖R - s·exp(CM)‖)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    /// <summary>SimilitudeFromBivectorCoefficientsMatrix(C) = exp(C·M) (the old test only checked for a non-null result).</summary>
+    /// <summary>SimilitudeFromBivectorCoefficientsMatrix(C) = exp(C·M).</summary>
     public void RunSimilitudeFromBivectorCoefficientMatrixBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -632,10 +614,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// BivectorFromRotorMatrix(exp(C·M)) must recover C (small generator, principal logarithm) — the old test compared
-    /// exponentials only, so any logarithm branch passed — and exp(C'M) = R with the independent reference.
+    /// BivectorFromRotorMatrix(exp(C·M)) must recover C (small generator, principal logarithm) and exp(C'M) = R with
+    /// the independent reference.
     /// </summary>
     public void RunBivectorFromRotorMatrixRoundtripBenchmark()
     {
@@ -659,10 +640,8 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Bivector From Rotor Matrix Roundtrip (coefficients + exp)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// BivectorFromRotorSimilitude of the rotor exp(C·M) recovers C. The old test skipped every trial whose similitude
-    /// reported no logarithm (counted as 0 error), which hides exactly the failures it should reveal.
+    /// BivectorFromRotorSimilitude of the rotor exp(C·M) recovers C.
     /// </summary>
     public void RunBivectorFromRotorSimilitudeBenchmark()
     {
@@ -687,10 +666,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Bivector From Rotor Similitude (coefficients + exp)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// C → L → C roundtrip plus what the old roundtrip could not see: L = C·M against the reference, the projection of
-    /// the metric-symmetric part, IsMetricSkewSymmetric decisions, and the rotor logarithm.
+    /// C → L → C roundtrip plus L = C·M against the reference, the projection of the metric-symmetric part,
+    /// IsMetricSkewSymmetric decisions, and the rotor logarithm.
     /// </summary>
     public void RunBivectorGeneratorConversionBenchmark()
     {
@@ -702,10 +680,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Bivector ↔ Generator Conversion (C·M, projection, rotor log)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// IsMetricSkewSymmetric must accept L = C·M and reject a random matrix; with null pairs it must also reject the raw
-    /// coefficient matrix C (C is skew but MC + CᵀM = MC − CM ≠ 0). The old test never checked a rejection.
+    /// coefficient matrix C (C is skew but MC + CᵀM = MC − CM ≠ 0).
     /// Error = wrong decisions
     /// </summary>
     public void RunIsMetricSkewSymmetricBenchmark()
@@ -729,10 +706,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// GetStandardEigenspaces: residual checks (the old test checked only that subspaces were non-empty) and the
-    /// defective map, whose eigenvalue 0.5 has a 1-dimensional eigenspace.
+    /// GetStandardEigenspaces: residual checks and the defective map, whose eigenvalue 0.5 has a 1-dimensional
+    /// eigenspace.
     /// </summary>
     public void RunStandardEigenspacesBenchmark()
     {
@@ -763,7 +739,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Standard Eigenspaces (defective map: structure + residual)", defectiveStats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>GetInvariantEigenspaces was never called by this evaluator.</summary>
     public void RunInvariantEigenspacesBenchmark()
     {
@@ -794,7 +769,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Invariant Eigenspaces (defective map: structure + invariance)", defectiveStats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     public void RunGeneralizedEigenspacesBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -825,11 +799,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// Coefficient matrices of the bivector helpers (the old version only checked results for null, which constructors
-    /// never return): ZeroBivector = 0, BivectorFromOuterProduct(u, v) = u vᵀ − v uᵀ, BivectorFromSubspace = w(a bᵀ − b aᵀ),
-    /// BivectorFromSubspaceSum([B, B]) = 2·BivectorFromSubspace(B), plus the 2D/3D constructors' grades.
+    /// Coefficient matrices of the bivector helpers: ZeroBivector = 0, BivectorFromOuterProduct(u, v) = u vᵀ − v uᵀ,
+    /// BivectorFromSubspace = w(a bᵀ − b aᵀ), BivectorFromSubspaceSum([B, B]) = 2·BivectorFromSubspace(B), plus the
+    /// 2D/3D constructors' grades.
     /// </summary>
     public void RunBivectorAndMultivectorBenchmark()
     {
@@ -869,12 +842,11 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// Random generator contracts (replaces four tests that checked only for null results and dimensions):
     /// RandomBivectorIsometryGeneratorMatrix is metric-skew for every signature (was checked only when Euclidean),
     /// both RandomOrthonormalMatrix overloads are isometries, RandomSimilitude(k, s) satisfies SᵀMS = s²M relative to
-    /// ‖S‖² (the old absolute residual mis-scored boosted similitudes) with k normals, RandomBivector is skew.
+    /// ‖S‖² with k normals, RandomBivector is skew.
     /// </summary>
     public void RunRandomSimilitudeBenchmark()
     {
@@ -886,10 +858,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Random Generator Contracts (metric-skew, isometry, RandomSimilitude; 10 = exception)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// Similitude(normals, s) = s·H(n₀)·H(n₁)⋯ against the reference reflections (the old test called RandomSimilitude
-    /// instead and never passed explicit normals). Error = ‖R − s·ΠH‖_F/(s·max(1,‖ΠH‖_F)) + isometry error + |ScalingFactor − s|
+    /// Similitude(normals, s) = s·H(n₀)·H(n₁)⋯ against the reference reflections. Error = ‖R −
+    /// s·ΠH‖_F/(s·max(1,‖ΠH‖_F)) + isometry error + |ScalingFactor − s|
     /// </summary>
     public void RunSimilitudeWithNormalsBenchmark()
     {
@@ -925,8 +896,7 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Similitude With Normals (‖R - s·ΠH(nᵢ)‖)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    /// <summary>BasisSubspace for {0, n/2, n − 1} (the old {0, 2, 3} silently skipped every n ≤ 3 with zero error).</summary>
+    /// <summary>BasisSubspace for {0, n/2, n − 1}.</summary>
     public void RunBasisSubspaceParamsBenchmark()
     {
         var stats = new DataStatistics(1);
@@ -945,11 +915,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Basis Subspace From Indices", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// IsSameMetric must reject a space of the same dimension with a different signature (the old test compared with a
-    /// space of a different dimension, rejected by the dimension check alone, and skipped n &lt; 3), and accept a space
-    /// rebuilt with the same (p, q).
+    /// IsSameMetric must reject a space of the same dimension with a different signature, and accept a space rebuilt
+    /// with the same (p, q).
     /// </summary>
     public void RunSameMetricDifferentMetricsBenchmark()
     {
@@ -968,12 +936,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("IsSameMetric (rejects same-dimension other signature, accepts rebuilt copy)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// The counters against their definitions for every signature: NullPairCount = min(p, q), TailDimensions =
     /// EuclideanDimensions = |p − q|, TailSign = (p ≥ q ? +1 : −1), MetricRank = n, MetricEntryScale = 1, and the canonical
-    /// equivalent ToMetricSpace() has p entries +1 and q entries −1. The old test asserted p ≥ q and
-    /// EuclideanDimensions = p − q, both false for Witt(1, n − 1).
+    /// equivalent ToMetricSpace() has p entries +1 and q entries −1.
     /// </summary>
     public void RunWittSpecificPropertiesBenchmark()
     {
@@ -1003,7 +969,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Witt-Specific Properties (counters for every signature)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>Empty dictionary, plus exact Plücker coordinates of random k-blades for k = 0…n.</summary>
     public void RunSubspaceFromDictionaryBenchmark()
     {
@@ -1021,7 +986,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// −I and I are never anti-isometries; for p = q (no tail) the swap of each positive with a negative frame axis,
     /// F·P·F⁻¹, satisfies AᵀMA = −M and must be accepted. Never tested for Witt.
@@ -1052,7 +1016,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Anti-Isometry (rejects ±I, accepts the ± frame swap for p = q)", stats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// Metric Gram–Schmidt with the reference Witt metric; GetMetricGramMatrix = diag(±1), IsMetricPseudoOrthonormal and
     /// IsMetricOrthonormal decide correctly, and both reject the basis with one column scaled by 1.01. Never tested for Witt.
@@ -1117,7 +1080,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Metric Orthonormality (reference Gram–Schmidt; Gram + both predicates)", stats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// AlignBases on pseudo-orthonormal frames (columns of R₀·H, HᵀMH = diag(±1)) related by an exact rotor. On the
     /// Euclidean path the second item is reflection normals, otherwise the isometry matrix. Never tested for Witt.
@@ -1163,11 +1125,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Align Bases (isometry + alignment + mapping error)", stats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
-    /// The Witt ↔ canonical machinery every factorisation, exponential and logarithm goes through (never tested):
-    /// (a) GetHadamardMatrix equals the documented frame bit for bit (entries ±√½ correctly rounded — the constant fix
-    ///     noted in the library), GetHadamardMatrixInverse = Hᵀ bit for bit;
+    /// The Witt ↔ canonical machinery every factorisation, exponential and logarithm goes through:
+    /// (a) GetHadamardMatrix equals the documented frame bit for bit (entries ±√½ correctly rounded),
+    /// GetHadamardMatrixInverse = Hᵀ bit for bit;
     /// (b) ToMetricSpace() is diag(+1ᵖ, −1^q) and HᵀMH equals it;
     /// (c) MapMatrixToCanonical(A) = HᵀAH, MapMatrixFromCanonical(A) = HAHᵀ, MapColumnVectorsTo/FromCanonical = HᵀX / HX,
     ///     round trips, ⟨u, v⟩_Witt = ⟨Hᵀu, Hᵀv⟩_canonical; without null pairs the maps are exact copies;
@@ -1236,9 +1197,8 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
             PrintResults("Witt ↔ Canonical maps without null pairs are exact copies (bit mismatches)", copyStats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
-    /// The internal Witt metric kernels, dense and non-dense paths, never tested: exact (bit-for-bit) for the swap/sign
+    /// The internal Witt metric kernels, dense and non-dense paths: exact (bit-for-bit) for the swap/sign
     /// kernels — TransposeMultiplyMetric (AᵀM), ApplyMetricInPlaceToColumns (M·A), RightMultiplyByMetricInPlace and
     /// RightMultiplyByMetric (A·M), ApplyMetricInPlace (M·x), GetMetricWeightedColumnVectors on sparse input — and relative
     /// for the summing kernels TransposeMetricMultiply(A, v) = AᵀMv and (A, B) = AᵀMB.
@@ -1309,7 +1269,6 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Witt metric kernels — TransposeMetricMultiply (relative)", sumStats);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// The library's design principle (header of WittQuadraticSpace.cs): Witt runs the same algorithms as its Sylvester
     /// equivalent ToSylvesterSpace(), and without null pairs agrees bit for bit with Canonical.Euclidean /
@@ -1398,7 +1357,7 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     }
 
 
-    // ---- NEW (shared checks) ------------------------------------------------------------------------
+    // ---- Shared checks ------------------------------------------------------------------------
     public void RunExpImageDecisionBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -1504,14 +1463,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     // 1. Metric properties
     // ---------------------------------------------------------------------
 
-    // REPLACE
-    // The old test hard-coded IsDiagonal = false, IsNonDiagonal = true and IsCanonical = true for every
-    // signature, and IsMinkowski = (q == 1). WittQuadraticSpace documents that its flags describe the metric
-    // matrix in the user's coordinates: the Witt matrix is diagonal (and then canonical, ±I) only without
-    // null pairs, and it is "Minkowski" (diag(+1, …, +1, −1)) only for the 1-dimensional diag(−1). So every
-    // Euclidean space scored 2 (IsDiagonal, IsNonDiagonal) and every Minkowski space scored 2 (IsCanonical,
-    // IsMinkowski). The expected flags are now derived from the metric matrix itself, independently of the
-    // library's own counters, and the definiteness / Galilean flags are checked too.
+    // WittQuadraticSpace documents that its flags describe the metric matrix in the user's coordinates: the Witt
+    // matrix is diagonal (and then canonical, ±I) only without null pairs, and it is "Minkowski" (diag(+1, …, +1,
+    // −1)) only for the 1-dimensional diag(−1). The expected flags are derived from the metric
+    // matrix itself, independently of the library's own counters, and the definiteness / Galilean flags are checked too.
     public void RunMetricPropertiesBenchmark()
     {
         var stats = new DataStatistics(1);
@@ -1581,12 +1536,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     // 5. Isometry / similarity
     // ---------------------------------------------------------------------
 
-    // REPLACE
-    // EstimateSimilarityScale returns s (the factor of A = s·R), not s². The library changed this on purpose
-    // so it agrees with Similitude.ScalingFactor and SimilitudeFromSimilarityMatrix; s² is now
-    // EstimateSimilarityScaleSquared. The old test compared s with s², so its error was s(s − 1) ∈ [0, 2] —
-    // exactly the 1e-2 … 2 range reported. Both estimators are now checked, as relative errors, on a
-    // non-trivial similarity s·exp(B) instead of only s·I.
+    // EstimateSimilarityScale returns s (the factor of A = s·R), not s². It agrees with Similitude.ScalingFactor and
+    // SimilitudeFromSimilarityMatrix, and EstimateSimilarityScaleSquared returns s². Both estimators are checked, as
+    // relative errors, on a non-trivial similarity s·exp(B) instead of only s·I.
     public void RunEstimateSimilarityScaleBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -1613,12 +1565,9 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     // 10. Eigenspaces / coordinate transform / export
     // ---------------------------------------------------------------------
 
-    // REPLACE
     // GetMetricCoordinateTransform follows the contract shared by Canonical, Euclidean and Sylvester: it
     // returns L with M = LᵀL for a positive-definite metric and null otherwise (an indefinite metric has no
-    // real factor of that form). The old test compared L with M, which only holds by coincidence for the
-    // Euclidean Witt space (L = M = I), and dereferenced the documented null for every space with q > 0 —
-    // the NullReferenceException that aborted the run at Minkowski(4).
+    // real factor of that form).
     public void RunMetricCoordinateTransformBenchmark()
     {
         var stats = new DataStatistics(1);
@@ -1651,12 +1600,10 @@ public class WittSpaceAccuracyEvaluator(WittQuadraticSpace space,
     // 15. Storage / tolerances / misc
     // ---------------------------------------------------------------------
 
-    // REPLACE
     // Minkowski(n) is Witt(n − 1, 1): the matrix has one null pair, so IsMinkowski (a flag about the matrix
-    // in the user's coordinates, see RunMetricPropertiesBenchmark) is false by design — the old check
-    // !m.IsMinkowski scored 1 for every n ≥ 4. The test now checks what the factory promises: the
-    // signature (n − 1, 1), one null pair, and a canonical equivalent with n − 1 entries +1 and one −1. It
-    // also checks the Witt(p, q) factory against the evaluated space and the tolerance overloads.
+    // in the user's coordinates, see RunMetricPropertiesBenchmark) is false by design. The test checks what the
+    // factory promises: the signature (n − 1, 1), one null pair, and a canonical equivalent with n − 1 entries +1 and
+    // one −1. It also checks the Witt(p, q) factory against the evaluated space and the tolerance overloads.
     public void RunFactoryMethodsBenchmark()
     {
         var stats = new DataStatistics(1);

@@ -55,7 +55,7 @@ public sealed class LinFloat64VectorReflection4D :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

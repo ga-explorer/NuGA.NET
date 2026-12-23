@@ -12,7 +12,7 @@ public sealed class MutableBoolTuple3D : IEnumerable<bool>
     /// <summary>
     /// Computes the component-wise logical NOT.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static MutableBoolTuple3D operator !(MutableBoolTuple3D v1)
     {
@@ -22,8 +22,8 @@ public sealed class MutableBoolTuple3D : IEnumerable<bool>
     /// <summary>
     /// Computes the component-wise logical OR.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static MutableBoolTuple3D operator |(MutableBoolTuple3D v1, MutableBoolTuple3D v2)
     {
@@ -33,8 +33,8 @@ public sealed class MutableBoolTuple3D : IEnumerable<bool>
     /// <summary>
     /// Computes the component-wise logical AND.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static MutableBoolTuple3D operator &(MutableBoolTuple3D v1, MutableBoolTuple3D v2)
     {
@@ -44,8 +44,8 @@ public sealed class MutableBoolTuple3D : IEnumerable<bool>
     /// <summary>
     /// Computes the component-wise logical XOR (or outer product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static MutableBoolTuple3D operator ^(MutableBoolTuple3D v1, MutableBoolTuple3D v2)
     {
@@ -154,7 +154,7 @@ public sealed class MutableBoolTuple3D : IEnumerable<bool>
     }
 
     /// <summary>
-    /// Determines whether equals.
+    /// Determines whether this object equals the given one.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>

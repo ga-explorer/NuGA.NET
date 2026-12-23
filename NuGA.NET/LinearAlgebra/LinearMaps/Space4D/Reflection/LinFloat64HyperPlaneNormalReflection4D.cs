@@ -98,7 +98,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection4D :
         if (vector.IsNearZero())
             throw new ArgumentException("The reflection normal must be non-zero.", nameof(vector));
 
-        ReflectionNormal = vector.IsNearUnit() ? vector : vector.ToUnitLinVector4D();
+        ReflectionNormal = vector.ToUnitLinVector4D();
     }
 
 
@@ -160,7 +160,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection4D :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection inverse.
+    /// Gets the hyperplane normal reflection inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -170,7 +170,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection4D :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection linear map inverse.
+    /// Gets the hyperplane normal reflection linear map inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

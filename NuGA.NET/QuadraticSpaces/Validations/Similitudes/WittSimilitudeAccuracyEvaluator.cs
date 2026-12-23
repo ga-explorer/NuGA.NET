@@ -39,9 +39,8 @@ public class WittSimilitudeAccuracyEvaluator(WittQuadraticSpace space,
         Suite.RunAll();
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    // Adds the signatures the old catalogue never contained: p < q (negative tail: Lorentzian ordering), p = 0
-    // (anti-Euclidean, metric −I), p = q (split: no tail), and (2, n − 2).
+    // Adds more signatures: p < q (negative tail: Lorentzian ordering), p = 0 (anti-Euclidean, metric −I), p = q
+    // (split: no tail), and (2, n − 2).
     private static List<(string name, WittQuadraticSpace space)> GetSpaces(int minDim, int maxDim)
     {
         var configs = new List<(string, WittQuadraticSpace)>();
@@ -98,7 +97,7 @@ public class WittSimilitudeAccuracyEvaluator(WittQuadraticSpace space,
 
 
 // ---------------------------------------------------------------------
-    // Helpers (NEW)
+    // Helpers
     // ---------------------------------------------------------------------
 
     /// <summary>‖H‖₂ of the metric reflection H = I − 2·n·(Mn)ᵀ/⟨n,n⟩ (1 for a Euclidean metric).</summary>
@@ -169,25 +168,22 @@ public class WittSimilitudeAccuracyEvaluator(WittQuadraticSpace space,
 
 
     // ---------------------------------------------------------------------
-    // 10. Conjugation (REPLACE)
+    // 10. Conjugation
     // ---------------------------------------------------------------------
 
-    // The error was absolute. A·B·A⁻¹ is applied as up to 2·|A| + |B| reflections, each one rounded, so
-    // the error grows like (Π‖H_A‖)²·Π‖H_B‖·s_B·‖v‖. In indefinite signatures that product reaches 1e4–1e8,
-    // which made rounding-level errors look like 1e-7 … 8e-6. The error is now relative to that bound.
+    // A·B·A⁻¹ is applied as up to 2·|A| + |B| reflections, each one rounded, so the error grows like
+    // (Π‖H_A‖)²·Π‖H_B‖·s_B·‖v‖. In indefinite signatures that product reaches 1e4–1e8, so the error is measured
+    // relative to that bound.
 
 
     // ---------------------------------------------------------------------
-    // 17. Log bivector matches matrix (REPLACE)
+    // 17. Log bivector matches matrix
     // ---------------------------------------------------------------------
 
     // Space.RandomSimilitude orthogonalizes its normals (⟨n_i, n_j⟩ = 0), and a product of reflections in
-    // mutually orthogonal hyperplanes is an involution: R = −I on span{n_i}, +I on its complement. Every
-    // rotor the old test drew therefore had the eigenvalue −1 (multiplicity k), which lies on the branch
-    // cut of the logarithm. In an indefinite metric R is not normal, so rounding splits that eigenvalue
-    // into −1 ± δ (no real logarithm) or −1 ± iδ at random: the results were O(1)…1e9 or an exception (10),
-    // and the median was 0 only because skipped trials were padded with zeros. Both measures were also
-    // absolute.
+    // mutually orthogonal hyperplanes is an involution: R = −I on span{n_i}, +I on its complement. Such a
+    // rotor has the eigenvalue −1 (multiplicity k), which lies on the branch cut of the logarithm, so it is not
+    // used here.
     //
     // Part A: known generator. B₀ = 0.3·random bivector, S = s·exp(B₀); log S must return L₀ = C₀·M (its
     //         eigenvalues are well inside the principal strip), and the bivector must return C₀.

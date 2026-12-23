@@ -597,8 +597,7 @@ public static class XGaBasisBladeUtils
             return basisBladeIndexSet.First() > basisVectorIndex;
 
         return basisBladeIndexSet
-            .TakeWhile(index1 => index1 > basisVectorIndex)
-            .Aggregate(false, (current, _) => !current);
+            .Aggregate(false, (current, index1) => current ^ (index1 > basisVectorIndex));
     }
 
     /// <summary>

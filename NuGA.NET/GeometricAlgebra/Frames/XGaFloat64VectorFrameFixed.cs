@@ -13,7 +13,7 @@ public sealed class XGaFloat64VectorFrameFixed :
     IXGaFloat64VectorFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="point">The point.</param>
     /// <param name="vectorFrame">The vector frame.</param>
@@ -25,7 +25,7 @@ public sealed class XGaFloat64VectorFrameFixed :
     }
         
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="point">The point.</param>
     /// <param name="frameSpecs">The frame specs.</param>

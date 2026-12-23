@@ -86,7 +86,6 @@ public static class Int32BitUtils
     /// Generate some patterns containing 1, 2, and 3 bits to test functions
     /// of this class
     /// </summary>
-    /// <returns></returns>
     public static IEnumerable<int> GetInt32TestPatterns()
     {
         for (var i = 0; i < MaxBitPatternSize; i++)
@@ -110,8 +109,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Convert an arbitrary integer into a sign value in {-1, 0, 1}
     /// </summary>
-    /// <param name="sign"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NormalizeSign(this int sign)
     {
@@ -126,8 +123,6 @@ public static class Int32BitUtils
     /// <summary>
     /// If value is -1, 0, or 1
     /// </summary>
-    /// <param name="value"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidSign(this int value)
     {
@@ -149,8 +144,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if bitPattern is an odd integer
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsOdd(this int bitPattern)
     {
@@ -160,9 +153,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if bitPattern is an odd integer
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="maxValue"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsOdd(this int bitPattern, int maxValue)
     {
@@ -172,8 +162,6 @@ public static class Int32BitUtils
     /// <summary>
     /// If bitPattern is an odd integer returns 1, else 0
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int IsOddToBinaryInteger(this int bitPattern)
     {
@@ -183,8 +171,6 @@ public static class Int32BitUtils
     /// <summary>
     /// If bitPattern is an odd integer returns 1, else -1
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int IsOddToBipolarInteger(this int bitPattern)
     {
@@ -195,8 +181,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if bitPattern is an even integer
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsEven(this int bitPattern)
     {
@@ -206,9 +190,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if bitPattern is an even integer
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="maxValue"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsEven(this int bitPattern, int maxValue)
     {
@@ -218,8 +199,6 @@ public static class Int32BitUtils
     /// <summary>
     /// If bitPattern is an even integer returns 1, else 0
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int IsEvenToBinaryInteger(this int bitPattern)
     {
@@ -229,8 +208,6 @@ public static class Int32BitUtils
     /// <summary>
     /// If bitPattern is an even integer returns 1, else -1
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int IsEvenToBipolarInteger(this int bitPattern)
     {
@@ -241,8 +218,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if this is a basic pattern (i.e. an integer between 1 and 2^30 that is a power of 2)
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsBasicPattern(this int bitPattern)
     {
@@ -252,8 +227,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if this is a zero or basic pattern (i.e. an integer between 0 and 2^30 that is a power of 2)
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsZeroOrBasicPattern(this int bitPattern)
     {
@@ -263,9 +236,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if the bit at the given position is a one
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsOneAt(this int bitPattern, int bitPosition)
     {
@@ -275,9 +245,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Tests if the bit at the given position is a zero
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsZeroAt(this int bitPattern, int bitPosition)
     {
@@ -288,8 +255,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Count the number of ones in the given bit pattern
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CountOnes(this int bitPattern)
     {
@@ -335,8 +300,6 @@ public static class Int32BitUtils
     /// Returns the bit position of the first one bit in the given pattern.
     /// If the pattern is zero this returns -1.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int FirstOneBitPosition(this int bitPattern)
     {
@@ -477,8 +440,6 @@ public static class Int32BitUtils
     /// Returns the bit position of the last one bit in the given pattern. If the pattern is zero this
     /// returns -1.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int LastOneBitPosition(this int bitPattern)
     {
@@ -619,8 +580,6 @@ public static class Int32BitUtils
     /// that is smaller or equal to the given integer. If the given integer is 0
     /// this returns 0.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Power2LowerLimit(this int bitPattern)
     {
@@ -648,8 +607,6 @@ public static class Int32BitUtils
     /// that is larger or equal to the given integer. If the given integer is 0
     /// this returns 0.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Power2UpperLimit(this int bitPattern)
     {
@@ -710,8 +667,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a full mask that contains the given pattern
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int PatternToMask(this int bitPattern)
     {
@@ -727,9 +682,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bit at the given position to zero
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitToZeroAt(this int bitPattern, int bitPosition)
     {
@@ -739,9 +691,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bits at the given positions to zero
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitsToZeroAt(this int bitPattern, IEnumerable<int> bitPositions)
     {
@@ -756,9 +705,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bits at the given positions to zero
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitsToZeroAt(this int bitPattern, params int[] bitPositions)
     {
@@ -773,9 +719,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bit at the given position to one
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitToOneAt(this int bitPattern, int bitPosition)
     {
@@ -785,9 +728,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bits at the given positions to one
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitsToOneAt(this int bitPattern, IEnumerable<int> bitPositions)
     {
@@ -802,9 +742,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets the bits at the given positions to one
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitsToOneAt(this int bitPattern, params int[] bitPositions)
     {
@@ -819,10 +756,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Sets a bit at the given position using a boolean value
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <param name="value"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SetBitAt(this int bitPattern, int bitPosition, bool value)
     {
@@ -835,9 +768,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Inverts the value of the bit at the given position
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int InvertBitAt(this int bitPattern, int bitPosition)
     {
@@ -847,9 +777,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Inverts the bits at the given positions
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int InvertBitsAt(this int bitPattern, IEnumerable<int> bitPositions)
     {
@@ -863,9 +790,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Inverts the bits at the given positions
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int InvertBitsAt(this int bitPattern, params int[] bitPositions)
     {
@@ -880,9 +804,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true or false depending on the value of the bit at the given position being 1 or 0.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitPosition"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool BitToBoolean(this int bitPattern, int bitPosition)
     {
@@ -892,9 +813,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Reverse the order of bits in the given bit pattern
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     public static int ReverseBits(this int bitPattern, int bitsCount)
     {
         Debug.Assert(
@@ -922,8 +840,6 @@ public static class Int32BitUtils
     /// Create a mask containing a number of ones as given. 
     /// For example CreateFullMask(3) returns 111 (i.e. 7 decimal)
     /// </summary>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CreateMask(int bitsCount)
     {
@@ -933,9 +849,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a mask where all positions between the given are set to 1
     /// </summary>
-    /// <param name="bitPosition1"></param>
-    /// <param name="bitPosition2"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CreateMask(int bitPosition1, int bitPosition2)
     {
@@ -949,10 +862,6 @@ public static class Int32BitUtils
     /// to the left and appends the second to combine the two patterns using an OR bitwise operation.
     /// For example 1010.AppendPattern(5, 0001) gives 1010 0 0001
     /// </summary>
-    /// <param name="bitPattern1"></param>
-    /// <param name="bitPattern2"></param>
-    /// <param name="size"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int AppendPattern(this int bitPattern1, int size, int bitPattern2)
     {
@@ -963,10 +872,6 @@ public static class Int32BitUtils
     /// This selects the bits from pattern1 where bitMask has a zero and bits from pattern2 where 
     /// bitMask has a one into a single pattern.
     /// </summary>
-    /// <param name="bitPattern1"></param>
-    /// <param name="bitMask"></param>
-    /// <param name="bitPattern2"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int MergeWithPattern(this int bitPattern1, int bitMask, int bitPattern2)
     {
@@ -977,9 +882,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Gets the numbers between two patterns.
     /// </summary>
-    /// <param name="firstPattern"></param>
-    /// <param name="secondPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<int> PatternsBetween(int firstPattern, int secondPattern)
     {
         if (firstPattern <= secondPattern)
@@ -999,8 +901,6 @@ public static class Int32BitUtils
     /// of N (1 bits) in a lexicographical sense. For example, if N is 3 and the bit pattern is 00010011, 
     /// the next patterns would be 00010101, 00010110, 00011001,00011010, 00011100, 00100011, and so forth.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NextPermutation(this int bitPattern)
     {
@@ -1014,9 +914,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Constructs all distinct patterns of fixed size containing a given number of ones
     /// </summary>
-    /// <param name="patternSize"></param>
-    /// <param name="onesCount"></param>
-    /// <returns></returns>
     public static IEnumerable<int> OnesPermutations(int patternSize, int onesCount)
     {
         var startPattern = CreateMask(onesCount);
@@ -1040,9 +937,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Constructs all distinct patterns of fixed size containing a given number of zeros
     /// </summary>
-    /// <param name="patternSize"></param>
-    /// <param name="zerosCount"></param>
-    /// <returns></returns>
     public static IEnumerable<int> ZerosPermutations(int patternSize, int zerosCount)
     {
         var startPattern = CreateMask(zerosCount);
@@ -1067,8 +961,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Converts the given pattern into a list of boolean values
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<bool> PatternToBooleans(this int bitPattern)
     {
         while (bitPattern > 0)
@@ -1082,9 +974,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Converts the given pattern into a list of boolean values with a given number of items
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     public static IEnumerable<bool> PatternToBooleans(this int bitPattern, int bitsCount)
     {
         while (bitPattern > 0 && bitsCount > 0)
@@ -1107,8 +996,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns a list of bit positions where ones are present in the given bit pattern
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<int> PatternToPositions(this int bitPattern)
     {
         var bitPosition = 0;
@@ -1127,12 +1014,6 @@ public static class Int32BitUtils
     /// Converts a bit pattern into a sequence with a given size where each item in the sequence is either 
     /// zeroItem or oneItem depending on the corresponding bit in the bit pattern.
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <param name="zeroItem"></param>
-    /// <param name="oneItem"></param>
-    /// <returns></returns>
     public static IEnumerable<T> PatternToSequence<T>(this int bitPattern, int bitsCount, T zeroItem, T oneItem)
     {
         while (bitPattern > 0 && bitsCount > 0)
@@ -1156,11 +1037,6 @@ public static class Int32BitUtils
     /// Converts a bit pattern into a sequence where each item in the sequence is either 
     /// zeroItem or oneItem depending on the corresponding bit in the bit pattern.
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="bitPattern"></param>
-    /// <param name="zeroItem"></param>
-    /// <param name="oneItem"></param>
-    /// <returns></returns>
     public static IEnumerable<T> PatternToSequence<T>(this int bitPattern, T zeroItem, T oneItem)
     {
         while (bitPattern > 0)
@@ -1175,8 +1051,6 @@ public static class Int32BitUtils
     /// Converts the given bit pattern into a string of '1' and '0' characters with the MSB at the 
     /// first character and the LSB at the last character
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string PatternToString(this int bitPattern)
     {
@@ -1187,9 +1061,6 @@ public static class Int32BitUtils
     /// Converts the given bit pattern into a string of '1' and '0' characters with the MSB at the 
     /// first character and the LSB at the last character
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string PatternToString(this int bitPattern, int bitsCount)
     {
@@ -1200,10 +1071,6 @@ public static class Int32BitUtils
     /// Picks elements of the given sequence based on the given pattern.
     /// For example new [] {"a", "b", "c", "d"}.PickUsingPattern(9) gives the sequence {"a", "d"}.
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="items"></param>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<T> PickUsingPattern<T>(this IEnumerable<T> items, int bitPattern)
     {
@@ -1220,8 +1087,6 @@ public static class Int32BitUtils
     /// Converts a sequence of boolean values into a bit pattern. The first item in the sequence
     /// corresponds to a 1 or 0 in the LSB of the pattern and so on.
     /// </summary>
-    /// <param name="boolsSeq"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int BooleansToPattern(this IEnumerable<bool> boolsSeq)
     {
@@ -1250,8 +1115,6 @@ public static class Int32BitUtils
     /// Converts a sequence of boolean values into a bit pattern. The first item in the sequence
     /// corresponds to a 1 or 0 in the LSB of the pattern and so on.
     /// </summary>
-    /// <param name="boolsSeq"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int BooleansToPattern(params bool[] boolsSeq)
     {
@@ -1279,8 +1142,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns a bit pattern containing ones at the positions given in a list of bit positions
     /// </summary>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int PositionsToPattern(this IEnumerable<int> bitPositions)
     {
@@ -1294,8 +1155,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns a bit pattern containing ones at the positions given in a list of bit positions
     /// </summary>
-    /// <param name="bitPositions"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int PositionsToPattern(params int[] bitPositions)
     {
@@ -1310,8 +1169,6 @@ public static class Int32BitUtils
     /// Converts the given string into a bit pattern by putting a 1 at the positions corresponding to
     /// where the '1' character is found in the string. The MSB in the pattern is the first character.
     /// </summary>
-    /// <param name="binaryString"></param>
-    /// <returns></returns>
     public static int StringToPattern(this string binaryString)
     {
         if (binaryString.Length > MaxBitPatternSize)
@@ -1334,9 +1191,6 @@ public static class Int32BitUtils
     /// where the oneChar character is found in the string. The MSB in the pattern is the first character
     /// of the string while the LSB is the last character.
     /// </summary>
-    /// <param name="binaryString"></param>
-    /// <param name="oneChar"></param>
-    /// <returns></returns>
     public static int StringToPattern(this string binaryString, char oneChar)
     {
         if (binaryString.Length > MaxBitPatternSize)
@@ -1358,9 +1212,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if the given bit pattern is a sub pattern of the other input.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="superPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSubPatternOf(this int bitPattern, int superPattern)
     {
@@ -1370,9 +1221,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if the given bit pattern is a proper sub pattern of the other input.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="superPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsProperSubPatternOf(this int bitPattern, int superPattern)
     {
@@ -1385,9 +1233,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if the given bit pattern is a super pattern of the other input.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="subPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSuperPatternOf(this int bitPattern, int subPattern)
     {
@@ -1397,9 +1242,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Returns true if the given bit pattern is a proper super pattern of the other input.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="subPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsProperSuperPatternOf(this int bitPattern, int subPattern)
     {
@@ -1413,8 +1255,6 @@ public static class Int32BitUtils
     /// Split the given pattern into its basic patterns each containing a single 1.
     /// For example GetBasicPatterns(14) gives {2, 4, 8}
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<int> GetBasicPatterns(this int bitPattern)
     {
         var bitPosition = 0;
@@ -1434,8 +1274,6 @@ public static class Int32BitUtils
     /// For example GetSubPatterns(11) gives {0, 1, 2, 3, 8, 9, 10, 11} 
     /// (i.e. the sub-patterns of 1011 are 0000, 0001, 0010, 0011, 1000, 1001, 1010, and 1011)
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<int> GetSubPatterns(this int bitPattern)
     {
         //The zero pattern is always a sub-pattern of any bit pattern
@@ -1462,8 +1300,6 @@ public static class Int32BitUtils
     /// For example GetProperSubPatterns(11) gives {1, 2, 3, 8, 9, 10} 
     /// (i.e. the proper sub-patterns of 1011 are 0001, 0010, 0011, 1000, 1001, and 1010)
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <returns></returns>
     public static IEnumerable<int> GetProperSubPatterns(this int bitPattern)
     {
         if (bitPattern == 0)
@@ -1482,9 +1318,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Finds all super patterns of the given pattern having a given number of bits.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<int> GetSuperPatterns(this int bitPattern, int bitsCount)
     {
@@ -1500,9 +1333,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Finds all proper super patterns of the given pattern having a given number of bits.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<int> GetProperSuperPatterns(this int bitPattern, int bitsCount)
     {
@@ -1518,9 +1348,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Finds all super patterns of the given pattern that are sub-patterns of another superPattern.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="superPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<int> GetSuperPatternsInside(this int bitPattern, int superPattern)
     {
@@ -1534,9 +1361,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Finds all proper super patterns of the given pattern that are sub-patterns of another superPattern.
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="superPattern"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<int> GetProperSuperPatternsInside(this int bitPattern, int superPattern)
     {
@@ -1551,9 +1375,6 @@ public static class Int32BitUtils
     /// Splits ths given pattern into its smallest basic pattern and the remaining sub-pattern.
     /// For example the pattern 11010 is split into the basic pattern 00010 and the sub-pattern 11000
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="basicPattern"></param>
-    /// <param name="subPattern"></param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SplitBySmallestBasicPattern(this int bitPattern, out int basicPattern, out int subPattern)
     {
@@ -1572,9 +1393,6 @@ public static class Int32BitUtils
     /// Splits ths given pattern into its largest basic pattern and the remaining sub-pattern.
     /// For example the pattern 11010 is split into the basic pattern 10000 and the sub-pattern 01010
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="basicPattern"></param>
-    /// <param name="subPattern"></param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SplitByLargestBasicPattern(this int bitPattern, out int basicPattern, out int subPattern)
     {
@@ -1593,8 +1411,6 @@ public static class Int32BitUtils
     /// <summary>
     /// True if the given string consists only of 1's and 0's and has length lass than 32 charactrers
     /// </summary>
-    /// <param name="s"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBitPattern(this string s)
     {
@@ -1605,9 +1421,6 @@ public static class Int32BitUtils
     /// True if the given string consists only of 1's and 0's and has length lass than 32 charactrers and 
     /// equal to the given bitsCount
     /// </summary>
-    /// <param name="s"></param>
-    /// <param name="bitsCount"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBitPattern(this string s, int bitsCount)
     {
@@ -1617,10 +1430,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a concatenation of strings picked from the given list of strings using the bit pattern 
     /// </summary>
-    /// <param name="stringsList"></param>
-    /// <param name="bitPattern"></param>
-    /// <param name="zeroElement"></param>
-    /// <returns></returns>
     public static string ConcatenateUsingPattern(this IEnumerable<string> stringsList, int bitPattern, string zeroElement)
     {
         return
@@ -1632,10 +1441,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a concatenation of strings picked from the given list of strings using the bit pattern 
     /// </summary>
-    /// <param name="stringsList"></param>
-    /// <param name="bitPatternsList"></param>
-    /// <param name="zeroElement"></param>
-    /// <returns></returns>
     public static IEnumerable<string> ConcatenateUsingPatterns(this IEnumerable<string> stringsList, IEnumerable<int> bitPatternsList, string zeroElement)
     {
         return bitPatternsList.Select(
@@ -1647,11 +1452,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a concatenation of strings picked from the given list of strings using the bit pattern 
     /// </summary>
-    /// <param name="bitPattern"></param>
-    /// <param name="stringsList"></param>
-    /// <param name="separator"></param>
-    /// <param name="zeroElement"></param>
-    /// <returns></returns>
     public static string ConcatenateUsingPattern(this IEnumerable<string> stringsList, int bitPattern, string zeroElement, string separator)
     {
         return
@@ -1663,13 +1463,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a concatenation of strings picked from the given list of strings using the bit pattern 
     /// </summary>
-    /// <param name="stringsList"></param>
-    /// <param name="bitPattern"></param>
-    /// <param name="zeroElement"></param>
-    /// <param name="separator"></param>
-    /// <param name="finalPrefix"></param>
-    /// <param name="finalSuffix"></param>
-    /// <returns></returns>
     public static string ConcatenateUsingPattern(this IEnumerable<string> stringsList, int bitPattern, string zeroElement, string separator, string finalPrefix, string finalSuffix)
     {
         return
@@ -1681,15 +1474,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Create a concatenation of strings picked from the given list of strings using the bit pattern 
     /// </summary>
-    /// <param name="stringsList"></param>
-    /// <param name="bitPattern"></param>
-    /// <param name="zeroElement"></param>
-    /// <param name="separator"></param>
-    /// <param name="finalPrefix"></param>
-    /// <param name="finalSuffix"></param>
-    /// <param name="itemPrefix"></param>
-    /// <param name="itemSuffix"></param>
-    /// <returns></returns>
     public static string ConcatenateUsingPattern(this IEnumerable<string> stringsList, int bitPattern, string zeroElement, string separator, string finalPrefix, string finalSuffix, string itemPrefix, string itemSuffix)
     {
         return
@@ -1841,9 +1625,6 @@ public static class Int32BitUtils
     /// <summary>
     /// Get the inclusive number of integers between minValue and maxValue
     /// </summary>
-    /// <param name="minValue"></param>
-    /// <param name="maxValue"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int IntegerCount(this int minValue, int maxValue)
     {

@@ -209,10 +209,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion Rotation(in LinFloat64Quaternion rotation)
     {
-        return new LinFloat64DualQuaternion(
-            rotation.IsNormalized() ? rotation : rotation.Normalize(), 
-            LinFloat64Quaternion.Zero
-        );
+        return TranslationRotation(LinFloat64Vector3D.Zero, rotation);
     }
     
     /// <summary>
@@ -222,10 +219,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion RotationFromAxisAngle(in LinFloat64Vector3D axis, ILinFloat64Angle angle)
     {
-        return new LinFloat64DualQuaternion(
-            LinFloat64Quaternion.CreateFromAxisAngle(axis, angle), 
-            LinFloat64Quaternion.Zero
-        );
+        return Rotation(LinFloat64Quaternion.CreateFromAxisAngle(axis, angle));
     }
 
     /// <summary>
@@ -235,10 +229,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion RotationFromPlaneAngle(in LinFloat64Bivector3D bivector, ILinFloat64Angle angle)
     {
-        return new LinFloat64DualQuaternion(
-            LinFloat64Quaternion.CreateFromPlaneAngle(bivector, angle), 
-            LinFloat64Quaternion.Zero
-        );
+        return Rotation(LinFloat64Quaternion.CreateFromPlaneAngle(bivector, angle));
     }
     
     /// <summary>
@@ -248,16 +239,15 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion TranslationRotation(in LinFloat64Vector3D translation, in LinFloat64Quaternion rotation)
     {
-        var r = rotation.IsNormalized()
-            ? rotation
-            : rotation.IsNearZero() ? LinFloat64Quaternion.Identity : rotation.Normalize();
+        // The rotations of LinFloat64Quaternion are of the form reverse(q) v q, while the real part
+        // of a dual quaternion rotates by r v reverse(r)
+        var r = rotation.L2NormSquared().IsZero()
+            ? LinFloat64Quaternion.Identity
+            : rotation.Normalize().Conjugate();
 
         var tQuat = LinFloat64Quaternion.FromVector(translation * 0.5d);
-        
-        return new LinFloat64DualQuaternion(
-            r, 
-            tQuat * r
-        );
+
+        return new LinFloat64DualQuaternion(r, tQuat * r);
     }
     
     /// <summary>
@@ -266,12 +256,10 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion TranslationRotation(in LinFloat64Vector3D translation, in LinFloat64Vector3D rotationAxis, ILinFloat64Angle angle)
     {
-        var rotation = LinFloat64Quaternion.CreateFromAxisAngle(rotationAxis, angle);
-
-        var tQuat = LinFloat64Quaternion.FromVector(translation);
-        var dualPart = (tQuat * rotation) * 0.5d;
-
-        return new LinFloat64DualQuaternion(rotation, dualPart);
+        return TranslationRotation(
+            translation,
+            LinFloat64Quaternion.CreateFromAxisAngle(rotationAxis, angle)
+        );
     }
 
     /// <summary>
@@ -280,12 +268,10 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion TranslationRotation(in LinFloat64Vector3D translation, in LinFloat64Bivector3D rotationPlane, ILinFloat64Angle angle)
     {
-        var rotation = LinFloat64Quaternion.CreateFromPlaneAngle(rotationPlane, angle);
-
-        var tQuat = LinFloat64Quaternion.FromVector(translation);
-        var dualPart = (tQuat * rotation) * 0.5d;
-
-        return new LinFloat64DualQuaternion(rotation, dualPart);
+        return TranslationRotation(
+            translation,
+            LinFloat64Quaternion.CreateFromPlaneAngle(rotationPlane, angle)
+        );
     }
     
     /// <summary>
@@ -304,47 +290,12 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public static LinFloat64DualQuaternion ScrewMoment(in LinFloat64Bivector3D rotationPlane, double angleRadians, double pitch, in LinFloat64Bivector3D moment)
     {
-        var halfAngle = angleRadians * 0.5d;
-        var sinHalf = Math.Sin(halfAngle);
-        var cosHalf = Math.Cos(halfAngle);
-        var halfPitchAngle = pitch * halfAngle;
-        var angleCos = Math.Cos(angleRadians);
-
-        // The normal vector representing the plane's axis
-        var axisX = rotationPlane.Yz;
-        var axisY = rotationPlane.Zx;
-        var axisZ = rotationPlane.Xy;
-
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n (see LinFloat64Quaternion.CreateFromAxisAngle); the
-        // vector part previously had the opposite sign, so the screw rotated
-        // by -th. The dual part below is the corresponding screw translation
-        // (verified against the axis-point pipeline):
-        //   d = (sin(h)*h, 2*cos(h)*sin(h)^2*(n x m) + sin(h)*cos(th)*m + cos(h)*h*n)
-        // with h = pitch*th/2 and m = c x n the moment (c = n x m).
-        var momentX = moment.Yz;
-        var momentY = moment.Zx;
-        var momentZ = moment.Xy;
-
-        var crossX = axisY * momentZ - axisZ * momentY;
-        var crossY = axisZ * momentX - axisX * momentZ;
-        var crossZ = axisX * momentY - axisY * momentX;
-
-        var r = LinFloat64Quaternion.Create(
-            cosHalf,
-            -axisX * sinHalf,
-            -axisY * sinHalf,
-            -axisZ * sinHalf
+        return ScrewMoment(
+            LinFloat64Vector3D.Create(rotationPlane.Yz, rotationPlane.Zx, rotationPlane.Xy),
+            angleRadians,
+            pitch,
+            LinFloat64Vector3D.Create(moment.Yz, moment.Zx, moment.Xy)
         );
-
-        var d = LinFloat64Quaternion.Create(
-            sinHalf * halfPitchAngle,
-            2d * cosHalf * sinHalf * sinHalf * crossX + sinHalf * angleCos * momentX + cosHalf * halfPitchAngle * axisX,
-            2d * cosHalf * sinHalf * sinHalf * crossY + sinHalf * angleCos * momentY + cosHalf * halfPitchAngle * axisY,
-            2d * cosHalf * sinHalf * sinHalf * crossZ + sinHalf * angleCos * momentZ + cosHalf * halfPitchAngle * axisZ
-        );
-
-        return new LinFloat64DualQuaternion(r, d);
     }
 
     /// <summary>
@@ -352,44 +303,30 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public static LinFloat64DualQuaternion ScrewMoment(in LinFloat64Vector3D axis, double angleRadians, double pitch, in LinFloat64Vector3D moment)
     {
+        // The screw is the exponential of the dual angle (angle + e distance) times the unit line of
+        // the axis (n + e m), where m = p x n for any point p of the axis:
+        //    r = cos(angle / 2) + sin(angle / 2) n
+        //    d = -(distance / 2) sin(angle / 2) + (distance / 2) cos(angle / 2) n + sin(angle / 2) m
+        var axisNorm = axis.L2Norm();
+
+        if (axisNorm.IsZero())
+            throw new ArgumentException("The axis of a screw must not be zero", nameof(axis));
+
+        var n = axis / axisNorm;
+        var m = moment / axisNorm;
+
         var halfAngle = angleRadians * 0.5d;
+        var halfDistance = pitch * halfAngle;
         var sinHalf = Math.Sin(halfAngle);
         var cosHalf = Math.Cos(halfAngle);
 
-        // Pure translation / identity
-        if (Math.Abs(angleRadians) < Float64Utils.DefaultTolerance)
-        {
-            // pitch * angle = translation distance
-            return new LinFloat64DualQuaternion(
-                LinFloat64Quaternion.Identity, 
-                LinFloat64Quaternion.FromVector(axis * (pitch * angleRadians) * 0.5d)
-            );
-        }
+        var r = n * sinHalf;
+        var d = n * (halfDistance * cosHalf) + m * sinHalf;
 
-        var halfPitchAngle = pitch * halfAngle;
-        var angleCos = Math.Cos(angleRadians);
-
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n; see the bivector overload above for the dual part
-        var crossX = axis.Y * moment.Z - axis.Z * moment.Y;
-        var crossY = axis.Z * moment.X - axis.X * moment.Z;
-        var crossZ = axis.X * moment.Y - axis.Y * moment.X;
-
-        var r = LinFloat64Quaternion.Create(
-            cosHalf,
-            -axis.X * sinHalf,
-            -axis.Y * sinHalf,
-            -axis.Z * sinHalf
+        return new LinFloat64DualQuaternion(
+            LinFloat64Quaternion.Create(cosHalf, r.X, r.Y, r.Z),
+            LinFloat64Quaternion.Create(-halfDistance * sinHalf, d.X, d.Y, d.Z)
         );
-
-        var d = LinFloat64Quaternion.Create(
-            sinHalf * halfPitchAngle,
-            2d * cosHalf * sinHalf * sinHalf * crossX + sinHalf * angleCos * moment.X + cosHalf * halfPitchAngle * axis.X,
-            2d * cosHalf * sinHalf * sinHalf * crossY + sinHalf * angleCos * moment.Y + cosHalf * halfPitchAngle * axis.Y,
-            2d * cosHalf * sinHalf * sinHalf * crossZ + sinHalf * angleCos * moment.Z + cosHalf * halfPitchAngle * axis.Z
-        );
-
-        return new LinFloat64DualQuaternion(r, d);
     }
     
     /// <summary>
@@ -399,42 +336,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion ScrewMoment(in LinFloat64Bivector3D rotationPlane, ILinFloat64Angle angle, double pitch, in LinFloat64Bivector3D moment)
     {
-        var halfAngle = angle.RadiansValue * 0.5d;
-        var sinHalf = Math.Sin(halfAngle);
-        var cosHalf = Math.Cos(halfAngle);
-        var halfPitchAngle = pitch * halfAngle;
-        var angleCos = Math.Cos(2d * halfAngle);
-
-        // The normal vector representing the plane's axis
-        var axisX = rotationPlane.Yz;
-        var axisY = rotationPlane.Zx;
-        var axisZ = rotationPlane.Xy;
-
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n; see the radians overload above for the dual part
-        var momentX = moment.Yz;
-        var momentY = moment.Zx;
-        var momentZ = moment.Xy;
-
-        var crossX = axisY * momentZ - axisZ * momentY;
-        var crossY = axisZ * momentX - axisX * momentZ;
-        var crossZ = axisX * momentY - axisY * momentX;
-
-        var r = LinFloat64Quaternion.Create(
-            cosHalf,
-            -axisX * sinHalf,
-            -axisY * sinHalf,
-            -axisZ * sinHalf
-        );
-
-        var d = LinFloat64Quaternion.Create(
-            sinHalf * halfPitchAngle,
-            2d * cosHalf * sinHalf * sinHalf * crossX + sinHalf * angleCos * momentX + cosHalf * halfPitchAngle * axisX,
-            2d * cosHalf * sinHalf * sinHalf * crossY + sinHalf * angleCos * momentY + cosHalf * halfPitchAngle * axisY,
-            2d * cosHalf * sinHalf * sinHalf * crossZ + sinHalf * angleCos * momentZ + cosHalf * halfPitchAngle * axisZ
-        );
-
-        return new LinFloat64DualQuaternion(r, d);
+        return ScrewMoment(rotationPlane, angle.RadiansValue, pitch, moment);
     }
     
     /// <summary>
@@ -443,24 +345,12 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public static LinFloat64DualQuaternion ScrewPoint(LinFloat64Vector3D axisDirection, LinFloat64PolarAngle angle, double pitch, LinFloat64Vector3D axisPoint)
     {
-        var n = axisDirection.ToUnitLinVector3D();
-        var c = axisPoint - n * n.VectorDot(axisPoint); // closest point on axis to origin
-
-        var (cosH, sinH) = angle.HalfPolarAngle();
-
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n (see LinFloat64Quaternion.CreateFromAxisAngle and
-        // ToSquareMatrix3). The vector part previously had the opposite
-        // sign, so the screw rotated by -th.
-        var r = LinFloat64Quaternion.Create(cosH, -n.X * sinH, -n.Y * sinH, -n.Z * sinH);
-
-        var rc = r.RotateVector(c);
-        var tPerp = c - rc;
-        var tParallel = n * (pitch * angle.ScalarValue);
-
-        var tQuat = LinFloat64Quaternion.FromVector(tPerp + tParallel);
-
-        return new LinFloat64DualQuaternion(r, tQuat * r * 0.5d);
+        return ScrewMoment(
+            axisDirection,
+            angle.RadiansValue,
+            pitch,
+            axisPoint.VectorCross(axisDirection)
+        );
     }
     
     /// <summary>
@@ -470,24 +360,12 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion ScrewPoint(in LinFloat64Bivector3D rotationPlane, LinFloat64PolarAngle angle, double pitch, LinFloat64Vector3D axisPoint)
     {
-        var axis = rotationPlane.Dual3D();
-        var n = axis.ToUnitLinVector3D();
-        var c = axisPoint - n * n.VectorDot(axisPoint); // closest point on axis to origin
-
-        var (cosH, sinH) = angle.HalfPolarAngle();
-
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n; see the axis overload above
-        var r = LinFloat64Quaternion.Create(cosH, -n.X * sinH, -n.Y * sinH, -n.Z * sinH);
-
-        var rc = r.RotateVector(c);
-        var tPerp = c - rc;
-        var tParallel = n * (pitch * angle.ScalarValue);
-        var t = tPerp + tParallel;
-
-        var tQuat = LinFloat64Quaternion.FromVector(t);
-
-        return new LinFloat64DualQuaternion(r, tQuat * r * 0.5d);
+        return ScrewPoint(
+            LinFloat64Vector3D.Create(rotationPlane.Yz, rotationPlane.Zx, rotationPlane.Xy),
+            angle,
+            pitch,
+            axisPoint
+        );
     }
 
     // --- Core Arithmetic Operators ---
@@ -506,8 +384,8 @@ public readonly record struct LinFloat64DualQuaternion
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="q1">The q 1.</param>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q1">The first q.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion operator +(in LinFloat64DualQuaternion q1, in LinFloat64DualQuaternion q2)
@@ -518,8 +396,8 @@ public readonly record struct LinFloat64DualQuaternion
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="q1">The q 1.</param>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q1">The first q.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion operator -(in LinFloat64DualQuaternion q1, in LinFloat64DualQuaternion q2)
@@ -601,7 +479,7 @@ public readonly record struct LinFloat64DualQuaternion
     }
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
     /// <param name="realPart">The real part.</param>
     /// <param name="dualPart">The dual part.</param>
@@ -883,22 +761,9 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64DualQuaternion Inverse()
     {
-        var sqNorm = RealPart.L2NormSquared();
-
-        // Fast path for SE(3) normalized rigid transforms
-        if (sqNorm.IsNearOne())
-            return Conjugate();
-
-        // Guard against near-zero real part with informative exception
-        if (sqNorm.IsNearZero())
-            throw new DivideByZeroException(
-                "Cannot invert dual quaternion: real part has near-zero norm. " +
-                "For SE(3) transforms, ensure the dual quaternion is normalized.");
-
-        if (!TryInverse(out var inverse))
-            throw new DivideByZeroException("Cannot invert dual quaternion with zero real part.");
-
-        return inverse;
+        return TryInverse(out var inverse)
+            ? inverse
+            : throw new DivideByZeroException("Cannot invert a dual quaternion with a zero real part.");
     }
     
     /// <summary>
@@ -919,7 +784,7 @@ public readonly record struct LinFloat64DualQuaternion
     public bool TryInverse(out LinFloat64DualQuaternion inverse)
     {
         var sqNorm = RealPart.L2NormSquared();
-        if (sqNorm.IsNearZero())
+        if (sqNorm.IsZero())
         {
             inverse = default;
             return false;
@@ -998,7 +863,7 @@ public readonly record struct LinFloat64DualQuaternion
     }
 
     /// <summary>
-    /// Computes the pow.
+    /// Computes the power.
     /// </summary>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
@@ -1019,42 +884,39 @@ public readonly record struct LinFloat64DualQuaternion
     public LinFloat64DualQuaternion Log()
     {
         // Ensure we work with a unit dual quaternion (rigid transform).
-        var q = IsNormalized() ? this : Normalize();
-    
-        var r = q.RealPart;
-        var d = q.DualPart;
+        var q = Normalize();
 
-        // Ensure shortest‑path: if scalar of real part negative, flip the whole dual quaternion.
-        if (r.Scalar < 0.0d)
-        {
-            r = -r;
-            d = -d;
-        }
+        // Ensure shortest-path: if scalar of real part negative, flip the whole dual quaternion.
+        if (q.RealPart.Scalar < 0d) q = -q;
 
-        var halfAngleSin = Math.Sqrt(r.ScalarI * r.ScalarI + r.ScalarJ * r.ScalarJ + r.ScalarK * r.ScalarK);
-    
-        // Robust scale factor for small angles.
-        double scale;
-        if (halfAngleSin < 1e-10d)
+        var r = q.RealPart.VectorPart();
+        var d = q.DualPart.VectorPart();
+
+        // With the notation of ScrewMoment, the logarithm is (h n) + e (h m + (distance / 2) n),
+        // where h is half the rotation angle and |r| = sin(h). Eliminating n and m gives
+        //    h m + (distance / 2) n = (h / sin(h)) d - s r (1 - h cot(h)) / sin(h)^2
+        // where s is the scalar of the dual part
+        var sinHalf = r.L2Norm();
+        var halfAngle = Math.Atan2(sinHalf, q.RealPart.Scalar);
+        var h2 = halfAngle * halfAngle;
+
+        double scale, factor;
+        if (halfAngle < 0.1d)
         {
-            // Taylor approximation: atan2(s, c)/s ≈ 1 - s²/3  for c ≈ 1.
-            scale = 1.0d - (halfAngleSin * halfAngleSin) / 3.0d;
+            // Power series, because the fractions are of the form 0 / 0 for small angles
+            scale = halfAngle == 0d ? 1d : halfAngle / sinHalf;
+            factor = scale * scale * (1d / 3d + h2 * (1d / 45d + h2 * (2d / 945d + h2 * (1d / 4725d + h2 * (2d / 93555d)))));
         }
         else
         {
-            scale = Math.Atan2(halfAngleSin, r.Scalar) / halfAngleSin;
+            scale = halfAngle / sinHalf;
+            factor = (1d - scale * q.RealPart.Scalar) / (sinHalf * sinHalf);
         }
 
-        var logR = LinFloat64Quaternion.FromVector(
-            r.ScalarI * scale, 
-            r.ScalarJ * scale, 
-            r.ScalarK * scale
+        return new LinFloat64DualQuaternion(
+            LinFloat64Quaternion.FromVector(r * scale), 
+            LinFloat64Quaternion.FromVector(d * scale - r * (q.DualPart.Scalar * factor))
         );
-
-        // Dual part of the logarithm.
-        var dual = r.Conjugate() * d;
-
-        return new LinFloat64DualQuaternion(logR, dual);
     }
 
     /// <summary>
@@ -1062,28 +924,28 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public LinFloat64DualQuaternion Exp()
     {
-        var vLen = RealPart.L2Norm();
+        // The exponential of the pure dual quaternion a + e b is, for h = |a|,
+        //    r = cos(h) + (sin(h) / h) a
+        //    d = -(a.b) (sin(h) / h) + (sin(h) / h) b + (a.b) a (cos(h) - sin(h) / h) / h^2
+        var a = RealPart.VectorPart();
+        var b = DualPart.VectorPart();
 
-        if (vLen < 1e-10d)
-        {
-            // exp(ε·b_d) ≈ 1 + ε·b_d
-            return new LinFloat64DualQuaternion(LinFloat64Quaternion.Identity, DualPart);
-        }
+        var h = a.L2Norm();
+        var h2 = h * h;
+        var sinc = h == 0d ? 1d : Math.Sin(h) / h;
 
-        var cos = Math.Cos(vLen);
-        var sin = Math.Sin(vLen);
-        var invLen = 1.0d / vLen;
+        var factor = h < 0.1d
+            ? -1d / 3d + h2 * (1d / 30d + h2 * (-1d / 840d + h2 / 45360d))
+            : (Math.Cos(h) - sinc) / h2;
 
-        var expR = LinFloat64Quaternion.Create(
-            cos,
-            RealPart.ScalarI * invLen * sin,
-            RealPart.ScalarJ * invLen * sin,
-            RealPart.ScalarK * invLen * sin
+        var aDotB = a.VectorDot(b);
+        var r = a * sinc;
+        var d = b * sinc + a * (aDotB * factor);
+
+        return new LinFloat64DualQuaternion(
+            LinFloat64Quaternion.Create(Math.Cos(h), r.X, r.Y, r.Z),
+            LinFloat64Quaternion.Create(-aDotB * sinc, d.X, d.Y, d.Z)
         );
-
-        var expD = expR * DualPart;
-
-        return new LinFloat64DualQuaternion(expR, expD);
     }
 
     /// <summary>
@@ -1193,32 +1055,26 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public double LineToLineDistance(in LinFloat64DualQuaternion l2)
     {
-        var scalarProd = ScalarProduct(l2);
-        var numerator = Math.Abs(scalarProd.Dual); 
-
         var v1 = RealPart.VectorPart();
         var v2 = l2.RealPart.VectorPart();
-        
-        var crossX = v1.Y * v2.Z - v1.Z * v2.Y;
-        var crossY = v1.Z * v2.X - v1.X * v2.Z;
-        var crossZ = v1.X * v2.Y - v1.Y * v2.X;
-        
-        var denominator = Math.Sqrt(crossX * crossX + crossY * crossY + crossZ * crossZ);
+        var m1 = DualPart.VectorPart();
+        var m2 = l2.DualPart.VectorPart();
 
-        // Parallel lines have 0 cross-product magnitude
-        return denominator < Float64Utils.DefaultTolerance 
-            ? double.PositiveInfinity 
-            : numerator / denominator;
-        
-        // var scalar = l1.ScalarProduct(l2);
-        // var numerator = Math.Abs(scalar.Dual);
-        // var cross = l1.ScrewProduct(l2);
-        // var denom = cross.RealPart.L2Norm();
-        //
-        // if (denom.IsNearZero()) 
-        //     return double.PositiveInfinity;
-        //
-        // return numerator / denom;
+        var norm1 = v1.L2Norm();
+        var norm2 = v2.L2Norm();
+
+        if (norm1.IsZero() || norm2.IsZero())
+            return double.PositiveInfinity;
+
+        var crossNorm = v1.VectorCross(v2).L2Norm();
+
+        if (crossNorm > Float64Utils.DefaultTolerance * norm1 * norm2)
+            return Math.Abs(v1.VectorDot(m2) + v2.VectorDot(m1)) / crossNorm;
+
+        // For parallel lines the moments p x v of the unit directions differ by the distance
+        var sign = v1.VectorDot(v2) < 0d ? -1d : 1d;
+
+        return (m1 / norm1 - m2 * (sign / norm2)).L2Norm();
     }
 
     /// <summary>
@@ -1278,7 +1134,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D TransformPoint(in LinFloat64Vector3D point)
     {
-        return RealPart.RotateVector(point) + GetTranslation();
+        return RealPart.Conjugate().RotateVector(point) + GetTranslation();
     }
 
     /// <summary>
@@ -1287,7 +1143,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D TransformPoint(in LinFloat64Vector3D point, in LinFloat64Vector3D translation)
     {
-        return RealPart.RotateVector(point) + translation;
+        return RealPart.Conjugate().RotateVector(point) + translation;
     }
 
     /// <summary>
@@ -1298,9 +1154,10 @@ public readonly record struct LinFloat64DualQuaternion
         if (results.Length < points.Length) throw new ArgumentException("Results span must be large enough.");
 
         var translation = GetTranslation();
+        var rotationMatrix = RealPart.Conjugate().ToSquareMatrix3();
 
         for (var i = 0; i < points.Length; i++)
-            results[i] = RealPart.RotateVector(points[i]) + translation;
+            results[i] = rotationMatrix * points[i] + translation;
     }
 
     /// <summary>
@@ -1309,7 +1166,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D TransformVector(in LinFloat64Vector3D vector)
     {
-        return RealPart.RotateVector(vector);
+        return RealPart.Conjugate().RotateVector(vector);
     }
 
     /// <summary>
@@ -1320,8 +1177,7 @@ public readonly record struct LinFloat64DualQuaternion
         if (input.Length != output.Length)
             throw new ArgumentException("Input and output spans must have the same length.");
 
-        for (var i = 0; i < input.Length; i++)
-            output[i] = RealPart.RotateVector(input[i]);
+        RealPart.Conjugate().RotateVectors(input, output);
     }
     
     /// <summary>
@@ -1348,9 +1204,9 @@ public readonly record struct LinFloat64DualQuaternion
 
         // Extract moment bivector: stored as (Yz, Zx, Xy) ↔ quaternion (i, j, k).
         var newMoment = LinFloat64Bivector3D.Create(
-            transformedLine.DualPart.ScalarI, 
-            transformedLine.DualPart.ScalarJ, 
-            transformedLine.DualPart.ScalarK
+            transformedLine.DualPart.ScalarK, 
+            -transformedLine.DualPart.ScalarJ, 
+            transformedLine.DualPart.ScalarI
         );
 
         return (newDirection, newMoment);
@@ -1423,7 +1279,7 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public SquareMatrix4 ToSquareMatrix4()
     {
-        var rotationMatrix = RealPart.ToSquareMatrix4();
+        var rotationMatrix = RealPart.Conjugate().ToSquareMatrix4();
         var t = GetTranslation();
 
         return new SquareMatrix4
@@ -1457,13 +1313,14 @@ public readonly record struct LinFloat64DualQuaternion
     /// <returns>The result.</returns>
     public Matrix4x4 ToMatrix4x4()
     {
-        var r = RealPart.ToSquareMatrix3();
+        var r = RealPart.Conjugate().ToSquareMatrix3();
         var t = GetTranslation();
 
+        // The matrices of System.Numerics act on row vectors
         return new Matrix4x4(
-            (float)r.Scalar00, (float)r.Scalar01, (float)r.Scalar02, 0f,
-            (float)r.Scalar10, (float)r.Scalar11, (float)r.Scalar12, 0f,
-            (float)r.Scalar20, (float)r.Scalar21, (float)r.Scalar22, 0f,
+            (float)r.Scalar00, (float)r.Scalar10, (float)r.Scalar20, 0f,
+            (float)r.Scalar01, (float)r.Scalar11, (float)r.Scalar21, 0f,
+            (float)r.Scalar02, (float)r.Scalar12, (float)r.Scalar22, 0f,
             (float)t.X, (float)t.Y, (float)t.Z, 1f
         );
     }
@@ -1475,7 +1332,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D GetTranslation()
     {
-        var tQuat = DualPart * 2.0d * RealPart.Conjugate();
+        var tQuat = DualPart * (2d / RealPart.L2NormSquared()) * RealPart.Conjugate();
         return LinFloat64Vector3D.Create(tQuat.ScalarI, tQuat.ScalarJ, tQuat.ScalarK);
     }
 
@@ -1485,7 +1342,8 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Quaternion GetRotation()
     {
-        return RealPart.Normalize();
+        // See TranslationRotation for the conjugation
+        return RealPart.Normalize().Conjugate();
     }
 
     /// <summary>
@@ -1494,7 +1352,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (SquareMatrix3 Rotation, LinFloat64Vector3D Translation) GetRotationTranslation()
     {
-        return (RealPart.ToSquareMatrix3(), GetTranslation());
+        return (RealPart.Conjugate().ToSquareMatrix3(), GetTranslation());
     }
     
     /// <summary>
@@ -1525,11 +1383,7 @@ public readonly record struct LinFloat64DualQuaternion
 
         var invSin = 1.0d / halfSin;
 
-        // Library quaternion convention: the real part of a rotation by +th
-        // about n is (cos(th/2), -n*sin(th/2)), so the axis is the NEGATED
-        // vector part (previously it was read with the opposite sign, so the
-        // extracted axis described the reverse rotation)
-        var n = LinFloat64Vector3D.Create(-r.ScalarI * invSin, -r.ScalarJ * invSin, -r.ScalarK * invSin);
+        var n = LinFloat64Vector3D.Create(r.ScalarI * invSin, r.ScalarJ * invSin, r.ScalarK * invSin);
 
         var tParallel = n * n.VectorDot(t);
         var tPerp = t - tParallel;
@@ -1550,68 +1404,21 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public (LinFloat64Bivector3D RotationPlane, double Angle, double Pitch, LinFloat64Bivector3D Moment) GetPlaneMomentScrewParameters()
     {
-        var logQ = Log();
-        var halfAngle = logQ.RealPart.L2Norm();
+        // Use the shorter rotation, with an angle in [0, pi]
+        var q = RealPart.Scalar < 0d ? -this : this;
 
-        if (halfAngle < 1e-10d)
-        {
-            var t = GetTranslation();
-            var tLen = t.L2Norm();
-            if (tLen < 1e-10d)
-                return (LinFloat64Bivector3D.Zero, 0d, 0d, LinFloat64Bivector3D.Zero);
+        var (n, angle, pitch, axisPoint) = q.GetAxisPointScrewParameters();
 
-            var n = t / tLen;
-            var transPlane = LinFloat64Bivector3D.Create(n.Z, -n.Y, n.X);
-            return (transPlane, 0d, double.PositiveInfinity, LinFloat64Bivector3D.Zero);
-        }
-        else
-        {
-            var invHalfAngle = 1.0d / halfAngle;
+        // The moment of the axis is c x n for any point c of it. Vectors (x, y, z) are mapped to the
+        // bivectors with (Yz, Zx, Xy) = (x, y, z)
+        var m = axisPoint.VectorCross(n);
 
-            // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-            // +th about n, so Log's real vector part is -n*th/2: the axis is the
-            // NEGATED vector part, the pitch sign flips accordingly, and the
-            // moment is m = c x n with c the closest axis point to the origin
-            // (same formula as GetAxisPointScrewParameters)
-            var n = LinFloat64Vector3D.Create(
-                -logQ.RealPart.ScalarI * invHalfAngle,
-                -logQ.RealPart.ScalarJ * invHalfAngle,
-                -logQ.RealPart.ScalarK * invHalfAngle
-            );
-
-            // Axis vector mapped to Bivector: (Yz, Zx, Xy) = n, i.e. Create(n.Z, -n.Y, n.X)
-            var rotationPlane = LinFloat64Bivector3D.Create(
-                n.Z,
-                -n.Y,
-                n.X
-            );
-
-            var angle = 2.0d * halfAngle;
-            var dot = logQ.RealPart.ScalarI * logQ.DualPart.ScalarI +
-                      logQ.RealPart.ScalarJ * logQ.DualPart.ScalarJ +
-                      logQ.RealPart.ScalarK * logQ.DualPart.ScalarK;
-            var pitch = -dot / (halfAngle * halfAngle);
-
-            var t = GetTranslation();
-            var tParallel = n * n.VectorDot(t);
-            var tPerp = t - tParallel;
-
-            var halfCos = Math.Cos(angle * 0.5d);
-            var halfSin = Math.Sin(angle * 0.5d);
-            var c = (tPerp + n.VectorCross(tPerp) * (halfCos / halfSin)) * 0.5d;
-
-            // Moment vector m = c x n mapped to a bivector: (Yz, Zx, Xy) = m,
-            // i.e. Create(m.Z, -m.Y, m.X)
-            var m = c.VectorCross(n);
-
-            var moment = LinFloat64Bivector3D.Create(
-                m.Z,
-                -m.Y,
-                m.X
-            );
-
-            return (rotationPlane, angle, pitch, moment);
-        }
+        return (
+            LinFloat64Bivector3D.Create(n.Z, -n.Y, n.X),
+            angle,
+            pitch,
+            LinFloat64Bivector3D.Create(m.Z, -m.Y, m.X)
+        );
     }
 
     /// <summary>
@@ -1662,78 +1469,10 @@ public readonly record struct LinFloat64DualQuaternion
     /// </summary>
     public LinFloat64DualQuaternion ScLerp(in LinFloat64DualQuaternion q2, double t, double tolerance = Float64Utils.DefaultTolerance)
     {
-        // Antipodal awareness: ensure shortest path
-        var q2Oriented = RealPart.ESp(q2.RealPart) < 0.0d ? -q2 : q2;
+        // The logarithm takes the shorter path, and has no special cases for small rotations
+        var delta = Conjugate() * q2;
 
-        // Relative transform
-        var delta = Conjugate() * q2Oriented;
-
-        // Extract screw parameters from delta
-        var r = delta.RealPart;
-        var halfCos = r.Scalar;
-        var halfSin = Math.Sqrt(r.ScalarI * r.ScalarI + r.ScalarJ * r.ScalarJ + r.ScalarK * r.ScalarK);
-        var angle = 2.0d * Math.Atan2(halfSin, halfCos);
-
-        // Pure translation or identity fallback — numerically robust path
-        if (angle < tolerance)
-        {
-            // Direct linear interpolation of translations avoids unstable
-            // dual-part extraction when rotation is near-identity
-            var tStart = GetTranslation();
-            var tEnd = q2Oriented.GetTranslation();
-            var tInterp = tStart + (tEnd - tStart) * t;
-
-            var tQuat = LinFloat64Quaternion.FromVector(tInterp);
-            var deltaPow = new LinFloat64DualQuaternion(
-                LinFloat64Quaternion.Identity, 
-                tQuat * 0.5d
-            );
-            return (this * deltaPow).Normalize();
-        }
-
-        // General screw interpolation
-        var invSin = 1.0d / halfSin;
-        var n = LinFloat64Vector3D.Create(r.ScalarI * invSin, r.ScalarJ * invSin, r.ScalarK * invSin);
-
-        // Translation decomposition into parallel/perpendicular components
-        var deltaT = delta.GetTranslation();
-        var tParallel = n * n.VectorDot(deltaT);
-        var tPerp = deltaT - tParallel;
-
-        // Interpolated angle
-        var half = angle * 0.5d;
-        var halfT = half * t;
-
-        // Robust trigonometric computation
-        var sinHalfT = Math.Sin(halfT);
-        var cosHalfT = Math.Cos(halfT);
-        var sinHalf = Math.Sin(half);
-        var invSinHalf = 1.0d / sinHalf;
-
-        // Spherical interpolation coefficients for perpendicular translation
-        var a = sinHalfT * Math.Cos(half * (1.0d - t)) * invSinHalf;
-        var b = sinHalfT * Math.Sin(half * (1.0d - t)) * invSinHalf;
-
-        // Perpendicular translation interpolation (circular component)
-        var tPerpT = tPerp * a - n.VectorCross(tPerp) * b;
-
-        // Parallel translation interpolation (linear along screw axis)
-        var tParallelT = tParallel * t;
-        var tT = tParallelT + tPerpT;
-
-        // Rotation interpolation
-        var rT = LinFloat64Quaternion.Create(
-            cosHalfT,
-            n.X * sinHalfT,
-            n.Y * sinHalfT,
-            n.Z * sinHalfT
-        );
-
-        // Construct dual part from interpolated translation
-        var tQuat1 = LinFloat64Quaternion.FromVector(tT);
-        var dT = tQuat1 * rT * 0.5d;
-
-        return (this * new LinFloat64DualQuaternion(rT, dT)).Normalize();
+        return (this * delta.Pow(t)).Normalize();
     }
 
     /// <summary>

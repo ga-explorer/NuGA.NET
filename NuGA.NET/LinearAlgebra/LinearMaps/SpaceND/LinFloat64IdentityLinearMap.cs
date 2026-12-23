@@ -16,7 +16,7 @@ public sealed class LinFloat64IdentityLinearMap :
     /// <summary>
     /// Creates an identity linear map.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64IdentityLinearMap Create(int dimensions)

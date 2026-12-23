@@ -5,7 +5,6 @@ namespace NuGA.NET.Structures.Tuples;
 /// <summary>
 /// This structure represents an immutable hexad of items of the same type
 /// </summary>
-/// <typeparam name="T"></typeparam>
 public sealed record Hexad<T> : IHexad<T>
 {
     public T Item1 { get; }
@@ -24,7 +23,6 @@ public sealed record Hexad<T> : IHexad<T>
     /// <summary>
     /// This structure represents an immutable hexad of items of the same type
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Hexad(T item1, T item2, T item3, T item4, T item5, T item6)
     {

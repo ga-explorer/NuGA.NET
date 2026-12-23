@@ -35,13 +35,11 @@ public sealed class LinFloat64VectorReflection :
     /// </summary>
     public LinFloat64VectorReflection(int dimensions, LinFloat64Vector vector)
     {
-        Debug.Assert(vector.IsNearUnit());
-
         if (dimensions < vector.VSpaceDimensions)
             throw new ArgumentOutOfRangeException(nameof(dimensions));
 
         VSpaceDimensions = dimensions;
-        ReflectionVector = vector;
+        ReflectionVector = vector.ToUnitLinVector(); // only the direction matters
     }
 
 

@@ -33,37 +33,37 @@ public sealed class LinFloat64SphericalVector3D :
     public Float64Scalar R { get; }
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
         => R * Theta.Sin() * Phi.Cos();
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
         => R * Theta.Sin() * Phi.Sin();
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z
         => R * Theta.Cos();
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;
@@ -90,8 +90,18 @@ public sealed class LinFloat64SphericalVector3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64SphericalVector3D(LinFloat64PolarAngle theta, LinFloat64PolarAngle phi)
     {
-        Theta = theta.ToPolarAngleInPeriodicRange(Math.PI);
-        Phi = phi;
+        // Theta must be in [0, π]. The direction of (θ, φ) with θ in (π, 2π) is that of
+        // (2π - θ, φ + π).
+        if (theta.SinValue < 0d)
+        {
+            Theta = LinFloat64PolarAngle.FromVector(theta.CosValue, -theta.SinValue);
+            Phi = LinFloat64PolarAngle.FromVector(-phi.CosValue, -phi.SinValue);
+        }
+        else
+        {
+            Theta = theta;
+            Phi = phi;
+        }
         R = Float64Scalar.One;
     }
 
@@ -104,8 +114,18 @@ public sealed class LinFloat64SphericalVector3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64SphericalVector3D(LinFloat64PolarAngle theta, LinFloat64PolarAngle phi, Float64Scalar r)
     {
-        Theta = theta.ToPolarAngleInPeriodicRange(Math.PI);
-        Phi = phi;
+        // Theta must be in [0, π]. The direction of (θ, φ) with θ in (π, 2π) is that of
+        // (2π - θ, φ + π).
+        if (theta.SinValue < 0d)
+        {
+            Theta = LinFloat64PolarAngle.FromVector(theta.CosValue, -theta.SinValue);
+            Phi = LinFloat64PolarAngle.FromVector(-phi.CosValue, -phi.SinValue);
+        }
+        else
+        {
+            Theta = theta;
+            Phi = phi;
+        }
         R = r.ScalarValue > 0 ? r : Float64Scalar.Zero;
     }
 
@@ -124,7 +144,7 @@ public sealed class LinFloat64SphericalVector3D :
     }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

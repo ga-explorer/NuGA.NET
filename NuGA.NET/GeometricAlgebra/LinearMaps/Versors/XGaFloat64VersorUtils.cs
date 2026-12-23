@@ -146,41 +146,48 @@ public static class XGaFloat64VersorUtils
         for (var i = 0; i < count; i++)
             vectorComposersArray[i] = LinFloat64VectorComposer.Create();
 
-        //TODO: Select the order of basis vectors according to the largest
-        //unit vector norm for higher numerical stability
         for (var i = 0; i < count; i++)
         {
+            var basisVectorIndex = i;
             var x = mappedBasisVectors[i];
             var xNorm = x.EMagnitude();
 
-            var unitVector = x - metric.VectorTerm(i, xNorm);
+            if (xNorm == 0d) continue;
 
+            // The reflection takes x to |x| e_i, and its vector is u = x - |x| e_i. For a
+            // positive x_i, the component x_i - |x| is computed without cancellation as
+            // -(sum of the other squared components) / (x_i + |x|)
+            var xi = x[i];
+            var xRest = x.GetVectorPart((int index) => index != basisVectorIndex);
+            var xRestNorm = xRest.EMagnitude();
+
+            var ui = xi > 0
+                ? -xRestNorm * (xRestNorm / (xi + xNorm))
+                : xi - xNorm;
+
+            var unitVector = xRest + metric.VectorTerm(i, ui);
             var reflectionVectorFound = !unitVector.IsZero;
+
             if (reflectionVectorFound)
             {
-                unitVector /= unitVector.EMagnitude();
+                unitVector = unitVector.DivideByEMagnitude();
                 unitVectorsList.Add(unitVector);
             }
 
-            for (var j = i; j < count; j++)
+            // By construction, the i-th column of R has no terms below the diagonal
+            vectorComposersArray[i].SetTerm(i, xNorm);
+
+            for (var j = i + 1; j < count; j++)
             {
                 var reflectedVector = reflectionVectorFound
-                    ? -unitVector
-                        .EGp(mappedBasisVectors[j])
-                        .EGp(unitVector)
-                        .GetVectorPart()
+                    ? mappedBasisVectors[j] - unitVector.Times(2d * unitVector.ESp(mappedBasisVectors[j]))
                     : mappedBasisVectors[j];
 
-                var basisVectorIndex = i;
-                var basisVectorId = basisVectorIndex.ToUnitIndexSet();
+                vectorComposersArray[j].SetTerm(i, reflectedVector[i]);
 
-                if (reflectedVector.TryGetBasisBladeScalarValue(basisVectorId, out var scalar))
-                    vectorComposersArray[j].SetTerm(basisVectorIndex, scalar);
-
-                if (j > i)
-                    mappedBasisVectors[j] = reflectedVector.GetVectorPart(
-                        (int index) => index > basisVectorIndex
-                    );
+                mappedBasisVectors[j] = reflectedVector.GetVectorPart(
+                    (int index) => index > basisVectorIndex
+                );
             }
         }
 
@@ -199,8 +206,9 @@ public static class XGaFloat64VersorUtils
                 .ToOutermorphism(metric);
 
         unitVectorsList.Reverse();
-        var linearMapQ =
-            XGaFloat64PureVersorsSequence.Create(
+        var linearMapQ = unitVectorsList.Count == 0
+            ? XGaFloat64PureVersorsSequence.CreateIdentity(metric)
+            : XGaFloat64PureVersorsSequence.Create(
                 unitVectorsList
             );
 

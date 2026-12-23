@@ -1,4 +1,6 @@
-﻿using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
+﻿using NuGA.NET.GeometricAlgebra.Validations;
+using NuGA.NET.LinearAlgebra.Validations;
+using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
 
 namespace NuGA.NET
 {
@@ -67,6 +69,15 @@ namespace NuGA.NET
             // QuadraticSubspacesWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
             // QuadraticBivectorsWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
             // QuadraticSimilitudesWittAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+
+            // GeometricAlgebra and LinearAlgebra, compared with QuadraticSpaces and with 128-bit reference solutions
+            // GeometricAlgebraAccuracyEvaluator.RunFullBenchmarks([2, 3, 4, 5, 6], trials);
+            // MultivectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4, 5], trials);
+            // ConformalAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
+            // LinearMapAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
+            // FixedSizeVectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
+            // Rotation3DAccuracyEvaluator.RunFullBenchmarks(trials);
+            // SpatialGeometryAccuracyEvaluator.RunFullBenchmarks(trials);
 
             // SpacesAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
             // SubspacesAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);

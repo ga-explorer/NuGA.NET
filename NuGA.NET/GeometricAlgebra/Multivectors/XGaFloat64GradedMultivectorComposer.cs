@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Scalars;
@@ -86,6 +87,10 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
             return this;
 
         idScalarDict.Remove(id);
+
+        // An empty dictionary would make IsZero report a non-zero multivector
+        if (idScalarDict.Count == 0)
+            _gradeKVectorDictionary.Remove(grade);
 
         return this;
     }
@@ -346,8 +351,11 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
             if (id.Count != grade || !scalar.IsValid())
                 throw new InvalidOperationException();
 
-            if (!scalar.IsZero())
-                idScalarDict.Add(id, scalar);
+            // The last value given for a repeated ID is the one stored
+            if (scalar.IsZero())
+                idScalarDict.Remove(id);
+            else
+                idScalarDict[id] = scalar;
         }
 
         if (idScalarDict.Count == 0)
@@ -656,38 +664,21 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
         if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDict))
         {
             idScalarDict = IndexSetUtils.CreateIndexSetDictionary<double>();
-            idScalarDict.Add(id, scalarValue);
 
             _gradeKVectorDictionary.Add(grade, idScalarDict);
-
-            return this;
-        }
-        
-        if (!idScalarDict.TryGetValue(id, out var scalarOld))
-        {
-            if (idScalarDict.ContainsKey(id))
-                idScalarDict[id] = scalarValue;
-            else
-                idScalarDict.Add(id, scalarValue);
-
-            return this;
         }
 
-        var scalarNew = scalarOld + scalarValue;
+        // One dictionary lookup reads and updates the term
+        ref var scalar = ref CollectionsMarshal.GetValueRefOrAddDefault(idScalarDict, id, out _);
 
-        if (scalarNew.IsZero())
+        scalar += scalarValue;
+
+        if (scalar.IsZero())
         {
             idScalarDict.Remove(id);
 
             if (idScalarDict.Count == 0)
                 _gradeKVectorDictionary.Remove(grade);
-        }
-        else
-        {
-            if (idScalarDict.ContainsKey(id))
-                idScalarDict[id] = scalarNew;
-            else
-                idScalarDict.Add(id, scalarNew);
         }
 
         return this;
@@ -721,50 +712,50 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     /// <returns>This composer, to allow call chaining.</returns>
     public XGaFloat64GradedMultivectorComposer AddKVectorTerms(int grade, IEnumerable<KeyValuePair<IndexSet, double>> idScalarPairs)
     {
-        var idScalarDict = 
-            IndexSetUtils.CreateIndexSetDictionary<double>();
-
         foreach (var (id, scalar) in idScalarPairs)
         {
             if (id.Count != grade || !scalar.IsValid())
                 throw new InvalidOperationException();
 
-            if (!scalar.IsZero())
-                idScalarDict.Add(id, scalar);
+            AddTerm(id, scalar);
         }
 
-        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDictOld))
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a scaled k-vector in place, in time proportional to the number of its terms
+    /// only (not to the number of terms already stored in this composer).
+    /// </summary>
+    /// <param name="kv">The non-zero k-vector.</param>
+    /// <param name="scalingFactor">The scaling factor.</param>
+    /// <returns>This composer.</returns>
+    private XGaFloat64GradedMultivectorComposer AccumulateKVector(XGaFloat64KVector kv, double scalingFactor)
+    {
+        var grade = kv.Grade;
+
+        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDict))
         {
-            if (idScalarDict.Count == 0)
-                _gradeKVectorDictionary.Remove(grade);
-            else
-                _gradeKVectorDictionary.Add(grade, idScalarDict);
+            idScalarDict = IndexSetUtils.CreateIndexSetDictionary<double>();
 
-            return this;
+            _gradeKVectorDictionary.Add(grade, idScalarDict);
         }
 
-        foreach (var (id, scalarOld) in idScalarDictOld)
+        foreach (var (id, scalar) in kv.IdScalarPairs)
         {
-            if (idScalarDict.TryGetValue(id, out var scalarNew))
-            {
-                var scalar = scalarOld + scalarNew;
+            idScalarDict.TryGetValue(id, out var scalarOld);
 
-                if (scalar.IsZero())
-                    idScalarDict.Remove(id);
-                else
-                    idScalarDict[id] = scalar;
-            }
+            var scalarNew = scalarOld + scalar * scalingFactor;
+
+            if (scalarNew.IsZero())
+                idScalarDict.Remove(id);
             else
-            {
-                idScalarDict.Add(id, scalarOld);
-            }
+                idScalarDict[id] = scalarNew;
         }
-        
+
         if (idScalarDict.Count == 0)
             _gradeKVectorDictionary.Remove(grade);
-        else
-            _gradeKVectorDictionary[grade] = idScalarDict;
-        
+
         return this;
     }
 
@@ -777,44 +768,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     {
         if (kv.IsZero) return this;
 
-        var grade = kv.Grade;
-
-        var idScalarDict = 
-            IndexSetUtils.CreateIndexSetDictionary<double>();
-
-        foreach (var (id, scalar) in kv)
-            idScalarDict.Add(id, scalar);
-
-        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDictOld))
-        {
-            _gradeKVectorDictionary.Add(grade, idScalarDict);
-
-            return this;
-        }
-
-        foreach (var (id, scalarOld) in idScalarDictOld)
-        {
-            if (idScalarDict.TryGetValue(id, out var scalarNew))
-            {
-                var scalar = scalarOld + scalarNew;
-
-                if (scalar.IsZero())
-                    idScalarDict.Remove(id);
-                else
-                    idScalarDict[id] = scalar;
-            }
-            else
-            {
-                idScalarDict.Add(id, scalarOld);
-            }
-        }
-        
-        if (idScalarDict.Count == 0)
-            _gradeKVectorDictionary.Remove(grade);
-        else
-            _gradeKVectorDictionary[grade] = idScalarDict;
-
-        return this;
+        return AccumulateKVector(kv, 1d);
     }
     
     /// <summary>
@@ -830,44 +784,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
 
         if (kv.IsZero || scalingFactor.IsZero()) return this;
 
-        var grade = kv.Grade;
-
-        var idScalarDict = 
-            IndexSetUtils.CreateIndexSetDictionary<double>();
-
-        foreach (var (id, scalar) in kv)
-            idScalarDict.Add(id, scalar * scalingFactor);
-
-        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDictOld))
-        {
-            _gradeKVectorDictionary.Add(grade, idScalarDict);
-
-            return this;
-        }
-
-        foreach (var (id, scalarOld) in idScalarDictOld)
-        {
-            if (idScalarDict.TryGetValue(id, out var scalarNew))
-            {
-                var scalar = scalarOld + scalarNew;
-
-                if (scalar.IsZero())
-                    idScalarDict.Remove(id);
-                else
-                    idScalarDict[id] = scalar;
-            }
-            else
-            {
-                idScalarDict.Add(id, scalarOld);
-            }
-        }
-        
-        if (idScalarDict.Count == 0)
-            _gradeKVectorDictionary.Remove(grade);
-        else
-            _gradeKVectorDictionary[grade] = idScalarDict;
-
-        return this;
+        return AccumulateKVector(kv, scalingFactor);
     }
     
     /// <summary>
@@ -1042,49 +959,13 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     /// <returns>This composer, to allow call chaining.</returns>
     public XGaFloat64GradedMultivectorComposer SubtractKVectorTerms(int grade, IEnumerable<KeyValuePair<IndexSet, double>> idScalarPairs)
     {
-        var idScalarDict = 
-            IndexSetUtils.CreateIndexSetDictionary<double>();
-
         foreach (var (id, scalar) in idScalarPairs)
         {
             if (id.Count != grade || !scalar.IsValid())
                 throw new InvalidOperationException();
 
-            if (!scalar.IsZero())
-                idScalarDict.Add(id, -scalar);
+            SubtractTerm(id, scalar);
         }
-
-        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDictOld))
-        {
-            if (idScalarDict.Count == 0)
-                _gradeKVectorDictionary.Remove(grade);
-            else
-                _gradeKVectorDictionary.Add(grade, idScalarDict);
-
-            return this;
-        }
-
-        foreach (var (id, scalarOld) in idScalarDictOld)
-        {
-            if (idScalarDict.TryGetValue(id, out var scalarNew))
-            {
-                var scalar = scalarOld + scalarNew;
-
-                if (scalar.IsZero())
-                    idScalarDict.Remove(id);
-                else
-                    idScalarDict[id] = scalar;
-            }
-            else
-            {
-                idScalarDict.Add(id, scalarOld);
-            }
-        }
-        
-        if (idScalarDict.Count == 0)
-            _gradeKVectorDictionary.Remove(grade);
-        else
-            _gradeKVectorDictionary[grade] = idScalarDict;
 
         return this;
     }
@@ -1098,44 +979,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     {
         if (kv.IsZero) return this;
 
-        var grade = kv.Grade;
-
-        var idScalarDict = 
-            IndexSetUtils.CreateIndexSetDictionary<double>();
-
-        foreach (var (id, scalar) in kv)
-            idScalarDict.Add(id, -scalar);
-
-        if (!_gradeKVectorDictionary.TryGetValue(grade, out var idScalarDictOld))
-        {
-            _gradeKVectorDictionary.Add(grade, idScalarDict);
-
-            return this;
-        }
-
-        foreach (var (id, scalarOld) in idScalarDictOld)
-        {
-            if (idScalarDict.TryGetValue(id, out var scalarNew))
-            {
-                var scalar = scalarOld + scalarNew;
-
-                if (scalar.IsZero())
-                    idScalarDict.Remove(id);
-                else
-                    idScalarDict[id] = scalar;
-            }
-            else
-            {
-                idScalarDict.Add(id, scalarOld);
-            }
-        }
-
-        if (idScalarDict.Count == 0)
-            _gradeKVectorDictionary.Remove(grade);
-        else
-            _gradeKVectorDictionary[grade] = idScalarDict;
-
-        return this;
+        return AccumulateKVector(kv, -1d);
     }
     
     /// <summary>
@@ -1264,9 +1108,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public XGaFloat64GradedMultivectorComposer Divide(double scalarFactor)
     {
-        var s1 = 1d / scalarFactor;
-
-        return MapScalars(s => s * s1);
+        return MapScalars(s => s / scalarFactor);
     }
 
     /// <summary>
@@ -1391,7 +1233,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     public XGaFloat64Vector GetVectorPart()
     {
         return _gradeKVectorDictionary.TryGetValue(1, out var idScalarDict)
-            ? Processor.Vector(idScalarDict)
+            ? Processor.Vector(new Dictionary<IndexSet, double>(idScalarDict, IndexSet.EqualityComparer.Instance))
             : Processor.VectorZero;
     }
 
@@ -1403,7 +1245,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     public XGaFloat64Bivector GetBivectorPart()
     {
         return _gradeKVectorDictionary.TryGetValue(2, out var idScalarDict)
-            ? Processor.Bivector(idScalarDict)
+            ? Processor.Bivector(new Dictionary<IndexSet, double>(idScalarDict, IndexSet.EqualityComparer.Instance))
             : Processor.BivectorZero;
     }
 
@@ -1416,7 +1258,7 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
     public XGaFloat64HigherKVector GetHigherKVectorPart(int grade)
     {
         return _gradeKVectorDictionary.TryGetValue(grade, out var idScalarDict)
-            ? Processor.HigherKVector(grade, idScalarDict)
+            ? Processor.HigherKVector(grade, new Dictionary<IndexSet, double>(idScalarDict, IndexSet.EqualityComparer.Instance))
             : Processor.HigherKVectorZero(grade);
     }
         
@@ -1435,9 +1277,9 @@ public sealed partial class XGaFloat64GradedMultivectorComposer :
         {
             < 0 => throw new InvalidOperationException(),
             0 => Processor.Scalar(idScalarDict[IndexSet.EmptySet]),
-            1 => Processor.Vector(idScalarDict),
-            2 => Processor.Bivector(idScalarDict),
-            _ => Processor.HigherKVectorZero(grade)
+            1 => GetVectorPart(),
+            2 => GetBivectorPart(),
+            _ => GetHigherKVectorPart(grade)
         };
     }
 

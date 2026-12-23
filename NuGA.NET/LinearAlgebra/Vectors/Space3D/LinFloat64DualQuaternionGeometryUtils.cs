@@ -22,9 +22,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion LineByPointAndDirection(in LinFloat64DualQuaternion v, in LinFloat64DualQuaternion p)
         {
-            var vPlus = v.Dual();           // direction vector (pure)
-            var cross = p.ScrewProduct(vPlus);
-            return vPlus + cross;
+            var direction = v.DualPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Line(
+                direction * p.RealPart.Scalar,
+                p.DualPart.VectorPart().VectorCross(direction)
+            );
         }
 
         /// <summary>
@@ -45,12 +48,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion PlaneContainingLineAndDirection(in LinFloat64DualQuaternion l, in LinFloat64DualQuaternion u)
         {
-            var v = l.FreeVectorFromLineDirection();
-            var vPlus = v.Dual();
-            var cross = vPlus.ScrewProduct(u);
-            var result = cross.Dual();
-            var scalar = l.Dual().ScalarProduct(u);
-            return result - LinFloat64DualQuaternion.DualNumber(scalar);
+            var direction = u.DualPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Plane(
+                l.RealPart.VectorPart().VectorCross(direction),
+                -direction.VectorDot(l.DualPart.VectorPart())
+            );
         }
 
         /// <summary>
@@ -68,9 +71,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion PerpendicularLineThroughPointAndPlane(in LinFloat64DualQuaternion pw, in LinFloat64DualQuaternion pi)
         {
-            var cross = pw.ScrewProduct(pi);
-            var scalar = pw.ScalarProduct(pi.Dual());
-            return cross - LinFloat64DualQuaternion.DualNumber(scalar);
+            var normal = pi.RealPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Line(
+                normal * pw.RealPart.Scalar,
+                pw.DualPart.VectorPart().VectorCross(normal)
+            );
         }
 
         /// <summary>
@@ -79,11 +85,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion PlaneContainingLineAndPerpendicularToPlane(in LinFloat64DualQuaternion l, in LinFloat64DualQuaternion pi)
         {
-            var v = l.FreeVectorFromLineDirection();
-            var cross = v.ScrewProduct(pi);
-            var result = cross.Dual();
-            var scalar = pi.Dual().ScalarProduct(l.Dual());
-            return result - LinFloat64DualQuaternion.DualNumber(scalar);
+            var normal = pi.RealPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Plane(
+                l.RealPart.VectorPart().VectorCross(normal),
+                -normal.VectorDot(l.DualPart.VectorPart())
+            );
         }
 
         /// <summary>
@@ -92,11 +99,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion PlaneContainingPointAndPerpendicularToLine(in LinFloat64DualQuaternion pw, in LinFloat64DualQuaternion l)
         {
-            var v = l.FreeVectorFromLineDirection();
-            var cross = v.ScrewProduct(pw);
-            var result = cross.Dual();
-            var scalar = l.ScalarProduct(pw);
-            return result - LinFloat64DualQuaternion.DualNumber(scalar);
+            var direction = l.RealPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Plane(
+                direction * pw.RealPart.Scalar,
+                -direction.VectorDot(pw.DualPart.VectorPart())
+            );
         }
 
         /// <summary>
@@ -118,12 +126,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion ClosestPointOnPlaneToOrigin(in LinFloat64DualQuaternion pi)
         {
-            var scalar = pi.ScalarProduct(pi.Dual());        // (Π,Π⁺)
-            var cross = pi.ScrewProduct(pi.Dual());          // Π × Π⁺
-            // Subtraction of a dual number from a dual quaternion: scalar is ≤ real part of cross? 
-            // Cross is a point mass; we subtract scalar (as dual quaternion) element‑wise.
-            var scalarDq = LinFloat64DualQuaternion.DualNumber(scalar);
-            return cross - scalarDq;
+            var normal = pi.RealPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Point(
+                normal * -pi.DualPart.Scalar,
+                normal.L2NormSquared()
+            );
         }
 
         /// <summary>
@@ -132,11 +140,13 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion FarthestPlaneFromOriginContainingLine(in LinFloat64DualQuaternion l)
         {
-            var lPlus = l.Dual();
-            var scalar = lPlus.ScalarProduct(lPlus);            // (L⁺,L⁺)
-            var cross = lPlus.ScrewProduct(l);                  // L⁺ × L
-            var scalarDq = LinFloat64DualQuaternion.DualNumber(scalar);
-            return cross + scalarDq;                             // Plane = vector + scalar ε
+            var direction = l.RealPart.VectorPart();
+            var moment = l.DualPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Plane(
+                direction.VectorCross(moment),
+                -moment.L2NormSquared()
+            );
         }
 
         /// <summary>
@@ -145,10 +155,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// </summary>
         public static LinFloat64DualQuaternion FarthestPlaneFromOriginContainingPoint(in LinFloat64DualQuaternion pw)
         {
-            var pPlus = pw.Dual();
-            var scalar = pw.ScalarProduct(pPlus);
-            var cross = pw.ScrewProduct(pPlus);
-            return cross - LinFloat64DualQuaternion.DualNumber(scalar);
+            var position = pw.DualPart.VectorPart();
+
+            return LinFloat64DualQuaternion.Plane(
+                position * pw.RealPart.Scalar,
+                -position.L2NormSquared()
+            );
         }
         
         
@@ -219,7 +231,8 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
                 n1.X * n2.Y - n1.Y * n2.X
             );
             
-            var m = n1 * d2 - n2 * d1;
+            // The moment p x (n1 x n2) for a point p with n1.p + d1 = n2.p + d2 = 0
+            var m = n2 * d1 - n1 * d2;
 
             return LinFloat64DualQuaternion.Line(v, m);
         }
@@ -238,17 +251,12 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
 
             var vDotN = v.X * n.X + v.Y * n.Y + v.Z * n.Z;
             
-            if (Math.Abs(vDotN) < Float64Utils.DefaultTolerance)
+            if (Math.Abs(vDotN) <= Float64Utils.DefaultTolerance * v.L2Norm() * n.L2Norm())
                 throw new InvalidOperationException("The line and plane are parallel and do not intersect.");
 
-            var mCrossN = LinFloat64Vector3D.Create(
-                m.Y * n.Z - m.Z * n.Y,
-                m.Z * n.X - m.X * n.Z,
-                m.X * n.Y - m.Y * n.X
-            );
-
-            // Returns a projective mass point. Affine coordinates are p / w
-            var p = mCrossN - v * d;
+            // Returns a projective mass point. Affine coordinates are p / w. For a point p on both
+            // elements: n x m = n x (p x v) = (n.v) p - (n.p) v = (n.v) p + d v
+            var p = n.VectorCross(m) - v * d;
             return LinFloat64DualQuaternion.Point(p, weight: vDotN); 
         }
 

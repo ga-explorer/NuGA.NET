@@ -61,7 +61,7 @@ public readonly record struct LinFloat64Vector3D :
 
 
         /// <summary>
-        /// Determines whether equals.
+        /// Determines whether this object equals the given one.
         /// </summary>
         /// <param name="a">The a.</param>
         /// <param name="b">The b.</param>
@@ -75,7 +75,7 @@ public readonly record struct LinFloat64Vector3D :
         /// <summary>
         /// Gets the hash code.
         /// </summary>
-        /// <param name="v">The v.</param>
+        /// <param name="v">The vector.</param>
         /// <returns>The result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetHashCode(LinFloat64Vector3D v)
@@ -124,7 +124,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the e 1.
+    /// Gets the basis vector e1.
     /// </summary>
     public static LinFloat64Vector3D E1 { get; }
         = new LinFloat64Vector3D(
@@ -134,7 +134,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the e 2.
+    /// Gets the basis vector e2.
     /// </summary>
     public static LinFloat64Vector3D E2 { get; }
         = new LinFloat64Vector3D(
@@ -144,7 +144,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the e 3.
+    /// Gets the basis vector e3.
     /// </summary>
     public static LinFloat64Vector3D E3 { get; }
         = new LinFloat64Vector3D(
@@ -154,7 +154,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the negative e 1.
+    /// Gets the negative basis vector e1.
     /// </summary>
     public static LinFloat64Vector3D NegativeE1 { get; }
         = new LinFloat64Vector3D(
@@ -164,7 +164,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the negative e 2.
+    /// Gets the negative basis vector e2.
     /// </summary>
     public static LinFloat64Vector3D NegativeE2 { get; }
         = new LinFloat64Vector3D(
@@ -174,7 +174,7 @@ public readonly record struct LinFloat64Vector3D :
         );
 
     /// <summary>
-    /// Gets the negative e 3.
+    /// Gets the negative basis vector e3.
     /// </summary>
     public static LinFloat64Vector3D NegativeE3 { get; }
         = new LinFloat64Vector3D(
@@ -310,9 +310,9 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Create(double x, double y, double z)
@@ -323,9 +323,9 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Create(int x, int y, int z)
@@ -336,9 +336,9 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Create(float x, float y, float z)
@@ -349,9 +349,9 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Create(Float64Scalar x, Float64Scalar y, Float64Scalar z)
@@ -362,9 +362,9 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Create(IFloat64Scalar x, IFloat64Scalar y, IFloat64Scalar z)
@@ -390,8 +390,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D affine vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D CreateAffineVector(Float64Scalar x, Float64Scalar y)
@@ -402,8 +402,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D affine point.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D CreateAffinePoint(Float64Scalar x, Float64Scalar y)
@@ -414,7 +414,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D equal xyz.
     /// </summary>
-    /// <param name="x">The x.</param>
+    /// <param name="x">The x component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D CreateEqualXyz(double x)
@@ -427,20 +427,18 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Creates a vector 3-D unit vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D CreateUnitVector(double x, double y, double z)
     {
-        var s = x * x + y * y + z * z;
+        var s = Float64Utils.Hypot(x, y, z);
 
-        if (s.IsZero()) return UnitSymmetric;
+        if (s == 0d) return UnitSymmetric;
 
-        s = 1d / Math.Sqrt(s);
-
-        return new LinFloat64Vector3D(x * s, y * s, z * s);
+        return new LinFloat64Vector3D(x / s, y / s, z / s);
     }
 
     /// <summary>
@@ -470,7 +468,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Implements the <c>LinFloat64Vector3D</c> operator.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static implicit operator LinFloat64Vector3D((double, double, double) v)
@@ -482,7 +480,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(LinFloat64Vector3D v1)
@@ -493,8 +491,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator +(LinFloat64Vector3D v1, LinBasisVector v2)
@@ -505,8 +503,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator +(LinFloat64Vector3D v1, ILinFloat64Vector3D v2)
@@ -517,8 +515,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator +(LinBasisVector v1, LinFloat64Vector3D v2)
@@ -529,8 +527,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator +(ILinFloat64Vector3D v1, LinFloat64Vector3D v2)
@@ -541,8 +539,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator +(LinFloat64Vector3D v1, LinFloat64Vector3D v2)
@@ -553,8 +551,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(LinFloat64Vector3D v1, LinBasisVector v2)
@@ -565,8 +563,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(LinFloat64Vector3D v1, ILinFloat64Vector3D v2)
@@ -577,8 +575,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(LinBasisVector v1, LinFloat64Vector3D v2)
@@ -589,8 +587,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(ILinFloat64Vector3D v1, LinFloat64Vector3D v2)
@@ -601,8 +599,8 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator -(LinFloat64Vector3D v1, LinFloat64Vector3D v2)
@@ -613,7 +611,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -630,7 +628,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator *(int s, LinFloat64Vector3D v1)
@@ -645,7 +643,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -662,7 +660,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator *(double s, LinFloat64Vector3D v1)
@@ -678,7 +676,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator *(Float64Scalar s, LinFloat64Vector3D v1)
@@ -694,7 +692,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator *(IFloat64Scalar s, LinFloat64Vector3D v1)
@@ -709,7 +707,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -722,7 +720,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinComplexVector3D operator *(Complex s, LinFloat64Vector3D v1)
@@ -733,7 +731,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -749,7 +747,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -763,7 +761,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -777,7 +775,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -791,7 +789,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -808,7 +806,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Divides the first operand by the second.
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator /(int s, LinFloat64Vector3D v1)
@@ -820,7 +818,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Divides the first operand by the second.
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator /(double s, LinFloat64Vector3D v1)
@@ -832,7 +830,7 @@ public readonly record struct LinFloat64Vector3D :
     /// Divides the first operand by the second.
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D operator /(Float64Scalar s, LinFloat64Vector3D v1)
@@ -854,34 +852,34 @@ public readonly record struct LinFloat64Vector3D :
         => 1;
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z { get; }
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;
@@ -893,40 +891,40 @@ public readonly record struct LinFloat64Vector3D :
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     public double Scalar1 => X;
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     public double Scalar2 => Y;
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     public double Scalar3 => Z;
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     public double Scalar13
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     public double Scalar23
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     public double Scalar123
         => 0d;
@@ -984,11 +982,11 @@ public readonly record struct LinFloat64Vector3D :
     }
     
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     public void Deconstruct(out double x, out double y, out double z)
     {
         x = X;
@@ -1039,7 +1037,7 @@ public readonly record struct LinFloat64Vector3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double L2Norm()
     {
-        return L2NormSquared().Sqrt();
+        return Float64Utils.Hypot(X, Y, Z);
     }
 
     /// <summary>
@@ -1095,7 +1093,7 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the clifford conjugate.
+    /// Computes the Clifford conjugate.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1315,9 +1313,9 @@ public readonly record struct LinFloat64Vector3D :
 
     
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar Sp(LinFloat64Scalar3D mv2)
@@ -1326,9 +1324,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar Sp(LinFloat64Vector3D mv2)
@@ -1339,9 +1337,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar Sp(LinFloat64Bivector3D mv2)
@@ -1350,9 +1348,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar Sp(LinFloat64Trivector3D mv2)
@@ -1361,9 +1359,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar Sp(LinFloat64Multivector3D mv2)
@@ -1378,9 +1376,9 @@ public readonly record struct LinFloat64Vector3D :
 
     
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Op(LinFloat64Scalar3D mv2)
@@ -1393,9 +1391,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Bivector3D Op(LinFloat64Vector3D mv2)
@@ -1408,9 +1406,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Trivector3D Op(LinFloat64Bivector3D mv2)
@@ -1421,9 +1419,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Op(LinFloat64Trivector3D mv2)
@@ -1432,9 +1430,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Op(LinFloat64Multivector3D mv2)
@@ -1454,9 +1452,9 @@ public readonly record struct LinFloat64Vector3D :
     }
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Lcp(LinFloat64Bivector3D mv2)
@@ -1471,7 +1469,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Projects this object on bivector.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D ProjectOnBivector(LinFloat64Bivector3D mv2)
@@ -1481,9 +1479,9 @@ public readonly record struct LinFloat64Vector3D :
 
 
     /// <summary>
-    /// Computes the gp.
+    /// Computes the geometric product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Gp(LinFloat64Bivector3D mv2)
@@ -1506,7 +1504,7 @@ public readonly record struct LinFloat64Vector3D :
     /// <summary>
     /// Computes the outer product.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DenseMatrix OuterProduct(LinFloat64Vector3D v)

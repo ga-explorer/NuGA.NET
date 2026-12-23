@@ -33,10 +33,6 @@ public static class StringUtils
     /// <summary>
     /// Return a new copy of the string with a single character changed
     /// </summary>
-    /// <param name="text"></param>
-    /// <param name="index"></param>
-    /// <param name="c"></param>
-    /// <returns></returns>
     public static string SetCharacterAt(this string text, int index, char c)
     {
         var charArray = text.ToCharArray();
@@ -48,9 +44,6 @@ public static class StringUtils
     /// Ignores any leading whitespace and return the first non-whitespace separated text in the given input
     /// For example given "  ABC DE " as input returns "ABC"
     /// </summary>
-    /// <param name="text"></param>
-    /// <param name="remText"></param>
-    /// <returns></returns>
     public static string SplitAtFirstWhitespace(this string text, out string remText)
     {
         //The input has no characters, both parts are empty string
@@ -88,8 +81,6 @@ public static class StringUtils
     /// <summary>
     /// Returns true if this string is a single line; it contains no '\n' characters
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static bool IsSingleLine(this string text)
     {
         return (text.IndexOf('\n') < 0);
@@ -103,8 +94,6 @@ public static class StringUtils
     /// <summary>
     /// Returns true if this string is  null, empty, or a single line; it contains no '\n' characters
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static bool IsEmptyOrSingleLine(this string text)
     {
         return string.IsNullOrEmpty(text) || (text.IndexOf('\n') < 0);
@@ -113,8 +102,6 @@ public static class StringUtils
     /// <summary>
     /// Returns true if this string is a multi-line string; it contains at least one '\n' character
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static bool IsMultiLine(this string text)
     {
         return (text.IndexOf('\n') >= 0);
@@ -127,7 +114,7 @@ public static class StringUtils
     /// and inserting escape sequences as necessary.
     /// </summary>
     /// <param name="value">The string to be converted to a C# string literal.</param>
-    /// <param name="verbatimFlag"></param>
+    /// <param name="verbatimFlag">True to write a verbatim literal.</param>
     /// <returns><paramref name="value"/> represented as a C# string literal.</returns>
     public static string ValueToQuotedLiteral(this string value, bool verbatimFlag = false)
     {
@@ -178,9 +165,6 @@ public static class StringUtils
     /// (without enclosing the string in double quotes)
     /// and inserting escape sequences as necessary.
     /// </summary>
-    /// <param name="value"></param>
-    /// <param name="verbatimFlag"></param>
-    /// <returns></returns>
     public static string ValueToLiteral(this string value, bool verbatimFlag = false)
     {
         if (string.IsNullOrEmpty(value)) return string.Empty;
@@ -261,8 +245,6 @@ public static class StringUtils
     /// Enclose the given string by single quotes. 
     /// If the input is null or empty string an empty string is returned 
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static string SingleQuote(this string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -280,8 +262,6 @@ public static class StringUtils
     /// Enclose the given string by double quotes. 
     /// If the input is null or empty string an empty string is returned 
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static string DoubleQuote(this string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -299,8 +279,6 @@ public static class StringUtils
     /// Converts a full C# literal string, includng optional starting @ and inclosed within single or 
     /// double quotes, into a normal in-memory string value.
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static string QuoteLiteralToValue(this string text)
     {
         var textLength = text.Length;
@@ -501,9 +479,6 @@ public static class StringUtils
     /// <summary>
     /// Repeat this string a number of times
     /// </summary>
-    /// <param name="source"></param>
-    /// <param name="count"></param>
-    /// <returns></returns>
     public static string Repeat(this string source, int count)
     {
         if (count < 1) return string.Empty;
@@ -525,8 +500,6 @@ public static class StringUtils
     /// Count number of lines in the given string by counting
     /// how many \n characters are in the string
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
     public static int LinesCount(this string text)
     {
         var n = 0;
@@ -627,10 +600,6 @@ public static class StringUtils
     /// Similar to Substring but does not raise an error if the startIndex or length
     /// arguments are outside the string boundaries
     /// </summary>
-    /// <param name="text"></param>
-    /// <param name="startIndex"></param>
-    /// <param name="length"></param>
-    /// <returns></returns>
     public static string TryGetSubstring(this string text, int startIndex, int length)
     {
         if (startIndex >= text.Length || startIndex + length <= 0)

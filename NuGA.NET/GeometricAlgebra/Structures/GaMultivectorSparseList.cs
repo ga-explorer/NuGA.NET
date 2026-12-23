@@ -284,7 +284,7 @@ public sealed class GaMultivectorSparseList :
         {
             Debug.Assert(scalar.IsValid() && id < GaSpaceDimensions);
 
-            if (scalar == 0) return this;
+            if (scalar == 0) continue;
 
             if (_numbersDictionary.TryGetValue(id, out var scalar1))
             {
@@ -314,7 +314,7 @@ public sealed class GaMultivectorSparseList :
         {
             Debug.Assert(scalar.IsValid() && id < GaSpaceDimensions);
 
-            if (scalar == 0) return this;
+            if (scalar == 0) continue;
 
             if (_numbersDictionary.TryGetValue(id, out var scalar1))
             {

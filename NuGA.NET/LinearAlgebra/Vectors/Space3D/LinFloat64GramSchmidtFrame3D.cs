@@ -11,9 +11,9 @@ public class LinFloat64GramSchmidtFrame3D
     /// <summary>
     /// Creates a gram schmidt frame 3-D.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     public static LinFloat64GramSchmidtFrame3D Create(LinFloat64Vector3D v1, LinFloat64Vector3D v2, LinFloat64Vector3D v3)
     {

@@ -77,8 +77,8 @@ public static class MathNetNumericsRandomMatrixUtils
     /// Generates a random n-dimensional vector of normally distributed length uniformly distributed on
     /// the unit hypersphere.
     /// </summary>
-    /// <param name="random"></param>
     /// <param name="size">The dimension of the space (e.g., 3 for a standard sphere).</param>
+    /// <param name="random">The random number generator.</param>
     /// <returns>A random vector of size n.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RealVector GetMathNetRealVector(this Random random, int size)
@@ -99,9 +99,9 @@ public static class MathNetNumericsRandomMatrixUtils
     /// Generates a random n-dimensional vector of certain length uniformly distributed on
     /// the unit hypersphere.
     /// </summary>
-    /// <param name="random"></param>
     /// <param name="size">The dimension of the space (e.g., 3 for a standard sphere).</param>
-    /// <param name="length"></param>
+    /// <param name="random">The random number generator.</param>
+    /// <param name="length">The length of the vector.</param>
     /// <returns>A random vector of size n.</returns>
     public static RealVector GetMathNetRealVector(this Random random, int size, double length)
     {
@@ -134,10 +134,10 @@ public static class MathNetNumericsRandomMatrixUtils
     /// and having unit length. The output vector is sampled uniformly from
     /// the hyper-cone surface defined by input vector and angle.
     /// </summary>
-    /// <param name="random"></param>
     /// <param name="vector">The fixed n-dimensional unit vector.</param>
     /// <param name="angle">The angle between u and v in radians.</param>
-    /// <param name="length"></param>
+    /// <param name="random">The random number generator.</param>
+    /// <param name="length">The length of the vector.</param>
     /// <returns>A new unit vector v.</returns>
     public static RealVector GetMathNetRealVectorWithAngle(this Random random, RealVector vector, ILinFloat64Angle angle, double length)
     {
@@ -190,9 +190,9 @@ public static class MathNetNumericsRandomMatrixUtils
     /// and having same length as input vector. The output vector is sampled
     /// uniformly from the hyper-cone surface defined by input vector and angle.
     /// </summary>
-    /// <param name="random"></param>
     /// <param name="vector">The fixed n-dimensional unit vector (must be normalized).</param>
     /// <param name="angle">The angle between u and v in radians.</param>
+    /// <param name="random">The random number generator.</param>
     /// <returns>A new unit vector v.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RealVector GetMathNetRealVectorWithAngle(this Random random, RealVector vector, ILinFloat64Angle angle)
@@ -633,7 +633,7 @@ public static class MathNetNumericsRandomMatrixUtils
     /// Generates a real random symmetric matrix with the specified exact eigenvalues.
     /// </summary>
     /// <param name="eigenvalues">An array of eigenvalues (must be real or in conjugate pairs).</param>
-    /// <param name="zeroTolerance"></param>
+    /// <param name="zeroTolerance">The tolerance for zero.</param>
     /// <returns>A dense real matrix.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RealDenseMatrix GetRandomRealDenseMatrixFromEigenvalues(this double[] eigenvalues, double zeroTolerance = Float64Utils.DefaultTolerance)
@@ -787,7 +787,7 @@ public static class MathNetNumericsRandomMatrixUtils
     /// Generates a real random square matrix with the specified exact eigenvalues.
     /// </summary>
     /// <param name="eigenvalues">An array of eigenvalues (must be real or in conjugate pairs).</param>
-    /// <param name="zeroTolerance"></param>
+    /// <param name="zeroTolerance">The tolerance for zero.</param>
     /// <returns>A dense real matrix.</returns>
     public static RealDenseMatrix GetRandomRealDenseMatrixFromEigenvalues(this Complex[] eigenvalues, double zeroTolerance = Float64Utils.DefaultTolerance)
     {
@@ -1358,7 +1358,7 @@ public static class MathNetNumericsRandomMatrixUtils
 
     /// <summary>
     /// Independent reference sanity check for the generators: ‖exp(B) − A‖_F / ‖A‖_F.
-    /// Evaluated via basic Scaling & Squaring.
+    /// Evaluated via basic scaling and squaring.
     /// </summary>
     public static double RelativeExpResidual(RealMatrix B, RealMatrix A)
     {

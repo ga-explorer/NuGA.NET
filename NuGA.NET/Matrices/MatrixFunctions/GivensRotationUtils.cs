@@ -72,12 +72,10 @@ namespace NuGA.NET.Matrices.MatrixFunctions
 
             return;
 
-            /// <summary>
-            /// Computes (cos θ, sin θ) of the Jacobi rotation that annihilates A[i,j]: the
-            /// identity pair (1, 0) when |A[i,j]| is ~0; θ = π/4 when |A[i,i] − A[j,j]| is ~0;
-            /// otherwise θ = 0.5·atan2(2·A[i,j], A[i,i] − A[j,j]).
-            /// </summary>
-            /// <returns>The pair (cos θ, sin θ).</returns>
+            // Computes (cos θ, sin θ) of the Jacobi rotation that annihilates A[i,j]: the
+            // identity pair (1, 0) when |A[i,j]| is ~0; θ = π/4 when |A[i,i] − A[j,j]| is ~0;
+            // otherwise θ = 0.5·atan2(2·A[i,j], A[i,i] − A[j,j]).
+            // The pair (cos θ, sin θ).
             (double c, double s) ComputeGivensRotationParameters()
             {
                 const double tolerance = 1e-25;
@@ -124,20 +122,18 @@ namespace NuGA.NET.Matrices.MatrixFunctions
 
             return matrixG.Transpose() * matrix * matrixG;
 
-            /// <summary>
-            /// Builds the sparse n×n Jacobi rotation G for the (i, j) plane: the identity except
-            /// for G[i,i] = G[j,j] = cos θ, G[i,j] = −sin θ, G[j,i] = sin θ, with θ from the
-            /// formula tan(2θ) = 2·aij / (aii − ajj).
-            /// </summary>
-            /// <param name="n">Dimension of the rotation matrix.</param>
-            /// <param name="i">First plane index; must differ from j and be less than n.</param>
-            /// <param name="j">Second plane index; must differ from i and be less than n.</param>
-            /// <param name="aii">Diagonal entry A[i,i] used in the angle formula.</param>
-            /// <param name="ajj">Diagonal entry A[j,j] used in the angle formula.</param>
-            /// <param name="aij">Off-diagonal entry A[i,j] to annihilate.</param>
-            /// <param name="tolerance">Threshold below which |aij| and |aii − ajj| are treated as zero.</param>
-            /// <returns>The sparse rotation matrix G.</returns>
-            /// <exception cref="ArgumentException">Thrown when i = j or an index is ≥ n.</exception>
+            // Builds the sparse n×n Jacobi rotation G for the (i, j) plane: the identity except
+            // for G[i,i] = G[j,j] = cos θ, G[i,j] = −sin θ, G[j,i] = sin θ, with θ from the
+            // formula tan(2θ) = 2·aij / (aii − ajj).
+            // n: Dimension of the rotation matrix.
+            // i: First plane index; must differ from j and be less than n.
+            // j: Second plane index; must differ from i and be less than n.
+            // aii: Diagonal entry A[i,i] used in the angle formula.
+            // ajj: Diagonal entry A[j,j] used in the angle formula.
+            // aij: Off-diagonal entry A[i,j] to annihilate.
+            // tolerance: Threshold below which |aij| and |aii − ajj| are treated as zero.
+            // The sparse rotation matrix G.
+            // <exception cref="ArgumentException">Thrown when i = j or an index is ≥ n.</exception>
             static SparseMatrix CreateGivensRotationSparseMatrix(int n, int i, int j, double aii, double ajj, double aij, double tolerance = 1e-25)
             {
                 if (i == j)

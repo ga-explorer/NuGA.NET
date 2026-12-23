@@ -1510,7 +1510,7 @@ public class QuadraticSimilitudesWittAccuracyEvaluator
 
     /// <summary>
     /// Runs one section for both compared representations, with the same inputs for each trial. Each representation
-    /// runs in its own guard, so an exception in the Canonical evaluation no longer gives Sylvester a score of 10
+    /// runs in its own guard, so an exception in the Canonical evaluation does not give Sylvester a score of 10
     /// without running it. The worst value of every check above DisplayTolerance is printed for each representation.
     /// </summary>
     private void RunSection(string title, Func<SimilitudeInputs, double> canonical, Func<SimilitudeInputs, double> sylvester)

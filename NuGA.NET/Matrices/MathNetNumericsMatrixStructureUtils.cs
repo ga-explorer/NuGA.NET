@@ -45,8 +45,6 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Return the indices of items on the diagonal that are negative
     /// </summary>
-    /// <param name="matrix"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<int> GetNegativeDiagonalItemIndices(this RealMatrix matrix)
     {
@@ -59,8 +57,6 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Return the number of items on the diagonal that are negative
     /// </summary>
-    /// <param name="matrix"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int GetNegativeDiagonalItemsCount(this RealMatrix matrix)
     {
@@ -76,8 +72,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify orthonormality of the columns of a square matrix
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsSquareOrthogonal(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -87,8 +83,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify orthonormality of the columns of a rectangular matrix
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsIsometry(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -113,8 +109,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify a square matrix is a proper rotation (orthogonal without a reflection)
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsProperRotation(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -125,8 +121,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify a square matrix is an improper rotation (orthogonal with a reflection)
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsImproperRotation(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -136,8 +132,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify orthonormality of the columns of a matrix
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsRowOrthogonal(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -160,8 +156,8 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Verify orthonormality of the columns of a matrix
     /// </summary>
-    /// <param name="matrix"></param>
     /// <param name="tolerance">Numerical tolerance</param>
+    /// <param name="matrix">The matrix.</param>
     /// <returns>True if matrix is orthogonal</returns>
     public static bool IsColumnOrthogonal(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -355,10 +351,6 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// Computes the residual norm ||A - Q * T * Q^T||_F
     /// </summary>
-    /// <param name="originalMatrix"></param>
-    /// <param name="matrixQ"></param>
-    /// <param name="matrixT"></param>
-    /// <returns></returns>
     public static double ComputeResidualNorm(this RealMatrix originalMatrix, RealMatrix matrixQ, RealMatrix matrixT)
     {
         var residual = originalMatrix - matrixQ * matrixT * matrixQ.Transpose();
@@ -383,7 +375,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// The input p[i] specifies that row i has a 1 in column p[i].
     /// </summary>
     /// <param name="permutationArray">Array of unique integers from 0 to n-1 representing the permutation</param>
-    /// <param name="assumeValidPermutationArray"></param>
+    /// <param name="assumeValidPermutationArray">True to skip the validation of the array.</param>
     /// <returns>Sparse permutation matrix P where P[i, p[i]] = 1</returns>
     public static SparseMatrix ToSparsePermutationMatrix(this int[] permutationArray, bool assumeValidPermutationArray = false)
     {
@@ -486,8 +478,6 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// See the paper "Generalized Clarke Components for Poly-phase Networks", 1969
     /// </summary>
-    /// <param name="size"></param>
-    /// <returns></returns>
     private static double[,] ClarkeRotationArrayOdd(int size)
     {
         var clarkeArray = new double[size, size];
@@ -531,8 +521,6 @@ public static class MathNetNumericsMatrixStructureUtils
     /// <summary>
     /// See the paper "Generalized Clarke Components for Poly-phase Networks", 1969
     /// </summary>
-    /// <param name="size"></param>
-    /// <returns></returns>
     private static double[,] ClarkeRotationArrayEven(int size)
     {
         var clarkeArray = new double[size, size];
@@ -743,12 +731,10 @@ public static class MathNetNumericsMatrixStructureUtils
     public static DeterminantData GetDiagonalMatrixDeterminantData(this RealVector diagonal, double tolerance = Float64Utils.DefaultTolerance)
     {
         // Conventionally, the determinant of a 0x0 matrix is 1. 
-        // Log(1) is 0.0. 
         if (diagonal.Count == 0) 
             return DeterminantData.One;
 
-        var sign = IntegerSign.Positive;
-        var logDet = 0.0;
+        var product = DeterminantData.One;
 
         // Iterate through the vector using its Count property
         for (var i = 0; i < diagonal.Count; i++)
@@ -759,14 +745,10 @@ public static class MathNetNumericsMatrixStructureUtils
             if (Math.Abs(value) <= tolerance)
                 return DeterminantData.Zero;
 
-            // Tally the sign
-            if (value < 0) sign = sign.GetNegative();
-
-            // Accumulate the logarithm of the absolute value
-            logDet += Math.Log(Math.Abs(value));
+            product = product.Times(value);
         }
 
-        return new DeterminantData(sign, logDet);
+        return product;
     }
         
     /// <summary>
@@ -783,17 +765,15 @@ public static class MathNetNumericsMatrixStructureUtils
             throw new ArgumentException("Matrix must be square to compute determinant properties.", nameof(matrix));
 
         // Conventionally, the determinant of a 0x0 matrix is 1. 
-        // Log(1) is 0.0. 
         if (matrix.RowCount == 0) 
             return DeterminantData.One;
 
         // Compute LU decomposition exactly ONCE (O(n^3) operation)
         var lu = matrix.LU();
 
-        var sign = IntegerSign.Positive;
-        var logDet = 0.0;
+        var product = DeterminantData.One;
 
-        // 1. Tally the sign and accumulate the log from the diagonal of U (O(n) operation)
+        // 1. Multiply the diagonal of U (O(n) operation)
         for (var i = 0; i < lu.U.RowCount; i++)
         {
             var diagonal = lu.U[i, i];
@@ -801,14 +781,10 @@ public static class MathNetNumericsMatrixStructureUtils
             // Singularity check
             if (Math.Abs(diagonal) <= tolerance)
             {
-                // If the matrix is singular, det is 0. Log(0) is mathematically -Infinity.
                 return DeterminantData.Zero;
             }
 
-            if (diagonal < 0)
-                sign = sign.GetNegative();
-
-            logDet += Math.Log(Math.Abs(diagonal));
+            product = product.Times(diagonal);
         }
 
         // 2. Compute the parity of the row permutations (P matrix) (O(n) operation)
@@ -837,10 +813,7 @@ public static class MathNetNumericsMatrixStructureUtils
         }
 
         // If the total number of row swaps is odd, flip the determinant sign
-        if (swapCount % 2 != 0)
-            sign = sign.GetNegative();
-
-        return new DeterminantData(sign, logDet);
+        return swapCount % 2 != 0 ? product.Negative() : product;
     }
 
     /// <summary>
@@ -864,7 +837,7 @@ public static class MathNetNumericsMatrixStructureUtils
             return DeterminantData.One;
 
         var sign = IntegerSign.Positive;
-        var logPfaffian = 0.0;
+        var product = DeterminantData.One;
 
         // Use stackalloc for small matrices (<= 32x32) to avoid heap allocation.
         // Use ArrayPool for larger matrices to remain GC-friendly.
@@ -948,11 +921,7 @@ public static class MathNetNumericsMatrixStructureUtils
                 double pivot = matrixA[k * dim + (k + 1)];
                     
                 // The Pfaffian accumulates the product of the pivots.
-                // If the pivot is negative, it flips the running sign.
-                if (pivot < 0)
-                    sign = sign.GetNegative();
-
-                logPfaffian += Math.Log(Math.Abs(pivot));
+                product = product.Times(pivot);
 
                 // Update the remaining unreduced submatrix using the Schur complement for skew-symmetric matrices.
                 for (int i = k + 2; i < dim; i++)
@@ -973,7 +942,7 @@ public static class MathNetNumericsMatrixStructureUtils
                 }
             }
 
-            return new DeterminantData(sign, logPfaffian);
+            return sign.IsNegative ? product.Negative() : product;
         }
         finally
         {
@@ -1468,7 +1437,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// Validate that a matrix is identity
     /// </summary>
     /// <param name="matrix">Matrix to validate</param>
-    /// <param name="tolerance"></param>
+    /// <param name="tolerance">The tolerance.</param>
     public static bool IsNearIdentity(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         var n = matrix.RowCount;
@@ -1496,7 +1465,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// Validate that a matrix is diagonal with ±1 scalars
     /// </summary>
     /// <param name="matrix">Matrix to validate</param>
-    /// <param name="tolerance"></param>
+    /// <param name="tolerance">The tolerance.</param>
     public static bool IsNearUnitDiagonal(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         var n = matrix.RowCount;
@@ -1554,7 +1523,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// Validate that a matrix is symmetric
     /// </summary>
     /// <param name="matrix">Matrix to validate</param>
-    /// <param name="tolerance"></param>
+    /// <param name="tolerance">The tolerance.</param>
     public static bool IsNearSymmetric(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         var n = matrix.RowCount;
@@ -1575,7 +1544,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// Validate that a matrix is symmetric
     /// </summary>
     /// <param name="matrix">Matrix to validate</param>
-    /// <param name="tolerance"></param>
+    /// <param name="tolerance">The tolerance.</param>
     public static bool IsNearSymmetric(this Matrix<Complex> matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         var n = matrix.RowCount;
@@ -1603,7 +1572,7 @@ public static class MathNetNumericsMatrixStructureUtils
             return Math.Abs(matrix[0, 0]) <= tolerance;
 
         // Compute only the singular values (O(n^3) but with a tiny constant factor since computeVectors = false)
-        var svd = matrix.Svd(computeVectors: false);
+        var svd = matrix.SafeSvd(computeVectors: false);
 
         var maxS = svd.S.First();
         var minS = svd.S.Last();
@@ -1621,7 +1590,7 @@ public static class MathNetNumericsMatrixStructureUtils
     /// Validate that a matrix is skew-symmetric
     /// </summary>
     /// <param name="matrix">Matrix to validate</param>
-    /// <param name="tolerance"></param>
+    /// <param name="tolerance">The tolerance.</param>
     public static bool IsSkewSymmetric(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         var n = matrix.RowCount;

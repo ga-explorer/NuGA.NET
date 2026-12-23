@@ -239,7 +239,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Computes the multivector to linear vector.
+        /// Computes the multivector to linear vector. The scalar of each basis blade is stored at the
+        /// index given by the bit pattern of the basis blade ID (the same order used by the
+        /// multivector map matrices), so terms of different grades never collide.
         /// </summary>
         /// <returns>The resulting linear vector.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -247,7 +249,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         {
             var indexScalarDictionary =
                 IdScalarPairs.ToDictionary(
-                    p => p.Key.DecodeCombinadicToInt32(),
+                    p => p.Key.ToInt32(),
                     p => p.Value
                 );
 
@@ -1123,7 +1125,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             var termList =
                 IdScalarPairs
-                    .Where(term => term.Key.Count == 1)
+                    .Where(term => term.Key.Count == 2)
                     .Select(
                         term => new KeyValuePair<IndexSet, double>(
                             term.Key,
@@ -1261,7 +1263,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double[,] BivectorToArray2D()
         {
-            return BivectorToArray2D((int) KvSpaceDimensions);
+            return BivectorToArray2D(VSpaceDimensions);
         }
 
         /// <summary>
@@ -1271,7 +1273,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The resulting double.</returns>
         public double[,] BivectorToArray2D(int arraySize)
         {
-            if ((ulong)arraySize < KvSpaceDimensions)
+            if (arraySize < VSpaceDimensions)
                 throw new InvalidOperationException();
 
             var array = new double[arraySize, arraySize];
@@ -1665,7 +1667,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             return Processor
                 .CreateUniformComposer()
-                .SetTerms(termList)
+                .AddTerms(termList)
                 .GetUniformMultivector();
         }
 
@@ -1684,7 +1686,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             return Processor
                 .CreateUniformComposer()
-                .SetTerms(termList)
+                .AddTerms(termList)
                 .GetUniformMultivector();
         }
     }

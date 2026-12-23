@@ -35,10 +35,9 @@ namespace NuGA.NET.QuadraticSpaces.Validations
             // Only validate logical consistency here.
             space.IsNonDiagonal.Should().Be(!space.IsDiagonal);
 
-            // IsEuclidean: all spectral entries equal to 1.
-            var expectedEuclidean = diag.All(
-                x => Math.Abs(x - 1.0) <= space.Tolerances.Equivalence
-            );
+            // IsEuclidean: M is the identity. The signs in the base space are not enough, because M also has scales.
+            var identity = Matrix<double>.Build.DenseIdentity(dim);
+            var expectedEuclidean = (space.MetricMatrix - identity).FrobeniusNorm() <= space.Tolerances.Equivalence * dim;
 
             space.IsEuclidean.Should().Be(expectedEuclidean);
 
@@ -131,7 +130,9 @@ namespace NuGA.NET.QuadraticSpaces.Validations
                 .Select(z => z.Real)
                 .ToArray();
 
+            // M = V·diag(ηᵢ·sᵢ²)·Vᵀ with the signs ηᵢ of the base space, the scales sᵢ and an orthogonal frame V.
             var expectedEigenValues = space.BaseMetricSpace.MetricMatrixDiagonal
+                .PointwiseMultiply(space.SquaredScalingVector)
                 .ToArray();
 
             Array.Sort(actualEigenValues);
@@ -166,7 +167,7 @@ namespace NuGA.NET.QuadraticSpaces.Validations
 
         public static void MetricMatrixDeterminant_Correct(SylvesterQuadraticSpace space)
         {
-            var detData = space.BaseMetricSpace.MetricMatrixDeterminant;
+            var detData = space.MetricMatrixDeterminant;
             double expectedDet = space.MetricMatrix.Determinant();
 
             Math.Abs(detData.Value - expectedDet).Should().BeLessThan(space.Tolerances.Equivalence);
@@ -771,7 +772,7 @@ namespace NuGA.NET.QuadraticSpaces.Validations
             var rng = new Random(space.Dimensions);
             var biv = space.RandomBivector(rng) * 0.1;
 
-            // FIX: Pass the valid isometry generator matrix L = C * M
+            // Pass the valid isometry generator matrix L = C * M
             var sim = space.SimilitudeFromBivectorIsometryGeneratorMatrix(biv.GetIsometryGeneratorMatrix());
 
             // The similitude should be an isometry (or similarity) of the metric
@@ -867,10 +868,9 @@ namespace NuGA.NET.QuadraticSpaces.Validations
             // For proper rotations (non-degenerate)
             if (space.IsDegenerate) return;
     
-            // FIX: Use a simple bivector (single 2-blade) to ensure stable and unambiguous 
-            // logarithm extraction. General bivectors (sums of multiple blades) can suffer 
-            // from branch cut ambiguities and numerical instability during the matrix 
-            // logarithm phase of BivectorFromRotorMatrix in indefinite metric spaces.
+            // Use a simple bivector (single 2-blade) to ensure stable and unambiguous logarithm extraction. General
+            // bivectors (sums of multiple blades) can suffer from branch cut ambiguities and numerical instability
+            // during the matrix logarithm phase of BivectorFromRotorMatrix in indefinite metric spaces.
             var simpleBivectorSubspace = space.RandomBivectorSubspace(rng);
             var biv = space.BivectorFromSubspace(simpleBivectorSubspace) * 0.05;
     
@@ -944,7 +944,7 @@ namespace NuGA.NET.QuadraticSpaces.Validations
         //     var rng = new Random(space.Dimensions);
         //     var A = rng.GetMathNetRealDenseMatrix(space.Dimensions, space.Dimensions);
         //
-        //     // FIX: validate the invariant-eigenspace API, not a duplicate call to
+        //     // Validate the invariant-eigenspace API, not a duplicate call to
         //     // GetGeneralizedEigenspaces (that is already covered by GetGeneralizedEigenspaces_Check).
         //     var invSpaces = space.GetInvariantEigenspaces(A);
         //     invSpaces.Should().NotBeNull();

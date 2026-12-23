@@ -25,10 +25,10 @@ public sealed class LinFloat64Vector4DComposer :
     /// <summary>
     /// Creates a vector 4-D composer.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
-    /// <param name="w">The w.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
+    /// <param name="w">The w component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4DComposer Create(double x, double y, double z, double w)
@@ -54,22 +54,22 @@ public sealed class LinFloat64Vector4DComposer :
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X { get; set; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y { get; set; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z { get; set; }
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     public double W { get; set; }
 
@@ -80,25 +80,25 @@ public sealed class LinFloat64Vector4DComposer :
         => 4;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;
 
     /// <summary>
-    /// Gets the item 4.
+    /// Gets the fourth item.
     /// </summary>
     public double Item4
         => W;
@@ -184,10 +184,10 @@ public sealed class LinFloat64Vector4DComposer :
     /// <summary>
     /// Initializes a new instance of the <see cref="LinFloat64Vector4DComposer"/> type.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
-    /// <param name="w">The w.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
+    /// <param name="w">The w component.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal LinFloat64Vector4DComposer(double x, double y, double z, double w)
     {
@@ -458,8 +458,8 @@ public sealed class LinFloat64Vector4DComposer :
     /// Adds the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector4DComposer AddTerm(int basisBlade, double scalar1, double scalar2)
@@ -474,8 +474,8 @@ public sealed class LinFloat64Vector4DComposer :
     /// Subtracts the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector4DComposer SubtractTerm(int basisBlade, double scalar1, double scalar2)
@@ -511,7 +511,7 @@ public sealed class LinFloat64Vector4DComposer :
         X = mappingFunction(0, X);
         Y = mappingFunction(1, Y);
         Z = mappingFunction(2, Z);
-        W = mappingFunction(2, W);
+        W = mappingFunction(3, W);
 
         return this;
     }
@@ -629,6 +629,7 @@ public sealed class LinFloat64Vector4DComposer :
         X = -X;
         Y = -Y;
         Z = -Z;
+        W = -W;
 
         return this;
     }
@@ -684,7 +685,7 @@ public sealed class LinFloat64Vector4DComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ENorm()
     {
-        return Math.Sqrt(X * X + Y * Y + Z * Z + W * W);
+        return Float64Utils.Hypot(X, Y, Z, W);
     }
 
 

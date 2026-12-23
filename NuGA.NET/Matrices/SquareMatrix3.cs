@@ -140,402 +140,108 @@ public sealed class SquareMatrix3 //: IAffineMap2D
     }
     
     /// <summary>
-    /// Create a rotation matrix that rotates the unit vector <see cref="srcUnitVector"/>
-    /// into the unit vector <see cref="dstUnitVector"/>
+    /// Create a rotation matrix that rotates the unit vector <paramref name="srcUnitVector"/>
+    /// into the unit vector <paramref name="dstUnitVector"/>
     /// </summary>
-    /// <param name="srcUnitVector"></param>
-    /// <param name="dstUnitVector"></param>
-    /// <returns></returns>
     public static SquareMatrix3 CreateRotationMatrix2D(ILinFloat64Vector2D srcUnitVector, ILinFloat64Vector2D dstUnitVector)
     {
-        var angle =
-            srcUnitVector.GetDirectedAngle(dstUnitVector);
+        double x1 = srcUnitVector.X, y1 = srcUnitVector.Y;
+        double x2 = dstUnitVector.X, y2 = dstUnitVector.Y;
 
-        return angle.RadiansValue.IsZero()
-            ? CreateIdentityMatrix()
-            : CreateRotationMatrix2D(angle);
+        var cosAngle = x1 * x2 + y1 * y2;
+        var sinAngle = x1 * y2 - y1 * x2;
+        var length = Float64Utils.Hypot(cosAngle, sinAngle);
+
+        if (length == 0d || !double.IsFinite(length))
+            throw new ArgumentException("The two vectors must be finite and nonzero.");
+
+        return new SquareMatrix3
+        {
+            Scalar00 = cosAngle / length,
+            Scalar10 = sinAngle / length,
+            Scalar01 = -sinAngle / length,
+            Scalar11 = cosAngle / length,
+            Scalar22 = 1d
+        };
     }
 
     public static SquareMatrix3 CreateAxisToVectorRotationMatrix3D(LinBasisVector axis, ILinFloat64Vector3D unitVector)
     {
-        //Debug.Assert(unitVector.IsNearUnitVector());
-
-        var x = unitVector.X;
-        var y = unitVector.Y;
-        var z = unitVector.Z;
-
-        if (axis == LinBasisVector.Px)
-        {
-            var x1 = 1d / (x + 1d);
-            var yz = -y * z * x1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = x,
-                Scalar10 = y,
-                Scalar20 = z,
-
-                Scalar01 = -y,
-                Scalar11 = 1 - y * y * x1,
-                Scalar21 = yz,
-
-                Scalar02 = -z,
-                Scalar12 = yz,
-                Scalar22 = 1 - z * z * x1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.E1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nx)
-        {
-            var x1 = 1d / (x - 1d);
-            var yz = y * z * x1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = -x,
-                Scalar10 = -y,
-                Scalar20 = -z,
-
-                Scalar01 = y,
-                Scalar11 = 1 + y * y * x1,
-                Scalar21 = yz,
-
-                Scalar02 = z,
-                Scalar12 = yz,
-                Scalar22 = 1 + z * z * x1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.NegativeE1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Py)
-        {
-            var y1 = 1d / (y + 1d);
-            var xz = -x * z * y1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 - x * x * y1,
-                Scalar10 = -x,
-                Scalar20 = xz,
-
-                Scalar01 = x,
-                Scalar11 = y,
-                Scalar21 = z,
-
-                Scalar02 = xz,
-                Scalar12 = -z,
-                Scalar22 = 1 - z * z * y1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.E2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Ny)
-        {
-            var y1 = 1d / (y - 1d);
-            var xz = x * z * y1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 + x * x * y1,
-                Scalar10 = x,
-                Scalar20 = xz,
-
-                Scalar01 = -x,
-                Scalar11 = -y,
-                Scalar21 = -z,
-
-                Scalar02 = xz,
-                Scalar12 = z,
-                Scalar22 = 1 + z * z * y1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.NegativeE2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Pz)
-        {
-            var z1 = 1d / (z + 1d);
-            var xy = -x * y * z1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 - x * x * z1,
-                Scalar10 = xy,
-                Scalar20 = -x,
-
-                Scalar01 = xy,
-                Scalar11 = 1 - y * y * z1,
-                Scalar21 = -y,
-
-                Scalar02 = x,
-                Scalar12 = y,
-                Scalar22 = z
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.E3));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nz)
-        {
-            var z1 = 1d / (z - 1d);
-            var xy = x * y * z1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 + x * x * z1,
-                Scalar10 = xy,
-                Scalar20 = x,
-
-                Scalar01 = xy,
-                Scalar11 = 1 + y * y * z1,
-                Scalar21 = y,
-
-                Scalar02 = -x,
-                Scalar12 = -y,
-                Scalar22 = -z
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple3D.NegativeE3));
-
-            return matrix;
-        }
-
-        throw new InvalidOperationException();
+        return CreateVectorToVectorRotationMatrix3D(axis.ToLinVector3D(), unitVector);
     }
 
     public static SquareMatrix3 CreateVectorToAxisRotationMatrix3D(ILinFloat64Vector3D unitVector, LinBasisVector axis)
     {
-        //Debug.Assert(unitVector.IsValid() && unitVector.IsNearUnitVector());
-
-        var x = unitVector.X;
-        var y = unitVector.Y;
-        var z = unitVector.Z;
-
-        if (axis == LinBasisVector.Px)
-        {
-            var x1 = 1d / (x + 1d);
-            var yz = -y * z * x1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = x,
-                Scalar01 = y,
-                Scalar02 = z,
-
-                Scalar10 = -y,
-                Scalar11 = 1 - y * y * x1,
-                Scalar12 = yz,
-
-                Scalar20 = -z,
-                Scalar21 = yz,
-                Scalar22 = 1 - z * z * x1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.E1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nx)
-        {
-            var x1 = 1d / (x - 1d);
-            var yz = y * z * x1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = -x,
-                Scalar01 = -y,
-                Scalar02 = -z,
-
-                Scalar10 = y,
-                Scalar11 = 1 + y * y * x1,
-                Scalar12 = yz,
-
-                Scalar20 = z,
-                Scalar21 = yz,
-                Scalar22 = 1 + z * z * x1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.NegativeE1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Py)
-        {
-            var y1 = 1d / (y + 1d);
-            var xz = -x * z * y1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 - x * x * y1,
-                Scalar01 = -x,
-                Scalar02 = xz,
-
-                Scalar10 = x,
-                Scalar11 = y,
-                Scalar12 = z,
-
-                Scalar20 = xz,
-                Scalar21 = -z,
-                Scalar22 = 1 - z * z * y1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.E2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Ny)
-        {
-            var y1 = 1d / (y - 1d);
-            var xz = x * z * y1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 + x * x * y1,
-                Scalar01 = x,
-                Scalar02 = xz,
-
-                Scalar10 = -x,
-                Scalar11 = -y,
-                Scalar12 = -z,
-
-                Scalar20 = xz,
-                Scalar21 = z,
-                Scalar22 = 1 + z * z * y1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.NegativeE2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Pz)
-        {
-            var z1 = 1d / (z + 1d);
-            var xy = -x * y * z1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1d - x * x * z1,
-                Scalar01 = xy,
-                Scalar02 = -x,
-
-                Scalar10 = xy,
-                Scalar11 = 1d - y * y * z1,
-                Scalar12 = -y,
-
-                Scalar20 = x,
-                Scalar21 = y,
-                Scalar22 = z
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.E3));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nz)
-        {
-            var z1 = 1d / (z - 1d);
-            var xy = x * y * z1;
-
-            var matrix = new SquareMatrix3()
-            {
-                Scalar00 = 1 + x * x * z1,
-                Scalar01 = xy,
-                Scalar02 = x,
-
-                Scalar10 = xy,
-                Scalar11 = 1 + y * y * z1,
-                Scalar12 = y,
-
-                Scalar20 = -x,
-                Scalar21 = -y,
-                Scalar22 = -z
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple3D.NegativeE3));
-
-            return matrix;
-        }
-
-        throw new InvalidOperationException();
+        return CreateVectorToVectorRotationMatrix3D(unitVector, axis.ToLinVector3D());
     }
 
     public static SquareMatrix3 CreateVectorToVectorRotationMatrix3D(ILinFloat64Vector3D unitVector1, ILinFloat64Vector3D unitVector2)
     {
-        //Debug.Assert(
-        //    unitVector1.IsNearUnitVector() && 
-        //    unitVector2.IsNearUnitVector()
-        //);
+        // The rotation of least angle, R = I + (c - 1)(uuᵀ + wwᵀ) + s(wuᵀ - uwᵀ), where (u, w) is an
+        // orthonormal basis of the plane of the two vectors. Unlike the form that divides by 1 + c,
+        // it stays accurate when the vectors are nearly opposite.
+        var u = unitVector1.ToUnitLinVector3D();
+        var v = unitVector2.ToUnitLinVector3D();
 
-        var sumVector = LinFloat64Vector3D.Create(unitVector1.X + unitVector2.X,
-            unitVector1.Y + unitVector2.Y,
-            unitVector1.Z + unitVector2.Z);
+        double ux = u.X, uy = u.Y, uz = u.Z;
+        double vx = v.X, vy = v.Y, vz = v.Z;
 
-        if (sumVector.IsZeroVector())
+        var c = ux * vx + uy * vy + uz * vz;
+        double wx = vx, wy = vy, wz = vz;
+        var s = 1d;
+
+        // Repeating the projection keeps w orthogonal to u after cancellation.
+        for (var i = 0; i < 3; i++)
         {
-            var normal = unitVector1.GetUnitNormal();
+            var t = ux * wx + uy * wy + uz * wz;
+            wx -= t * ux;
+            wy -= t * uy;
+            wz -= t * uz;
 
-            var m1 = CreateVectorToVectorRotationMatrix3D(unitVector1, normal);
-            var m2 = CreateVectorToVectorRotationMatrix3D(normal, unitVector2);
+            var length = Float64Utils.Hypot(wx, wy, wz);
+            if (i == 0) s = length;
+            if (length == 0d) break;
 
-            //var matrix = m2 * m1;
-
-            //Debug.Assert((matrix * unitVector1).IsNearVector(unitVector2));
-
-            return m2 * m1;
+            wx /= length;
+            wy /= length;
+            wz /= length;
         }
-        else
+
+        if (s == 0d)
         {
-            var axis = sumVector.GetMaxAbsComponentIndex() switch
-            {
-                0 => sumVector.X.IsPositive()
-                    ? LinBasisVector.Px
-                    : LinBasisVector.Nx,
+            if (c > 0d) return CreateIdentityMatrix();
 
-                1 => sumVector.Y.IsPositive()
-                    ? LinBasisVector.Py
-                    : LinBasisVector.Ny,
-
-                _ => sumVector.Z.IsPositive()
-                    ? LinBasisVector.Pz
-                    : LinBasisVector.Nz
-            };
-
-            var m1 = CreateVectorToAxisRotationMatrix3D(unitVector1, axis);
-            var m2 = CreateAxisToVectorRotationMatrix3D(axis, unitVector2);
-
-            //var matrix = m2 * m1;
-
-            //Debug.Assert((matrix * unitVector1).IsNearVector(unitVector2));
-
-            return m2 * m1;
+            // Exactly opposite: a half turn in any plane that contains the vector.
+            var normal = u.GetUnitNormal();
+            (wx, wy, wz) = (normal.X, normal.Y, normal.Z);
         }
+
+        var h = Float64Utils.Hypot(c, s);
+        c /= h;
+        s /= h;
+
+        // For small angles 1 - c is computed without cancellation.
+        var k = c > 0d ? -s * s / (1d + c) : c - 1d;
+
+        return new SquareMatrix3
+        {
+            Scalar00 = 1d + k * (ux * ux + wx * wx),
+            Scalar10 = k * (uy * ux + wy * wx) + s * (wy * ux - uy * wx),
+            Scalar20 = k * (uz * ux + wz * wx) + s * (wz * ux - uz * wx),
+
+            Scalar01 = k * (ux * uy + wx * wy) + s * (wx * uy - ux * wy),
+            Scalar11 = 1d + k * (uy * uy + wy * wy),
+            Scalar21 = k * (uz * uy + wz * wy) + s * (wz * uy - uz * wy),
+
+            Scalar02 = k * (ux * uz + wx * wz) + s * (wx * uz - ux * wz),
+            Scalar12 = k * (uy * uz + wy * wz) + s * (wy * uz - uy * wz),
+            Scalar22 = 1d + k * (uz * uz + wz * wz)
+        };
     }
     
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <param name="c2"></param>
-    /// <returns></returns>
     public static SquareMatrix3 CreateAffineFromColumns(IPair<double> c1, IPair<double> c2)
     {
         return new SquareMatrix3()
@@ -557,10 +263,6 @@ public sealed class SquareMatrix3 //: IAffineMap2D
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <param name="c2"></param>
-    /// <param name="c3"></param>
-    /// <returns></returns>
     public static SquareMatrix3 CreateAffineFromColumns(IPair<double> c1, IPair<double> c2, IPair<double> c3)
     {
         return new SquareMatrix3()
@@ -894,12 +596,12 @@ public sealed class SquareMatrix3 //: IAffineMap2D
         get
         {
             var x = Scalar00 * Scalar00 + Scalar01 * Scalar01;
-            if (!(x - 1.0d).IsZero()) return false;
+            if (!(x - 1.0d).IsNearZero()) return true;
 
             x = Scalar10 * Scalar10 + Scalar11 * Scalar11;
-            if (!(x - 1.0d).IsZero()) return false;
+            if (!(x - 1.0d).IsNearZero()) return true;
 
-            return true;
+            return false;
         }
     }
 
@@ -1013,71 +715,49 @@ public sealed class SquareMatrix3 //: IAffineMap2D
 
     public SquareMatrix3 NearestOrthogonalMatrix()
     {
+        // Newton's iteration for the orthogonal polar factor. The Frobenius scaling makes the
+        // number of steps independent of the size of the matrix, and convergence is quadratic,
+        // so a relative step below 1e-9 leaves an error below the rounding unit.
         var r1 = new SquareMatrix3(this);
-        var r2 = r1;
 
         for (var i = 0; i < 100; i++)
         {
-            r2 = 0.5.Lerp(r1, r1.InverseTranspose());
+            var inverse = r1.InverseTranspose();
+            double norm = r1.FNorm;
+            double inverseNorm = inverse.FNorm;
+            var scale = Math.Sqrt(inverseNorm / norm);
 
-            var norm = (r1 - r2).FNormSquared;
+            var r2 = new SquareMatrix3();
+            var change = 0d;
+            for (var row = 0; row < 3; row++)
+                for (var col = 0; col < 3; col++)
+                {
+                    double value = 0.5d * (scale * r1[row, col] + inverse[row, col] / scale);
+                    double difference = value - r1[row, col];
 
-            if (norm.ScalarValue.IsNearZero()) break;
+                    r2[row, col] = value;
+                    change += difference * difference;
+                }
 
             r1 = r2;
+
+            if (change <= 1e-18) break;
         }
 
-        return r2;
+        return r1;
     }
 
     /// <summary>
     /// https://github.com/mmp/pbrt-v3/blob/master/src/core/quaternion.cpp
     /// </summary>
-    /// <returns></returns>
     public LinFloat64Quaternion ToQuaternion()
     {
-        var trace = Scalar00 + Scalar11 + Scalar22;
-        if (trace > 0d)
-        {
-            // Compute w from matrix trace, then xyz
-            // 4w^2 = m[0, 0] + m[1, 1] + m[2, 2] + m[3, 3] (but m[3, 3] == 1)
-            var s = Math.Sqrt(trace + 1d);
-            var w = 0.5d * s;
-            s = 0.5d / s;
-
-            return LinFloat64Quaternion.Create(
-                w, 
-                (Scalar21 - Scalar12) * s, 
-                (Scalar02 - Scalar20) * s, 
-                (Scalar10 - Scalar01) * s
-            );
-        }
-        else
-        {
-            // Compute largest of x, y, or z, then remaining components
-            //TODO: Replace this array with % computations
-            var nxt = new[] { 1, 2, 0 };
-            var q = new Float64Scalar[3];
-            var i = 0;
-            if (Scalar11 > Scalar00) i = 1;
-            if (Scalar22 > this[i, i]) i = 2;
-            var j = nxt[i]; //j = (i + 1) % 3
-            var k = nxt[j]; //k = (j + 1) % 3
-            var s = Math.Sqrt(this[i, i] - (this[j, j] + this[k, k]) + 1d);
-            q[i] = s * 0.5d;
-            if (!s.IsNearZero()) s = 0.5d / s;
-            var w = (this[k, j] - this[j, k]) * s;
-            q[j] = (this[j, i] + this[i, j]) * s;
-            q[k] = (this[k, i] + this[i, k]) * s;
-
-            return LinFloat64Quaternion.Create(w, q[0], q[1], q[2]);
-        }
+        return LinFloat64Quaternion.CreateFromRotationMatrix(this);
     }
 
     /// <summary>
     /// https://github.com/mmp/pbrt-v2/blob/master/src/core/transform.cpp
     /// </summary>
-    /// <returns></returns>
     public SquareMatrix3 Inverse()
     {
         var indexC = new int[3];
@@ -1123,7 +803,7 @@ public sealed class SquareMatrix3 //: IAffineMap2D
 
             indexR[i] = iRow;
             indexC[i] = iCol;
-            if (minV[iCol, iCol].ScalarValue.IsNearZero())
+            if (big == 0d || !double.IsFinite(big))
                 throw new InvalidOperationException("Singular matrix");
 
             // Set minV[iCol, iCol] to one by scaling row _iCol_ appropriately
@@ -1387,7 +1067,9 @@ public sealed class SquareMatrix3 //: IAffineMap2D
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector2D MapNormal(ILinFloat64Vector2D normal)
     {
-        return InverseTranspose().MapVector(normal);
+        // The transposed inverse is not affine when this map has a translation part,
+        // but only its linear block acts on normals.
+        return InverseTranspose().MapAffineVector(normal);
     }
 
     //[MethodImpl(MethodImplOptions.AggressiveInlining)]

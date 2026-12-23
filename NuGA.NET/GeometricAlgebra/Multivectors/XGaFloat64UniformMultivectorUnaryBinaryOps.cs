@@ -111,7 +111,7 @@ public sealed partial class XGaFloat64UniformMultivector
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64UniformMultivector operator /(XGaFloat64UniformMultivector v1, double v2)
     {
-        return v1.Times(1d / v2);
+        return v1.Divide(v2);
     }
 
 

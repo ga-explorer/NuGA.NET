@@ -4,7 +4,7 @@
 
 `LinFloat64Vector` is an immutable map index → coefficient. Invariants: no zeros, no NaN,
 non-negative indices, `EmptyDictionary`/`SingleItemDictionary` for 0/1 terms. Create vectors
-with `LinFloat64Vector.Create(...)`, `CreateLinVector(...)` (the input is copied) or build them
+with `LinFloat64Vector.Create(...)`, `ToLinVector()` on an array or a MathNet vector (the input is copied) or build them
 term by term with `LinFloat64VectorComposer` and `GetVector()` (no copy; the composer is left
 empty). Binary operations are O(nnz) and never depend on the ambient dimension.
 

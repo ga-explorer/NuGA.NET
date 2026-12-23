@@ -70,7 +70,7 @@ public sealed class LinFloat64Vector :
     /// Creates a vector.
     /// </summary>
     /// <param name="item0">The item 0.</param>
-    /// <param name="item1">The item 1.</param>
+    /// <param name="item1">The first item.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector Create(double item0, double item1)
@@ -273,7 +273,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
+    /// <param name="mv1">The first multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator -(LinFloat64Vector mv1)
@@ -285,8 +285,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator +(LinFloat64Vector mv1, LinFloat64Vector vector2)
@@ -297,8 +297,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator -(LinFloat64Vector mv1, LinFloat64Vector vector2)
@@ -310,8 +310,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, IntegerSign vector2)
@@ -325,8 +325,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(IntegerSign mv1, LinFloat64Vector vector2)
@@ -340,8 +340,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, int vector2)
@@ -352,8 +352,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(int mv1, LinFloat64Vector vector2)
@@ -364,8 +364,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, uint vector2)
@@ -376,8 +376,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(uint mv1, LinFloat64Vector vector2)
@@ -388,8 +388,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, long vector2)
@@ -400,8 +400,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(long mv1, LinFloat64Vector vector2)
@@ -412,8 +412,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, ulong vector2)
@@ -424,8 +424,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(ulong mv1, LinFloat64Vector vector2)
@@ -436,8 +436,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, float vector2)
@@ -448,8 +448,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(float mv1, LinFloat64Vector vector2)
@@ -460,8 +460,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(LinFloat64Vector mv1, double vector2)
@@ -472,8 +472,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator *(double mv1, LinFloat64Vector vector2)
@@ -485,8 +485,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, IntegerSign vector2)
@@ -500,8 +500,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, int vector2)
@@ -512,8 +512,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, uint vector2)
@@ -524,8 +524,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, long vector2)
@@ -536,8 +536,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, ulong vector2)
@@ -548,8 +548,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, float vector2)
@@ -560,8 +560,8 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector operator /(LinFloat64Vector mv1, double vector2)
@@ -624,25 +624,25 @@ public sealed class LinFloat64Vector :
         => _nonZeroCount == 0;
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
         => this[0];
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
         => this[1];
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z
         => this[2];
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     public double W
         => this[3];
@@ -1155,7 +1155,7 @@ public sealed class LinFloat64Vector :
                     : scalar.Square();
         }
 
-        return norm.IsNearZero(tolerance);
+        return Math.Sqrt(norm).IsNearZero(tolerance);
     }
 
 
@@ -1562,7 +1562,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Adds the value.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector Add(LinFloat64VectorTerm vector2)
@@ -1584,7 +1584,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Adds the value.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector Add(LinFloat64Vector vector2)
@@ -1616,7 +1616,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Subtracts the value.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector Subtract(LinBasisVector vector2)
@@ -1633,7 +1633,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Subtracts the value.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector Subtract(LinFloat64VectorTerm vector2)
@@ -1655,7 +1655,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Subtracts the value.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector Subtract(LinFloat64Vector vector2)
@@ -1687,7 +1687,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Computes the component times.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector ComponentTimes(LinFloat64Vector vector2)
@@ -1729,7 +1729,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Computes the Euclidean scalar product.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ESp(LinFloat64VectorTerm vector2)
@@ -1744,7 +1744,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Computes the Euclidean scalar product.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ESp(LinFloat64Vector vector2)
@@ -1777,7 +1777,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Rejects this object on vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector RejectOnVector(LinBasisVector vector2)
@@ -1800,7 +1800,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Rejects this object on unit vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector RejectOnUnitVector(LinBasisVector vector2)
@@ -1943,7 +1943,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the angle cos.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetAngleCos(LinFloat64Vector vector2)
@@ -1978,7 +1978,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the angle cos with unit.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetAngleCosWithUnit(LinBasisVector vector2)
@@ -1997,7 +1997,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the angle cos with unit.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetAngleCosWithUnit(LinFloat64Vector vector2)
@@ -2016,7 +2016,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the unit vectors angle cos.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetUnitVectorsAngleCos(LinFloat64Vector vector2)
@@ -2028,73 +2028,65 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the angle with unit.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle GetAngleWithUnit(LinBasisVector vector2)
     {
-        return GetAngleCosWithUnit(vector2).CosToPolarAngle();
+        return GetAngle(vector2.ToLinVector());
     }
 
     /// <summary>
     /// Gets the angle with unit.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle GetAngleWithUnit(LinFloat64Vector vector2)
     {
-        return GetAngleCosWithUnit(vector2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = LinFloat64AngleUtils.GetAngleCosSin(ScalarArray, vector2.ScalarArray);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Gets the unit vectors angle.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle GetUnitVectorsAngle(LinFloat64Vector vector2)
     {
-        return GetUnitVectorsAngleCos(vector2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = LinFloat64AngleUtils.GetAngleCosSin(ScalarArray, vector2.ScalarArray);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Gets the angle.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="assumeUnitVectors">The assume unit vectors.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle GetAngle(LinFloat64Vector vector2, bool assumeUnitVectors)
     {
-        if (assumeUnitVectors)
-            return Float64Utils.Clamp(ESp(vector2), -1d, 1d).CosToPolarAngle();
+        var (cosAngle, sinAngle) = LinFloat64AngleUtils.GetAngleCosSin(ScalarArray, vector2.ScalarArray);
 
-        var uvDot = ESp(vector2);
-
-        var norm1 = L2Norm();
-        var norm2 = vector2.L2Norm();
-
-        // A single division keeps the angle exact for parallel vectors; the
-        // two-step division is used only when the norm product overflows
-        var norm = norm1 * norm2;
-
-        var angle = norm.IsFinite()
-            ? uvDot / norm
-            : uvDot / norm1 / norm2;
-
-        return Float64Utils.Clamp(angle, -1d, 1d).CosToPolarAngle();
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Gets the angle.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle GetAngle(LinFloat64Vector vector2)
     {
-        return GetAngleCos(vector2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = LinFloat64AngleUtils.GetAngleCosSin(ScalarArray, vector2.ScalarArray);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
@@ -2285,7 +2277,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the bisector.
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <param name="assumeEqualNormVectors">The assume equal norm vectors.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2305,7 +2297,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the unit bisector.
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <param name="assumeEqualNormVectors">The assume equal norm vectors.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2325,23 +2317,45 @@ public sealed class LinFloat64Vector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector GetUnitNormal()
     {
-        var rotatedVector = DivideByENorm();
+        // The rejection of the basis vector nearest to being orthogonal to this vector
+        var scalarArray = ScalarArray;
+        var n = Math.Max(2, scalarArray.Length);
 
-        if (rotatedVector.IsNearVectorBasis(0))
-            return CreateBasis(1);
+        var norm = L2Norm();
 
-        // For smoother motions, find the quaternion q that
-        // rotates e1 to vector, then use q to rotate e2
-        return LinFloat64AxisToVectorRotation
-            .CreateFromRotatedVector(0.ToLinBasisVector(), rotatedVector)
-            .MapBasisVector(1);
+        if (norm == 0d) return CreateBasis(1);
+
+        var minIndex = 0;
+        var minScalar = double.PositiveInfinity;
+
+        for (var i = 0; i < n; i++)
+        {
+            var scalar = i < scalarArray.Length ? Math.Abs(scalarArray[i]) : 0d;
+
+            if (scalar >= minScalar) continue;
+
+            minIndex = i;
+            minScalar = scalar;
+        }
+
+        if (minScalar == 0d) return CreateBasis(minIndex);
+
+        var u = scalarArray[minIndex] / norm;
+        var normalArray = new double[n];
+
+        for (var i = 0; i < n; i++)
+            normalArray[i] = -u * (scalarArray[i] / norm);
+
+        normalArray[minIndex] += 1d;
+
+        return Create(normalArray).DivideByENorm();
     }
 
 
     /// <summary>
     /// Gets the distance squared to point.
     /// </summary>
-    /// <param name="point2">The point 2.</param>
+    /// <param name="point2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetDistanceSquaredToPoint(LinFloat64Vector point2)
@@ -2367,7 +2381,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Gets the distance to point.
     /// </summary>
-    /// <param name="point2">The point 2.</param>
+    /// <param name="point2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetDistanceToPoint(LinFloat64Vector point2)
@@ -2449,9 +2463,9 @@ public sealed class LinFloat64Vector :
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double VectorDot(LinFloat64Vector vector2)
@@ -2460,9 +2474,9 @@ public sealed class LinFloat64Vector :
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double VectorDot(LinBasisVector vector2)
@@ -2474,7 +2488,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Projects this object on unit vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector ProjectOnUnitVector(LinFloat64Vector vector2)
@@ -2489,7 +2503,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Projects this object on vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector ProjectOnVector(LinFloat64Vector vector2)
@@ -2503,7 +2517,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Rejects this object on unit vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector RejectOnUnitVector(LinFloat64Vector vector2)
@@ -2522,7 +2536,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Rejects this object on vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector RejectOnVector(LinFloat64Vector vector2)
@@ -2538,7 +2552,7 @@ public sealed class LinFloat64Vector :
     /// <summary>
     /// Reflects this object on unit vector.
     /// </summary>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector ReflectOnUnitVector(LinFloat64Vector vector2)

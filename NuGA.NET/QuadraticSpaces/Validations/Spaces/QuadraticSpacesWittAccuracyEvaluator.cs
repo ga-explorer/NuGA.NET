@@ -22,13 +22,13 @@ using RealVector = Vector<double>;
 /// Cross-representation accuracy evaluator for an indefinite, non-degenerate metric in Witt layout.
 /// WittQuadraticSpace(p, q) is the reference. CanonicalQuadraticSpace (WittSpace.ToMetricSpace()) and
 /// SylvesterQuadraticSpace (WittSpace.ToSylvesterSpace()) carry the same signature in other coordinates.
-/// The Witt metric is M_W = H뿯½M_C뿯½Hᵀ, where H = WittSpace.GetHadamardMatrix() is orthogonal and y_C = Hᵀ뿯½x_W
+/// The Witt metric is M_W = H·M_C·Hᵀ, where H = WittSpace.GetHadamardMatrix() is orthogonal and y_C = Hᵀ·x_W
 /// maps Witt coordinates to canonical ones. The Sylvester space built from the Witt space has the same metric in
 /// the same coordinates, so its frame is the identity.
 /// Geometric results (kernels, metric predicates, subspaces built from vectors, bivectors, similitudes, optimal
 /// maps, eigenspaces) are compared in Witt coordinates. Inputs go into a representation through FromWitt
-/// (Hᵀ뿯½x, Hᵀ뿯½A뿯½H, Hᵀ뿯½F); outputs come back through ToWitt (H뿯½y, H뿯½A뿯½Hᵀ, H뿯½F). Blades are compared with their
-/// orientation fixed by the reference basis, because det H = 뿯½1 can reverse the orientation of a blade.
+/// (Hᵀ·x, Hᵀ·A·H, Hᵀ·F); outputs come back through ToWitt (H·y, H·A·Hᵀ, H·F). Blades are compared with their
+/// orientation fixed by the reference basis, because det H = ±1 can reverse the orientation of a blade.
 /// Index-defined results are compared number for number: BasisVector, BasisColumnVectors, BasisSubspace(s),
 /// Pseudoscalar, the coordinate-based BivectorSubspace2D/3D and Trivector3D constructors, the numeric random draws
 /// and the GA text. Each class defines these by its own coordinates, so the same index is the same numeric object
@@ -101,13 +101,13 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// Cross-representation accuracy evaluator for an indefinite, non-degenerate metric in Witt layout.
     /// WittQuadraticSpace(p, q) is the reference. CanonicalQuadraticSpace (WittSpace.ToMetricSpace()) and
     /// SylvesterQuadraticSpace (WittSpace.ToSylvesterSpace()) carry the same signature in other coordinates.
-    /// The Witt metric is M_W = H뿯½M_C뿯½Hᵀ, where H = WittSpace.GetHadamardMatrix() is orthogonal and y_C = Hᵀ뿯½x_W
+    /// The Witt metric is M_W = H·M_C·Hᵀ, where H = WittSpace.GetHadamardMatrix() is orthogonal and y_C = Hᵀ·x_W
     /// maps Witt coordinates to canonical ones. The Sylvester space built from the Witt space has the same metric in
     /// the same coordinates, so its frame is the identity.
     /// Geometric results (kernels, metric predicates, subspaces built from vectors, bivectors, similitudes, optimal
     /// maps, eigenspaces) are compared in Witt coordinates. Inputs go into a representation through FromWitt
-    /// (Hᵀ뿯½x, Hᵀ뿯½A뿯½H, Hᵀ뿯½F); outputs come back through ToWitt (H뿯½y, H뿯½A뿯½Hᵀ, H뿯½F). Blades are compared with their
-    /// orientation fixed by the reference basis, because det H = 뿯½1 can reverse the orientation of a blade.
+    /// (Hᵀ·x, Hᵀ·A·H, Hᵀ·F); outputs come back through ToWitt (H·y, H·A·Hᵀ, H·F). Blades are compared with their
+    /// orientation fixed by the reference basis, because det H = ±1 can reverse the orientation of a blade.
     /// Index-defined results are compared number for number: BasisVector, BasisColumnVectors, BasisSubspace(s),
     /// Pseudoscalar, the coordinate-based BivectorSubspace2D/3D and Trivector3D constructors, the numeric random draws
     /// and the GA text. Each class defines these by its own coordinates, so the same index is the same numeric object
@@ -183,7 +183,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     private RealMatrix WittMetricInverse { get; }
 
-    /// <summary>The orthogonal Hadamard-type matrix H: Witt coordinates = H 뿯½ canonical coordinates.</summary>
+    /// <summary>The orthogonal Hadamard-type matrix H: Witt coordinates = H · canonical coordinates.</summary>
     private RealMatrix Hadamard { get; }
 
     private CoordinateFrame CanonicalFrame { get; }
@@ -233,7 +233,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
         // 9. Complete basis-subspace catalogues
         RunBasisSubspacesCatalogBenchmark();
 
-        // 10. Subspace construction from blade terms (Pl뿯½cker coordinates)
+        // 10. Subspace construction from blade terms (Plücker coordinates)
         RunSubspaceFromDictionaryBenchmark();
 
         // 11. Bivector construction
@@ -242,7 +242,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
         // 12. Similitude construction
         RunSimilitudeConstructionBenchmark();
 
-        // 13. Generator 뿯↽ coefficient conversion and rotor logarithms
+        // 13. Generator ↔ coefficient conversion and rotor logarithms
         RunGeneratorConversionBenchmark();
 
         // 14. Eigenspace decompositions
@@ -284,7 +284,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
         {
             var err = 0.0;
 
-            // The metric of the other representation, in its own coordinates: Hᵀ뿯½M_W뿯½H (identity for Sylvester).
+            // The metric of the other representation, in its own coordinates: Hᵀ·M_W·H (identity for Sylvester).
             var expectedMetric = coordinates.OperatorFromWitt(WittMetric);
             var expectedInverse = coordinates.OperatorFromWitt(WittMetricInverse);
 
@@ -580,8 +580,8 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     /// <summary>
     /// Verifies IsNullVector decisions agree with the Witt class on inputs placed around the zero threshold: the zero
-    /// vector, a vector of norm Zero/2 (null), a vector of norm (2 + 2뿯½r)뿯½Zero (not null), a random vector (not null),
-    /// and the isotropic basis vector e뿯₽ of the Witt layout (exactly null, and only approximately null after the
+    /// vector, a vector of norm Zero/2 (null), a vector of norm (2 + 2·r)·Zero (not null), a random vector (not null),
+    /// and the isotropic basis vector e₀ of the Witt layout (exactly null, and only approximately null after the
     /// frame change, so it probes the relative test).
     /// Error = number of disagreeing decisions per trial and representation (0–5)
     /// </summary>
@@ -732,8 +732,8 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     /// <summary>
     /// Verifies the predicate decisions agree with the Witt class on inputs that select every branch. The metric
-    /// generators are metric-skew matrices L = C뿯½M_W, so their exponentials are metric isometries; the reflections
-    /// are metric reflections H(n) = I − 2뿯½n뿯½(Mn)ᵀ/뿯➽n, n뿯➽. The frames are metric-orthonormal (the positive columns
+    /// generators are metric-skew matrices L = C·M_W, so their exponentials are metric isometries; the reflections
+    /// are metric reflections H(n) = I − 2·n·(Mn)ᵀ/⟨n, n⟩. The frames are metric-orthonormal (the positive columns
     /// of H). Threshold inputs sit a factor of four from their threshold on either side, so the rounding introduced
     /// by the frame change cannot move them across it. Exp-image decisions are skipped for operators with a real
     /// negative eigenvalue: they lie on the branch cut of the principal logarithm, where the answer depends on the
@@ -836,9 +836,9 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     /// <summary>
     /// Verifies GetSimilarityMapRatio, GetEuclideanSimilarityMapRatio, IsSimilarityMap, EstimateSimilarityScale and
-    /// EstimateSimilarityScaleSquared on S = scale뿯½R, with R a metric isometry, and on a random matrix (rejected).
+    /// EstimateSimilarityScaleSquared on S = scale·R, with R a metric isometry, and on a random matrix (rejected).
     /// The residuals are Frobenius norms, which are invariant under the orthogonal frame change.
-    /// Error = |residual − residual_Witt|/scale뿯½ + |뿯ν − 뿯ν_Witt|/뿯ν_Witt + decision disagreements +
+    /// Error = |residual − residual_Witt|/scale² + |σ − σ_Witt|/σ_Witt + decision disagreements +
     /// |estimate − estimate_Witt|/scale, one sample per representation
     /// </summary>
     public void RunSimilarityDetectionBenchmark()
@@ -1355,12 +1355,12 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
 
     // ---------------------------------------------------------------------
-    // 10. Subspace from blade terms (Pl뿯½cker coordinates)
+    // 10. Subspace from blade terms (Plücker coordinates)
     // ---------------------------------------------------------------------
 
     /// <summary>
-    /// Verifies Subspace(IReadOnlyDictionary) reconstructs the same blade as the Witt class. The Pl뿯½cker coordinates
-    /// w뿯½det(B[mask, :]) are taken in each class's own coordinates, FromWitt(B) for the other representations, so the
+    /// Verifies Subspace(IReadOnlyDictionary) reconstructs the same blade as the Witt class. The Plücker coordinates
+    /// w·det(B[mask, :]) are taken in each class's own coordinates, FromWitt(B) for the other representations, so the
     /// blade is the same geometric object. The empty dictionary (zero subspace) is included.
     /// Error = dimension mismatch + oriented weight deviation + span mismatch, one sample per representation
     /// </summary>
@@ -1428,8 +1428,8 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// BivectorFromIsometryGeneratorMatrix, BivectorFromOuterProduct, BivectorFromSubspace, BivectorFromSubspaceSum,
     /// BivectorFromRotorMatrix and BivectorFromRotorSimilitude (the rotor wrapped as a scale-1 proper-rotation
     /// similitude first). Bivectors are 2-tensors, so their coefficient matrices are compared after the
-    /// congruence Hᵀ뿯½C뿯½H, the same transport as for linear maps.
-    /// Error = 뿯ν ‖C − C_Witt‖_F / max(1, ‖C_Witt‖_F), one sample per representation
+    /// congruence Hᵀ·C·H, the same transport as for linear maps.
+    /// Error = Σ ‖C − C_Witt‖_F / max(1, ‖C_Witt‖_F), one sample per representation
     /// </summary>
     public void RunBivectorConstructionBenchmark()
     {
@@ -1521,7 +1521,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// The similarity matrices are compared as operators in Witt coordinates. The reflection normals are compared only
     /// for Similitude(normals, s), where the normals are carried over. The factorised normals have a scale and
     /// order that depend on the coordinates, so they are not compared.
-    /// Error = 뿯ν [‖R − R_Witt‖_F/max(1, ‖R_Witt‖_F) + |s − s_Witt|/s + normal deviations], one sample per representation
+    /// Error = Σ [‖R − R_Witt‖_F/max(1, ‖R_Witt‖_F) + |s − s_Witt|/s + normal deviations], one sample per representation
     /// </summary>
     public void RunSimilitudeConstructionBenchmark()
     {
@@ -1639,16 +1639,16 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
 
     // ---------------------------------------------------------------------
-    // 13. Generator 뿯↽ coefficient conversion and rotor logarithms
+    // 13. Generator ↔ coefficient conversion and rotor logarithms
     // ---------------------------------------------------------------------
 
     /// <summary>
     /// Verifies the conversions against the Witt class: BivectorIsometryGeneratorFromCoefficientsMatrix(C),
     /// BivectorCoefficientsFromIsometryGeneratorMatrix(L) (also for L plus a symmetric perturbation, whose
-    /// metric-symmetric part must be discarded the same way), BivectorCoefficientsMatrixFromRotorMatrix(exp(0.2뿯½L))
+    /// metric-symmetric part must be discarded the same way), BivectorCoefficientsMatrixFromRotorMatrix(exp(0.2·L))
     /// (the principal logarithm branch) and BivectorIsometryGeneratorMatrixFromRotorMatrix(exp(L)). All are compared
     /// as 2-tensors in Witt coordinates.
-    /// Error = 뿯ν ‖result − result_Witt‖_F / max(1, ‖result_Witt‖_F), one sample per representation
+    /// Error = Σ ‖result − result_Witt‖_F / max(1, ‖result_Witt‖_F), one sample per representation
     /// </summary>
     public void RunGeneratorConversionBenchmark()
     {
@@ -1704,7 +1704,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     /// <summary>
     /// Verifies the eigenspace decompositions on a random linear map and on a diagonalisable map with distinct real
-    /// eigenvalues. The map is transported as the operator Hᵀ뿯½A뿯½H.
+    /// eigenvalues. The map is transported as the operator Hᵀ·A·H.
     /// A defective (Jordan) map is not used here. Its repeated eigenvalue splits by about √eps under rounding, so
     /// whether it is classified as real or as a complex pair depends on rounding noise. That varies with the
     /// coordinates, so the comparison would measure rounding rather than the implementation. The Jordan case is a
@@ -1739,7 +1739,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// Q뿯½D뿯½Qᵀ with D = diag(2, 3, …, n + 1) and Q a random orthogonal matrix: n distinct real eigenvalues, each simple,
+    /// Q·D·Qᵀ with D = diag(2, 3, …, n + 1) and Q a random orthogonal matrix: n distinct real eigenvalues, each simple,
     /// so the real eigenstructure is stable under rounding.
     /// </summary>
     private Matrix<double> SeparatedRealMap()
@@ -1830,7 +1830,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// Verifies the random generators with identically seeded Random instances, using the non-default range
     /// (−2, 3) so the (minValue, maxValue) parameters are exercised. Numeric draws are compared number for
     /// number. Metric-dependent draws are compared through the coefficients they generate, transported to Witt
-    /// coordinates. RandomSimilitude is checked through its scale and the metric residual Sᵀ뿯½M_W뿯½S − s뿯½뿯½M_W, with S
+    /// coordinates. RandomSimilitude is checked through its scale and the metric residual Sᵀ·M_W·S − s²·M_W, with S
     /// carried to Witt coordinates, so every representation uses the same metric. The scale is drawn from the seed,
     /// so it is identical for every representation. The parameterless RandomOrthonormalMatrix() uses the shared
     /// default random source, so it is judged by its defining property (orthogonality) instead of a comparison.
@@ -1978,7 +1978,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
         return false;
     }
 
-    /// <summary>‖map뿯½a − target‖_F in Witt coordinates: the residual of a fit, zero for an exact solution.</summary>
+    /// <summary>‖map·a − target‖_F in Witt coordinates: the residual of a fit, zero for an exact solution.</summary>
     private static double FitResidual(RealMatrix map, RealMatrix a, RealMatrix target)
         => (map * a - target).FrobeniusNorm();
 
@@ -2052,8 +2052,8 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// <summary>
     /// Verifies ToSylvesterSpace(orthogonalMatrix) with a non-null orthogonal matrix Q, for every representation
     /// including the Witt reference. The conversion is a congruence: the metric of the converted space must equal
-    /// Q뿯½M뿯½Qᵀ, where M is the metric of the source space in its own coordinates (for the Witt class the frame is
-    /// U뿯½H, so the converted metric is U뿯½M_W뿯½Uᵀ). Q is drawn in Witt coordinates and transported into each
+    /// Q·M·Qᵀ, where M is the metric of the source space in its own coordinates (for the Witt class the frame is
+    /// U·H, so the converted metric is U·M_W·Uᵀ). Q is drawn in Witt coordinates and transported into each
     /// representation's coordinates, and the result is brought back to Witt coordinates for the comparison.
     /// Error = relative deviation of the converted metric from the congruence, one sample per representation
     /// </summary>
@@ -2113,7 +2113,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// <summary>
     /// Verifies the Sylvester-specific coordinate API against the Hadamard correspondence. The base coordinates of
     /// the Sylvester space built from the Witt space are the canonical coordinates, so every Map*ToBaseSpace member
-    /// must agree with the Hadamard transport of the same operand (Hᵀ뿯½x for vectors and column frames, Hᵀ뿯½A뿯½H for
+    /// must agree with the Hadamard transport of the same operand (Hᵀ·x for vectors and column frames, Hᵀ·A·H for
     /// operators, bilinear forms and bivector coefficient matrices), every Map*FromBaseSpace member with the inverse
     /// transport, and the MapToDiagonal / MapFromDiagonal aliases with the same maps.
     /// GetMetricOrthogonalBasis and GetMetricOrthogonalBasisViaMgs are judged by their defining properties: the
@@ -2269,13 +2269,13 @@ public class QuadraticSpacesWittAccuracyEvaluator
     // ---------------------------------------------------------------------
 
     /// <summary>
-    /// A random metric-skew generator L = C뿯½M_W, with C a random Euclidean skew matrix. It satisfies M뿯½L + Lᵀ뿯½M = 0
+    /// A random metric-skew generator L = C·M_W, with C a random Euclidean skew matrix. It satisfies M·L + Lᵀ·M = 0
     /// because M is symmetric and Cᵀ = −C, so exp(L) is a metric isometry.
     /// </summary>
     private RealMatrix RandomMetricSkewGenerator(double frobeniusNorm) =>
         RandomSkew(_random, Dimensions, frobeniusNorm) * WittMetric;
 
-    /// <summary>Metric reflection H(n) = I − 2뿯½n뿯½(Mn)ᵀ/뿯➽n, n뿯➽, written directly from the formula.</summary>
+    /// <summary>Metric reflection H(n) = I − 2·n·(Mn)ᵀ/⟨n, n⟩, written directly from the formula.</summary>
     private RealMatrix ReferenceMetricReflection(RealVector normal)
     {
         var metricNormal = WittMetric * normal;
@@ -2470,7 +2470,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// exp(A) by scaling and squaring a Taylor series: A is scaled by 2⁻뿯ʽ so that ‖A뿯½2⁻뿯ʽ‖뿯₽ ≤ 뿯½, the series is summed
+    /// exp(A) by scaling and squaring a Taylor series: A is scaled by 2⁻ˢ so that ‖A·2⁻ˢ‖₁ ≤ ½, the series is summed
     /// until the next term is negligible, and the result is squared s times.
     /// </summary>
     private static Matrix<double> ReferenceExp(Matrix<double> a)
@@ -2542,7 +2542,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
         return values;
     }
 
-    /// <summary>det of the k뿯½k submatrix of rows in mask (ascending), all k columns; 1 for k = 0.</summary>
+    /// <summary>det of the k×k submatrix of rows in mask (ascending), all k columns; 1 for k = 0.</summary>
     private static double Minor(Matrix<double> basis, ulong mask, int k)
     {
         if (k == 0)
@@ -2563,7 +2563,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// Pl뿯½cker coordinates w뿯½det(B[mask, :]) of the blade w뿯½∧B, for every index set of the given grade, in the
+    /// Plücker coordinates w·det(B[mask, :]) of the blade w·∧B, for every index set of the given grade, in the
     /// coordinates in which B is given.
     /// </summary>
     private Dictionary<IndexSet, double> PluckerTerms(RealMatrix basis, int grade, double weight)
@@ -2578,7 +2578,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// Q뿯½J뿯½Qᵀ with J upper triangular: a 2뿯½2 Jordan block at 0.5 followed by the distinct eigenvalues 2, 3, …, and Q a
+    /// Q·J·Qᵀ with J upper triangular: a 2×2 Jordan block at 0.5 followed by the distinct eigenvalues 2, 3, …, and Q a
     /// random orthogonal matrix. The eigenvalue 0.5 has algebraic multiplicity 2 and geometric multiplicity 1.
     /// </summary>
     private Matrix<double> DefectiveMap()
@@ -2609,7 +2609,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     private static double RelativeDeviation(Matrix<double> actual, Matrix<double> expected)
         => (actual - expected).FrobeniusNorm() / Math.Max(1.0, expected.FrobeniusNorm());
 
-    /// <summary>‖actual − expected‖뿯₽ / max(1, ‖expected‖뿯₽): 0 exactly when the vectors are identical.</summary>
+    /// <summary>‖actual − expected‖₂ / max(1, ‖expected‖₂): 0 exactly when the vectors are identical.</summary>
     private static double RelativeDeviation(Vector<double> actual, Vector<double> expected)
         => (actual - expected).L2Norm() / Math.Max(1.0, expected.L2Norm());
 
@@ -2646,7 +2646,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
 
     /// <summary>
     /// The sign of a blade relative to a reference basis. If candidate and reference span the same k-plane with
-    /// orthonormal bases, ∧candidate = det(referenceᵀ뿯½candidate)뿯½∧reference, so the weight of the candidate is
+    /// orthonormal bases, ∧candidate = det(referenceᵀ·candidate)·∧reference, so the weight of the candidate is
     /// returned in the orientation of the reference.
     /// </summary>
     private static double OrientedWeight(RealMatrix referenceBasis, RealMatrix candidateBasis, double candidateWeight)
@@ -2676,7 +2676,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// Subspace equality in Witt coordinates, compared through Pl뿯½cker coordinates w뿯½det(B[mask, :]). These are
+    /// Subspace equality in Witt coordinates, compared through Plücker coordinates w·det(B[mask, :]). These are
     /// independent of the basis chosen to span the subspace, so a basis that is not orthonormal does not change the
     /// result. The actual subspace is brought back through ToWitt and multiplied by the orientation factor first:
     /// 1 when the representation's pseudoscalar agrees with the Witt pseudoscalar, det(H) when it does not.
@@ -2707,7 +2707,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     }
 
     /// <summary>
-    /// Pl뿯½cker coordinates w뿯½det(B[mask, :]) of the blade w뿯½∧B, for every index set of the grade of B (the column
+    /// Plücker coordinates w·det(B[mask, :]) of the blade w·∧B, for every index set of the grade of B (the column
     /// count). A grade-0 subspace is the scalar w.
     /// </summary>
     private static RealVector PluckerCoordinates(RealMatrix basis, double weight)
@@ -2743,7 +2743,7 @@ public class QuadraticSpacesWittAccuracyEvaluator
     /// The coordinate correspondence between the Witt reference and one representation. ToWitt maps the
     /// representation's coordinates to Witt coordinates (H, or the identity); FromWitt is its inverse (Hᵀ, or the
     /// identity). Operators, bivector coefficient matrices and metric matrices are transported by the congruence
-    /// A 뿯↽ H뿯½A뿯½Hᵀ; vectors and frames are transported by left multiplication.
+    /// A ↦ H·A·Hᵀ; vectors and frames are transported by left multiplication.
     /// </summary>
     private sealed class CoordinateFrame
     {

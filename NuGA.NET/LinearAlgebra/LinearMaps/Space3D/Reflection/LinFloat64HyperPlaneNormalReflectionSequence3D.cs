@@ -223,7 +223,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence3D :
     /// Creates a hyper plane normal reflection sequence 3-D random orthogonal.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64HyperPlaneNormalReflectionSequence3D CreateRandomOrthogonal(Random random, int dimensions, int count)
@@ -573,7 +573,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence3D :
 
 
     /// <summary>
-    /// Gets the hyper plane reflection sequence inverse.
+    /// Gets the hyperplane reflection sequence inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

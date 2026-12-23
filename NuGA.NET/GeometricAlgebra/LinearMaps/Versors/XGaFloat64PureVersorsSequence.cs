@@ -28,7 +28,7 @@ public sealed class XGaFloat64PureVersorsSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vectorStorages">The vector storages.</param>
     /// <returns>The resulting pure versors sequence.</returns>
@@ -41,7 +41,7 @@ public sealed class XGaFloat64PureVersorsSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vectorStorages">The vector storages.</param>
     /// <returns>The resulting pure versors sequence.</returns>
@@ -54,7 +54,7 @@ public sealed class XGaFloat64PureVersorsSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="versors">The versors.</param>
     /// <returns>The resulting pure versors sequence.</returns>
@@ -65,7 +65,7 @@ public sealed class XGaFloat64PureVersorsSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="versors">The versors.</param>
     /// <returns>The resulting pure versors sequence.</returns>
@@ -228,7 +228,10 @@ public sealed class XGaFloat64PureVersorsSequence :
                     (current, rotor) => rotor.Gp(current)
                 );
 
-        return XGaFloat64Versor.Create(storage);
+        return XGaFloat64Versor.Create(
+            storage,
+            _versorsList.Aggregate(1d, (square, versor) => square * versor.Vector.SpSquared())
+        );
     }
 
     /// <summary>
@@ -246,8 +249,9 @@ public sealed class XGaFloat64PureVersorsSequence :
 
         for (var i = 0; i < rotorsCount; i++)
         {
-            var v1 = _versorsList[2 * i + 1].Vector;
-            var v2 = _versorsList[2 * i].Vector;
+            // Versors are stored without normalization, rotors need unit vectors
+            var v1 = _versorsList[2 * i + 1].Vector.DivideByMagnitude();
+            var v2 = _versorsList[2 * i].Vector.DivideByMagnitude();
 
             var scalar = v1.Sp(v2);
             var bivector = v1.Op(v2);
@@ -328,7 +332,9 @@ public sealed class XGaFloat64PureVersorsSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivector()
     {
-        return _versorsList
+        // The first versor of the sequence is applied first, so it is the last factor
+        return ((IEnumerable<XGaFloat64PureVersor>) _versorsList)
+            .Reverse()
             .Select(r => r.Vector)
             .Gp();
     }
@@ -337,8 +343,7 @@ public sealed class XGaFloat64PureVersorsSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivectorReverse()
     {
-        return ((IEnumerable<XGaFloat64PureVersor>) _versorsList)
-            .Reverse()
+        return _versorsList
             .Select(r => r.Vector)
             .Gp();
     }
@@ -347,9 +352,8 @@ public sealed class XGaFloat64PureVersorsSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivectorInverse()
     {
-        return ((IEnumerable<XGaFloat64PureVersor>) _versorsList)
-            .Reverse()
-            .Select(r => r.Vector.VersorInverse())
+        return _versorsList
+            .Select(r => r.VectorInverse)
             .Gp();
     }
         

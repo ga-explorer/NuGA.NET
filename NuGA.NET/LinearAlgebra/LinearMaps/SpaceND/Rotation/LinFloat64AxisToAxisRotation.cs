@@ -16,8 +16,8 @@ public sealed class LinFloat64AxisToAxisRotation :
     /// <summary>
     /// Creates an axis to axis rotation.
     /// </summary>
-    /// <param name="basisAxis1">The basis axis 1.</param>
-    /// <param name="basisAxis2">The basis axis 2.</param>
+    /// <param name="basisAxis1">The first basis axis.</param>
+    /// <param name="basisAxis2">The second basis axis.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

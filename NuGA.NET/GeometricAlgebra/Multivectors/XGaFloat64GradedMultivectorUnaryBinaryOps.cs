@@ -62,7 +62,7 @@ public sealed partial class XGaFloat64GradedMultivector
     public static XGaFloat64GradedMultivector operator -(XGaFloat64GradedMultivector v1, XGaFloat64GradedMultivector v2)
     {
         if (v1.IsZero)
-            return v2;
+            return -v2;
 
         if (v2.IsZero)
             return v1;

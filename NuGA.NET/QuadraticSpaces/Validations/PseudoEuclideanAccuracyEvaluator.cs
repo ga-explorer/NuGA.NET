@@ -1643,7 +1643,7 @@ public class PseudoEuclideanAccuracyEvaluator(int p, int q, int trials = 1000, i
             var L1w = wittB1.GetIsometryGeneratorMatrix();
             var L2w = wittB2.GetIsometryGeneratorMatrix();
             
-            // FIX: Removed the metric matrix multiplication. 
+            // Removed the metric matrix multiplication. 
             // L1*C2 - L2*C1 inherently resolves to the coefficient matrix C_comm
             var wittExpected = L1w * C2 - L2w * C1; 
             wittStatistics.Add((wittComm.CoefficientsMatrix - wittExpected).FrobeniusNorm());
@@ -2145,8 +2145,8 @@ public class PseudoEuclideanAccuracyEvaluator(int p, int q, int trials = 1000, i
             var C1 = GetRandomSkewSymmetricMatrix(dim);
             var C2 = GetRandomSkewSymmetricMatrix(dim);
 
-            // FIX: The BCH formula is a truncated series approximation. It diverges if 
-            // matrix norms are large. We scale down the generators to ensure convergence.
+            // The BCH formula is a truncated series approximation. It diverges if matrix norms are large. We scale
+            // down the generators to ensure convergence.
             C1 = C1 * 0.1;
             C2 = C2 * 0.1;
 
@@ -2405,7 +2405,7 @@ public class PseudoEuclideanAccuracyEvaluator(int p, int q, int trials = 1000, i
 
         for (int i = 0; i < Trials; i++)
         {
-            // FIX: Use non-light-like vectors to avoid metric null-space issues
+            // Use non-light-like vectors to avoid metric null-space issues
             var basisW1 = GetRandomNonLightLikeBasisMatrix(dim, 2);
             var basisW2 = GetRandomNonLightLikeBasisMatrix(dim, 3);
             
@@ -2419,7 +2419,7 @@ public class PseudoEuclideanAccuracyEvaluator(int p, int q, int trials = 1000, i
             var wittSub1 = WittSpace.Subspace(basisW1);
             var wittSub2 = WittSpace.Subspace(basisW2);
             var wittCrossGram = wittSub1.GetCrossGramMatrix(wittSub2);
-            // FIX: Use the orthonormalized BasisMatrix stored in the subspace for expected value
+            // Use the orthonormalized BasisMatrix stored in the subspace for expected value
             var wittExpected = wittSub1.BasisMatrix.Transpose() * WittSpace.MetricMatrix * wittSub2.BasisMatrix;
             wittStatistics.Add((wittCrossGram - wittExpected).FrobeniusNorm());
 
@@ -3042,7 +3042,7 @@ public class PseudoEuclideanAccuracyEvaluator(int p, int q, int trials = 1000, i
 
         for (int i = 0; i < Trials; i++)
         {
-            // FIX: Generate a *simple* 2-blade (u ^ v) instead of a general skew-symmetric matrix
+            // Generate a *simple* 2-blade (u ^ v) instead of a general skew-symmetric matrix
             var u = GetRandomNonLightLikeWittVector();
             var v = GetRandomNonLightLikeWittVector();
             var C = u.ToColumnMatrix() * v.ToRowMatrix() - v.ToColumnMatrix() * u.ToRowMatrix();

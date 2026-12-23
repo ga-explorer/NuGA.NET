@@ -107,14 +107,22 @@ public sealed class LinFloat64MatrixReflection :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool IsIdentity()
     {
-        return false;
+        for (var basisIndex = 0; basisIndex < VSpaceDimensions; basisIndex++)
+            if (!MapBasisVector(basisIndex).IsVectorBasis(basisIndex))
+                return false;
+
+        return true;
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool IsNearIdentity(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return false;
+        for (var basisIndex = 0; basisIndex < VSpaceDimensions; basisIndex++)
+            if (!MapBasisVector(basisIndex).IsNearVectorBasis(basisIndex, tolerance))
+                return false;
+
+        return true;
     }
 
     /// <inheritdoc />
@@ -149,20 +157,21 @@ public sealed class LinFloat64MatrixReflection :
     /// <inheritdoc />
     public override Matrix<double> ToArray(int rowCount, int colCount)
     {
-        var array = new double[rowCount, colCount];
+        // Like the base class, a matrix larger than the map leaves the extra basis vectors at zero
+        var size = VSpaceDimensions;
 
-        for (var j = 0; j < rowCount; j++)
-            for (var i = 0; i < colCount; i++)
-                array[i, j] = _reflectionMatrix[i, j];
-
-        return array.ToMathNetDenseMatrix();
+        return Matrix<double>.Build.Dense(
+            rowCount,
+            colCount,
+            (i, j) => i < size && j < size ? _reflectionMatrix[i, j] : 0d
+        );
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override Matrix<double> ToMatrix(int rowCount, int colCount)
     {
-        return _reflectionMatrix.SubMatrix(0, rowCount, 0, colCount);
+        return ToArray(rowCount, colCount);
     }
 
     /// <inheritdoc />

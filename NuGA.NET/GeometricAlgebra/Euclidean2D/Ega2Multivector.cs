@@ -78,7 +78,7 @@ public readonly record struct Ega2Multivector :
     }
 
     /// <summary>
-    /// Computes the vector.
+    /// Creates a vector.
     /// </summary>
     /// <param name="scalar1">The first scalar.</param>
     /// <param name="scalar2">The second scalar.</param>
@@ -90,7 +90,7 @@ public readonly record struct Ega2Multivector :
     }
         
     /// <summary>
-    /// Computes the vector.
+    /// Creates a vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The resulting Euclidean GA 2 multivector.</returns>
@@ -101,7 +101,7 @@ public readonly record struct Ega2Multivector :
     }
 
     /// <summary>
-    /// Computes the bivector.
+    /// Creates a bivector.
     /// </summary>
     /// <param name="scalar12">The scalar 12.</param>
     /// <returns>The resulting Euclidean GA 2 multivector.</returns>
@@ -124,7 +124,7 @@ public readonly record struct Ega2Multivector :
     }
         
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="scalar0">The 0th scalar.</param>
     /// <param name="vector">The vector.</param>
@@ -137,7 +137,7 @@ public readonly record struct Ega2Multivector :
     }
         
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="scalar0">The 0th scalar.</param>
     /// <param name="scalar1">The first scalar.</param>
@@ -429,22 +429,22 @@ public readonly record struct Ega2Multivector :
 
 
     /// <summary>
-    /// Gets the scalar 0.
+    /// Gets the scalar part.
     /// </summary>
     public double Scalar0 { get; }
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     public double Scalar1 { get; }
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     public double Scalar2 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12 { get; }
 
@@ -587,7 +587,7 @@ public readonly record struct Ega2Multivector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double Norm()
     {
-        return Math.Sqrt(NormSquared());
+        return Float64Utils.Hypot(Scalar0, Scalar1, Scalar2, Scalar12);
     }
 
     /// <summary>
@@ -600,7 +600,7 @@ public readonly record struct Ega2Multivector :
         return new Ega2Multivector(
             Scalar0,
             -Scalar1,
-            -Scalar1,
+            -Scalar2,
             Scalar12
         );
     }
@@ -615,7 +615,7 @@ public readonly record struct Ega2Multivector :
         return new Ega2Multivector(
             Scalar0,
             Scalar1,
-            Scalar1,
+            Scalar2,
             -Scalar12
         );
     }
@@ -630,7 +630,7 @@ public readonly record struct Ega2Multivector :
         return new Ega2Multivector(
             Scalar0,
             -Scalar1,
-            -Scalar1,
+            -Scalar2,
             -Scalar12
         );
     }
@@ -643,13 +643,26 @@ public readonly record struct Ega2Multivector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Ega2Multivector Inverse()
     {
-        var normSquaredInv = 1d / NormSquared();
+        // The product of a 2D multivector with its Clifford conjugate is always a scalar:
+        //    M * conjugate(M) = s0^2 + s12^2 - s1^2 - s2^2
+        // which is zero only for multivectors having no inverse. Scaling avoids overflow and
+        // underflow of the squares, and factoring avoids cancellation in them.
+        var norm = Norm();
+
+        var s0 = Scalar0 / norm;
+        var s1 = Scalar1 / norm;
+        var s2 = Scalar2 / norm;
+        var s12 = Scalar12 / norm;
+
+        var evenNorm = Math.Sqrt(s0 * s0 + s12 * s12);
+        var oddNorm = Math.Sqrt(s1 * s1 + s2 * s2);
+        var d = (evenNorm - oddNorm) * (evenNorm + oddNorm) * norm;
 
         return new Ega2Multivector(
-            Scalar0 * normSquaredInv,
-            Scalar1 * normSquaredInv,
-            Scalar2 * normSquaredInv,
-            -Scalar12 * normSquaredInv
+            s0 / d,
+            -s1 / d,
+            -s2 / d,
+            -s12 / d
         );
     }
 

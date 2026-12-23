@@ -20,10 +20,6 @@ public readonly struct CanonicalCGaBladeComponents
     /// <summary>
     /// True when the (optionally normalised) attitude equals <paramref name="attitude"/>.
     /// </summary>
-    /// <remarks>
-    /// Fix: the normalisation condition was inverted. The argument was divided by its magnitude only when that magnitude
-    /// was (near) zero, which produced Inf/NaN weights, and it was never normalised otherwise.
-    /// </remarks>
     public bool IsAttitudeSameAs(EuclideanSubspace attitude, bool normalize = false)
     {
         ArgumentNullException.ThrowIfNull(attitude);
@@ -44,12 +40,11 @@ public readonly struct CanonicalCGaBladeComponents
     /// The order follows the attitude orientation: Item1 = c + ρ·d̂.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// The blade is not a grade-1 round/tangent, or it is an imaginary point pair (which has no real endpoints; the old
-    /// code silently returned real points at distance |ρ|).
+    /// The blade is not a grade-1 round/tangent, or it is an imaginary point pair (which has no real endpoints).
     /// </exception>
     /// <remarks>
     /// The attitude basis is already Euclidean-orthonormal, so no norm or division is needed. The two returned vectors
-    /// are independent copies (the old zero-radius path returned the same <see cref="Center"/> instance twice).
+    /// are independent copies.
     /// </remarks>
     public Pair<Vector<double>> GetPointPairEndpoints()
     {
@@ -113,9 +108,8 @@ public readonly struct CanonicalCGaBladeComponents
     /// <para>k = 1: for a real point pair only the two endpoints exist, so they are alternated; for other kinds (lines,
     /// directions, tangents) points are spaced linearly on [−radius, +radius].</para>
     /// <para>k = 2: equal angles. k = 3: Fibonacci sphere.</para>
-    /// <para>k ≥ 4: the old "recursive polar" angles φᵈ⁺¹·π(i+½)/N were not uniform (points clustered near the poles of
-    /// the first coordinates; the point centroid sat ~0.46 from the center). They are replaced by a Halton sequence
-    /// mapped through the inverse normal CDF and normalised, which is deterministic and quasi-uniform on S^(k−1).</para>
+    /// <para>k ≥ 4: a Halton sequence mapped through the inverse normal CDF and normalised, which is deterministic
+    /// and quasi-uniform on S^(k−1).</para>
     /// </remarks>
     public Vector<double>[] GetSupportingPoints(int pointCount, double radius)
     {
@@ -209,7 +203,7 @@ public readonly struct CanonicalCGaBladeComponents
     }
 
     /// <summary>
-    /// NEW. i-th point of a Halton sequence (bases = first k primes) mapped to S^(k−1): zⱼ = Φ⁻¹(uⱼ), then z/‖z‖.
+    /// i-th point of a Halton sequence (bases = first k primes) mapped to S^(k−1): zⱼ = Φ⁻¹(uⱼ), then z/‖z‖.
     /// Gaussian coordinates normalised to unit length are uniform on the sphere, and the Halton sequence makes the
     /// sample quasi-uniform and deterministic.
     /// </summary>
@@ -252,7 +246,7 @@ public readonly struct CanonicalCGaBladeComponents
         }
     }
 
-    /// <summary>NEW. Smallest prime greater than <paramref name="p"/> (trial division; k is small).</summary>
+    /// <summary>Smallest prime greater than <paramref name="p"/> (trial division; k is small).</summary>
     private static int NextPrime(int p)
     {
         for (var candidate = p + 1; ; candidate++)
@@ -266,6 +260,7 @@ public readonly struct CanonicalCGaBladeComponents
     }
     
     
+    /// <summary>The components of a direction with the given attitude.</summary>
     public static CanonicalCGaBladeComponents DirectionFromAttitude(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase)
     {
         return new CanonicalCGaBladeComponents(
@@ -278,6 +273,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
         
+    /// <summary>The components of a direction with the given normal.</summary>
     public static CanonicalCGaBladeComponents DirectionFromNormal(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase)
     {
         return new CanonicalCGaBladeComponents(
@@ -290,6 +286,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a flat with the given attitude.</summary>
     public static CanonicalCGaBladeComponents FlatFromAttitude(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center)
     {
         return new CanonicalCGaBladeComponents(
@@ -302,6 +299,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a flat with the given normal.</summary>
     public static CanonicalCGaBladeComponents FlatFromNormal(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center)
     {
         return new CanonicalCGaBladeComponents(
@@ -314,6 +312,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a tangent with the given attitude.</summary>
     public static CanonicalCGaBladeComponents TangentFromAttitude(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center)
     {
         return new CanonicalCGaBladeComponents(
@@ -326,6 +325,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a tangent with the given normal.</summary>
     public static CanonicalCGaBladeComponents TangentFromNormal(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center)
     {
         return new CanonicalCGaBladeComponents(
@@ -338,6 +338,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a round with the given attitude.</summary>
     public static CanonicalCGaBladeComponents RoundFromAttitude(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center, double squaredRadius)
     {
         return new CanonicalCGaBladeComponents(
@@ -350,6 +351,7 @@ public readonly struct CanonicalCGaBladeComponents
         );
     }
 
+    /// <summary>The components of a round with the given normal.</summary>
     public static CanonicalCGaBladeComponents RoundFromNormal(CanonicalCGaGeometricSpace cgaSpace, EuclideanSubspace subspaceBase, Vector<double> center, double squaredRadius)
     {
         return new CanonicalCGaBladeComponents(
@@ -363,49 +365,67 @@ public readonly struct CanonicalCGaBladeComponents
     }
 
 
+    /// <summary>The conformal space of the blade.</summary>
     public CanonicalCGaGeometricSpace CGaSpace { get; } 
     
+    /// <summary>The Euclidean space that is embedded in this space.</summary>
     public EuclideanQuadraticSpace EuclideanSpaceBase 
         => CGaSpace.EuclideanSpaceBase;
 
+    /// <summary>The Minkowski space with two more dimensions that holds the conformal blades.</summary>
     public CanonicalQuadraticSpace MinkowskiSpaceBase
         => CGaSpace.MinkowskiSpaceBase;
 
+    /// <summary>The kind of the blade.</summary>
     public CGaBladeKind Kind { get; }
 
     private readonly EuclideanSubspace _subspaceBase;
     private readonly bool _isAttitude;
         
+    /// <summary>
+    /// The Euclidean centre: a point of a flat, the point of a tangent, or the centre of a round. It is not used for
+    /// directions.
+    /// </summary>
     public Vector<double> Center { get; }
 
+    /// <summary>The squared radius of a round, negative for an imaginary round and 0 for the other kinds.</summary>
     public double SquaredRadius { get; }
 
+    /// <summary>√|ρ²| with the sign of the squared radius ρ².</summary>
     public double SignedRadius 
         => SquaredRadius < 0 
             ? -(-SquaredRadius).Sqrt() 
             : SquaredRadius.Sqrt();
 
+    /// <summary>√|ρ²|, the radius of a real round or the magnitude of an imaginary radius.</summary>
     public double RealRadius 
         => SquaredRadius.SqrtOfAbs();
 
+    /// <summary>True for a direction.</summary>
     public bool IsDirection 
         => Kind == CGaBladeKind.Direction;
 
+    /// <summary>True for a flat.</summary>
     public bool IsFlat 
         => Kind == CGaBladeKind.Flat;
 
+    /// <summary>True for a tangent.</summary>
     public bool IsTangent 
         => Kind == CGaBladeKind.Tangent;
 
+    /// <summary>True for a round.</summary>
     public bool IsRound 
         => Kind == CGaBladeKind.Round;
 
+    /// <summary>True for a round with a positive squared radius.</summary>
     public bool IsRealRound 
         => Kind == CGaBladeKind.Round && SquaredRadius >= 0;
 
+    /// <summary>True for a round with a negative squared radius.</summary>
     public bool IsImaginaryRound
         => Kind == CGaBladeKind.Round && SquaredRadius < 0;
 
+    /// <summary>The numerical tolerances.</summary>
     public NumericalTolerances Tolerances 
         => MinkowskiSpaceBase.Tolerances;
 
@@ -430,6 +450,7 @@ public readonly struct CanonicalCGaBladeComponents
     }
 
 
+    /// <summary>True when the squared radius is a number, and 0 for every kind except a round.</summary>
     public bool IsValid()
     {
         if (Kind != CGaBladeKind.Round && !SquaredRadius.IsZero()) return false; 
@@ -437,6 +458,10 @@ public readonly struct CanonicalCGaBladeComponents
         return SquaredRadius.IsValid();
     }
 
+    /// <summary>
+    /// True when the components describe the same element up to the tolerance. The attitudes are compared with their
+    /// orientation.
+    /// </summary>
     public bool IsSameAs(CanonicalCGaBladeComponents components, double tolerance = Float64Utils.DefaultTolerance)
     {
         return components.Kind == Kind &&
@@ -445,6 +470,10 @@ public readonly struct CanonicalCGaBladeComponents
                components.GetVGaAttitude().IsSameSubspace(GetVGaAttitude());
     }
 
+    /// <summary>
+    /// True when the components describe the same element up to the tolerance. The attitudes are compared with their
+    /// orientation, and without their weights if <paramref name="normalize"/> is true.
+    /// </summary>
     public bool IsSameAs(CanonicalCGaBladeComponents components, bool normalize, double tolerance = Float64Utils.DefaultTolerance)
     {
         return components.Kind == Kind &&
@@ -453,6 +482,7 @@ public readonly struct CanonicalCGaBladeComponents
                components.GetVGaAttitude(normalize).IsSameSubspace(GetVGaAttitude(normalize));
     }
 
+    /// <summary>True when the components describe the same element, ignoring its orientation.</summary>
     public bool IsSameAsUnoriented(CanonicalCGaBladeComponents components, bool normalize = false)
     {
         return components.Kind == Kind &&
@@ -461,6 +491,7 @@ public readonly struct CanonicalCGaBladeComponents
                components.GetVGaAttitude(normalize).IsSameUnorientedSubspace(GetVGaAttitude(normalize));
     }
 
+    /// <summary>The weight of the blade.</summary>
     public double GetWeight()
     {
         return _subspaceBase.Magnitude();
@@ -471,10 +502,8 @@ public readonly struct CanonicalCGaBladeComponents
     /// A zero weight is left unchanged.
     /// </summary>
     /// <remarks>
-    /// Fix: <c>_subspaceBase.WithWeight(1)</c> replaced a negative weight by +1, which reversed the orientation of every
-    /// element whose stored weight was negative (about half of all decoded blades, because the QR factorisation in the
-    /// subspace constructor chooses the sign). Dividing by the magnitude keeps the sign, so the result equals
-    /// <c>GetVGaAttitude(normalize: true)</c>.
+    /// The weight can be negative, because the QR factorisation in the subspace constructor chooses its sign.
+    /// Dividing by the magnitude keeps the sign, so the result equals <c>GetVGaAttitude(normalize: true)</c>.
     /// </remarks>
     public CanonicalCGaBladeComponents Normalize()
     {
@@ -495,6 +524,7 @@ public readonly struct CanonicalCGaBladeComponents
     }
 
 
+    /// <summary>The attitude of the element as a Euclidean blade.</summary>
     public EuclideanSubspace GetVGaAttitude(bool normalize = false)
     {
         if (normalize)
@@ -510,11 +540,13 @@ public readonly struct CanonicalCGaBladeComponents
         return _isAttitude ? _subspaceBase : _subspaceBase.GaUndual();
     }
 
+    /// <summary>The attitude of the element as a conformal blade.</summary>
     public CanonicalSubspace GetCGaAttitude(bool normalize = false)
     {
         return CGaSpace.EuclideanSubspace(GetVGaAttitude(normalize));
     }
 
+    /// <summary>The normal of the element as a Euclidean blade.</summary>
     public EuclideanSubspace GetVGaNormal(bool normalize = false)
     {
         if (normalize)
@@ -530,6 +562,7 @@ public readonly struct CanonicalCGaBladeComponents
         return _isAttitude ? _subspaceBase.GaDual() : _subspaceBase;
     }
         
+    /// <summary>The normal of the element as a conformal blade.</summary>
     public CanonicalSubspace GetCGaNormal(bool normalize = false)
     {
         return CGaSpace.EuclideanSubspace(GetVGaNormal(normalize));
@@ -608,11 +641,13 @@ public readonly struct CanonicalCGaBladeComponents
         return CGaSpace.IpnsFlat(Center, GetVGaAttitude());
     }
         
+    /// <summary>Encodes the components as an IPNS round.</summary>
     public CanonicalSubspace GetIpnsRoundBlade()
     {
         return CGaSpace.IpnsRound(Center, GetVGaAttitude(), SquaredRadius);
     }
         
+    /// <summary>Encodes the components as an IPNS round.</summary>
     public CanonicalSubspace GetIpnsRoundBlade(double squaredRadius)
     {
         return CGaSpace.IpnsRound(Center, GetVGaAttitude(), squaredRadius);
@@ -634,9 +669,8 @@ public readonly struct CanonicalCGaBladeComponents
     /// basis, scaled by <paramref name="simplexRadius"/> and translated to <see cref="Center"/>.
     /// </para>
     /// <para>
-    /// Fix: offsets with |radius·coordinate| ≤ Tolerances.Zero were skipped. That test is absolute, so every vertex
-    /// collapsed onto the center for small radii (e.g. a point pair of radius 10⁻¹³). Only exact zeros are skipped now,
-    /// as in <see cref="GetSupportingPoints(int, double)"/>.
+    /// Only offsets that are exactly zero are skipped, so small radii (e.g. a point pair of radius 10⁻¹³) work, as in
+    /// <see cref="GetSupportingPoints(int, double)"/>.
     /// </para>
     /// <para><b>Performance:</b> O(N·k²); the dense path reads the basis arrays directly.</para>
     /// </remarks>
@@ -757,6 +791,7 @@ public readonly struct CanonicalCGaBladeComponents
     }
 
 
+    /// <summary>A text with the kind and the components.</summary>
     public override string ToString()
     {
         var kindText = Kind switch 

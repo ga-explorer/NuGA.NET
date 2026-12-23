@@ -111,12 +111,12 @@ public readonly record struct Float64Interval :
     public double MaxValue { get; }
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1 => MinValue;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2 => MaxValue;
 
@@ -137,7 +137,7 @@ public readonly record struct Float64Interval :
     /// Gets a value indicating whether this object is empty interval.
     /// </summary>
     public bool IsEmptyInterval
-        => MinValue > MaxValue || MinValue == MaxValue && ExcludeMinValue && ExcludeMaxValue;
+        => MinValue > MaxValue || MinValue == MaxValue && (ExcludeMinValue || ExcludeMaxValue);
 
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -145,7 +145,7 @@ public readonly record struct Float64Interval :
     {
         // The canonical empty interval: a single point with both ends excluded
         // (this is what IsEmptyInterval detects)
-        if (minValue == maxValue && excludeMinValue && excludeMaxValue)
+        if (minValue == maxValue && (excludeMinValue || excludeMaxValue))
         {
             MinValue = minValue;
             MaxValue = maxValue;
@@ -174,7 +174,7 @@ public readonly record struct Float64Interval :
 
 
     /// <summary>
-    /// Determines whether contains.
+    /// Determines whether this object contains the given element.
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -183,26 +183,15 @@ public readonly record struct Float64Interval :
     {
         Debug.Assert(!double.IsNaN(value));
 
-        if (IsEmptyInterval)
-            return false;
-
-        if (IsFullInterval)
-            return double.IsFinite(value);
-
-        if (ExcludeMinValue)
-            return ExcludeMinValue
-                ? value > MinValue && value < MaxValue
-                : value > MinValue && value <= MaxValue;
-
-        return ExcludeMinValue
-            ? value > MinValue && value <= MaxValue
-            : value >= MinValue && value <= MaxValue;
+        return double.IsFinite(value) &&
+               (ExcludeMinValue ? value > MinValue : value >= MinValue) &&
+               (ExcludeMaxValue ? value < MaxValue : value <= MaxValue);
     }
 
     /// <summary>
     /// Computes the intersect.
     /// </summary>
-    /// <param name="interval2">The interval 2.</param>
+    /// <param name="interval2">The second interval.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Interval Intersect(Float64Interval interval2)
@@ -210,26 +199,22 @@ public readonly record struct Float64Interval :
         if (IsEmptyInterval || interval2.IsEmptyInterval)
             return EmptyInterval;
 
-        var f1 = Contains(interval2.MinValue);
-        var f2 = Contains(interval2.MaxValue);
+        // The larger lower end and the smaller upper end. If two ends are equal, the
+        // intersection excludes that end when either interval excludes it.
+        var minValue = Math.Max(MinValue, interval2.MinValue);
+        var maxValue = Math.Min(MaxValue, interval2.MaxValue);
 
-        if (f1) return f2
-            ? interval2
-            : new Float64Interval(
-                interval2.MinValue,
-                MaxValue,
-                interval2.ExcludeMinValue,
-                ExcludeMaxValue
-            );
+        var excludeMinValue =
+            MinValue == minValue && ExcludeMinValue ||
+            interval2.MinValue == minValue && interval2.ExcludeMinValue;
 
-        return f2
-            ? new Float64Interval(
-                MinValue,
-                interval2.MaxValue,
-                ExcludeMinValue,
-                interval2.ExcludeMaxValue
-            )
-            : EmptyInterval;
+        var excludeMaxValue =
+            MaxValue == maxValue && ExcludeMaxValue ||
+            interval2.MaxValue == maxValue && interval2.ExcludeMaxValue;
+
+        return minValue > maxValue || minValue == maxValue && (excludeMinValue || excludeMaxValue)
+            ? EmptyInterval
+            : new Float64Interval(minValue, maxValue, excludeMinValue, excludeMaxValue);
     }
 
     /// <summary>

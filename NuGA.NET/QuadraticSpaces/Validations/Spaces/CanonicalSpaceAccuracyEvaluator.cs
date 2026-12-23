@@ -259,8 +259,8 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// Verifies the cached determinant data. LogOfAbs is now checked against log|det| for every
-    /// non-singular metric (the old test skipped it whenever det = −1, e.g. Minkowski).
+    /// Verifies the cached determinant data. LogOfAbs is checked against log|det| for every
+    /// non-singular metric.
     /// </summary>
     public void RunMetricMatrixDeterminantBenchmark()
     {
@@ -292,8 +292,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     /// |⟨v,v⟩| ≤ Equivalence·max|Mᵢⱼ|·‖v‖², on inputs whose answer is known: the zero vector, a vector of
     /// norm Zero/2 (null), a non-radical basis vector of norm 2·Zero (not null), every radical basis
     /// vector (null), a light-like vector e_p + e_q (null), an off-cone vector e_p + 1.01·e_q (not null),
-    /// and a random vector. The old version expected |⟨v,v⟩| &lt; Zero (a different rule) and never
-    /// exercised light-like vectors. Error = number of wrong decisions per trial
+    /// and a random vector. Error = number of wrong decisions per trial
     /// </summary>
     public void RunNullVectorDetectionBenchmark()
     {
@@ -368,9 +367,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     /// <summary>
     /// Verifies AlignBases on metric-orthonormal frames related by an exact rotor (target = R·source).
     /// The second tuple item is reflection normals only on the Euclidean path; on every other path it is
-    /// the isometry matrix itself (QuadraticSpaceBase.AlignBases). The old test fed that matrix to
-    /// CanonicalSimilitude as if its columns were normals — any such product is an isometry, so the check
-    /// could not fail, and the null-normal exceptions it worked around came from that misreading.
+    /// the isometry matrix itself (QuadraticSpaceBase.AlignBases).
     /// Error = ‖TᵀMT - M‖_F/max(1,‖T‖²) + ‖aligned - target‖_F/‖target‖_F + ‖T·source - aligned‖_F/‖target‖_F
     /// (+1 per shape mismatch; 10 if an exception is thrown)
     /// </summary>
@@ -450,9 +447,9 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// Verifies EstimateSimilarityScale (returns s — see its BEHAVIOUR CHANGE note; the old test expected s²)
-    /// and EstimateSimilarityScaleSquared (returns s²) on S = scale·Q, Q a random metric isometry. Valid
-    /// for degenerate metrics too: s² = tr(M⁺·s²M)/rank(M).
+    /// Verifies EstimateSimilarityScale (returns s) and
+    /// EstimateSimilarityScaleSquared (returns s²) on S = scale·Q, Q a random metric isometry. Valid for degenerate
+    /// metrics too: s² = tr(M⁺·s²M)/rank(M).
     /// Error = |est - scale|/scale + |estSq - scale²|/scale²
     /// </summary>
     public void RunEstimateSimilarityScaleBenchmark()
@@ -542,10 +539,10 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// GetOptimalFrameRotationMatrixViaNewton for every non-degenerate signature (it is the path
-    /// GetOptimalFrameRotationMatrix takes for indefinite metrics, which was never tested):
-    /// exactly related frames B = R·A (R = exp of a small bivector, a proper rotation) must be
-    /// reconstructed; for Euclidean metrics unrelated frames must also give an isometry.
+    /// GetOptimalFrameRotationMatrixViaNewton for every non-degenerate signature (the path of
+    /// GetOptimalFrameRotationMatrix for indefinite metrics): exactly related frames B = R·A (R = exp of a small
+    /// bivector, a proper rotation) must be reconstructed; for Euclidean metrics unrelated frames must also give an
+    /// isometry.
     /// Error = isometry errors + ‖R·A - B‖_F/max(1,‖B‖_F); separately, the rate of det ≤ 0.
     /// </summary>
     public void RunOptimalFrameRotationViaNewtonBenchmark()
@@ -681,8 +678,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// GetInvariantEigenspaces (the old version called GetGeneralizedEigenspaces, duplicating the next
-    /// benchmark). Same checks as the generalized benchmark.
+    /// GetInvariantEigenspaces. Same checks as the generalized benchmark.
     /// </summary>
     public void RunInvariantEigenspacesBenchmark()
     {
@@ -751,8 +747,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     // ============================================================
 
     /// <summary>
-    /// Verifies the bivector helpers' coefficient matrices (constructors never return null, so the old
-    /// null checks could not fail): ZeroBivector = 0, BivectorFromOuterProduct(u, v) = u vᵀ − v uᵀ,
+    /// Verifies the bivector helpers' coefficient matrices: ZeroBivector = 0, BivectorFromOuterProduct(u, v) = u vᵀ − v uᵀ,
     /// BivectorFromSubspace(B) = w(a bᵀ − b aᵀ), BivectorFromSubspaceSum([B, B]) = 2·BivectorFromSubspace(B),
     /// plus the 2D/3D constructors' grades.
     /// </summary>
@@ -801,8 +796,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     // ============================================================
 
     /// <summary>
-    /// Verifies BasisSubspace(indices). The indices {0, n/2, n−1} (distinct) are always inside the space;
-    /// the old {0, 2, 3} silently skipped the check for n ≤ 3 and reported zero error.
+    /// Verifies BasisSubspace(indices). The indices {0, n/2, n−1} (distinct) are always inside the space.
     /// </summary>
     public void RunBasisSubspaceParamsBenchmark()
     {
@@ -1565,8 +1559,8 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// IsIsometryMap must accept exp(C·M) (every signature: the generator fixes the radical), an improper product of
-    /// reference reflections and a signed permutation, and reject the first of them scaled by 1 + 10⁻³. The old version
-    /// skipped degenerate metrics and tested exp(small B) only. Error = wrong decisions per trial
+    /// reference reflections and a signed permutation, and reject the first of them scaled by 1 + 10⁻³. Error = wrong
+    /// decisions per trial
     /// </summary>
     public void RunIsometryMapBenchmark()
     {
@@ -1591,7 +1585,7 @@ public class CanonicalSpaceAccuracyEvaluator(
         PrintResults("IsIsometryMap (accepts exp / reflections / permutations, rejects (1+1e-3)·R)", stats);
     }
 
-    /// <summary>A random matrix is not an isometry of any non-zero metric (the old guard skipped degenerate metrics).</summary>
+    /// <summary>A random matrix is not an isometry of any non-zero metric.</summary>
     public void RunIsometryMapRejectionBenchmark()
     {
         if (Reference.Rank == 0) return;
@@ -1607,9 +1601,9 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// −I and I are isometries, never anti-isometries, of a non-zero metric (the old test ran only for positive-definite
-    /// metrics). For p = q, the permutation that swaps each positive axis with a negative one (radicals fixed) satisfies
-    /// PᵀMP = −M and must be accepted — the old test never exercised acceptance. Error = wrong decisions
+    /// −I and I are isometries, never anti-isometries, of a non-zero metric. For p = q, the permutation that swaps
+    /// each positive axis with a negative one (radicals fixed) satisfies PᵀMP = −M and must be accepted. Error =
+    /// wrong decisions
     /// </summary>
     public void RunAntiIsometryMapBenchmark()
     {
@@ -1643,10 +1637,9 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// Metric Gram–Schmidt with the reference metric (the old version used the library's InnerProduct to build the
-    /// basis and the library's Gram matrix to judge it, so a wrong inner product judged itself). Then:
+    /// Metric Gram–Schmidt with the reference metric. Then:
     /// GetMetricGramMatrix = diag(±1) (relative); IsMetricPseudoOrthonormal = true; IsMetricOrthonormal = true iff every
-    /// column has norm +1 (never tested before); both predicates must reject the basis with one column scaled by 1.01.
+    /// column has norm +1; both predicates must reject the basis with one column scaled by 1.01.
     /// Trials with a null pivot are counted for the Gram check only. Error = Gram deviation + wrong decisions
     /// </summary>
     public void RunMetricOrthonormalityBenchmark()
@@ -1715,9 +1708,9 @@ public class CanonicalSpaceAccuracyEvaluator(
 
 
     /// <summary>
-    /// SimilitudeFromBivectorIsometryGeneratorMatrix(L) = exp(L) for L = C·M built from the reference metric (the old
-    /// version skipped degenerate metrics, whose generators have free radical rows L[Z, N] = C_ZN·η_N — the shear part
-    /// that ProjectGeneratorInPlace and the radical-aware factorisation exist for).
+    /// SimilitudeFromBivectorIsometryGeneratorMatrix(L) = exp(L) for L = C·M built from the reference metric.
+    /// Generators of degenerate metrics have free radical rows L[Z, N] = C_ZN·η_N, the shear part that
+    /// ProjectGeneratorInPlace and the radical-aware factorisation exist for.
     /// Error = ‖R − exp(L)‖_F/max(1,‖exp(L)‖_F) + isometry error + |ScalingFactor − 1|
     /// </summary>
     public void RunSimilitudeFromBivectorMatrixBenchmark()
@@ -1773,7 +1766,7 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// SimilitudeFromSimilarityMatrix(s·R) recovers s and R for every signature with rank &gt; 0 (s² = tr(M⁺AᵀMA)/rank M is
-    /// valid for degenerate metrics; the old guard excluded them).
+    /// valid for degenerate metrics).
     /// Error = ‖S − S'‖_F/‖S‖_F + |s' − s|/s
     /// </summary>
     public void RunSimilitudeFromSimilarityMatrixBenchmark()
@@ -1800,10 +1793,10 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// BivectorFromRotorMatrix(exp(C·M)) for every signature. Degenerate metrics are now included: the principal
+    /// BivectorFromRotorMatrix(exp(C·M)) for every signature. For degenerate metrics, the principal
     /// logarithm (LogOfRadicalFixingIsometry) must recover every coefficient except the radical–radical ones, which a
     /// generator does not encode, so the expectation is C − P_Z·C·P_Z. The exponential of the result is evaluated by
-    /// the independent reference (the old version used the library's own exp on both sides).
+    /// the independent reference.
     /// Error = ‖exp(C'M) − R‖_F/‖R‖_F + ‖C' − (C − P_Z C P_Z)‖_F/‖C‖_F (10 = exception)
     /// </summary>
     public void RunBivectorFromRotorMatrixRoundtripBenchmark()
@@ -1833,7 +1826,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// Two previously untested paths, every signature:
+    /// Two more paths, every signature:
     /// (a) SimilitudeFromBivectorCoefficientsMatrix(C) = exp(C·M) (the coefficient entry point; only the generator entry
     ///     point was tested);
     /// (b) BivectorFromRotorSimilitude of that similitude recovers C − P_Z·C·P_Z and exp(C'M) = exp(CM).
@@ -1875,8 +1868,8 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// Similitude(normals, s) = s·H(n₀)·H(n₁)⋯ for every signature with rank &gt; 0 — reflections along non-null normals
-    /// are isometries of degenerate metrics too (the old guard skipped them). Normals satisfy
-    /// |⟨n,n⟩| ≥ 10⁻³·‖n‖·‖Mn‖. Error = ‖R − s·ΠH‖_F/(s·max(1,‖ΠH‖_F)) + isometry error + |ScalingFactor − s|
+    /// are isometries of degenerate metrics too. Normals satisfy |⟨n,n⟩| ≥ 10⁻³·‖n‖·‖Mn‖. Error = ‖R −
+    /// s·ΠH‖_F/(s·max(1,‖ΠH‖_F)) + isometry error + |ScalingFactor − s|
     /// </summary>
     public void RunSimilitudeWithNormalsBenchmark()
     {
@@ -1917,7 +1910,6 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// Contract shared by every space: L with LᵀL = M (and diagonal √η) for a positive-definite metric, null otherwise.
-    /// The old version returned early for every non-positive-definite metric, so the null half was never checked.
     /// </summary>
     public void RunMetricCoordinateTransformBenchmark()
     {
@@ -1948,8 +1940,8 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// InversePseudoscalarWeight = ±1/det M with det M = Π ηᵢ computed from the reference (the old test compared with the
-    /// library's own determinant data, so a wrong determinant passed). Degenerate metrics: the value must be infinite.
+    /// InversePseudoscalarWeight = ±1/det M with det M = Π ηᵢ computed from the reference. Degenerate metrics: the
+    /// value must be infinite.
     /// </summary>
     public void RunInversePseudoscalarWeightBenchmark()
     {
@@ -1972,7 +1964,7 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// GetMetricMatrix / GetMetricMatrixInverse return copies equal to the stored matrices, and for every signature the
-    /// inverse is the documented pseudo-inverse diag(η) (the old test skipped the inverse for degenerate metrics).
+    /// inverse is the documented pseudo-inverse diag(η).
     /// The copies must be independent: modifying one must not change the stored matrix.
     /// </summary>
     public void RunMetricMatrixAccessorConsistencyBenchmark()
@@ -2028,8 +2020,7 @@ public class CanonicalSpaceAccuracyEvaluator(
 
     /// <summary>
     /// Subspace(IReadOnlyDictionary&lt;IndexSet, double&gt;): the empty dictionary gives the zero scalar, and the exact Plücker
-    /// coordinates of random k-blades (k cycling through 0…n) are reproduced. The old test covered the empty case only, so
-    /// the pivot reconstruction (≈150 lines with sign logic and a 64-bit fast path) was never executed.
+    /// coordinates of random k-blades (k cycling through 0…n) are reproduced.
     /// </summary>
     public void RunSubspaceFromDictionaryBenchmark()
     {
@@ -2046,7 +2037,7 @@ public class CanonicalSpaceAccuracyEvaluator(
         PrintResults("Subspace From Blade Terms (Plücker coordinates reproduced, all grades)", stats);
     }
 
-    // ---- NEW (from Updates) ---------------------------------------------------------------------------
+    // ---- More checks ---------------------------------------------------------------------------
 
     /// <summary>IsBivectorExp decisions on maps with a known answer (see QuadraticSpaceAccuracyChecks).</summary>
     public void RunExpImageDecisionBenchmark()
@@ -2170,8 +2161,7 @@ public class CanonicalSpaceAccuracyEvaluator(
     }
 
     /// <summary>
-    /// Public dispatch of the optimal-frame maps for every non-degenerate signature (the old rotation test ran for
-    /// positive-definite metrics only, and the isometry variants were never called).
+    /// Public dispatch of the optimal-frame maps for every non-degenerate signature.
     /// </summary>
     public void RunOptimalFrameMapsBenchmark()
     {
@@ -2264,7 +2254,7 @@ public class CanonicalSpaceAccuracyEvaluator(
         PrintResults("Representation Consistency vs Sylvester.Diagonal(η) (exp / log / coefficients, relative)", deviationStats);
     }
 
-    // ---- NEW (private) ------------------------------------------------------------------------------
+    // ---- Private helpers ------------------------------------------------------------------------------
     private static double BitMismatches(Matrix<double> a, Matrix<double> b)
     {
         if (a.RowCount != b.RowCount || a.ColumnCount != b.ColumnCount)
@@ -2283,10 +2273,8 @@ public class CanonicalSpaceAccuracyEvaluator(
     // Factory + reporting
     // ============================================================
 
-    // The old catalogue had one degenerate family (PSD, one radical) and an "indefinite" family that could
-    // draw all +1 or all −1. Large parts of the library were therefore never exercised: negative-definite
-    // metrics, signs interleaved as in Witt-ordered spaces, radicals at the front (PGA), several radicals,
-    // and — most importantly — degenerate metrics with an indefinite quotient, which select the indefinite
+    // The catalogue covers negative-definite metrics, signs interleaved as in Witt-ordered spaces, radicals at the
+    // front (PGA), several radicals, and degenerate metrics with an indefinite quotient, which select the indefinite
     // branches of FactorizeIsometryIntoReflections, IsIsometryInExpImage and LogOfRadicalFixingIsometry.
     private static List<(string name, CanonicalQuadraticSpace space)> GetSpaces(int minDim, int maxDim, int seed = 42)
     {

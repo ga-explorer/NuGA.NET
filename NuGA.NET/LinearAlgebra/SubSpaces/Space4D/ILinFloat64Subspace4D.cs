@@ -20,7 +20,7 @@ public interface ILinFloat64Subspace4D :
     IEnumerable<LinFloat64Vector4D> BasisVectors { get; }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -28,7 +28,7 @@ public interface ILinFloat64Subspace4D :
     bool NearContains(ILinFloat64Vector4D vector, double tolerance = Float64Utils.DefaultTolerance);
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>

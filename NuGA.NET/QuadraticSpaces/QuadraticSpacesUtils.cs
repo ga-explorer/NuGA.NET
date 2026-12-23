@@ -1,8 +1,10 @@
+using NuGA.NET.Matrices.Orthogonal;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using MathNet.Numerics.LinearAlgebra.Factorization;
 
 namespace NuGA.NET.QuadraticSpaces;
 
@@ -721,5 +723,97 @@ internal static class QuadraticSpacesUtils
         }
 
         return sum + compensation;
+    }
+
+    /// <summary>
+    /// The reciprocal frame F* = Q·(QᵀMQ)⁻¹·R⁻ᵀ of a frame F = QR, or null if F or its Gram matrix is singular to the
+    /// tolerance. The columns of F are scaled by powers of two first, so their lengths do not affect the rank test.
+    /// </summary>
+    /// <param name="frame">The frame F, with n rows.</param>
+    /// <param name="rankTolerance">The smallest significant sine of the angle between a column and the columns before it.</param>
+    /// <param name="applyInverseGram">Maps an orthonormal Q to Q·(QᵀMQ)⁻¹, or to null if QᵀMQ is singular.</param>
+    public static Matrix<double>? TryGetReciprocalFrame(Matrix<double> frame, double rankTolerance, Func<Matrix<double>, Matrix<double>?> applyInverseGram)
+    {
+        var n = frame.RowCount;
+        var k = frame.ColumnCount;
+        if (k == 0 || k > n) return null;
+
+        var scaled = DenseMatrix.OfMatrix(frame);
+        var scales = new double[k];
+        for (var j = 0; j < k; j++)
+        {
+            var column = scaled.Values.AsSpan(j * n, n);
+            var norm = SafeNorm(column);
+            if (!(norm > 0.0) || !double.IsFinite(norm)) return null;
+
+            scales[j] = Math.ScaleB(1.0, -Math.Clamp(Math.ILogB(norm), -1000, 1000));
+            for (var i = 0; i < n; i++) column[i] *= scales[j];
+        }
+
+        var qr = scaled.QR(QRMethod.Thin);
+        var r = qr.R;
+        for (var j = 0; j < k; j++)
+            if (!(Math.Abs(r[j, j]) > rankTolerance)) return null;
+
+        var left = applyInverseGram(qr.Q);
+        if (left is null) return null;
+
+        // Row i of the result is the solution x of x·Rᵀ = (row i of Q·G⁻¹), found by back substitution. The scales of the
+        // columns enter once more, because (F·D)* = F*·D⁻¹.
+        var result = DenseMatrix.OfMatrix(left);
+        for (var i = 0; i < n; i++)
+        for (var j = k - 1; j >= 0; j--)
+        {
+            var value = result[i, j];
+            for (var c = j + 1; c < k; c++) value -= r[j, c] * result[i, c];
+            result[i, j] = value / r[j, j];
+        }
+
+        for (var j = 0; j < k; j++)
+        {
+            var column = result.Values.AsSpan(j * n, n);
+            for (var i = 0; i < n; i++) column[i] *= scales[j];
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// True if both matrices have the same size and orthonormal columns to rounding error, ‖QᵀQ − I‖_F ≤ 64·n·ε.
+    /// </summary>
+    public static bool AreOrthonormalFrames(Matrix<double> frameA, Matrix<double> frameB)
+    {
+        return frameA.RowCount == frameB.RowCount && frameA.ColumnCount == frameB.ColumnCount &&
+               IsOrthonormal(frameA) && IsOrthonormal(frameB);
+
+        static bool IsOrthonormal(Matrix<double> frame)
+        {
+            var gram = frame.TransposeThisAndMultiply(frame);
+
+            return (gram - DenseMatrix.CreateIdentity(frame.ColumnCount)).FrobeniusNorm()
+                <= 64.0 * frame.RowCount * Math.Pow(2.0, -52);
+        }
+    }
+
+    /// <summary>
+    /// Aligns an orthonormal source frame with a target frame by Householder reflections, and returns the orthogonal
+    /// matrix S of the product of the reflections, so that alignedBasis = S·sourceBasis.
+    /// </summary>
+    /// <param name="sourceBasis">The source frame with orthonormal columns.</param>
+    /// <param name="targetBasis">The target frame with orthonormal columns.</param>
+    /// <param name="zeroTolerance">Columns with a smaller norm after orthogonalization are skipped.</param>
+    public static (Matrix<double> AlignedBasis, Matrix<double> Map) AlignOrthonormalFrames(Matrix<double> sourceBasis, Matrix<double> targetBasis, double zeroTolerance)
+    {
+        var (alignedBasis, normals) = sourceBasis.AlignOrthonormalFrame(targetBasis, zeroTolerance);
+
+        // The columns hold the unit normals in reverse order of application: S = H(n₀)·H(n₁)·…, H(n) = I − 2nnᵀ.
+        Matrix<double> map = DenseMatrix.CreateIdentity(sourceBasis.RowCount);
+        for (var j = normals.ColumnCount - 1; j >= 0; j--)
+        {
+            var normal = normals.Column(j);
+            map -= normal.OuterProduct(2.0 * map.TransposeThisAndMultiply(normal));
+        }
+
+        return (alignedBasis, map);
     }
 }

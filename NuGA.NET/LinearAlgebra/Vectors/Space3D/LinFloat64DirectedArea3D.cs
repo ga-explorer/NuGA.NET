@@ -36,7 +36,7 @@ public readonly record struct LinFloat64DirectedArea3D(LinFloat64Vector3D Direct
     /// <summary>
     /// Initializes a new instance of the <see cref="LinFloat64DirectedArea3D"/> type.
     /// </summary>
-    /// <param name="direction1">The direction 1.</param>
+    /// <param name="direction1">The first direction.</param>
     public LinFloat64DirectedArea3D(ILinFloat64Vector3D direction1)
         : this(direction1.ToLinVector3D(), direction1.GetNormal())
     {
@@ -45,8 +45,8 @@ public readonly record struct LinFloat64DirectedArea3D(LinFloat64Vector3D Direct
     /// <summary>
     /// Initializes a new instance of the <see cref="LinFloat64DirectedArea3D"/> type.
     /// </summary>
-    /// <param name="direction1">The direction 1.</param>
-    /// <param name="direction2">The direction 2.</param>
+    /// <param name="direction1">The first direction.</param>
+    /// <param name="direction2">The second direction.</param>
     public LinFloat64DirectedArea3D(ILinFloat64Vector3D direction1, ILinFloat64Vector3D direction2)
         : this(direction1.ToLinVector3D(), direction2.ToLinVector3D())
     {
@@ -54,10 +54,10 @@ public readonly record struct LinFloat64DirectedArea3D(LinFloat64Vector3D Direct
 
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
-    /// <param name="direction1">The direction 1.</param>
-    /// <param name="direction2">The direction 2.</param>
+    /// <param name="direction1">The first direction.</param>
+    /// <param name="direction2">The second direction.</param>
     public void Deconstruct(out LinFloat64Vector3D direction1, out LinFloat64Vector3D direction2)
     {
         direction1 = Direction1;

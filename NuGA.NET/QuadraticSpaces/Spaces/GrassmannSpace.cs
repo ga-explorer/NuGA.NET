@@ -103,7 +103,7 @@ public sealed class GrassmannSpace
         for (var exponent = 1; ; exponent++)
         {
             // Singular values of the current power (descending) and the matching right singular vectors.
-            var svd = power.Svd(computeVectors: true);
+            var svd = power.SafeSvd(computeVectors: true);
             var s = svd.S;
 
             // Convergence: the smallest multiplicity singular values are negligible next to the largest one,
@@ -293,7 +293,7 @@ public sealed class GrassmannSpace
     private static RealMatrix SmallNullSpaceBasis(RealMatrix p, double threshold)
     {
         var m = p.ColumnCount;
-        var svd = p.Svd(computeVectors: true);
+        var svd = p.SafeSvd(computeVectors: true);
         var s = svd.S;
 
         // Singular values come in descending order, so the rank is the count of leading values above the threshold.
@@ -2177,7 +2177,7 @@ public sealed class GrassmannSpace
         var dataMatrix = DenseMatrix.Build.DenseOfColumnVectors(points);
 
         // Singular value decomposition of the data matrix
-        var svd = dataMatrix.Svd();
+        var svd = dataMatrix.SafeSvd();
 
         if (subspaceDimension > svd.U.ColumnCount)
             throw new ArgumentException("Requested dimension exceeds data rank/dimension.");
@@ -2692,15 +2692,15 @@ public sealed class GrassmannSpace
 
     /// <summary>
     /// Reciprocal frame F* = F·(FᵀF)⁺ of a frame F. When F has full column rank, F*ᵀF = I, so the columns of F* are
-    /// the dual basis of F. For an orthonormal frame F* = F.
+    /// the dual basis of F. For an orthonormal frame F* = F. With F = QR it is computed as F* = Q·R⁻ᵀ, because the Gram
+    /// matrix FᵀF squares the condition number of F.
     /// </summary>
     /// <param name="frame">Frame F with n rows.</param>
     /// <returns>The n × k reciprocal frame F*.</returns>
     public RealMatrix GetReciprocalFrame(RealMatrix frame)
     {
-        var gram = GetMetricGramMatrix(frame);
-
-        return frame * gram.SymmetricPseudoInverse(Tolerances.Rank);
+        return QuadraticSpacesUtils.TryGetReciprocalFrame(frame, Tolerances.Rank, q => q)
+            ?? frame * GetMetricGramMatrix(frame).SymmetricPseudoInverse(Tolerances.Rank);
     }
 
     /// <summary>
@@ -3008,14 +3008,22 @@ public sealed class GrassmannSpace
     }
 
     /// <summary>
-    /// Aligns a source basis to a target basis with an orthogonal map. The orthonormal frame alignment returns the
-    /// aligned basis and the orthogonal matrix S with alignedBasis = S·sourceBasis.
+    /// Aligns a source basis to a target basis with an orthogonal matrix S, so that alignedBasis = S·sourceBasis.
+    /// Orthonormal frames use Householder reflections, which map one frame to the other exactly. Other bases use the
+    /// optimal frame isometry, which is an exact fit when the two bases are related by an isometry.
     /// </summary>
     /// <param name="sourceBasis">Source basis with n rows.</param>
     /// <param name="targetBasis">Target basis with n rows.</param>
     /// <returns>The aligned basis, and the matrix S that produced it.</returns>
     public (RealMatrix alignedBasis, RealMatrix similitudeMatrix) AlignBases(RealMatrix sourceBasis, RealMatrix targetBasis)
-        => sourceBasis.AlignOrthonormalFrame(targetBasis, Tolerances.Zero);
+    {
+        if (QuadraticSpacesUtils.AreOrthonormalFrames(sourceBasis, targetBasis))
+            return QuadraticSpacesUtils.AlignOrthonormalFrames(sourceBasis, targetBasis, Tolerances.Zero);
+
+        var similitudeMatrix = GetOptimalFrameIsometryMatrix(sourceBasis, targetBasis);
+
+        return (similitudeMatrix * sourceBasis, similitudeMatrix);
+    }
 
     /// <summary>
     /// Rotation that maps frameA to frameB. For the identity metric the metric polar factor is the ordinary

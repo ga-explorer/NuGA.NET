@@ -10,7 +10,7 @@ public class XGaFloat64ProjectiveSpace :
     XGaFloat64Space
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vSpaceDimensions">The dimension of the base vector space.</param>
     /// <returns>The resulting projective space.</returns>

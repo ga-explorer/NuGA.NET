@@ -16,7 +16,7 @@ public class XGaFloat64BasisMultivectorFrame :
     IXGaFloat64MultivectorFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="vSpaceDimensions">The dimension of the base vector space.</param>
@@ -37,7 +37,7 @@ public class XGaFloat64BasisMultivectorFrame :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="multivectorList">The multivector list.</param>
     /// <returns>The resulting basis multivector frame.</returns>

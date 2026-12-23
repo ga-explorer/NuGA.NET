@@ -86,7 +86,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
             {
                 var basisVector = processor.VectorTerm(i);
                 var transformedVector = 
-                    versor.Gp(basisVector).Gp(versorInv).GetVectorPart();
+                    versor.Gp(basisVector).GpVectorPart(versorInv);
                 
                 // Extract vector part and get coefficients
                 foreach (var (id, scalar) in transformedVector)
@@ -110,7 +110,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The vector.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Vector GetXGaVector(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Vector GetXGaVector(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaVector(
                 XGaFloat64EuclideanProcessor.Instance,
@@ -130,7 +130,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The vector.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Vector GetXGaVector(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Vector GetXGaVector(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             return processor.Vector(
                 randGen.GetFloat64Array1D(
@@ -151,7 +151,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivector(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivector(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivector(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -171,7 +171,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivector(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivector(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var n = vSpaceDimensions * (vSpaceDimensions - 1) / 2;
 
@@ -190,7 +190,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var n = vSpaceDimensions * (vSpaceDimensions - 1) / 2;
             var termCount = randGen.GetInt32(1, n);
@@ -214,7 +214,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var n = vSpaceDimensions * (vSpaceDimensions - 1) / 2;
             var termCount = randGen.GetInt32(1, n);
@@ -238,7 +238,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivectorSparse(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -260,7 +260,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
             var n = vSpaceDimensions * (vSpaceDimensions - 1) / 2;
             var k = Math.Min(n, termCount);
@@ -290,7 +290,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonal(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonal(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivectorTridiagonal(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -309,7 +309,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="minValue">The min value.</param>
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal.</returns>
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonal(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonal(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var composer = processor.CreateBivectorComposer();
 
@@ -333,7 +333,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var termCount = randGen.GetInt32(1, vSpaceDimensions - 1);
             
@@ -356,7 +356,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, XGaFloat64Processor processor, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, XGaFloat64Processor processor, double minValue = -1d, double maxValue = 1d)
         {
             var termCount = randGen.GetInt32(1, vSpaceDimensions - 1);
             
@@ -379,7 +379,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivectorTridiagonalSparse(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -401,9 +401,9 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector tridiagonal sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorTridiagonalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
-            var k = Math.Min(vSpaceDimensions - 2, termCount);
+            var k = Math.Min(vSpaceDimensions - 1, termCount);
 
             var indexList =
                 randGen
@@ -430,7 +430,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorCanonical(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonical(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivectorCanonical(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -449,11 +449,11 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="minValue">The min value.</param>
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical.</returns>
-        public static XGaFloat64Bivector GetXGaBivectorCanonical(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonical(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var composer = processor.CreateBivectorComposer();
 
-            var n = vSpaceDimensions ^ 1;
+            var n = vSpaceDimensions & ~1;
             for (var i = 0; i < n; i += 2)
                 composer.SetBivectorTerm(
                     i, 
@@ -474,7 +474,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var termCount = randGen.GetInt32(1, vSpaceDimensions >> 1);
 
@@ -497,7 +497,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, double minValue = -1d, double maxValue = 1d)
         {
             var termCount = randGen.GetInt32(1, vSpaceDimensions >> 1);
 
@@ -520,7 +520,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
             return randGen.GetXGaBivectorCanonicalSparse(
                 XGaFloat64EuclideanProcessor.Instance, 
@@ -542,16 +542,16 @@ namespace NuGA.NET.GeometricAlgebra.Numerical
         /// <param name="maxValue">The max value.</param>
         /// <returns>The bivector canonical sparse.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = -1d)
+        public static XGaFloat64Bivector GetXGaBivectorCanonicalSparse(this Random randGen, XGaFloat64Processor processor, int vSpaceDimensions, int termCount, double minValue = -1d, double maxValue = 1d)
         {
-            var n = (vSpaceDimensions >> 1) - 1;
+            var n = vSpaceDimensions >> 1;
             var k = Math.Min(n, termCount);
 
             var indexList =
                 randGen
                     .GetDistinctIndices(
                         k,
-                        n + 1
+                        n
                     ).Select(
                         i => IndexSet.Pair(2 * i, 2 * i + 1)
                     ).ToDictionary(

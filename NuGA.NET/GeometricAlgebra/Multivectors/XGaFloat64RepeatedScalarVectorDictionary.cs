@@ -79,7 +79,7 @@ public sealed record XGaFloat64RepeatedScalarVectorDictionary :
 
         
     /// <summary>
-    /// Determines whether this object contains key.
+    /// Determines whether this object contains the given key.
     /// </summary>
     /// <param name="key">The key.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
@@ -90,7 +90,7 @@ public sealed record XGaFloat64RepeatedScalarVectorDictionary :
 
         var index = key.FirstIndex;
 
-        return index >= 0 && index <= Count;
+        return index >= 0 && index < Count;
     }
 
     /// <summary>

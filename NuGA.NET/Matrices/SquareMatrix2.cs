@@ -88,222 +88,42 @@ public sealed class SquareMatrix2 //: IAffineMap2D
 
     public static SquareMatrix2 CreateAxisToVectorRotationMatrix2D(LinBasisVector axis, LinFloat64Vector2D unitVector)
     {
-        //Debug.Assert(unitVector.IsNearUnitVector());
-
-        var x = unitVector.X;
-        var y = unitVector.Y;
-
-        if (axis == LinBasisVector.Px)
-        {
-            var x1 = 1d / (x + 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = x,
-                Scalar10 = y,
-
-                Scalar01 = -y,
-                Scalar11 = 1 - y * y * x1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple2D.E1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nx)
-        {
-            var x1 = 1d / (x - 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = -x,
-                Scalar10 = -y,
-
-                Scalar01 = y,
-                Scalar11 = 1 + y * y * x1
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple2D.NegativeE1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Py)
-        {
-            var y1 = 1d / (y + 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = 1 - x * x * y1,
-                Scalar10 = -x,
-
-                Scalar01 = x,
-                Scalar11 = y
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple2D.E2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Ny)
-        {
-            var y1 = 1d / (y - 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = 1 + x * x * y1,
-                Scalar10 = x,
-
-                Scalar01 = -x,
-                Scalar11 = -y
-            };
-
-            //Debug.Assert((matrix.Transpose() * unitVector).IsAlmostVector(Tuple2D.NegativeE2));
-
-            return matrix;
-        }
-
-        throw new InvalidOperationException();
+        return CreateVectorToVectorRotationMatrix2D(axis.ToLinVector2D(), unitVector);
     }
 
     public static SquareMatrix2 CreateVectorToAxisRotationMatrix2D(LinFloat64Vector2D unitVector, LinBasisVector axis)
     {
-        //Debug.Assert(unitVector.IsValid() && unitVector.IsNearUnitVector());
-
-        var x = unitVector.X;
-        var y = unitVector.Y;
-
-        if (axis == LinBasisVector.Px)
-        {
-            var x1 = 1d / (x + 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = x,
-                Scalar01 = y,
-
-                Scalar10 = -y,
-                Scalar11 = 1 - y * y * x1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple2D.E1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Nx)
-        {
-            var x1 = 1d / (x - 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = -x,
-                Scalar01 = -y,
-
-                Scalar10 = y,
-                Scalar11 = 1 + y * y * x1
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple2D.NegativeE1));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Py)
-        {
-            var y1 = 1d / (y + 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = 1 - x * x * y1,
-                Scalar01 = -x,
-
-                Scalar10 = x,
-                Scalar11 = y
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple2D.E2));
-
-            return matrix;
-        }
-
-        if (axis == LinBasisVector.Ny)
-        {
-            var y1 = 1d / (y - 1d);
-
-            var matrix = new SquareMatrix2()
-            {
-                Scalar00 = 1 + x * x * y1,
-                Scalar01 = x,
-
-                Scalar10 = -x,
-                Scalar11 = -y
-            };
-
-            //Debug.Assert((matrix * unitVector).IsAlmostVector(Tuple2D.NegativeE2));
-
-            return matrix;
-        }
-
-        throw new InvalidOperationException();
+        return CreateVectorToVectorRotationMatrix2D(unitVector, axis.ToLinVector2D());
     }
 
     public static SquareMatrix2 CreateVectorToVectorRotationMatrix2D(LinFloat64Vector2D unitVector1, LinFloat64Vector2D unitVector2)
     {
-        //Debug.Assert(
-        //    unitVector1.IsNearUnitVector() && 
-        //    unitVector2.IsNearUnitVector()
-        //);
+        // In the plane the cosine and sine are the dot and cross products, for every pair of directions.
+        double x1 = unitVector1.X, y1 = unitVector1.Y;
+        double x2 = unitVector2.X, y2 = unitVector2.Y;
 
-        var sumVector = LinFloat64Vector2D.Create(
-            unitVector1.X + unitVector2.X,
-            unitVector1.Y + unitVector2.Y
-        );
+        var cosAngle = x1 * x2 + y1 * y2;
+        var sinAngle = x1 * y2 - y1 * x2;
+        var length = Float64Utils.Hypot(cosAngle, sinAngle);
 
-        if (LinFloat64Vector2DUtils.L2NormSquared(sumVector).IsNearZero())
+        if (length == 0d || !double.IsFinite(length))
+            throw new ArgumentException("The two vectors must be finite and nonzero.");
+
+        cosAngle /= length;
+        sinAngle /= length;
+
+        return new SquareMatrix2
         {
-            var normal = unitVector1.GetUnitNormal();
-
-            var m1 = CreateVectorToVectorRotationMatrix2D(unitVector1, normal);
-            var m2 = CreateVectorToVectorRotationMatrix2D(normal, unitVector2);
-
-            //var matrix = m2 * m1;
-
-            //Debug.Assert((matrix * unitVector1).IsNearVector(unitVector2));
-
-            return m2 * m1;
-        }
-        else
-        {
-            var axis = sumVector.GetMaxAbsComponentIndex() switch
-            {
-                0 => sumVector.X.IsPositive()
-                    ? LinBasisVector.Px
-                    : LinBasisVector.Nx,
-
-                _ => sumVector.Y.IsPositive()
-                    ? LinBasisVector.Py
-                    : LinBasisVector.Ny
-            };
-
-            var m1 = CreateVectorToAxisRotationMatrix2D(unitVector1, axis);
-            var m2 = CreateAxisToVectorRotationMatrix2D(axis, unitVector2);
-
-            //var matrix = m2 * m1;
-
-            //Debug.Assert((matrix * unitVector1).IsNearVector(unitVector2));
-
-            return m2 * m1;
-        }
+            Scalar00 = cosAngle,
+            Scalar10 = sinAngle,
+            Scalar01 = -sinAngle,
+            Scalar11 = cosAngle
+        };
     }
     
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <returns></returns>
     public static SquareMatrix2 CreateAffineFromColumns(Float64Scalar c1)
     {
         return new SquareMatrix2()
@@ -319,9 +139,6 @@ public sealed class SquareMatrix2 //: IAffineMap2D
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <param name="c2"></param>
-    /// <returns></returns>
     public static SquareMatrix2 CreateAffineFromColumns(Float64Scalar c1, Float64Scalar c2)
     {
         return new SquareMatrix2()
@@ -606,107 +423,81 @@ public sealed class SquareMatrix2 //: IAffineMap2D
 
     public SquareMatrix2 NearestOrthogonalMatrix()
     {
+        // Newton's iteration for the orthogonal polar factor. The Frobenius scaling makes the
+        // number of steps independent of the size of the matrix, and convergence is quadratic,
+        // so a relative step below 1e-9 leaves an error below the rounding unit.
         var r1 = new SquareMatrix2(this);
-        var r2 = r1;
 
         for (var i = 0; i < 100; i++)
         {
-            r2 = 0.5.Lerp(r1, r1.InverseTranspose());
+            var inverse = r1.InverseTranspose();
+            double norm = r1.FNorm;
+            double inverseNorm = inverse.FNorm;
+            var scale = Math.Sqrt(inverseNorm / norm);
 
-            var norm = (r1 - r2).FNormSquared;
+            var r2 = new SquareMatrix2();
+            var change = 0d;
+            for (var row = 0; row < 2; row++)
+                for (var col = 0; col < 2; col++)
+                {
+                    double value = 0.5d * (scale * r1[row, col] + inverse[row, col] / scale);
+                    double difference = value - r1[row, col];
 
-            if (norm.IsNearZero()) break;
+                    r2[row, col] = value;
+                    change += difference * difference;
+                }
 
             r1 = r2;
+
+            if (change <= 1e-18) break;
         }
 
-        return r2;
+        return r1;
     }
 
     /// <summary>
     /// https://github.com/mmp/pbrt-v2/blob/master/src/core/transform.cpp
     /// </summary>
-    /// <returns></returns>
     public SquareMatrix2 Inverse()
     {
-        var indexC = new int[3];
-        var indexR = new int[3];
-        var iPiv = new[] { 0, 0, 0 };
-        var minV = new SquareMatrix2(this);
+        // Gaussian elimination with complete pivoting: move the largest entry to position (0, 0).
+        var maxAbs = Math.Max(
+            Math.Max(Math.Abs(Scalar00), Math.Abs(Scalar01)),
+            Math.Max(Math.Abs(Scalar10), Math.Abs(Scalar11))
+        );
 
-        for (var i = 0; i < 3; i++)
-        {
-            int iRow = 0, iCol = 0;
-            var big = 0d;
+        var swapRows = Math.Max(Math.Abs(Scalar10), Math.Abs(Scalar11)) >= maxAbs;
+        var swapCols = swapRows
+            ? Math.Abs(Scalar11) >= maxAbs
+            : Math.Abs(Scalar01) >= maxAbs;
 
-            // Choose pivot
-            for (var j = 0; j < 3; j++)
-            {
-                if (iPiv[j] == 1) continue;
+        var r = swapRows ? 1 : 0;
+        var c = swapCols ? 1 : 0;
 
-                for (var k = 0; k < 3; k++)
-                {
-                    if (iPiv[k] == 0)
-                    {
-                        if (Math.Abs(minV[j, k]) < big) continue;
+        var a = this[r, c];
+        var b = this[r, 1 - c];
+        var e = this[1 - r, c];
+        var d = this[1 - r, 1 - c];
 
-                        big = Math.Abs(minV[j, k]);
-                        iRow = j;
-                        iCol = k;
-                    }
-                    else if (iPiv[k] > 1)
-                        throw new InvalidOperationException("Singular matrix");
-                }
-            }
+        var ratioB = b / a;
+        var schur = d - e * ratioB;
 
-            ++iPiv[iCol];
+        if (!(maxAbs > 0d) || schur == 0d || !double.IsFinite(schur))
+            throw new InvalidOperationException("Singular matrix");
 
-            // Swap rows _iRow_ and _iCol_ for pivot
-            if (iRow != iCol)
-            {
-                for (var k = 0; k < 3; ++k)
-                {
-                    (minV[iRow, k], minV[iCol, k]) = (minV[iCol, k], minV[iRow, k]);
-                }
-            }
+        var i11 = 1d / schur;
+        var i10 = -(e / a) / schur;
+        var i01 = -ratioB / schur;
+        var i00 = (1d - b * i10) / a;
 
-            indexR[i] = iRow;
-            indexC[i] = iCol;
-            if (minV[iCol, iCol].IsNearZero())
-                throw new InvalidOperationException("Singular matrix");
+        // The inverse of P A Q is Q⁻¹ A⁻¹ P⁻¹: row swaps become column swaps.
+        var inverse = new SquareMatrix2();
+        inverse[c, r] = i00;
+        inverse[c, 1 - r] = i01;
+        inverse[1 - c, r] = i10;
+        inverse[1 - c, 1 - r] = i11;
 
-            // Set minV[iCol, iCol] to one by scaling row _iCol_ appropriately
-            var pivInv = 1d / minV[iCol, iCol];
-
-            minV[iCol, iCol] = 1d;
-            for (var j = 0; j < 3; j++)
-                minV[iCol, j] *= pivInv;
-
-            // Subtract this row from others to zero out their columns
-            for (var j = 0; j < 3; j++)
-            {
-                if (j == iCol) continue;
-
-                var save = minV[j, iCol];
-
-                minV[j, iCol] = 0d;
-                for (var k = 0; k < 3; k++)
-                    minV[j, k] -= minV[iCol, k] * save;
-            }
-        }
-
-        // Swap columns to reflect permutation
-        for (var j = 2; j >= 0; j--)
-        {
-            if (indexR[j] == indexC[j]) continue;
-
-            for (var k = 0; k < 3; k++)
-            {
-                (minV[k, indexR[j]], minV[k, indexC[j]]) = (minV[k, indexC[j]], minV[k, indexR[j]]);
-            }
-        }
-
-        return minV;
+        return inverse;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -28,7 +28,9 @@ public static class XGaFloat64LinearMapUtils
         var rowCount = 
             (int)bvList
                 .SelectMany(id => id.Ids)
-                .Max(id => id.BasisBivectorIdToIndex()) + 1;
+                .Select(id => (long)id.BasisBivectorIdToIndex() + 1)
+                .Append(colCount)
+                .Max();
 
         var mapArray = DenseMatrix.Create(rowCount, colCount, 0);
             
@@ -60,7 +62,7 @@ public static class XGaFloat64LinearMapUtils
     public static Matrix<double> GetMultivectorMapMatrix(this IXGaFloat64UnilinearMap map, int rowCount, int colCount)
     {
         var idList =
-            colCount
+            Math.Max(rowCount, colCount)
                 .Power2UpperLimitExponent()
                 .BasisBladeIds()
                 .ToArray();

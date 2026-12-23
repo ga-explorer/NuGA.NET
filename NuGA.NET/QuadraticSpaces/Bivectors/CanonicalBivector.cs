@@ -60,7 +60,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
         /// <returns>False when the block's rank is not 0 or 2.</returns>
         private static bool TryAddRankTwoPlane(RealMatrix block, double cNorm, List<(RealVector U1, RealVector U2, double Weight)> planes)
         {
-            var svd = block.Svd(true);
+            var svd = block.SafeSvd(true);
             var rank = svd.S.Count(x => x > 1e-9 * cNorm);
             if (rank == 0) return true;
             if (rank != 2) return false;
@@ -82,7 +82,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
             var n = c0.RowCount;
             var planes = new List<(RealVector U1, RealVector U2, double Weight)>();
 
-            var svd0 = c0.Svd(true);
+            var svd0 = c0.SafeSvd(true);
             var rank0 = svd0.S.Count(x => x > rel * cNorm);
             if (rank0 == 0) return planes;
 
@@ -97,7 +97,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
 
             // Mixed planes h_j∧b_j with M·h_j = 0. From G0 = C0·M = Σ_j h_j·u_jᵀ with u_j = w_j·M·b_j.
             var g0 = ScaleColumns(c0, eta);
-            var gSvd = g0.Svd(true);
+            var gSvd = g0.SafeSvd(true);
             var gMax = gSvd.S.Max();
             var k = gSvd.S.Count(x => x > rel * gMax);
             if (k > 0)
@@ -417,13 +417,10 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
         // block parts that sum to C. The null block (the kernel of S) is handled separately by NullBlockPlanes.
         // Returns null when the decomposition cannot be verified; the caller then falls back to the Euclidean method.
         //
-        // Change: the rank of Sᵏ, which finds the nilpotent part, is now counted above a round-off threshold
-        // 64·n·eps·σ₁(S)ᵏ instead of 1e-9·σ₁(S)ᵏ. A plane with a genuine but small eigenvalue μ of S contributes a
-        // singular value of about μᵏ to Sᵏ. With the old threshold, μ/σ₁ ≈ 1e-5 already fell below it at k = 2, so that
-        // plane was put into the "kernel" block although S is invertible on it. The split basis then came from singular
-        // vectors at the 1e-10 level, and the reconstruction error reached 1e-10…2e-9 (the flagged blade rows for
-        // n = 6 and 7, identical in all representations because they all decompose through this method). A truly
-        // nilpotent part leaves only round-off, about k·n·eps·σ₁ᵏ, in Sᵏ, which stays below the new threshold.
+        // The rank of Sᵏ, which finds the nilpotent part, is counted above a round-off threshold of 64·n·eps·σ₁(S)ᵏ.
+        // A plane with a genuine but small eigenvalue μ of S contributes a singular value of about μᵏ to Sᵏ. A larger
+        // threshold would count such a plane as part of the kernel, although S is invertible on it. A truly nilpotent
+        // part leaves only round-off, about k·n·eps·σ₁ᵏ, in Sᵏ, which stays below the threshold.
         private List<(RealVector U1, RealVector U2, double Weight)>? TryDecomposeMetricCommuting(DenseMatrix c, double[] eta, double cNorm)
         {
             const double rel = 1e-9;
@@ -436,7 +433,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
             // L = C·M and S = L².
             var l = ScaleColumns(c, eta);
             var s = (DenseMatrix)(l * l);
-            var sScale = Math.Max(s.Svd(false).S.Max(), double.Epsilon);
+            var sScale = Math.Max(s.SafeSvd(false).S.Max(), double.Epsilon);
 
             // Find the nilpotency index k of S: the first k with rank(S^k) = rank(S^(k+1)).
             // Then V0 = ker S^k and R = range S^k, which together split the space.
@@ -448,13 +445,13 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
                 power = (DenseMatrix)(power * s);
                 powers.Add(power);
                 var threshold = nilpotencyRel * Math.Pow(sScale, k);
-                ranks.Add(power.Svd(false).S.Count(x => x > threshold));
+                ranks.Add(power.SafeSvd(false).S.Count(x => x > threshold));
             }
 
             var idx = 0;
             while (idx < ranks.Count - 1 && ranks[idx] != ranks[idx + 1]) idx++;
             var r = ranks[idx];
-            var skSvd = powers[idx + 1].Svd(true);
+            var skSvd = powers[idx + 1].SafeSvd(true);
 
             // Build the basis [kernel basis | range basis] of S^k, and a matrix that keeps only the kernel columns.
             var basis = new DenseMatrix(n, n);          // [kernel basis | range basis]
@@ -486,12 +483,14 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
                 if (coupling > 1e-8 * sScale) return null;
 
                 // Eigenvalues of S|R must be real.
-                var srEigenvalues = sr.Evd().EigenValues;
-                if (srEigenvalues.Any(z => Math.Abs(z.Imaginary) > 1e-7 * sScale)) return null;
+                // The QR iteration of Math.NET has a fixed limit of steps and can stop without a result, so
+                // the ALGLIB solver is used here.
+                if (!alglib.rmatrixevd(sr.ToArray(), r, 0, out var srEigenvalues, out var srImaginaryParts, out _, out _)) return null;
+                if (srImaginaryParts.Any(x => Math.Abs(x) > 1e-7 * sScale)) return null;
 
                 // Group nearly equal eigenvalues, then build the Lagrange-type spectral projector for each distinct value λ:
                 // proj = pr·Π_{μ≠λ} (S − μI)/(λ − μ).
-                var mus = ClusterValues(srEigenvalues.Select(z => z.Real), rel * sScale);
+                var mus = ClusterValues(srEigenvalues, rel * sScale);
                 foreach (var lambda in mus)
                 {
                     var proj = pr;

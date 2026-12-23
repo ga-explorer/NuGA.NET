@@ -34,37 +34,37 @@ public sealed class LinFloat64SphericalUnitVector3D :
         => Float64Scalar.One;
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
         => Theta.Sin() * Phi.Cos();
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
         => Theta.Sin() * Phi.Sin();
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z
         => Theta.Cos();
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;
@@ -91,8 +91,18 @@ public sealed class LinFloat64SphericalUnitVector3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64SphericalUnitVector3D(ILinFloat64Angle theta, LinFloat64PolarAngle phi)
     {
-        Theta = theta.ToPolarAngleInPeriodicRange(Math.PI);
-        Phi = phi;
+        // Theta must be in [0, π]. The direction of (θ, φ) with θ in (π, 2π) is that of
+        // (2π - θ, φ + π).
+        if (theta.SinValue < 0d)
+        {
+            Theta = LinFloat64PolarAngle.FromVector(theta.CosValue, -theta.SinValue);
+            Phi = LinFloat64PolarAngle.FromVector(-phi.CosValue, -phi.SinValue);
+        }
+        else
+        {
+            Theta = theta.ToPolarAngle();
+            Phi = phi;
+        }
     }
 
 
@@ -108,7 +118,7 @@ public sealed class LinFloat64SphericalUnitVector3D :
     }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

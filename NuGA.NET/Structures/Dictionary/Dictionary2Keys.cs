@@ -7,8 +7,6 @@ namespace NuGA.NET.Structures.Dictionary;
 /// Implements a 2 key dictionary using Tuple structures for keys.
 /// The type of both keys is the same
 /// </summary>
-/// <typeparam name="TKey"></typeparam>
-/// <typeparam name="TValue"></typeparam>
 public sealed class Dictionary2Keys<TKey, TValue> : IReadOnlyCollection<KeyValuePair<Tuple<TKey, TKey>, TValue>>
 {
     private readonly Dictionary<Tuple<TKey, TKey>, TValue> _dictionary =

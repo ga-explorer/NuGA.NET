@@ -16,34 +16,14 @@ public static class Float64ArrayUtils
     }
     
     /// <summary>
-    /// Computes the product of a sequence of numbers using log-sum accumulation.
-    /// This is numerically robust against overflow/underflow in high dimensions.
+    /// The product of a sequence of numbers. Partial products can neither overflow nor underflow, because the exponent
+    /// is accumulated apart from the mantissa (see <see cref="DeterminantData"/>). The empty product is 1.
     /// </summary>
-    public static double GetProductViaLog(this IEnumerable<double> valueList)
-    {
-        var logSum = 0.0;
-        var sign = 1;
-        var hasValues = false;
-
-        foreach (var value in valueList)
-        {
-            if (value == 0.0) return 0.0;
-
-            if (value < 0)
-            {
-                sign *= -1;
-                logSum += Math.Log(-value);
-            }
-            else
-            {
-                logSum += Math.Log(value);
-            }
-
-            hasValues = true;
-        }
-
-        return hasValues ? sign * Math.Exp(logSum) : 1.0;
-    }
+    /// <param name="valueList">The finite factors.</param>
+    /// <returns>The product, or ±∞ or 0 if the product itself is outside the range of doubles.</returns>
+    public static double GetScaledProduct(this IEnumerable<double> valueList)
+        => DeterminantData.FromProduct(valueList).Value;
+    
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetMin(this IEnumerable<double> vector)
@@ -82,7 +62,7 @@ public static class Float64ArrayUtils
         Array.Sort(copyArray);
 
         return length % 2 == 0
-            ? copyArray[length / 2] + copyArray[length / 2 - 1] >> 1
+            ? ((double)copyArray[length / 2] + copyArray[length / 2 - 1]) / 2
             : copyArray[(length - 1) / 2];
     }
 
@@ -184,10 +164,8 @@ public static class Float64ArrayUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] VectorDivideInPlace(this double[] vector, double scalar)
     {
-        scalar = 1d / scalar;
-
         for (var i = 0; i < vector.Length; i++)
-            vector[i] *= scalar;
+            vector[i] /= scalar;
 
         return vector;
     }
@@ -195,20 +173,13 @@ public static class Float64ArrayUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] VectorDivide(this IEnumerable<double> vector, double scalar)
     {
-        scalar = 1d / scalar;
-
-        return vector.Select(s => s * scalar).ToArray();
+        return vector.Select(s => s / scalar).ToArray();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] VectorNormalizeInPlace(this double[] vector)
     {
-        var scalar = 1d / vector.L2Norm();
-
-        for (var i = 0; i < vector.Length; i++)
-            vector[i] *= scalar;
-
-        return vector;
+        return vector.VectorDivideInPlace(vector.L2Norm());
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -356,48 +327,25 @@ public static class Float64ArrayUtils
 
     public static double VectorAngleCos(this IReadOnlyList<double> u, IReadOnlyList<double> v)
     {
-        var uuDot = 0d;
-        var vvDot = 0d;
-        var uvDot = 0d;
-
-        for (var i = 0; i < u.Count; i++)
-        {
-            uuDot += u[i].Square();
-            vvDot += v[i].Square();
-            uvDot += u[i] * v[i];
-        }
-
-        return (uvDot / (uuDot * vvDot).Sqrt()).Clamp(-1, 1);
+        return (u.VectorDot(v) / u.L2Norm() / v.L2Norm()).Clamp(-1, 1);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorAngleCos(this IReadOnlyList<double> vector1, IReadOnlyDictionary<int, double> vector2)
     {
-        var uuDot = vector1.L2NormSquared();
-        var vvDot = vector2.L2NormSquared();
-        var uvDot = vector1.VectorDot(vector2);
-
-        return (uvDot / (uuDot * vvDot).Sqrt()).Clamp(-1, 1);
+        return (vector1.VectorDot(vector2) / vector1.L2Norm() / vector2.L2Norm()).Clamp(-1, 1);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorAngleCos(this IReadOnlyDictionary<int, double> vector1, IReadOnlyList<double> vector2)
     {
-        var uuDot = vector1.L2NormSquared();
-        var vvDot = vector2.L2NormSquared();
-        var uvDot = vector1.VectorDot(vector2);
-
-        return (uvDot / (uuDot * vvDot).Sqrt()).Clamp(-1, 1);
+        return (vector1.VectorDot(vector2) / vector1.L2Norm() / vector2.L2Norm()).Clamp(-1, 1);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorAngleCos(this IReadOnlyDictionary<int, double> vector1, IReadOnlyDictionary<int, double> vector2)
     {
-        var uuDot = vector1.L2NormSquared();
-        var vvDot = vector2.L2NormSquared();
-        var uvDot = vector1.VectorDot(vector2);
-
-        return (uvDot / (uuDot * vvDot).Sqrt()).Clamp(-1, 1);
+        return (vector1.VectorDot(vector2) / vector1.L2Norm() / vector2.L2Norm()).Clamp(-1, 1);
     }
 
 

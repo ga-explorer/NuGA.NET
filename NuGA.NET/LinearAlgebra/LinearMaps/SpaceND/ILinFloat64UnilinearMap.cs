@@ -19,12 +19,12 @@ public interface ILinFloat64UnilinearMap :
     IFloat64LinearAlgebraElement
 {
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     bool SwapsHandedness { get; }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsIdentity();

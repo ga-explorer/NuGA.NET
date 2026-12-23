@@ -189,7 +189,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         
 
         /// <summary>
-        /// Computes the scalar.
+        /// Creates a scalar.
         /// </summary>
         /// <param name="scalarValue">The scalar value.</param>
         /// <returns>The resulting scalar.</returns>
@@ -345,7 +345,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="index">The zero-based index of the basis vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -362,7 +362,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="index">The zero-based index of the basis vector.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -383,7 +383,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="indexScalarPair">The index scalar pair.</param>
         /// <returns>The resulting vector.</returns>
@@ -394,7 +394,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="basisVector">The basis vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -408,7 +408,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="basisVector">The basis vector.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -426,7 +426,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="basisVector">The basis vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -440,7 +440,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="basisVector">The basis vector.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -458,7 +458,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="indexScalarPair">The index scalar pair.</param>
         /// <returns>The resulting vector.</returns>
@@ -469,7 +469,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector term.
+        /// Creates a vector term.
         /// </summary>
         /// <param name="indexScalarPair">The index scalar pair.</param>
         /// <returns>The resulting vector.</returns>
@@ -481,7 +481,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
         
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>
@@ -496,7 +496,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
         
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>
@@ -512,7 +512,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
         
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>
@@ -529,7 +529,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="scalarArray">The coefficients, in basis vector order.</param>
         /// <returns>The resulting vector.</returns>
@@ -543,7 +543,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting vector.</returns>
@@ -557,7 +557,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting vector.</returns>
@@ -577,7 +577,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting vector.</returns>
@@ -591,7 +591,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="termsCount">The terms count.</param>
         /// <param name="indexToScalarFunc">The index to scalar func.</param>
@@ -612,7 +612,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="vector">The vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -629,7 +629,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="vector">The vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -643,7 +643,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="vector">The vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -658,7 +658,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the vector.
+        /// Creates a vector.
         /// </summary>
         /// <param name="vector">The vector.</param>
         /// <returns>The resulting vector.</returns>
@@ -731,7 +731,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="index1">The zero-based index of the first basis vector.</param>
         /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -739,8 +739,12 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public XGaFloat64Bivector BivectorTerm(int index1, int index2)
         {
-            if (index1 < 0 || index1 >= index2)
+            if (index1 < 0 || index2 < 0 || index1 == index2)
                 throw new InvalidOperationException();
+
+            // The outer product of basis vectors is anti-symmetric
+            if (index1 > index2)
+                return BivectorTerm(index2, index1, -1d);
 
             return new XGaFloat64Bivector(
                 this,
@@ -752,7 +756,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="index1">The zero-based index of the first basis vector.</param>
         /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -761,8 +765,12 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public XGaFloat64Bivector BivectorTerm(int index1, int index2, double scalar)
         {
-            if (index1 < 0 || index1 >= index2)
+            if (index1 < 0 || index2 < 0 || index1 == index2)
                 throw new InvalidOperationException();
+
+            // The outer product of basis vectors is anti-symmetric
+            if (index1 > index2)
+                return BivectorTerm(index2, index1, -scalar);
 
             if (scalar.IsZero())
                 return new XGaFloat64Bivector(this);
@@ -777,7 +785,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="indexPair">The index pair.</param>
         /// <returns>The resulting bivector.</returns>
@@ -794,7 +802,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="indexPair">The index pair.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -815,7 +823,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="indexScalarPair">The index scalar pair.</param>
         /// <returns>The resulting bivector.</returns>
@@ -827,7 +835,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="indexScalarPair">The index scalar pair.</param>
         /// <returns>The resulting bivector.</returns>
@@ -838,7 +846,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="basisBlade">The basis blade.</param>
         /// <returns>The resulting bivector.</returns>
@@ -852,7 +860,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector term.
+        /// Creates a bivector term.
         /// </summary>
         /// <param name="basisBlade">The basis blade.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -871,7 +879,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
         
         /// <summary>
-        /// Computes the bivector.
+        /// Creates a bivector.
         /// </summary>
         /// <param name="scalarArray">The coefficients, in basis vector order.</param>
         /// <returns>The resulting bivector.</returns>
@@ -885,7 +893,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector.
+        /// Creates a bivector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting bivector.</returns>
@@ -899,7 +907,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
         
         /// <summary>
-        /// Computes the bivector.
+        /// Creates a bivector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting bivector.</returns>
@@ -913,7 +921,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector.
+        /// Creates a bivector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting bivector.</returns>
@@ -927,7 +935,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the bivector.
+        /// Creates a bivector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting bivector.</returns>
@@ -1486,9 +1494,14 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
             foreach (var vector in mvList)
             {
+                var vectorNorm = vector.EMagnitude();
+
+                if (vectorNorm.IsNearZero()) continue;
+
                 var newBlade = blade.Op(vector);
 
-                if (newBlade.IsNearZero())
+                // Dependent vectors are found relative to the magnitudes of the operands
+                if (newBlade.EMagnitude() <= Float64Utils.DefaultTolerance * vectorNorm * blade.EMagnitude())
                     continue;
 
                 blade = newBlade;
@@ -1499,7 +1512,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
         
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1520,7 +1533,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -1546,7 +1559,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="basisScalarPair">The basis scalar pair.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1572,7 +1585,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="scalarArray">The coefficients, in basis vector order.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1593,7 +1606,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1614,7 +1627,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="termList">The term list.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1627,7 +1640,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="gradeKVectorDictionary">The grade k-vector dictionary.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1644,7 +1657,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the graded multivector.
+        /// Creates a graded multivector.
         /// </summary>
         /// <param name="termList">The term list.</param>
         /// <returns>The resulting graded multivector.</returns>
@@ -1687,7 +1700,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
         
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="basisBlade">The basis blade.</param>
         /// <returns>The resulting uniform multivector.</returns>
@@ -1703,7 +1716,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="basisBlade">The basis blade.</param>
         /// <param name="scalar">The scalar value.</param>
@@ -1723,7 +1736,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="basisScalarPair">The basis scalar pair.</param>
         /// <returns>The resulting uniform multivector.</returns>
@@ -1738,7 +1751,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting uniform multivector.</returns>
@@ -1752,7 +1765,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting uniform multivector.</returns>
@@ -1766,7 +1779,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the uniform multivector.
+        /// Creates a uniform multivector.
         /// </summary>
         /// <param name="basisScalarDictionary">The basis scalar dictionary.</param>
         /// <returns>The resulting uniform multivector.</returns>
@@ -1787,7 +1800,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
 
         
         /// <summary>
-        /// Computes the multivector.
+        /// Creates a multivector.
         /// </summary>
         /// <param name="scalarArray">The coefficients, in basis vector order.</param>
         /// <returns>The resulting multivector.</returns>
@@ -1808,7 +1821,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
         
         /// <summary>
-        /// Computes the multivector.
+        /// Creates a multivector.
         /// </summary>
         /// <param name="scalarList">The scalar list.</param>
         /// <returns>The resulting multivector.</returns>
@@ -1829,7 +1842,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the multivector.
+        /// Creates a multivector.
         /// </summary>
         /// <param name="termList">The term list.</param>
         /// <returns>The resulting multivector.</returns>
@@ -1842,7 +1855,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the multivector.
+        /// Creates a multivector.
         /// </summary>
         /// <param name="gradeKVectorDictionary">The grade k-vector dictionary.</param>
         /// <returns>The resulting multivector.</returns>
@@ -1859,7 +1872,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         }
 
         /// <summary>
-        /// Computes the multivector.
+        /// Creates a multivector.
         /// </summary>
         /// <param name="termList">The term list.</param>
         /// <returns>The resulting multivector.</returns>

@@ -105,7 +105,7 @@ public sealed class SubspacesAccuracyEvaluator
 
     private static void RunAll(IEnumerable<(string Name, WittQuadraticSpace Space)> configs, int trials, int seed, string? csvPath)
     {
-        var consoleFilePath = Path.Combine(@"D:\", "SubspacesAccuracyEvaluator.txt");
+        var consoleFilePath = Path.Combine(Path.GetTempPath(), "SubspacesAccuracyEvaluator.txt");
         var originalOut = Console.Out;
         var fileWriter = new StreamWriter(consoleFilePath, append: false) { AutoFlush = true };
         using var writer = new CompositeTextWriter(originalOut, fileWriter);
@@ -1490,7 +1490,7 @@ public sealed class SubspacesAccuracyEvaluator
             OperationKind.Consistency);
 
         Add("Index-defined", "Clone and WithWeight", ["Clone", "WithWeight"],
-            (k, x) => new StorageValue(Raw(A(k, x).Clone()).Concat(Raw(A(k, x).WithWeight(x.S))).ToArray()),
+            (k, x) => new StorageValue(Raw((QuadraticSubspaceBase)A(k, x).Clone()).Concat(Raw((QuadraticSubspaceBase)A(k, x).WithWeight(x.S))).ToArray()),
             p => new StorageValue(RawTruth(p.QA, p.WA.High).Concat(RawTruth(p.QA, p.S.High)).ToArray()),
             OperationKind.Consistency);
 

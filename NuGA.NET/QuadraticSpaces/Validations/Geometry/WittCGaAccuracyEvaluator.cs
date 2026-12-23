@@ -377,8 +377,6 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// An OPNS hyperplane (IPNS plane undualised) decodes as Flat with foot point δ·n̂ and normal ∥ n̂.
-    /// (The old test used GaDual for IPNS → OPNS and checked only the kind, so it missed that every OPNS hyperplane
-    /// decoded through the origin.)
     /// </summary>
     public void RunOpnsHyperPlaneConstructionBenchmark()
     {
@@ -435,7 +433,7 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// Spheres are Round, points are Tangent, E∧e_∞ is a Direction, and the classification does not change when the
-    /// blade weight is scaled by 10^±9. (The old test expected a point to be a Round, so it failed every trial.)
+    /// blade weight is scaled by 10^±9.
     /// </summary>
     public void RunBladeClassificationBenchmark()
     {
@@ -520,7 +518,7 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// Exact tangents p ∧ T_p[E] (OPNS and IPNS) classify as Tangent and decode their center; rounds with the same
-    /// carrier classify as Round. (The old test accepted either kind for an untranslated p ∧ E.)
+    /// carrier classify as Round.
     /// </summary>
     public void RunTangentClassificationBenchmark()
     {
@@ -784,8 +782,7 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// A bivector similitude exp(θ·e₁∧e₂) is even, has unit scale, and rotates points by θ in the e₁e₂-plane.
-    /// (The old test checked only that the image of the origin was null, which every isometry satisfies. The sense of
-    /// the rotation is set by the library's bivector convention, so both senses are accepted.)
+    /// The sense of the rotation is set by the library's bivector convention, so both senses are accepted.
     /// </summary>
     public void RunBivectorSimilitudeBenchmark()
     {
@@ -887,8 +884,8 @@ public class WittCGaAccuracyEvaluator(
     }
 
     /// <summary>
-    /// An embedded Euclidean similitude x ↦ s·R·x (including s &lt; 0) acts as such on CGA points and fixes the origin.
-    /// (The old test used s = 1, so it could not see that the scale was dropped.)
+    /// An embedded Euclidean similitude x ↦ s·R·x (including s &lt; 0) acts as such on CGA points and fixes the
+    /// origin.
     /// </summary>
     public void RunEmbedEuclideanSimilitudeBenchmark()
     {
@@ -1082,7 +1079,6 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// Spherical inversion keeps points null and maps p to the point on ray c→p with |p′ − c|·|p − c| = r².
-    /// (The old test read the coordinates of the un-normalised image.)
     /// </summary>
     public void RunPointInversionBenchmark()
     {
@@ -1134,8 +1130,7 @@ public class WittCGaAccuracyEvaluator(
     }
 
     /// <summary>
-    /// A circular rotation fixes every point of its circle and R(θ)∘R(θ) = R(2θ). (The old test expected the circle's
-    /// center to be fixed, which is false for a rotation about a circle.)
+    /// A circular rotation fixes every point of its circle and R(θ)∘R(θ) = R(2θ).
     /// </summary>
     public void RunCircularRotationBenchmark()
     {
@@ -1682,8 +1677,7 @@ public class WittCGaAccuracyEvaluator(
     }
 
     /// <summary>
-    /// A PGA 2D rotation about p fixes p and maps p + e₁ to p + (cos θ, sin θ). (The old test only checked that the
-    /// object was constructed.)
+    /// A PGA 2D rotation about p fixes p and maps p + e₁ to p + (cos θ, sin θ).
     /// </summary>
     public void RunPgaRotationBenchmark()
     {
@@ -1717,7 +1711,6 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// A PGA hyperplane reflection is odd and maps x ↦ x − 2(n·x − δ)/|n|²·n for the plane n·x = δ (n not unit).
-    /// (The old test only checked the parity.)
     /// </summary>
     public void RunPgaPlaneReflectionBenchmark()
     {
@@ -1743,7 +1736,6 @@ public class WittCGaAccuracyEvaluator(
 
     /// <summary>
     /// A PGA point reflection keeps points null, fixes its center p, and maps x ↦ 2p − x.
-    /// (Fix: the old expected image of x = p + o was 2p − o instead of 2p − x = p − o, so every trial failed.)
     /// </summary>
     public void RunPgaPointReflectionBenchmark()
     {
@@ -1801,8 +1793,7 @@ public class WittCGaAccuracyEvaluator(
     }
 
     /// <summary>
-    /// A PGA glide reflection reflects in the plane and translates parallel to it. (The old test built its translation
-    /// from two different random vectors, so it was not orthogonal to the normal.)
+    /// A PGA glide reflection reflects in the plane and translates parallel to it.
     /// </summary>
     public void RunPgaGlideReflectionBenchmark()
     {
@@ -2075,14 +2066,14 @@ public class WittCGaAccuracyEvaluator(
         Console.WriteLine();
     }
 
-    /// <summary>NEW. A random weighted Euclidean k-blade (the span of k random vectors; its weight is their volume).</summary>
+    /// <summary>A random weighted Euclidean k-blade (the span of k random vectors; its weight is their volume).</summary>
     private EuclideanSubspace RandomAttitude(int k)
         => Space.EuclideanSpaceBase.Subspace(
             Matrix<double>.Build.Dense(EuclideanDimensions, k, (_, _) => 2.0 * _random.NextDouble() - 1.0)
         );
 
     /// <summary>
-    /// NEW. Error of decoded components against the encoded ones: kind (1 if wrong), oriented and weighted attitude
+    /// Error of decoded components against the encoded ones: kind (1 if wrong), oriented and weighted attitude
     /// (blade distance relative to max(1, |weight|)), center (relative; skipped when null), squared radius (relative).
     /// </summary>
     private static double ComponentsError(
@@ -2106,7 +2097,7 @@ public class WittCGaAccuracyEvaluator(
     }
 
     /// <summary>
-    /// NEW. Encode → decode round trip for every blade family, OPNS and IPNS: kind, oriented weighted attitude,
+    /// Encode → decode round trip for every blade family, OPNS and IPNS: kind, oriented weighted attitude,
     /// center (foot point from the origin for flats), and squared radius. This covers the sign conventions of the
     /// dual encoders and decoders, which the other benchmarks only test up to orientation or not at all.
     /// </summary>
@@ -2545,10 +2536,9 @@ public class WittCGaAccuracyEvaluator(
     /// carrier must match, and every input point must lie on the real objects.
     /// </summary>
     /// <remarks>
-    /// Fixes: (1) the flat points were c + Q·y with y from GetMathNetRealVector(k, 5), which for k = 1 can repeat a value,
-    /// giving coincident points and a zero blade; they are now affinely independent by construction. (2) The kind is
-    /// checked before any kind-asserting call (Contains/Decode*), so a wrong construction is scored as a failure
-    /// instead of terminating the process through Debug.Assert.
+    /// The points are affinely independent by construction. The kind is checked before any kind-asserting call
+    /// (Contains/Decode*), so a wrong construction is scored as a failure instead of terminating the process through
+    /// Debug.Assert.
     /// </remarks>
     public void RunConstructionFromPointsBenchmark()
     {

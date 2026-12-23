@@ -183,8 +183,8 @@ public sealed class LinFloat64RotationComposer3D :
     /// <summary>
     /// Appends the rotation.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -202,8 +202,8 @@ public sealed class LinFloat64RotationComposer3D :
     /// <summary>
     /// Appends the basis alignment rotation.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64RotationComposer3D AppendBasisAlignmentRotation(LinFloat64Vector3D vector1, LinFloat64Vector3D vector2)
     {

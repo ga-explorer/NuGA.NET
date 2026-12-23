@@ -16,7 +16,7 @@ public class XGaFloat64BasisKVectorFrame :
     IXGaFloat64KVectorFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="vSpaceDimensions">The dimension of the base vector space.</param>
@@ -36,7 +36,7 @@ public class XGaFloat64BasisKVectorFrame :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="kVectorList">The k-vector list.</param>
     /// <returns>The resulting basis k-vector frame.</returns>

@@ -11,7 +11,7 @@ public sealed class XGaFloat64PureVersor
     : XGaFloat64VersorBase
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="unitVectorStorage">The unit vector storage.</param>
     /// <returns>The resulting pure versor.</returns>
@@ -109,14 +109,14 @@ public sealed class XGaFloat64PureVersor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Vector OmMap(XGaFloat64Vector mv)
     {
-        return Vector.Gp(-mv).Gp(VectorInverse).GetVectorPart();
+        return Vector.Gp(-mv).GpVectorPart(VectorInverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Bivector OmMap(XGaFloat64Bivector mv)
     {
-        return Vector.Gp(mv).Gp(VectorInverse).GetBivectorPart();
+        return Vector.Gp(mv).GpBivectorPart(VectorInverse);
     }
 
     /// <inheritdoc />

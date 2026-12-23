@@ -536,13 +536,16 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
     {
         /// <summary>
         /// Computes the Euclidean right contraction of this element with <paramref name="b"/> (this is the left operand).
+        /// The right contraction lowers the grade of its left operand by the grade of its right operand,
+        /// so contracting a vector by a 2-blade from the right always gives zero. Use
+        /// <c>ELcp</c> to contract the vector into the 2-blade.
         /// </summary>
-        /// <param name="b">The b.</param>
-        /// <returns>The Euclidean right contraction.</returns>
+        /// <param name="_">The simple bivector.</param>
+        /// <returns>The zero scalar.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public XGaFloat64Vector ERcp(XGaFloat64SimpleBivector b)
+        public XGaFloat64Scalar ERcp(XGaFloat64SimpleBivector _)
         {
-            return b.Vector2.Times(ESp(b.Vector1)) - b.Vector1.Times(ESp(b.Vector2));
+            return Processor.ScalarZero;
         }
         
         /// <inheritdoc />
@@ -582,13 +585,16 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         
         /// <summary>
         /// Computes the right contraction of this element with <paramref name="b"/> (this is the left operand).
+        /// The right contraction lowers the grade of its left operand by the grade of its right operand,
+        /// so contracting a vector by a 2-blade from the right always gives zero. Use
+        /// <c>Lcp</c> to contract the vector into the 2-blade.
         /// </summary>
-        /// <param name="b">The b.</param>
-        /// <returns>The right contraction.</returns>
+        /// <param name="_">The simple bivector.</param>
+        /// <returns>The zero scalar.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public XGaFloat64Vector Rcp(XGaFloat64SimpleBivector b)
+        public XGaFloat64Scalar Rcp(XGaFloat64SimpleBivector _)
         {
-            return b.Vector2.Times(Sp(b.Vector1)) - b.Vector1.Times(Sp(b.Vector2));
+            return Processor.ScalarZero;
         }
         
         /// <inheritdoc />

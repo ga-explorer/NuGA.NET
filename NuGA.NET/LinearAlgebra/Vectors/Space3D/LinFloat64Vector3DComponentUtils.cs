@@ -85,8 +85,8 @@ public static class LinFloat64Vector3DComponentUtils
     /// <summary>
     /// Returns a new vector containing component-wise minimum values of the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Min(this ITriplet<double> v1, ITriplet<double> v2)
@@ -101,8 +101,8 @@ public static class LinFloat64Vector3DComponentUtils
     /// <summary>
     /// Returns a new vector containing component-wise maximum values of the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Max(this ITriplet<double> v1, ITriplet<double> v2)
@@ -126,9 +126,9 @@ public static class LinFloat64Vector3DComponentUtils
     public static LinFloat64Vector3D Permute(this ITriplet<double> vector, int xIndex, int yIndex, int zIndex)
     {
         return LinFloat64Vector3D.Create(
-            vector.GetComponent(1 << xIndex),
-            vector.GetComponent(1 << yIndex),
-            vector.GetComponent(1 << zIndex)
+            vector.GetComponent(xIndex),
+            vector.GetComponent(yIndex),
+            vector.GetComponent(zIndex)
         );
     }
 
@@ -145,9 +145,9 @@ public static class LinFloat64Vector3DComponentUtils
     public static LinFloat64Vector3D SafePermute(this ITriplet<double> vector, int xIndex, int yIndex, int zIndex)
     {
         return LinFloat64Vector3D.Create(
-            vector.GetComponent(1 << xIndex.Mod(3)),
-            vector.GetComponent(1 << yIndex.Mod(3)),
-            vector.GetComponent(1 << zIndex.Mod(3))
+            vector.GetComponent(xIndex.Mod(3)),
+            vector.GetComponent(yIndex.Mod(3)),
+            vector.GetComponent(zIndex.Mod(3))
         );
     }
 
@@ -299,8 +299,8 @@ public static class LinFloat64Vector3DComponentUtils
     /// <summary>
     /// Computes the components product.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D ComponentsProduct(this ITriplet<double> vector1, ITriplet<double> vector2)
@@ -313,9 +313,9 @@ public static class LinFloat64Vector3DComponentUtils
     /// <summary>
     /// Computes the components product.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
-    /// <param name="vector3">The vector 3.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
+    /// <param name="vector3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D ComponentsProduct(this ITriplet<double> vector1, ITriplet<double> vector2, ITriplet<double> vector3)

@@ -179,7 +179,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         var relativeCut = Math.Max(n * machineEpsilon, Tolerances.Rank);
 
         // Numerical rank r of L, with the same threshold as the range solver
-        var svd = l.Svd(computeVectors: true);
+        var svd = l.SafeSvd(computeVectors: true);
         var s = svd.S;
         var threshold = s.Count > 0 ? relativeCut * s[0] : 0.0;
 
@@ -199,7 +199,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         var metricKernel = DenseMatrix.OfMatrix(BaseSpace.GetMetricWeightedColumnVectors(kernel));   // M·K
         var gram = DenseMatrix.OfMatrix(kernel.TransposeThisAndMultiply(metricKernel));              // Kᵀ·M·K
 
-        var gramSingularValues = gram.Svd(computeVectors: false).S;
+        var gramSingularValues = gram.SafeSvd(computeVectors: false).S;
         var gramMin = gramSingularValues[gramSingularValues.Count - 1];
 
         if (gramMin > Math.Sqrt(machineEpsilon) * BaseSpace.MetricEntryScale)
@@ -228,7 +228,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         var relativeCut = Math.Max(n * machineEpsilon, Tolerances.Rank);
 
         // Determine the numerical rank r of L: singular values at or below relativeCut·σ₁ are treated as zero.
-        var svd = l.Svd(computeVectors: true);
+        var svd = l.SafeSvd(computeVectors: true);
         var s = svd.S;
         var threshold = s.Count > 0 ? relativeCut * s[0] : 0.0;
 
@@ -245,7 +245,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         var lu = l * u;
 
         // Pseudo-inverse of L·U: Σᵢ σᵢ⁻¹·vᵢ·uᵢᵀ over the singular values above the threshold, an r×n matrix.
-        var svdLu = lu.Svd(computeVectors: true);
+        var svdLu = lu.SafeSvd(computeVectors: true);
         var sLu = svdLu.S;
         var thresholdLu = relativeCut * sLu[0];
 
@@ -352,7 +352,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         var ml2 = DenseMatrix.OfMatrix(BaseSpace.GetMetricWeightedColumnVectors(l2));
 
         // Truncated pseudo-inverse of M·L² = U·Σ·Vᵀ: pinv = V·Σ⁺·Uᵀ, with small singular values set to zero.
-        var svd = ml2.Svd(computeVectors: true);
+        var svd = ml2.SafeSvd(computeVectors: true);
         var s = svd.S;
         var sMax = s.Count > 0 ? s[0] : 0.0;
         var threshold = Math.Max(n * 2.220446049250313e-16, Tolerances.Rank) * sMax;
@@ -968,7 +968,7 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
     /// Otherwise the cached support projector is applied (see <see cref="ComputeSupportProjector"/>); it is the
     /// identity when L is invertible, so the projection of a generic bivector in even dimension returns the vector
     /// unchanged and its rejection is exactly zero. Simplicity is decided once per bivector by
-    /// <see cref="IsSimpleBlade"/>, which is metric-free. The workspace is no longer needed and is ignored.
+    /// <c>IsSimpleBlade</c>, which is metric-free. The workspace is not used.
     /// </summary>
     /// <param name="vector">The input vector v.</param>
     /// <param name="workspace">Ignored; retained for compatibility.</param>

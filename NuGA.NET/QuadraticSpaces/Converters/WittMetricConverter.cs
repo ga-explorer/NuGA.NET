@@ -1025,7 +1025,7 @@ public class WittMetricConverter
     /// </para>
     /// <para>
     /// The resulting matrix can be passed to
-    /// <see cref="CanonicalQuadraticSpace.SimilitudeFromSimilarityMatrix"/> to obtain the
+    /// <c>CanonicalQuadraticSpace.SimilitudeFromSimilarityMatrix</c> to obtain the
     /// equivalent metric similitude. This is numerically preferable for purely
     /// hyperbolic spaces (p = q) where the Witt-basis scale extraction fails
     /// because null-pair columns have zero metric norm.
@@ -1176,7 +1176,7 @@ public class WittMetricConverter
     /// </para>
     /// <para>
     /// The resulting matrix can be passed to
-    /// <see cref="WittQuadraticSpace.SimilitudeFromSimilarityMatrix"/> to obtain the equivalent
+    /// <c>WittQuadraticSpace.SimilitudeFromSimilarityMatrix</c> to obtain the equivalent
     /// Witt similitude.
     /// </para>
     /// </summary>

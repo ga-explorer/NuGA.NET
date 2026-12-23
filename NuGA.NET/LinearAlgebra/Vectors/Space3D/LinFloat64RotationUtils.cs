@@ -54,58 +54,7 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// <returns>The newly created quaternion.</returns>
         public static LinFloat64Quaternion RotationMatrixToQuaternion(this Matrix4x4 matrix)
         {
-            var trace = matrix.M11 + matrix.M22 + matrix.M33;
-
-            if (trace > 0.0)
-            {
-                var s = Math.Sqrt(trace + 1d);
-                var invS = 0.5d / s;
-
-                return LinFloat64Quaternion.Create(
-                    s * 0.5f, 
-                    (matrix.M23 - matrix.M32) * invS, 
-                    (matrix.M31 - matrix.M13) * invS, 
-                    (matrix.M12 - matrix.M21) * invS
-                );
-            }
-
-            if (matrix.M11 >= matrix.M22 && matrix.M11 >= matrix.M33)
-            {
-                var s = Math.Sqrt(1d + matrix.M11 - matrix.M22 - matrix.M33);
-                var invS = 0.5d / s;
-
-                return LinFloat64Quaternion.Create(
-                    (matrix.M23 - matrix.M32) * invS, 
-                    0.5d * s, 
-                    (matrix.M12 + matrix.M21) * invS, 
-                    (matrix.M13 + matrix.M31) * invS
-                );
-            }
-
-            if (matrix.M22 > matrix.M33)
-            {
-                var s = Math.Sqrt(1d + matrix.M22 - matrix.M11 - matrix.M33);
-                var invS = 0.5d / s;
-
-                return LinFloat64Quaternion.Create(
-                    (matrix.M31 - matrix.M13) * invS, 
-                    (matrix.M21 + matrix.M12) * invS, 
-                    0.5d * s, 
-                    (matrix.M32 + matrix.M23) * invS
-                );
-            }
-            else
-            {
-                var s = Math.Sqrt(1d + matrix.M33 - matrix.M11 - matrix.M22);
-                var invS = 0.5d / s;
-
-                return LinFloat64Quaternion.Create(
-                    (matrix.M12 - matrix.M21) * invS, 
-                    (matrix.M31 + matrix.M13) * invS, 
-                    (matrix.M32 + matrix.M23) * invS, 
-                    0.5d * s
-                );
-            }
+            return LinFloat64Quaternion.CreateFromRotationMatrix(matrix);
         }
 
 
@@ -120,26 +69,7 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// <returns>The resulting quaternion.</returns>
         public static LinFloat64Quaternion YawPitchRollToQuaternion(this double yaw, double pitch, double roll)
         {
-            //  Roll first, about axis the object is facing, then
-            //  pitch upward, then yaw to face into the new heading
-            var halfRoll = roll * 0.5d;
-            var sr = Math.Sin(halfRoll);
-            var cr = Math.Cos(halfRoll);
-
-            var halfPitch = pitch * 0.5d;
-            var sp = Math.Sin(halfPitch);
-            var cp = Math.Cos(halfPitch);
-
-            var halfYaw = yaw * 0.5d;
-            var sy = Math.Sin(halfYaw);
-            var cy = Math.Cos(halfYaw);
-
-            return LinFloat64Quaternion.Create(
-                cy * cp * cr + sy * sp * sr, 
-                cy * sp * cr + sy * cp * sr, 
-                sy * cp * cr - cy * sp * sr, 
-                cy * cp * sr - sy * sp * cr
-            );
+            return LinFloat64Quaternion.CreateFromYawPitchRoll(yaw, pitch, roll);
         }
         
 
@@ -166,33 +96,31 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// <returns>The result.</returns>
         public static (LinFloat64Vector3D, LinFloat64PolarAngle) VectorToVectorRotationAxisAngle(this ILinFloat64Vector3D srcVector, ILinFloat64Vector3D dstVector)
         {
-            Debug.Assert(
-                (srcVector.L2NormSquared() - 1).IsNearZero() &&
-                (dstVector.L2NormSquared() - 1).IsNearZero()
-            );
+            var u = srcVector.ToUnitLinVector3D();
+            var v = dstVector.ToUnitLinVector3D();
 
-            var angleCos = srcVector.VectorDot(dstVector).Clamp(-1, 1);
+            // The part of the target vector normal to the source vector. The difference (or the sum) of
+            // the vectors keeps the digits that identify the plane of nearly equal (or opposite) vectors
+            var angleCos = u.VectorDot(v);
+            var normal = angleCos >= 0d ? v - u : v + u;
 
-            // The case where the two vectors are almost identical
-            if ((angleCos - 1d).IsNearZero())
+            normal -= normal.VectorDot(u) * u;
+
+            var norm = normal.L2Norm();
+
+            // The plane of rotation is arbitrary for equal and opposite vectors
+            if (norm == 0d)
                 return (
-                    srcVector.GetUnitNormal(),
-                    LinFloat64PolarAngle.Angle0
+                    u.GetUnitNormal(),
+                    angleCos >= 0d ? LinFloat64PolarAngle.Angle0 : LinFloat64PolarAngle.Angle180
                 );
 
-            // The case where the two vectors are almost opposite
-            if ((angleCos + 1d).IsNearZero())
-                return (
-                    srcVector.GetUnitNormal(),
-                    LinFloat64PolarAngle.Angle180
-                );
+            normal = normal / norm;
+            normal = (normal - normal.VectorDot(u) * u).ToUnitLinVector3D();
 
-            Debug.Assert(angleCos.Abs() < 1);
-
-            // The general case
             return (
-                srcVector.VectorUnitCross(dstVector),
-                angleCos.CosToPolarAngle()
+                u.VectorUnitCross(normal),
+                LinFloat64PolarAngle.FromVector(angleCos, Math.Max(0d, v.VectorDot(normal)))
             );
         }
         
@@ -233,26 +161,23 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
             if (!cosAngle1.IsNearEqual(cosAngle2))
                 throw new InvalidOperationException();
 
-            var cosAngle12 = srcVector.GetAngleCos(dstVector);
+            // The signed angle about the given axis between the parts of the vectors normal to it
+            var axis = rotationAxis.ToUnitLinVector3D();
+            var v1 = srcVector.ToUnitLinVector3D();
+            var v2 = dstVector.ToUnitLinVector3D();
 
-            if (cosAngle1.IsNearOne() || cosAngle2.IsNearOne() || cosAngle12.IsNearOne())
-                return (
-                    rotationAxis.ToUnitLinVector3D(),
-                    LinFloat64PolarAngle.Angle0
-                );
+            v1 -= v1.VectorDot(axis) * axis;
+            v2 -= v2.VectorDot(axis) * axis;
 
-            var v1 = srcVector.RejectOnVector(rotationAxis).ToUnitLinVector3D();
-            var v2 = dstVector.RejectOnVector(rotationAxis).ToUnitLinVector3D();
-            
-            var (axis, angle) = v1.VectorToVectorRotationAxisAngle(v2);
+            var angleCos = v1.VectorDot(v2);
+            var angleSin = v1.VectorCross(v2).VectorDot(axis);
 
-            if (axis.IsNearOppositeTo(rotationAxis))
-                return (
-                    axis.VectorNegative(), 
-                    angle.NegativeAngle()
-                );
-
-            return (axis, angle);
+            return (
+                axis,
+                angleCos == 0d && angleSin == 0d
+                    ? LinFloat64PolarAngle.Angle0
+                    : LinFloat64PolarAngle.FromVector(angleCos, angleSin)
+            );
         }
         
 
@@ -268,28 +193,9 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64Quaternion VectorToVectorRotationQuaternion(this ILinFloat64Vector3D srcVector, ILinFloat64Vector3D dstVector, double tolerance = Float64Utils.DefaultTolerance)
         {
-            var angleCos = srcVector.GetAngleCos(dstVector);
+            var (axis, angle) = srcVector.VectorToVectorRotationAxisAngle(dstVector);
 
-            if (angleCos.IsNearOne(tolerance))
-                return LinFloat64Quaternion.Identity;
-
-            if (angleCos.IsNearMinusOne(tolerance))
-                // Opposite vectors: a half turn about any axis normal to the source vector
-                // (was Angle0, i.e. the identity, which left the vector unrotated).
-                return LinFloat64Quaternion.CreateFromAxisAngle(
-                    srcVector.GetUnitNormal(),
-                    LinFloat64PolarAngle.Angle180
-                );
-
-            return LinFloat64Quaternion.CreateFromAxisAngle(
-                srcVector.VectorUnitCross(dstVector),
-                angleCos.CosToPolarAngle()
-            );
-
-            //var (u, a) =
-            //    srcVector.CreateVectorToVectorRotationAxisAngle(dstVector);
-
-            //return u.CreateQuaternion(a);
+            return LinFloat64Quaternion.CreateFromAxisAngle(axis, angle);
         }
         
         /// <summary>
@@ -331,78 +237,21 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// <returns>The result.</returns>
         public static (LinBasisVector, LinFloat64Quaternion) NearestBasisToVectorRotationQuaternion(this ILinFloat64Vector3D dstVector)
         {
-            Debug.Assert(
-                (dstVector.L2NormSquared() - 1).IsNearZero()
-            );
-
             var axis = dstVector.SelectNearestBasisVector();
+            var u = axis.ToLinVector3D();
+            var v = dstVector.ToUnitLinVector3D();
 
-            var x = 0d;
-            var y = 0d;
-            var z = 0d;
-            var w = 0d;
+            // The half-angle quaternion (1 + u·v, -u × v), normalized. The nearest basis vector has
+            // u·v > 0, so there is no cancellation. The minus sign is the convention of this class,
+            // as in LinFloat64Quaternion.CreateFromAxisAngle.
+            var cross = u.VectorCross(v);
 
-            if (axis == LinBasisVector.Px)
-            {
-                var v1 = 1d + dstVector.X;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                y = -dstVector.Z * v2;
-                z = dstVector.Y * v2;
-                w = v1 * v2;
-            }
-
-            if (axis == LinBasisVector.Nx)
-            {
-                var v1 = 1d - dstVector.X;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                y = dstVector.Z * v2;
-                z = -dstVector.Y * v2;
-                w = v1 * v2;
-            }
-
-            if (axis == LinBasisVector.Py)
-            {
-                var v1 = 1d + dstVector.Y;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                x = dstVector.Z * v2;
-                z = -dstVector.X * v2;
-                w = v1 * v2;
-            }
-
-            if (axis == LinBasisVector.Ny)
-            {
-                var v1 = 1d - dstVector.Y;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                x = -dstVector.Z * v2;
-                z = dstVector.X * v2;
-                w = v1 * v2;
-            }
-
-            if (axis == LinBasisVector.Pz)
-            {
-                var v1 = 1d + dstVector.Z;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                x = -dstVector.Y * v2;
-                y = dstVector.X * v2;
-                w = v1 * v2;
-            }
-
-            if (axis == LinBasisVector.Nz)
-            {
-                var v1 = 1d - dstVector.Z;
-                var v2 = 1d / Math.Sqrt(2d * v1);
-
-                x = dstVector.Y * v2;
-                y = -dstVector.X * v2;
-                w = v1 * v2;
-            }
-
-            var quaternion = LinFloat64Quaternion.Create(w, x, y, z);
+            var quaternion = LinFloat64Quaternion.Create(
+                1d + u.VectorDot(v),
+                -cross.X,
+                -cross.Y,
+                -cross.Z
+            ).Normalize();
 
             return (axis, quaternion);
         }
@@ -416,7 +265,7 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64Quaternion VectorToVectorRotationQuaternion(this ILinFloat64Vector3D srcVector, LinBasisVector dstVector)
         {
-            return dstVector.VectorToVectorRotationQuaternion(srcVector);
+            return srcVector.VectorToVectorRotationQuaternion(dstVector.ToLinVector3D());
         }
 
         
@@ -491,9 +340,9 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// Rotates the vector.
         /// </summary>
         /// <param name="quaternion">The quaternion.</param>
-        /// <param name="x">The x.</param>
-        /// <param name="y">The y.</param>
-        /// <param name="z">The z.</param>
+        /// <param name="x">The x component.</param>
+        /// <param name="y">The y component.</param>
+        /// <param name="z">The z component.</param>
         /// <returns>The result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64Vector3D RotateVector(this Quaternion quaternion, double x, double y, double z)
@@ -520,8 +369,8 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// Spherical Linear Interpolation of two normalized quaternions.
         /// See https://en.wikipedia.org/wiki/Slerp for details
         /// </summary>
-        /// <param name="v1">The v 1.</param>
-        /// <param name="v2">The v 2.</param>
+        /// <param name="v1">The first vector.</param>
+        /// <param name="v2">The second vector.</param>
         /// <param name="t">The interpolation parameter in [0, 1].</param>
         /// <param name="tolerance">The tolerance below which linear interpolation is used.</param>
         /// <returns>The result.</returns>
@@ -534,8 +383,8 @@ namespace NuGA.NET.LinearAlgebra.Vectors.Space3D
         /// Spherically interpolates the value.
         /// </summary>
         /// <param name="tList">The t list.</param>
-        /// <param name="v1">The v 1.</param>
-        /// <param name="v2">The v 2.</param>
+        /// <param name="v1">The first vector.</param>
+        /// <param name="v2">The second vector.</param>
         /// <returns>The result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IEnumerable<LinFloat64Quaternion> Slerp(this IEnumerable<double> tList, LinFloat64Quaternion v1, LinFloat64Quaternion v2)

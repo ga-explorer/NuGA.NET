@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.IndexSets;
@@ -219,6 +220,68 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         
+        /// <summary>
+        /// Adds to a composer the terms of one grade of the geometric product of this multivector with another.
+        /// Pairs of terms that contribute to other grades are skipped, which is faster than selecting a grade of
+        /// the complete product.
+        /// </summary>
+        private XGaFloat64KVectorComposer GpKVectorPartComposer(XGaFloat64Multivector mv2, int grade)
+        {
+            var composer = Processor.CreateKVectorComposer(grade);
+
+            if (IsZero || mv2.IsZero)
+                return composer;
+
+            if (XGaFloat64DenseGeometricProduct.TryAddTerms(composer, this, mv2, false, grade))
+                return composer;
+
+            foreach (var term1 in IdScalarPairs)
+            foreach (var term2 in mv2.IdScalarPairs)
+                if (HasGpGrade(term1.Key, term2.Key, grade))
+                    composer.AddGpTerm(term1, term2);
+
+            return composer;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static bool HasGpGrade(IndexSet id1, IndexSet id2, int grade)
+        {
+            return id1.IsUInt64Set && id2.IsUInt64Set
+                ? BitOperations.PopCount(id1.Index.BitPattern ^ id2.Index.BitPattern) == grade
+                : id1.SetMergeCountSwaps(id2).mergedIndexSet.Count == grade;
+        }
+
+        /// <summary>
+        /// Computes the vector part of the geometric product of this multivector with another.
+        /// </summary>
+        /// <param name="mv2">The second multivector.</param>
+        /// <returns>The grade-1 part of the product.</returns>
+        public XGaFloat64Vector GpVectorPart(XGaFloat64Multivector mv2)
+        {
+            return GpKVectorPartComposer(mv2, 1).GetVector();
+        }
+
+        /// <summary>
+        /// Computes the bivector part of the geometric product of this multivector with another.
+        /// </summary>
+        /// <param name="mv2">The second multivector.</param>
+        /// <returns>The grade-2 part of the product.</returns>
+        public XGaFloat64Bivector GpBivectorPart(XGaFloat64Multivector mv2)
+        {
+            return GpKVectorPartComposer(mv2, 2).GetBivector();
+        }
+
+        /// <summary>
+        /// Computes the part of one grade (3 or more) of the geometric product of this multivector with another.
+        /// </summary>
+        /// <param name="mv2">The second multivector.</param>
+        /// <param name="grade">The grade.</param>
+        /// <returns>The part of the given grade of the product.</returns>
+        public XGaFloat64HigherKVector GpHigherKVectorPart(XGaFloat64Multivector mv2, int grade)
+        {
+            return GpKVectorPartComposer(mv2, grade).GetHigherKVector();
+        }
+
         /// <summary>
         /// The Delta Product (See chapter 21 in Geometric Algebra for Computer Science)
         /// </summary>
@@ -666,6 +729,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             if (mv1.IsZero || mv2.IsZero)
                 return this;
 
+            if (XGaFloat64DenseGeometricProduct.TryAddTerms(this, mv1, mv2, true))
+                return this;
+
             foreach (var term1 in mv1.IdScalarPairs)
             foreach (var term2 in mv2.IdScalarPairs)
                 AddEGpTerm(term1, term2);
@@ -708,6 +774,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             );
 
             if (mv1.IsZero || mv2.IsZero)
+                return this;
+
+            if (XGaFloat64DenseGeometricProduct.TryAddTerms(this, mv1, mv2, false))
                 return this;
 
             foreach (var term1 in mv1.IdScalarPairs)
@@ -841,6 +910,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             if (mv1.IsZero || mv2.IsZero)
                 return this;
 
+            if (XGaFloat64DenseGeometricProduct.TryAddTerms(this, mv1, mv2, true))
+                return this;
+
             foreach (var term1 in mv1.IdScalarPairs)
             foreach (var term2 in mv2.IdScalarPairs)
                 AddEGpTerm(term1, term2);
@@ -922,6 +994,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             );
 
             if (mv1.IsZero || mv2.IsZero)
+                return this;
+
+            if (XGaFloat64DenseGeometricProduct.TryAddTerms(this, mv1, mv2, false))
                 return this;
 
             foreach (var term1 in mv1.IdScalarPairs)

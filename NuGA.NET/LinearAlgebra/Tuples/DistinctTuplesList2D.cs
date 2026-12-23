@@ -45,7 +45,7 @@ public class DistinctTuplesList2D : IReadOnlyCollection<ILinFloat64Vector2D>
             _tuplesList[index] = value;
 
             _tupleIndicesTable.Remove(oldTuple.X, oldTuple.Y);
-            _tupleIndicesTable.Add(oldTuple.X, oldTuple.Y, index);
+            _tupleIndicesTable.Add(value.X, value.Y, index);
         }
     }
 
@@ -175,7 +175,7 @@ public class DistinctTuplesList2D : IReadOnlyCollection<ILinFloat64Vector2D>
     /// <returns>The result.</returns>
     public IEnumerable<KeyValuePair<int, ILinFloat64Vector2D>> AddTuples(IEnumerable<ILinFloat64Vector2D> tuplesList)
     {
-        return tuplesList.Select(AddTuple);
+        return tuplesList.Select(AddTuple).ToArray();
     }
 
     /// <summary>
@@ -473,33 +473,33 @@ public class DistinctTuplesList2D : IReadOnlyCollection<ILinFloat64Vector2D>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool ContainsIndex(int index)
     {
-        return index >= 0 && index <= _tuplesList.Count;
+        return index >= 0 && index < _tuplesList.Count;
     }
 
     /// <summary>
-    /// Determines whether contains indices.
+    /// Determines whether this object contains the given indices.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool ContainsIndices(int index1, int index2)
     {
-        return index1 >= 0 && index1 <= _tuplesList.Count &&
-               index2 >= 0 && index2 <= _tuplesList.Count;
+        return index1 >= 0 && index1 < _tuplesList.Count &&
+               index2 >= 0 && index2 < _tuplesList.Count;
     }
 
     /// <summary>
-    /// Determines whether contains indices.
+    /// Determines whether this object contains the given indices.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
-    /// <param name="index3">The index 3.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
+    /// <param name="index3">The third index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool ContainsIndices(int index1, int index2, int index3)
     {
-        return index1 >= 0 && index1 <= _tuplesList.Count &&
-               index2 >= 0 && index2 <= _tuplesList.Count &&
-               index3 >= 0 && index3 <= _tuplesList.Count;
+        return index1 >= 0 && index1 < _tuplesList.Count &&
+               index2 >= 0 && index2 < _tuplesList.Count &&
+               index3 >= 0 && index3 < _tuplesList.Count;
     }
 
 

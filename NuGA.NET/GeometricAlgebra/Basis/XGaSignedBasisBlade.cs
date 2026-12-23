@@ -91,7 +91,7 @@ public sealed record XGaSignedBasisBlade :
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
     /// <param name="b1">The first b.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaSignedBasisBlade operator *(XGaSignedBasisBlade b1, IntegerSign s2)
@@ -102,7 +102,7 @@ public sealed record XGaSignedBasisBlade :
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
+    /// <param name="s1">The first value.</param>
     /// <param name="b2">The second b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -490,7 +490,7 @@ public sealed record XGaSignedBasisBlade :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IXGaSignedBasisBlade ESp(IXGaSignedBasisBlade basisBlade)
     {
-        return _basisBlade.ESp(basisBlade.Id).Times(Sign);
+        return _basisBlade.ESp(basisBlade).Times(Sign);
     }
 
     /// <summary>
@@ -545,7 +545,7 @@ public sealed record XGaSignedBasisBlade :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IXGaSignedBasisBlade EAcp(IXGaSignedBasisBlade basisBlade)
     {
-        return _basisBlade.EAcp(basisBlade.Id).Times(Sign);
+        return _basisBlade.EAcp(basisBlade).Times(Sign);
     }
     
     /// <summary>
@@ -556,7 +556,7 @@ public sealed record XGaSignedBasisBlade :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IXGaSignedBasisBlade ECp(IXGaSignedBasisBlade basisBlade)
     {
-        return _basisBlade.ECp(basisBlade.Id).Times(Sign);
+        return _basisBlade.ECp(basisBlade).Times(Sign);
     }
     
 
@@ -657,7 +657,7 @@ public sealed record XGaSignedBasisBlade :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IXGaSignedBasisBlade Gp(IXGaSignedBasisBlade basisBlade)
     {
-        return _basisBlade.Gp(basisBlade).Times(Sign * basisBlade.Sign);
+        return _basisBlade.Gp(basisBlade).Times(Sign);
     }
 
     /// <summary>
@@ -668,7 +668,7 @@ public sealed record XGaSignedBasisBlade :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IXGaSignedBasisBlade Sp(IXGaSignedBasisBlade basisBlade)
     {
-        return _basisBlade.Sp(basisBlade).Times(Sign * basisBlade.Sign);
+        return _basisBlade.Sp(basisBlade).Times(Sign);
     }
 
     /// <summary>
@@ -781,7 +781,7 @@ public sealed record XGaSignedBasisBlade :
     }
 
     /// <summary>
-    /// Computes the clifford conjugate sign.
+    /// Computes the Clifford conjugate sign.
     /// </summary>
     /// <returns>The resulting integer sign.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -193,8 +193,7 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     /// <summary>
     /// Constructor contracts: NaN/∞ normals and zero normals throw InvalidOperationException, a wrong row count
     /// ArgumentException, a non-finite scaling factor ArgumentException; null normals (radical axes and f_p + f_q
-    /// light-like vectors of the reference frame, dense in general) throw InvalidOperationException (the old tests only
-    /// built coordinate null vectors, which never exist in a dense Sylvester metric or the Witt null pairs).
+    /// light-like vectors of the reference frame, dense in general) throw InvalidOperationException.
     /// Second line: H(c·n) = H(n) for c = 10^±150 (relative); third: for c = 10^±170 — mathematically the same map,
     /// but ⟨cn, cn⟩ under/overflows, so the "relative null test" rejects a perfectly non-null normal.
     /// </summary>
@@ -255,8 +254,8 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     /// GetSimilarityMatrix = s·ΠH(nᵢ) with M_ref (relative to χ; Euclidean/Canonical/Witt only compared the library
     /// with itself); documented bit identities: column j of GetSimilarityMatrix = MapVector(e_j), GetSimilarityMatrix
     /// = s·GetIsometryMatrix, MapColumnVectors column j = MapVector(column j), MapVector(v, v) = MapVector(v);
-    /// SᵀMS = s²M (relative to χ²‖M‖); det S = sⁿ(−1)^k (own LU, relative to κ(S), degenerate metrics included —
-    /// the old tests skipped them although reflections there are invertible); IdentitySimilitude(s) = s·I exactly.
+    /// SᵀMS = s²M (relative to χ²‖M‖); det S = sⁿ(−1)^k (own LU, relative to κ(S), degenerate metrics included);
+    /// IdentitySimilitude(s) = s·I exactly.
     /// </summary>
     public void RunMatrixReference()
     {
@@ -411,10 +410,10 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     /// <summary>
     /// Group structure against reference matrices (relative to the chain norms): Compose(B) = S_A·S_B,
     /// GetInverse = S⁻¹ (and S·S⁻¹ = I), (AB)⁻¹ = B⁻¹A⁻¹, MapSimilitude(X) = S_T·S_X·S_T⁻¹, ReflectInHyperplane(m) =
-    /// H_m·S·H_m, ReflectInSubspace(A) = R_A·S·R_A with R_A = 2P_A − I for every metric (the old tests ran it for
-    /// positive-definite metrics only), a null subspace throwing InvalidOperationException, k = 0 and k = n returning
-    /// the same normals; WithScalingFactor(s′) = s′·R with the normals bit for bit; NormalizeReflections: |⟨n,n⟩| = 1,
-    /// normals parallel, same map. s = 0: GetInverse and MapSimilitude throw DivideByZeroException.
+    /// H_m·S·H_m, ReflectInSubspace(A) = R_A·S·R_A with R_A = 2P_A − I for every metric, a null subspace throwing
+    /// InvalidOperationException, k = 0 and k = n returning the same normals; WithScalingFactor(s′) = s′·R with the
+    /// normals bit for bit; NormalizeReflections: |⟨n,n⟩| = 1, normals parallel, same map. s = 0: GetInverse and
+    /// MapSimilitude throw DivideByZeroException.
     /// </summary>
     public void RunGroupOperationsReference()
     {
@@ -537,8 +536,8 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     // =================================================================================================
 
     /// <summary>
-    /// MapSubspace(A) = the blade w·(S q₁)∧…∧(S q_k) for every grade 0…n (Plücker, relative to |w|·χ^k; the old tests
-    /// checked Gram volumes through the library's own MetricGramMatrix); s = 0 gives the zero blade for k ≥ 1.
+    /// MapSubspace(A) = the blade w·(S q₁)∧…∧(S q_k) for every grade 0…n (Plücker, relative to |w|·χ^k); s = 0 gives
+    /// the zero blade for k ≥ 1.
     /// MapBivector(B) = S·C·Sᵀ (= s²R·C·Rᵀ; only Sylvester tested it), exactly skew, and equal to
     /// B.MapUsing(similitude) (relative to χ²‖C‖).
     /// </summary>
@@ -599,8 +598,7 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     /// <summary>
     /// GetReflectionHyperplanes: dimension n − 1 and M-orthogonal to the normal ((Mn)ᵀb = 0, relative); the
     /// single reflection H(n) fixes the hyperplane pointwise and maps n to −n; GetReflectionHyperplane(i) equals
-    /// element i bit for bit. The old tests recorded the smaller of the metric and Euclidean errors, which passes if
-    /// either holds.
+    /// element i bit for bit.
     /// </summary>
     public void RunReflectionHyperplanesReference()
     {
@@ -647,12 +645,12 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
 
     /// <summary>
     /// Decisions against the reference signs of ⟨nᵢ,nᵢ⟩: IsProperRotation ⇔ k even; IsInIdentityComponent ⇔ k even and
-    /// an even number of negative-norm normals; IsScaledRotation additionally s &gt; 0 (s &lt; 0 tested: the old tests
-    /// used s ∈ [1, 1.5] only); IsRotation ⇔ that and s = 1; GetLogarithmMatrix throws InvalidOperationException
-    /// whenever IsScaledRotation is false. Second line: for S = s·exp(L₀) (‖L₀‖ = 0.3, and 4 in definite metrics, i.e.
-    /// rotation angles up to ≈2.8 rad) GetLogarithmMatrix = L₀, GetLogarithmBivector = C₀ (non-degenerate) and
-    /// s·exp(log) = S. Third line: the documented contract "HasBivectorLogarithm ⇔ GetLogarithmMatrix succeeds" on
-    /// random identity-component rotors (wrong answers: has-but-fails, or fails-to-report a logarithm that exists).
+    /// an even number of negative-norm normals; IsScaledRotation additionally s &gt; 0 (s &lt; 0 is tested too);
+    /// IsRotation ⇔ that and s = 1; GetLogarithmMatrix throws InvalidOperationException whenever IsScaledRotation is
+    /// false. Second line: for S = s·exp(L₀) (‖L₀‖ = 0.3, and 4 in definite metrics, i.e. rotation angles up to ≈2.8
+    /// rad) GetLogarithmMatrix = L₀, GetLogarithmBivector = C₀ (non-degenerate) and s·exp(log) = S. Third line: the
+    /// documented contract "HasBivectorLogarithm ⇔ GetLogarithmMatrix succeeds" on random identity-component rotors
+    /// (wrong answers: has-but-fails, or fails-to-report a logarithm that exists).
     /// </summary>
     public void RunOrientationAndLogarithmReference()
     {
@@ -754,7 +752,6 @@ internal sealed class QuadraticSimilitudeAccuracyEvaluator<TSpace, TSubspace, TB
     /// GetStandardEigenspaces / GetGeneralizedEigenspaces (invariance and Σ dim = n via the shared checks);
     /// GetInvariantVector/BivectorSubspaces: relative invariance residual of each subspace, IsInvariantSubspace true for
     /// them and false for a random 2-plane that is visibly not invariant (residual &gt; 1e-3).
-    /// The old Euclidean/Witt tests were absolute and checked subspace dimensions only.
     /// </summary>
     public void RunEigenReference()
     {

@@ -122,8 +122,8 @@ public static class LinFloat64AngleExtensions
     /// <summary>
     /// Determines whether the given value is equal.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsEqual(this ILinFloat64Angle angle1, ILinFloat64Angle angle2)
@@ -132,8 +132,8 @@ public static class LinFloat64AngleExtensions
     /// <summary>
     /// Determines whether the given value is nearly equal, within the given tolerance.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -143,8 +143,8 @@ public static class LinFloat64AngleExtensions
     /// <summary>
     /// Determines whether the given value is equal polar.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsEqualPolar(this ILinFloat64Angle angle1, ILinFloat64Angle angle2)
@@ -157,8 +157,8 @@ public static class LinFloat64AngleExtensions
     /// <summary>
     /// Determines whether the given value is nearly equal polar, within the given tolerance.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -172,8 +172,8 @@ public static class LinFloat64AngleExtensions
     /// Determines whether the given value is complementary.
     /// </summary>
     /// <typeparam name="T">The scalar type.</typeparam>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsComplementary<T>(this ILinFloat64Angle<T> angle1, ILinFloat64Angle<T> angle2)
@@ -186,8 +186,8 @@ public static class LinFloat64AngleExtensions
     /// Determines whether the given value is nearly complementary, within the given tolerance.
     /// </summary>
     /// <typeparam name="T">The scalar type.</typeparam>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -201,8 +201,8 @@ public static class LinFloat64AngleExtensions
     /// Determines whether the given value is supplementary.
     /// </summary>
     /// <typeparam name="T">The scalar type.</typeparam>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSupplementary<T>(this ILinFloat64Angle<T> angle1, ILinFloat64Angle<T> angle2)
@@ -215,8 +215,8 @@ public static class LinFloat64AngleExtensions
     /// Determines whether the given value is nearly supplementary, within the given tolerance.
     /// </summary>
     /// <typeparam name="T">The scalar type.</typeparam>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -588,8 +588,8 @@ public static class LinFloat64AngleExtensions
     /// Rotates the value.
     /// </summary>
     /// <param name="angle">The angle.</param>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<LinFloat64Vector2D> Rotate(this ILinFloat64Angle angle, IPair<double> vector1, IPair<double> vector2)
@@ -599,9 +599,9 @@ public static class LinFloat64AngleExtensions
     /// Rotates the value.
     /// </summary>
     /// <param name="angle">The angle.</param>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
-    /// <param name="vector3">The vector 3.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
+    /// <param name="vector3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<LinFloat64Vector2D> Rotate(this ILinFloat64Angle angle, IPair<double> vector1, IPair<double> vector2, IPair<double> vector3)
@@ -637,7 +637,7 @@ public static class LinFloat64AngleExtensions
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
     /// <param name="angle">The angle.</param>
     /// <param name="angleCos">The angle cos.</param>

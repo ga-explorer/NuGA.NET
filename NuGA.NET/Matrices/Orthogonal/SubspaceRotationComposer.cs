@@ -88,7 +88,7 @@ public sealed class SubspaceRotationComposer
 
         // SVD to determine rank; σ₁ is the largest singular value, so the
         // threshold is relative: σᵢ > 10⁻⁹·σ₁ counts toward the rank
-        var svdUV = UV.Svd();
+        var svdUV = UV.SafeSvd();
         var singularValues = svdUV.S;
 
         var tolerance = 1e-9 * singularValues[0];

@@ -236,8 +236,8 @@ public readonly record struct LinBasisVectorPair3D :
     /// <summary>
     /// Creates a basis vector pair 3-D.
     /// </summary>
-    /// <param name="basisVector1">The basis vector 1.</param>
-    /// <param name="basisVector2">The basis vector 2.</param>
+    /// <param name="basisVector1">The first basis vector.</param>
+    /// <param name="basisVector2">The second basis vector.</param>
     /// <returns>The result.</returns>
     public static LinBasisVectorPair3D Create(LinBasisVector basisVector1, LinBasisVector basisVector2)
     {
@@ -306,12 +306,12 @@ public readonly record struct LinBasisVectorPair3D :
 
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public LinBasisVector Item1 { get; }
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public LinBasisVector Item2 { get; }
 
@@ -464,29 +464,29 @@ public readonly record struct LinBasisVectorPair3D :
     {
         get
         {
-            var sqrt2 = Math.Sqrt(2);
+            var sqrt2Inv = 1d / Math.Sqrt(2);
 
             var x = 0d;
             var y = 0d;
             var z = 0d;
 
             if (Item1 == LinBasisVector.Px || Item2 == LinBasisVector.Px)
-                x = sqrt2;
+                x = sqrt2Inv;
 
             else if (Item1 == LinBasisVector.Nx || Item2 == LinBasisVector.Nx)
-                x = -sqrt2;
+                x = -sqrt2Inv;
 
             if (Item1 == LinBasisVector.Py || Item2 == LinBasisVector.Py)
-                y = sqrt2;
+                y = sqrt2Inv;
 
             else if (Item1 == LinBasisVector.Ny || Item2 == LinBasisVector.Ny)
-                y = -sqrt2;
+                y = -sqrt2Inv;
 
             if (Item1 == LinBasisVector.Pz || Item2 == LinBasisVector.Pz)
-                z = sqrt2;
+                z = sqrt2Inv;
 
             else if (Item1 == LinBasisVector.Nz || Item2 == LinBasisVector.Nz)
-                z = -sqrt2;
+                z = -sqrt2Inv;
 
             return LinFloat64Vector3D.Create(x, y, z);
         }
@@ -500,10 +500,10 @@ public readonly record struct LinBasisVectorPair3D :
     }
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
-    /// <param name="item1">The item 1.</param>
-    /// <param name="item2">The item 2.</param>
+    /// <param name="item1">The first item.</param>
+    /// <param name="item2">The second item.</param>
     public void Deconstruct(out LinBasisVector item1, out LinBasisVector item2)
     {
         item1 = Item1;
@@ -552,8 +552,8 @@ public readonly record struct LinBasisVectorPair3D :
     /// <summary>
     /// Converts the vector pair to vector pair rotation quaternion.
     /// </summary>
-    /// <param name="dstVector1">The dst vector 1.</param>
-    /// <param name="dstVector2">The dst vector 2.</param>
+    /// <param name="dstVector1">The first dst vector.</param>
+    /// <param name="dstVector2">The second dst vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>The result.</returns>
     public LinFloat64Quaternion VectorPairToVectorPairRotationQuaternion(ILinFloat64Vector3D dstVector1, ILinFloat64Vector3D dstVector2, double tolerance = Float64Utils.DefaultTolerance)
@@ -596,8 +596,8 @@ public readonly record struct LinBasisVectorPair3D :
     /// <summary>
     /// Converts the vector pair to vector pair rotation quaternion pair.
     /// </summary>
-    /// <param name="dstVector1">The dst vector 1.</param>
-    /// <param name="dstVector2">The dst vector 2.</param>
+    /// <param name="dstVector1">The first dst vector.</param>
+    /// <param name="dstVector2">The second dst vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<LinFloat64Quaternion> VectorPairToVectorPairRotationQuaternionPair(ILinFloat64Vector3D dstVector1, ILinFloat64Vector3D dstVector2)
@@ -619,11 +619,11 @@ public readonly record struct LinBasisVectorPair3D :
             axis2Rotated.VectorToVectorRotationQuaternion(dstVector2, dstVector1);
 
         Debug.Assert(
-            LinFloat64Vector3DUtils.L2NormSquared((q1.Concatenate(q2).RotateVector(axis1) - dstVector1)).IsNearZero()
+            LinFloat64Vector3DUtils.L2NormSquared((q2.Concatenate(q1).RotateVector(axis1) - dstVector1)).IsNearZero()
         );
 
         Debug.Assert(
-            LinFloat64Vector3DUtils.L2NormSquared((q1.Concatenate(q2).RotateVector(axis2) - dstVector2)).IsNearZero()
+            LinFloat64Vector3DUtils.L2NormSquared((q2.Concatenate(q1).RotateVector(axis2) - dstVector2)).IsNearZero()
         );
 
         return new Pair<LinFloat64Quaternion>(q1, q2);

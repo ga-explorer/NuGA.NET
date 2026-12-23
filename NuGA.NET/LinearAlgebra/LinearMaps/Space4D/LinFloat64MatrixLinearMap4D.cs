@@ -25,7 +25,7 @@ public sealed class LinFloat64MatrixLinearMap4D :
     public double Determinant { get; }
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => Determinant < 0;
@@ -94,7 +94,7 @@ public sealed class LinFloat64MatrixLinearMap4D :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsIdentity()

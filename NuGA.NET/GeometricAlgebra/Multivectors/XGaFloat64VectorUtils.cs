@@ -300,7 +300,7 @@ public static class XGaFloat64VectorUtils
 
     
     /// <summary>
-    /// Computes the row to vector.
+    /// Converts the row to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="row">The row.</param>
@@ -312,7 +312,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < columnCount; i++)
         {
-            var scalar = matrix[i, row];
+            var scalar = matrix[row, i];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -321,7 +321,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the row to vector.
+    /// Converts the row to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="row">The row.</param>
@@ -334,7 +334,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < columnCount; i++)
         {
-            var scalar = matrix[i, row];
+            var scalar = matrix[row, i];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -343,7 +343,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the row to vector.
+    /// Converts the row to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="row">The row.</param>
@@ -356,7 +356,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < columnCount; i++)
         {
-            var scalar = matrix[i, row];
+            var scalar = matrix[row, i];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -365,7 +365,7 @@ public static class XGaFloat64VectorUtils
     }
     
     /// <summary>
-    /// Computes the row to vector.
+    /// Converts the row to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="row">The row.</param>
@@ -383,7 +383,7 @@ public static class XGaFloat64VectorUtils
 
     
     /// <summary>
-    /// Computes the column to vector.
+    /// Converts the column to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="column">The column.</param>
@@ -395,7 +395,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < rowCount; i++)
         {
-            var scalar = matrix[column, i];
+            var scalar = matrix[i, column];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -404,7 +404,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the column to vector.
+    /// Converts the column to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="column">The column.</param>
@@ -417,7 +417,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < rowCount; i++)
         {
-            var scalar = matrix[column, i];
+            var scalar = matrix[i, column];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -426,7 +426,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the column to vector.
+    /// Converts the column to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="column">The column.</param>
@@ -439,7 +439,7 @@ public static class XGaFloat64VectorUtils
 
         for (var i = 0; i < rowCount; i++)
         {
-            var scalar = matrix[column, i];
+            var scalar = matrix[i, column];
 
             composer.SetVectorTerm(i, scalar);
         }
@@ -448,7 +448,7 @@ public static class XGaFloat64VectorUtils
     }
     
     /// <summary>
-    /// Computes the column to vector.
+    /// Converts the column to vector.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="column">The column.</param>
@@ -466,7 +466,7 @@ public static class XGaFloat64VectorUtils
 
     
     /// <summary>
-    /// Computes the rows to vectors.
+    /// Converts the rows to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <returns>The resulting i enumerable.</returns>
@@ -479,7 +479,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the rows to vectors.
+    /// Converts the rows to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -493,7 +493,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the rows to vectors.
+    /// Converts the rows to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -507,7 +507,7 @@ public static class XGaFloat64VectorUtils
     }
     
     /// <summary>
-    /// Computes the rows to vectors.
+    /// Converts the rows to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -522,7 +522,7 @@ public static class XGaFloat64VectorUtils
 
     
     /// <summary>
-    /// Computes the columns to vectors.
+    /// Converts the columns to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <returns>The resulting i enumerable.</returns>
@@ -535,7 +535,7 @@ public static class XGaFloat64VectorUtils
     }
 
     /// <summary>
-    /// Computes the columns to vectors.
+    /// Converts the columns to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -549,7 +549,7 @@ public static class XGaFloat64VectorUtils
     }
     
     /// <summary>
-    /// Computes the columns to vectors.
+    /// Converts the columns to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -563,7 +563,7 @@ public static class XGaFloat64VectorUtils
     }
     
     /// <summary>
-    /// Computes the columns to vectors.
+    /// Converts the columns to vectors.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
@@ -671,7 +671,11 @@ public static class XGaFloat64VectorUtils
 
 
     /// <summary>
-    /// Apply the Gram-Schmidt process using the outer product
+    /// Apply the Gram-Schmidt process under the metric of the vectors. Each output vector is
+    /// the rejection of the corresponding input vector from the span of the previous ones;
+    /// linearly dependent vectors are ignored. This is the blade-based process of the paper
+    /// below, evaluated by modified Gram-Schmidt steps with re-orthogonalization, which only
+    /// needs vector operations and keeps the output orthogonal to machine precision.
     /// See here for more details:
     /// https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process
     /// "Gram-Schmidt Orthogonalization in Geometric Algebra"
@@ -682,44 +686,44 @@ public static class XGaFloat64VectorUtils
     /// <returns>The resulting i read only list.</returns>
     public static IReadOnlyList<XGaFloat64Vector> ApplyGramSchmidt(this IEnumerable<XGaFloat64Vector> vectorsList, bool makeUnitVectors)
     {
-        var inputVectorsList = new List<XGaFloat64Vector>(
-            vectorsList.Where(v => !v.IsNearZero())
-        );
+        var outputVectorsList = new List<XGaFloat64Vector>();
+        var signatureList = new List<double>();
 
-        if (inputVectorsList.Count == 0)
-            return inputVectorsList;
-
-        var outputVectorsList = new List<XGaFloat64Vector>(inputVectorsList.Count);
-
-        var v1 = inputVectorsList[0];
-
-        outputVectorsList.Add(makeUnitVectors ? v1 / v1.Magnitude() : v1);
-
-        var mv1 = v1.AsKVector().DivideByEMagnitude();
-
-        for (var i = 1; i < inputVectorsList.Count; i++)
+        foreach (var inputVector in vectorsList)
         {
-            var mv2 = mv1.Op(inputVectorsList[i]);
+            var inputNorm = inputVector.EMagnitude();
 
-            // If the new vector is linearly dependent on the previous ones, ignore it.
-            // mv1 is kept at unit Euclidean magnitude, so this test is relative to the
-            // magnitude of the input vector.
-            if ((mv2.EMagnitude() / inputVectorsList[i].EMagnitude()).IsNearZero()) continue;
+            if (inputNorm.IsNearZero()) continue;
 
-            // Normalizing the blade keeps its magnitude bounded (the product of many
-            // vector norms would otherwise overflow or underflow) and makes v2 the
-            // rejection of the input vector from the span of the previous ones
-            // (in a Euclidean metric).
-            mv2 = mv2.DivideByEMagnitude();
+            // The second pass removes what rounding left behind in the first one
+            var vector = inputVector;
+            for (var pass = 0; pass < 2; pass++)
+                for (var j = 0; j < outputVectorsList.Count; j++)
+                {
+                    var basisVector = outputVectorsList[j];
 
-            var v2 = mv1.Reverse().Gp(mv2).GetVectorPart();
+                    vector -= basisVector.Times(vector.Sp(basisVector) / signatureList[j]);
+                }
 
-            outputVectorsList.Add(makeUnitVectors ? v2 / v2.Magnitude() : v2);
+            // If the new vector is linearly dependent on the previous ones, ignore it
+            // (the test is relative to the magnitude of the input vector)
+            var vectorNorm = vector.EMagnitude();
 
-            mv1 = mv2;
+            if ((vectorNorm / inputNorm).IsNearZero()) continue;
+
+            var signature = vector.SpSquared();
+
+            // Later vectors cannot be projected on a null vector
+            if (Math.Abs(signature) <= Float64Utils.DefaultTolerance * vectorNorm * vectorNorm)
+                throw new InvalidOperationException("The Gram-Schmidt process reached a null vector under the given metric");
+
+            outputVectorsList.Add(vector);
+            signatureList.Add(signature);
         }
 
-        return outputVectorsList;
+        return makeUnitVectors
+            ? outputVectorsList.Select(v => v.DivideByMagnitude()).ToArray()
+            : outputVectorsList;
     }
     
     /// <summary>
@@ -732,37 +736,7 @@ public static class XGaFloat64VectorUtils
     /// <returns>The resulting i read only list.</returns>
     public static IReadOnlyList<XGaFloat64Vector> ApplyGramSchmidtByProjections(this IEnumerable<XGaFloat64Vector> vectorsList, bool makeUnitVectors)
     {
-        var inputVectorsList = new List<XGaFloat64Vector>(
-            vectorsList.Where(v => !v.IsNearZero())
-        );
-
-        if (inputVectorsList.Count == 0)
-            return inputVectorsList;
-
-        var outputVectorsList = new List<XGaFloat64Vector>(inputVectorsList.Count)
-        {
-            inputVectorsList[0]
-        };
-
-        for (var i = 1; i < inputVectorsList.Count; i++)
-        {
-            var vector = outputVectorsList.Aggregate(
-                inputVectorsList[i],
-                (current, projectionVector) =>
-                    current - current.ProjectOn(projectionVector.ToSubspace())
-            );
-
-            // If the new vector is linearly dependent on the previous ones, ignore it
-            // (the test is relative to the magnitude of the input vector)
-            if ((vector.EMagnitude() / inputVectorsList[i].EMagnitude()).IsNearZero())
-                continue;
-
-            outputVectorsList.Add(vector);
-        }
-
-        return makeUnitVectors
-            ? outputVectorsList.Select(v => v.DivideByMagnitude()).ToArray()
-            : outputVectorsList;
+        return vectorsList.ApplyGramSchmidt(makeUnitVectors);
     }
 
 }

@@ -29,7 +29,7 @@ public sealed class XGaFloat64PureScalingRotor
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="scalarPart">The scalar part.</param>
@@ -41,7 +41,7 @@ public sealed class XGaFloat64PureScalingRotor
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="scalarPart">The scalar part.</param>
     /// <param name="bivectorPart">The bivector part.</param>
@@ -56,7 +56,7 @@ public sealed class XGaFloat64PureScalingRotor
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="multivector">The multivector.</param>
     /// <returns>The resulting pure scaling rotor.</returns>
@@ -70,7 +70,7 @@ public sealed class XGaFloat64PureScalingRotor
     }
        
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="multivector">The multivector.</param>
     /// <param name="multivectorReverse">The multivector reverse.</param>
@@ -197,21 +197,21 @@ public sealed class XGaFloat64PureScalingRotor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Vector OmMap(XGaFloat64Vector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetVectorPart();
+        return Multivector.Gp(mv).GpVectorPart(MultivectorReverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Bivector OmMap(XGaFloat64Bivector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetBivectorPart();
+        return Multivector.Gp(mv).GpBivectorPart(MultivectorReverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64HigherKVector OmMap(XGaFloat64HigherKVector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorReverse).GetHigherKVectorPart(mv.Grade);
+        return Multivector.Gp(mv).GpHigherKVectorPart(MultivectorReverse, mv.Grade);
     }
         
     /// <inheritdoc />
@@ -280,7 +280,7 @@ public sealed class XGaFloat64PureScalingRotor
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivectorInverse()
     {
-        return MultivectorReverse;
+        return MultivectorReverse / GetScalingFactor();
     }
         
 }

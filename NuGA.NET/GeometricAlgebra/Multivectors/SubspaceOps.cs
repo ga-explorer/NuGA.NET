@@ -425,7 +425,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
 
         /// <summary>
-        /// Applies the gram schmidt.
+        /// Applies the Gram-Schmidt process.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="makeUnitVectors">If true, the resulting vectors are normalized to unit length.</param>
@@ -447,7 +447,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt.
+        /// Applies the Gram-Schmidt process.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -471,7 +471,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt.
+        /// Applies the Gram-Schmidt process.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -497,7 +497,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt.
+        /// Applies the Gram-Schmidt process.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -525,7 +525,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt.
+        /// Applies the Gram-Schmidt process.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -555,7 +555,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt by projections.
+        /// Applies the Gram-Schmidt process by projections.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="makeUnitVectors">If true, the resulting vectors are normalized to unit length.</param>
@@ -577,7 +577,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt by projections.
+        /// Applies the Gram-Schmidt process by projections.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -601,7 +601,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt by projections.
+        /// Applies the Gram-Schmidt process by projections.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -627,7 +627,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt by projections.
+        /// Applies the Gram-Schmidt process by projections.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -655,7 +655,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
-        /// Applies the gram schmidt by projections.
+        /// Applies the Gram-Schmidt process by projections.
         /// </summary>
         /// <param name="v2">The second (right) operand.</param>
         /// <param name="v3">The third v.</param>
@@ -761,39 +761,65 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
 
         /// <summary>
+        /// Gets a non-null vector with at most two terms that is normal to this vector under
+        /// a diagonal metric.
+        /// </summary>
+        /// <param name="getSignature">The signature of each basis vector.</param>
+        /// <returns>The normal vector, not normalized.</returns>
+        private XGaFloat64Vector GetNormalVector(Func<int, int> getSignature)
+        {
+            // A non-null basis vector not used by this vector is normal to it
+            for (var k = 0; k < VSpaceDimensions; k++)
+                if (this[k] == 0d && getSignature(k) != 0)
+                    return Processor.VectorTerm(k);
+
+            // The vector (-s_j v_j) e_i + (s_i v_i) e_j is normal to this vector. Only a
+            // sign and a swap are involved, so there is no loss of accuracy. Take i as the
+            // largest term, and j as the term that leads farthest from the null vectors
+            var i = Ids.MaxBy(id => Math.Abs(getSignature(id.FirstIndex) * this[id.FirstIndex])).FirstIndex;
+
+            var maxQuality = Float64Utils.DefaultTolerance;
+            XGaFloat64Vector normal = null;
+
+            for (var j = 0; j < VSpaceDimensions; j++)
+            {
+                if (j == i) continue;
+
+                var x = -getSignature(j) * this[j];
+                var y = getSignature(i) * this[i];
+
+                var scale = Math.Max(Math.Abs(x), Math.Abs(y));
+                if (scale == 0d) continue;
+
+                x /= scale;
+                y /= scale;
+
+                var quality = Math.Abs(getSignature(i) * x * x + getSignature(j) * y * y) / (x * x + y * y);
+
+                if (quality <= maxQuality) continue;
+
+                maxQuality = quality;
+                normal = Processor.VectorTerm(i, x) + Processor.VectorTerm(j, y);
+            }
+
+            if (normal is not null) return normal;
+
+            // Use the first non-null basis vector outside this vector
+            var index = VSpaceDimensions;
+            while (getSignature(index) == 0) index++;
+
+            return Processor.VectorTerm(index);
+        }
+
+        /// <summary>
         /// Gets the unit normal vector.
         /// </summary>
         /// <returns>The unit normal vector.</returns>
         public XGaFloat64Vector GetUnitNormalVector()
         {
-            var (minValueId, minValue) =
-                GetMinScalarMagnitudeIdScalar();
+            var normal = GetNormalVector(index => Processor.Signature(index).Value);
 
-            var composer = Processor.CreateVectorComposer().SetKVector(this);
-
-            var sum = 0d;
-            foreach (var (id, scalar) in IdScalarPairs)
-            {
-                if (id == minValueId) continue;
-
-                var signature = Processor.Signature(id);
-
-                if (signature.IsPositive)
-                {
-                    sum += scalar;
-                    composer.SetTerm(id, minValue);
-                }
-                else if (signature.IsNegative)
-                {
-                    sum -= scalar;
-                    composer.SetTerm(id, -minValue);
-                }
-            }
-
-            composer.SetTerm(minValueId, -sum);
-            composer.Divide(composer.Norm().ScalarValue);
-
-            return composer.GetVector();
+            return normal.Divide(normal.Magnitude());
         }
 
         /// <summary>
@@ -802,24 +828,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The e unit normal vector.</returns>
         public XGaFloat64Vector GetEUnitNormalVector()
         {
-            var (minValueId, minValue) =
-                GetMinScalarMagnitudeIdScalar();
-
-            var composer = Processor.CreateVectorComposer().SetKVector(this);
-
-            var sum = 0d;
-            foreach (var (id, scalar) in IdScalarPairs)
-            {
-                if (id == minValueId) continue;
-
-                sum += scalar;
-                composer.SetTerm(id, minValue);
-            }
-
-            composer.SetTerm(minValueId, -sum);
-            composer.Divide(composer.Norm().ScalarValue);
-
-            return composer.GetVector();
+            return GetNormalVector(_ => 1).DivideByEMagnitude();
         }
 
 
@@ -832,12 +841,15 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ILinFloat64Angle GetEuclideanAngle(XGaFloat64Vector vector2, bool assumeUnitVectors = false)
         {
-            var angleCos = ESp(vector2);
+            var u = assumeUnitVectors ? this : DivideByEMagnitude();
+            var v = assumeUnitVectors ? vector2 : vector2.DivideByEMagnitude();
 
-            if (!assumeUnitVectors)
-                angleCos /= EMagnitude() * vector2.EMagnitude();
+            // The half angle satisfies tan(angle / 2) = |u - v| / |u + v| for vectors of equal
+            // length. Unlike the arc-cosine, it is accurate near 0 and near 180 degrees
+            var halfSin = (u - v).EMagnitude();
+            var halfCos = (u + v).EMagnitude();
 
-            return angleCos.CosToPolarAngle();
+            return (2d * Math.Atan2(halfSin, halfCos)).RadiansToPolarAngle();
         }
 
         /// <summary>
@@ -1012,39 +1024,43 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The parametric pure rotor 3D.</returns>
         public XGaFloat64PureRotor CreateParametricPureRotor3D(XGaFloat64Vector targetVector, LinFloat64PolarAngle angleTheta)
         {
-            // Compute inverse of 3D pseudo-scalar = -e123
-            var pseudoScalarInverse =
-                Processor.PseudoScalarInverse(3);
+            var u = DivideByEMagnitude();
 
-            // Compute the smallest angle between source and target vectors
-            var cosAngle0 =
-                ESp(targetVector);
+            // The shortest rotation is by the angle 2 h in the plane normal ^ u
+            var (halfCos, halfSin, unitPlane) =
+                XGaFloat64RotorUtils.GetEuclideanRotationHalfAngleAndPlane(u, targetVector);
 
-            // Define a rotor S with angle theta in the plane orthogonal to targetVector - this
-            var rotorSBlade =
-                (targetVector - this).EGp(
-                    pseudoScalarInverse
-                ).GetBivectorPart();
+            if (halfSin == 0d)
+                return Processor.IdentityRotor();
 
-            var rotorS = rotorSBlade.ToEuclideanPureRotor(angleTheta);
+            // The unit vector in the direction of v - u is made from the plane and the half angle, not
+            // by subtracting the vectors, so that it stays in the plane for nearly parallel vectors
+            var normal = unitPlane.ERcp(u);
+            var direction = normal.Times(halfCos) - u.Times(halfSin);
 
-            // Define parametric 2-blade of rotation
-            // The actual plane of rotation is made by rotating the plane containing
-            // this and targetVector by angle theta in the plane orthogonal to
-            // targetVector - this using rotor S
-            var rotorBlade =
-                rotorS.OmMap(targetVector.Op(this));
+            // Define a rotor S with angle theta in the plane orthogonal to v - u
+            var rotorS =
+                direction
+                    .EGp(Processor.PseudoScalarInverse(3))
+                    .GetBivectorPart()
+                    .ToEuclideanPureRotor(angleTheta);
 
-            var sinAngleThetaSquare = angleTheta.Sin().Square();
+            // Define the parametric 2-blade of rotation. The actual plane of rotation is made
+            // by rotating the plane containing the two vectors by angle theta in the plane
+            // orthogonal to v - u using rotor S
+            var rotorBlade = rotorS.OmMap(unitPlane);
 
-            // Define parametric angle of rotation
-            var rotorAngle =
-                (1 + 2 * (cosAngle0 - 1) / (2 - sinAngleThetaSquare * (cosAngle0 + 1))).ArcCos().RadiansToPolarAngle();
+            // The parametric angle of rotation satisfies
+            //    tan(rotorAngle / 2) = tan(angle / 2) / cos(theta)
+            // For cos(theta) < 0 the plane of rotation is reversed, and the rotation takes the
+            // long way around, which the signs given to atan2 take into account
+            var rotorHalfAngle =
+                Math.Atan2(halfSin, halfCos * angleTheta.CosValue);
 
-            // Math.Acos(1 + 2 * (cosAngle0 - 1) / (2 - Math.Pow(Math.Sin(angleTheta), 2) * (cosAngle0 + 1)));
-
-            // Return the final rotor taking v1 into v2
-            return rotorBlade.ToEuclideanPureRotor(rotorAngle);
+            return XGaFloat64PureRotor.Create(
+                Math.Cos(rotorHalfAngle),
+                rotorBlade.Times(Math.Sin(rotorHalfAngle) / rotorBlade.EMagnitude())
+            );
         }
 
         /// <summary>
@@ -1071,19 +1087,10 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure scaling rotor from axis.</returns>
         public XGaFloat64PureScalingRotor CreatePureScalingRotorFromAxis(LinBasisVector sourceAxis, bool assumeUnitVector = false)
         {
-            var k = sourceAxis.Index;
-            var vNorm = assumeUnitVector
-                ? 1d
-                : EMagnitude();
-
-            var ek = Processor.VectorTerm(k);
-
-            var vk1 = vNorm + (sourceAxis.IsPositive ? this[k] : -this[k]);
-            var vOpAxis = sourceAxis.IsPositive ? Op(ek) : ek.Op(this);
-
-            return XGaFloat64PureScalingRotor.Create(
-                (vk1 / 2).Sqrt(),
-                vOpAxis / (vk1 * 2).Sqrt()
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                Processor.AxisVector(sourceAxis),
+                this,
+                assumeUnitVector ? 1d : EMagnitude()
             );
         }
 
@@ -1096,25 +1103,10 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure scaling rotor to axis.</returns>
         public XGaFloat64PureScalingRotor CreatePureScalingRotorToAxis(LinBasisVector targetAxis, bool assumeUnitVector = false)
         {
-            var k = targetAxis.Index;
-            var vNorm =
-                assumeUnitVector
-                    ? 1d
-                    : EMagnitude();
-
-            var vNorm2 =
-                assumeUnitVector
-                    ? 2d
-                    : 2d * EMagnitudeSquared();
-
-            var ek = Processor.VectorTerm(k);
-
-            var vk1 = vNorm + (targetAxis.IsPositive ? this[k] : -this[k]);
-            var vOpAxis = targetAxis.IsPositive ? ek.Op(this) : Op(ek);
-
-            return XGaFloat64PureScalingRotor.Create(
-                (vk1 / vNorm2).Sqrt(),
-                vOpAxis / (vk1 * vNorm2).Sqrt()
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                this,
+                Processor.AxisVector(targetAxis),
+                assumeUnitVector ? 1d : 1d / EMagnitude()
             );
         }
 
@@ -1127,22 +1119,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor from axis.</returns>
         public XGaFloat64PureRotor CreatePureRotorFromAxis(LinBasisVector sourceAxis, bool assumeUnitVector = false)
         {
-            var k = sourceAxis.Index;
-
-            var v =
-                assumeUnitVector
-                    ? this
-                    : DivideByEMagnitude();
-
-            var ek = Processor.VectorTerm(k);
-
-            var vk1 = 1 + (sourceAxis.IsPositive ? v[k] : -v[k]);
-            var vOpAxis = sourceAxis.IsPositive ? v.Op(ek) : ek.Op(v);
-
-            return XGaFloat64PureRotor.Create(
-                (vk1 / 2).Sqrt(),
-                vOpAxis / (vk1 * 2).Sqrt()
-            );
+            return Processor.AxisVector(sourceAxis).CreatePureRotor(this, assumeUnitVector);
         }
 
         /// <summary>
@@ -1154,22 +1131,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor to axis.</returns>
         public XGaFloat64PureRotor CreatePureRotorToAxis(LinBasisVector targetAxis, bool assumeUnitVector = false)
         {
-            var k = targetAxis.Index;
-
-            var v =
-                assumeUnitVector
-                    ? this
-                    : DivideByEMagnitude();
-
-            var ek = Processor.VectorTerm(k);
-
-            var vk1 = 1 + (targetAxis.IsPositive ? v[k] : -v[k]);
-            var vOpAxis = targetAxis.IsPositive ? ek.Op(v) : v.Op(ek);
-
-            return XGaFloat64PureRotor.Create(
-                (vk1 / 2).Sqrt(),
-                vOpAxis / (vk1 * 2).Sqrt()
-            );
+            return CreatePureRotor(Processor.AxisVector(targetAxis), assumeUnitVector);
         }
 
         /// <summary>
@@ -1181,22 +1143,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor.</returns>
         public XGaFloat64PureRotor CreatePureRotor(LinBasisVector targetAxis, bool assumeUnitVector = false)
         {
-            var k = targetAxis.Index;
-
-            var v =
-                assumeUnitVector
-                    ? this
-                    : DivideByEMagnitude();
-
-            var ek = Processor.VectorTerm(k);
-
-            var vk1 = 1 + (targetAxis.IsPositive ? v[k] : -v[k]);
-            var vOpAxis = targetAxis.IsPositive ? ek.Op(v) : v.Op(ek);
-
-            return XGaFloat64PureRotor.Create(
-                (vk1 / 2).Sqrt(),
-                vOpAxis / (vk1 * 2).Sqrt()
-            );
+            return CreatePureRotor(Processor.AxisVector(targetAxis), assumeUnitVector);
         }
 
         /// <summary>
@@ -1209,22 +1156,13 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor sequence.</returns>
         public XGaFloat64PureRotorSequence CreatePureRotorSequence(XGaFloat64Vector sourceVector2, XGaFloat64Vector targetVector1, XGaFloat64Vector targetVector2, bool assumeUnitVectors = false)
         {
-            var rotor1 =
-                CreatePureRotor(
+            var (rotor1, rotor2) =
+                XGaFloat64RotorUtils.GetEuclideanVectorPairRotors(
+                    this,
+                    sourceVector2,
                     targetVector1,
-                    assumeUnitVectors
+                    targetVector2
                 );
-
-            var rotor2 =
-                rotor1.OmMap(sourceVector2).CreatePureRotor(
-                    targetVector2,
-                    assumeUnitVectors
-                );
-
-            //var rotor = 
-            //    rotor2.Multivector.EGp(rotor1.Multivector);
-
-            //var (scalar, bivector) = rotor.GetScalarBivectorParts();
 
             return XGaFloat64PureRotorSequence.Create(rotor1, rotor2);
         }
@@ -1239,29 +1177,26 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor.</returns>
         public XGaFloat64PureRotor CreatePureRotor(XGaFloat64Vector inputVector2, XGaFloat64Vector rotatedVector1, XGaFloat64Vector rotatedVector2, int baseSpaceDimensions)
         {
-            var inputFrame = XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(
+            var (rotor1, rotor2) =
+                XGaFloat64RotorUtils.GetEuclideanVectorPairRotors(
                     this,
-                    inputVector2
-                );
-
-            var rotatedFrame = XGaFloat64VectorFrameSpecs
-                .CreateLinearlyIndependentSpecs()
-                .CreateVectorFrame(
+                    inputVector2,
                     rotatedVector1,
                     rotatedVector2
                 );
 
-            var rotor = XGaFloat64PureRotorSequence.CreateFromEuclideanFrames(
-                baseSpaceDimensions,
-                inputFrame,
-                rotatedFrame
-            ).GetFinalRotor();
+            var multivector =
+                rotor2.Multivector.EGp(rotor1.Multivector);
 
-            var (scalar, bivector) = rotor.Multivector.GetScalarBivectorParts();
+            // The product of two simple rotors is a simple rotor in 3 dimensions, but it
+            // generally has a 4-vector part in higher dimensions
+            if (!multivector.GetKVectorPart(4).IsNearZero())
+                throw new InvalidOperationException("No single simple rotor maps between the given vector pairs, use CreatePureRotorSequence() instead");
 
-            return XGaFloat64PureRotor.Create(scalar.ScalarValue, bivector);
+            return XGaFloat64PureRotor.Create(
+                multivector.Scalar(),
+                multivector.GetBivectorPart()
+            );
         }
 
 
@@ -1282,17 +1217,34 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             var v1 = targetVector[0];
             var v2 = targetVector[1];
 
+            var uNorm = Float64Utils.Hypot(u1, u2);
+
+            u1 /= uNorm;
+            u2 /= uNorm;
+            v1 /= uNorm;
+            v2 /= uNorm;
+
+            var vNorm = Float64Utils.Hypot(v1, v2);
             var vuDot = v1 * u1 + v2 * u2;
-            var uNormSquared = u1 * u1 + u2 * u2;
-            var vNormSquared = v1 * v1 + v2 * v2;
+            var vuWedge = v1 * u2 - v2 * u1;
 
-            var t1 = (vNormSquared / uNormSquared).Sqrt();
-            var t2 = vuDot / uNormSquared;
+            // a0^2 - a12^2 = v . u and 2 a0 a12 = v ^ u. Compute the larger scalar from the
+            // sum of two positive numbers, and the other from the product, so that no
+            // cancellation happens for any angle between the two vectors
+            double a0, a12;
+            if (vuDot >= 0)
+            {
+                a0 = Math.Sqrt((vNorm + vuDot) / 2);
+                a12 = a0 == 0d ? 0d : vuWedge / (2 * a0);
+            }
+            else
+            {
+                a12 = Math.Sqrt((vNorm - vuDot) / 2);
 
-            var vuWedgeScalar = (v1 * u2 - v2 * u1).Sign();
+                if (vuWedge < 0) a12 = -a12;
 
-            var a0 = ((t1 + t2) / 2).Sqrt();
-            var a12 = ((t1 - t2) / 2).Sqrt() * vuWedgeScalar;
+                a0 = vuWedge / (2 * a12);
+            }
 
             return XGaFloat64EuclideanScalingRotor2D.Create(Processor, a0, a12);
         }
@@ -1350,23 +1302,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The Euclidean pure scaling rotor.</returns>
         public XGaFloat64PureScalingRotor CreateEuclideanPureScalingRotor(XGaFloat64Vector targetVector)
         {
-            var scalingFactor = (targetVector.EMagnitude() / EMagnitude()).Sqrt();
-
-            var (cosHalfAngle, sinHalfAngle, unitPlane) =
-                XGaFloat64RotorUtils.GetEuclideanRotationHalfAngleAndPlane(this, targetVector);
-
-            if (sinHalfAngle == 0)
-                return Processor.IdentityScalingRotor(scalingFactor);
-
-            var scalarPart =
-                scalingFactor * cosHalfAngle;
-
-            var bivectorPart =
-                unitPlane.Times(scalingFactor * sinHalfAngle);
-
-            return XGaFloat64PureScalingRotor.Create(
-                scalarPart + bivectorPart
-            );
+            return CreatePureScalingRotor(targetVector);
         }
 
         /// <summary>
@@ -1378,25 +1314,10 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure scaling rotor to basis vector.</returns>
         public XGaFloat64PureScalingRotor CreatePureScalingRotorToBasisVector(int targetBasisVectorIndex, bool assumeUnitVector = false)
         {
-            var processor = Metric;
-            var k = targetBasisVectorIndex;
-            var vNorm =
-                assumeUnitVector
-                    ? 1d
-                    : EMagnitude();
-
-            var v =
-                assumeUnitVector
-                    ? this
-                    : this / vNorm;
-
-            var ek = processor.BasisVector(k).ToKVector();
-
-            var vk = v.Scalar(k);
-            var vk1 = 1 + vk;
-
-            return XGaFloat64PureScalingRotor.Create(
-                (vk1 / vNorm / 2).Sqrt() + ek.Op(v) / (vNorm * vk1 * 2).Sqrt()
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                this,
+                Processor.VectorTerm(targetBasisVectorIndex),
+                assumeUnitVector ? 1d : 1d / EMagnitude()
             );
         }
 
@@ -1409,21 +1330,10 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure rotor to basis vector.</returns>
         public XGaFloat64PureScalingRotor CreatePureRotorToBasisVector(int targetBasisVectorIndex, bool assumeUnitVector = false)
         {
-            var processor = Metric;
-            var k = targetBasisVectorIndex;
-
-            var v =
-                assumeUnitVector
-                    ? this
-                    : Divide(EMagnitude());
-
-            var ek = processor.BasisVector(k).ToKVector();
-
-            var vk = v.Scalar(k);
-            var vk1 = 1 + vk;
-
-            return XGaFloat64PureScalingRotor.Create(
-                (vk1 / 2).Sqrt() + ek.Op(v) / (2 * vk1).Sqrt()
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                this,
+                Processor.VectorTerm(targetBasisVectorIndex),
+                1d
             );
         }
 
@@ -1437,24 +1347,26 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The Euclidean pure rotor.</returns>
         public XGaFloat64PureScalingRotor CreateEuclideanPureRotor(XGaFloat64Vector sourceVector2, XGaFloat64Vector targetVector1, XGaFloat64Vector targetVector2, bool assumeUnitVectors = false)
         {
-            var rotor1 =
-                CreateEuclideanPureRotor(
+            var (rotor1, rotor2) =
+                XGaFloat64RotorUtils.GetEuclideanVectorPairRotors(
+                    this,
+                    sourceVector2,
                     targetVector1,
-                    assumeUnitVectors
+                    targetVector2
                 );
-
-            var rotor2 =
-                rotor1.OmMap(sourceVector2)
-                    .GetVectorPart()
-                    .CreateEuclideanPureRotor(
-                        targetVector2,
-                        assumeUnitVectors
-                    );
 
             var multivector =
                 rotor2.Multivector.EGp(rotor1.Multivector);
 
-            return XGaFloat64PureScalingRotor.Create(multivector);
+            // The product of two simple rotors is a simple rotor in 3 dimensions, but it
+            // generally has a 4-vector part in higher dimensions
+            if (!multivector.GetKVectorPart(4).IsNearZero())
+                throw new InvalidOperationException("No single simple rotor maps between the given vector pairs, use CreatePureRotorSequence() instead");
+
+            return XGaFloat64PureScalingRotor.Create(
+                multivector.Scalar(),
+                multivector.GetBivectorPart()
+            );
         }
 
 
@@ -1505,7 +1417,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             foreach (var basisVector in basis)
             {
-                var coefficient = Sp(basisVector);
+                var coefficient = Sp(basisVector) / basisVector.SpSquared();
 
                 //if (Math.Abs(coefficient) < ZeroTolerance) continue;
                 if (coefficient.IsZero()) continue;

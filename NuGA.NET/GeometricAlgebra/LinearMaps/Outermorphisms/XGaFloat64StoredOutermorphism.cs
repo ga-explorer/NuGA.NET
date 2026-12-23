@@ -76,22 +76,13 @@ public sealed class XGaFloat64StoredOutermorphism :
     {
         if (index1 == index2) return Processor.BivectorZero;
 
-        if (index1 > index2)
-        {
-            var id = IndexSet.Pair(index1, index2);
+        if (!_basisMapDictionary.TryGetValue(IndexSet.Pair(index1, index2), out var kVector))
+            return Processor.BivectorZero;
 
-            return _basisMapDictionary.TryGetValue(id, out var kVector)
-                ? kVector.GetBivectorPart()
-                : Processor.BivectorZero;
-        }
-        else
-        {
-            var id = IndexSet.Pair(index2, index1);
-
-            return _basisMapDictionary.TryGetValue(id, out var kVector)
-                ? kVector.GetBivectorPart().Negative()
-                : Processor.BivectorZero;
-        }
+        // The stored map is that of the basis 2-blade with increasing indices
+        return index1 < index2
+            ? kVector.GetBivectorPart()
+            : kVector.GetBivectorPart().Negative();
     }
 
     /// <inheritdoc />
@@ -99,7 +90,7 @@ public sealed class XGaFloat64StoredOutermorphism :
     public override XGaFloat64KVector OmMapBasisBlade(IndexSet id)
     {
         return _basisMapDictionary.TryGetValue(id, out var kVector)
-            ? kVector.GetVectorPart()
+            ? kVector
             : Processor.KVectorZero(id.Grade());
     }
 

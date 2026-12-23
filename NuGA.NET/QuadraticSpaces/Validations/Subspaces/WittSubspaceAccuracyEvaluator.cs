@@ -126,9 +126,8 @@ public class WittSubspaceAccuracyEvaluator(WittQuadraticSpace space,
         PrintResults("Witt null-pair / tail structure (r = min(p, q), TailSign)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
-    // Adds the signatures the old catalogue never contained: p < q (negative tail: Lorentzian ordering), p = 0
-    // (anti-Euclidean, metric −I), p = q (split: no tail), and (2, n − 2).
+    // Adds more signatures: p < q (negative tail: Lorentzian ordering), p = 0 (anti-Euclidean, metric −I), p = q
+    // (split: no tail), and (2, n − 2).
     private static List<(string name, WittQuadraticSpace space)> GetSpaces(int minDim, int maxDim)
     {
         var configs = new List<(string, WittQuadraticSpace)>();

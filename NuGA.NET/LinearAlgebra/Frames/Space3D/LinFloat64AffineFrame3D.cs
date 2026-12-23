@@ -41,9 +41,9 @@ public class LinFloat64AffineFrame3D :
     /// Creates an affine frame 3-D.
     /// </summary>
     /// <param name="origin">The origin.</param>
-    /// <param name="direction1">The direction 1.</param>
-    /// <param name="direction2">The direction 2.</param>
-    /// <param name="direction3">The direction 3.</param>
+    /// <param name="direction1">The first direction.</param>
+    /// <param name="direction2">The second direction.</param>
+    /// <param name="direction3">The third direction.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64AffineFrame3D Create(ILinFloat64Vector3D origin, ILinFloat64Vector3D direction1, ILinFloat64Vector3D direction2, ILinFloat64Vector3D direction3)
@@ -66,37 +66,37 @@ public class LinFloat64AffineFrame3D :
         => 3;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => Origin.X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Origin.Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Origin.Z;
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
         => Origin.X;
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
         => Origin.Y;
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z
         => Origin.Z;
@@ -198,7 +198,7 @@ public class LinFloat64AffineFrame3D :
     /// Gets the local vector.
     /// </summary>
     /// <param name="u">The u.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="w">The w.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -240,7 +240,7 @@ public class LinFloat64AffineFrame3D :
     /// Gets the local point.
     /// </summary>
     /// <param name="u">The u.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="w">The w.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -74,8 +74,8 @@ public static class LinFloat64Vector2DComponentUtils
     /// <summary>
     /// Returns a new vector containing component-wise minimum values of the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D Min(this IPair<double> v1, IPair<double> v2)
@@ -89,8 +89,8 @@ public static class LinFloat64Vector2DComponentUtils
     /// <summary>
     /// Returns a new vector containing component-wise maximum values of the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D Max(this IPair<double> v1, IPair<double> v2)

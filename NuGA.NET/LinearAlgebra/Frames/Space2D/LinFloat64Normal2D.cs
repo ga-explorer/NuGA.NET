@@ -13,12 +13,12 @@ public sealed class LinFloat64Normal2D :
     ILinFloat64Vector2D
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X { get; private set; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y { get; private set; }
     
@@ -41,13 +41,13 @@ public sealed class LinFloat64Normal2D :
         => 2;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;

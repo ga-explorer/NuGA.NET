@@ -15,7 +15,7 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
+    /// <param name="b1">The first b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator +(LinFloat64VectorTerm b1)
@@ -26,7 +26,7 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
+    /// <param name="b1">The first b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator -(LinFloat64VectorTerm b1)
@@ -37,8 +37,8 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
-    /// <param name="b2">The b 2.</param>
+    /// <param name="b1">The first b.</param>
+    /// <param name="b2">The second b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator +(LinFloat64VectorTerm b1, LinFloat64VectorTerm b2)
@@ -52,8 +52,8 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
-    /// <param name="b2">The b 2.</param>
+    /// <param name="b1">The first b.</param>
+    /// <param name="b2">The second b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator -(LinFloat64VectorTerm b1, LinFloat64VectorTerm b2)
@@ -67,8 +67,8 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
-    /// <param name="s2">The s 2.</param>
+    /// <param name="b1">The first b.</param>
+    /// <param name="s2">The second scalar.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator *(LinFloat64VectorTerm b1, double s2)
@@ -79,8 +79,8 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The s 1.</param>
-    /// <param name="b2">The b 2.</param>
+    /// <param name="s1">The first scalar.</param>
+    /// <param name="b2">The second b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator *(double s1, LinFloat64VectorTerm b2)
@@ -91,8 +91,8 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="b1">The b 1.</param>
-    /// <param name="s2">The s 2.</param>
+    /// <param name="b1">The first b.</param>
+    /// <param name="s2">The second scalar.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorTerm operator /(LinFloat64VectorTerm b1, double s2)
@@ -192,7 +192,7 @@ public sealed record LinFloat64VectorTerm :
 
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
     /// <param name="basisVector">The basis vector.</param>
     /// <param name="scalar">The scalar.</param>
@@ -404,7 +404,7 @@ public sealed record LinFloat64VectorTerm :
     /// <summary>
     /// Computes the Euclidean scalar product.
     /// </summary>
-    /// <param name="term2">The term 2.</param>
+    /// <param name="term2">The second term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ESp(LinFloat64VectorTerm term2)
@@ -433,7 +433,7 @@ public sealed record LinFloat64VectorTerm :
 
 
     /// <summary>
-    /// Determines whether equals.
+    /// Determines whether this object equals the given one.
     /// </summary>
     /// <param name="other">The other.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>

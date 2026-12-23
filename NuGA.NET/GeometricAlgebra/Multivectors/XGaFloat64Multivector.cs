@@ -68,7 +68,6 @@ public abstract partial class XGaFloat64Multivector :
     /// <summary>
     /// Get basis blades of all stored terms
     /// </summary>
-    /// <value></value>
     public abstract IEnumerable<XGaBasisBlade> BasisBlades { get; }
 
     /// <summary>
@@ -79,19 +78,16 @@ public abstract partial class XGaFloat64Multivector :
     /// <summary>
     /// Get scalars of all stored terms
     /// </summary>
-    /// <value></value>
     public abstract IEnumerable<double> Scalars { get; }
 
     /// <summary>
     /// Get all stored terms as pairs of (BasisBlade ID, Scalar)
     /// </summary>
-    /// <value></value>
     public abstract IEnumerable<KeyValuePair<IndexSet, double>> IdScalarPairs { get; }
 
     /// <summary>
     /// Get all stored terms as tuples of (BasisBlade ID, Scalar)
     /// </summary>
-    /// <value></value>
     public IEnumerable<Tuple<IndexSet, double>> IdScalarTuples
         => IdScalarPairs.Select(p =>
             new Tuple<IndexSet, double>(p.Key, p.Value)
@@ -100,7 +96,6 @@ public abstract partial class XGaFloat64Multivector :
     /// <summary>
     /// Get all stored terms as pairs of (BasisBlade, Scalar)
     /// </summary>
-    /// <value></value>
     public abstract IEnumerable<KeyValuePair<XGaBasisBlade, double>> BasisScalarPairs { get; }
 
     /// <summary>
@@ -349,7 +344,7 @@ public abstract partial class XGaFloat64Multivector :
     public abstract int GetMaxGrade();
 
     /// <summary>
-    /// Determines whether this object contains key.
+    /// Determines whether this object contains the given key.
     /// </summary>
     /// <param name="key">The key.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
@@ -380,7 +375,7 @@ public abstract partial class XGaFloat64Multivector :
     public abstract double Scalar();
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="index">The zero-based index of the basis vector.</param>
     /// <returns>The resulting double.</returns>
@@ -393,7 +388,7 @@ public abstract partial class XGaFloat64Multivector :
     }
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="index1">The zero-based index of the first basis vector.</param>
     /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -407,7 +402,7 @@ public abstract partial class XGaFloat64Multivector :
     }
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="index1">The zero-based index of the first basis vector.</param>
     /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -422,7 +417,7 @@ public abstract partial class XGaFloat64Multivector :
     }
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="indexList">The index list.</param>
     /// <returns>The resulting double.</returns>
@@ -435,7 +430,7 @@ public abstract partial class XGaFloat64Multivector :
     }
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="indexList">The index list.</param>
     /// <returns>The resulting double.</returns>
@@ -448,7 +443,7 @@ public abstract partial class XGaFloat64Multivector :
     }
 
     /// <summary>
-    /// Computes the scalar.
+    /// Creates a scalar.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
     /// <returns>The resulting double.</returns>

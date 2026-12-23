@@ -15,37 +15,37 @@ public interface ILinFloat64Multivector3D :
     double Scalar { get; }
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     double Scalar1 { get; }
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     double Scalar2 { get; }
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     double Scalar3 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     double Scalar12 { get; }
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     double Scalar13 { get; }
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     double Scalar23 { get; }
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     double Scalar123 { get; }
 

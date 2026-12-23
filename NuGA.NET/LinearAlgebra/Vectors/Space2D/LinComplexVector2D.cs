@@ -24,7 +24,7 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator -(LinComplexVector2D v1)
     {
@@ -34,8 +34,8 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator +(LinComplexVector2D v1, LinComplexVector2D v2)
     {
@@ -45,8 +45,8 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator -(LinComplexVector2D v1, LinComplexVector2D v2)
     {
@@ -56,7 +56,7 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator *(LinComplexVector2D v1, double s)
@@ -68,7 +68,7 @@ public readonly record struct LinComplexVector2D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator *(double s, LinComplexVector2D v1)
     {
@@ -78,7 +78,7 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector2D operator /(LinComplexVector2D v1, Complex s)
@@ -90,17 +90,17 @@ public readonly record struct LinComplexVector2D :
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public Complex X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public Complex Y { get; }
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public Complex Item1
     {
@@ -108,7 +108,7 @@ public readonly record struct LinComplexVector2D :
     }
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public Complex Item2
     {
@@ -147,8 +147,8 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Initializes a new instance of the <see cref="LinComplexVector2D"/> type.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     public LinComplexVector2D(double x, double y)
     {
         X = x;
@@ -160,8 +160,8 @@ public readonly record struct LinComplexVector2D :
     /// <summary>
     /// Initializes a new instance of the <see cref="LinComplexVector2D"/> type.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     public LinComplexVector2D(Complex x, Complex y)
     {
         X = x;

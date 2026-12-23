@@ -56,7 +56,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     /// <param name="tolerances">The tolerances that define the threshold.</param>
     private static Matrix<double> RobustInvert(Matrix<double> matrix, NumericalTolerances tolerances)
     {
-        var svd = matrix.Svd();
+        var svd = matrix.SafeSvd();
         var maxS = svd.S.Count > 0 ? svd.S[0] : 0.0;
         var threshold = Math.Max(tolerances.Rank, matrix.RowCount * tolerances.Rank * maxS);
 
@@ -75,7 +75,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     private static (Matrix<double> U, Vector<double> S, Matrix<double> VT) ThinSvd(Matrix<double> x)
     {
         var qr = x.QR(QRMethod.Thin);
-        var svd = qr.R.Svd(computeVectors: true);
+        var svd = qr.R.SafeSvd(computeVectors: true);
         return (qr.Q * svd.U, svd.S, svd.VT);
     }
 
@@ -109,6 +109,65 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     /// </summary>
     protected internal DenseMatrix MetricWeightedBasis
         => field ??= BaseSpace.GetMetricWeightedColumnVectors(BasisMatrix).ToDense();
+
+    /// <summary>
+    /// The matrix M·Q·G⁺, computed on first use and then cached. Its columns are the reciprocal basis multiplied by the
+    /// metric, so the coordinates of the projection of v on this subspace are (M·Q·G⁺)ᵀ·v.
+    /// </summary>
+    private Matrix<double> MetricReciprocalBasis
+        => field ??= TryGetDegenerateMetricReciprocalBasis() ?? MetricWeightedBasis * MetricGramPseudoInverse;
+
+    /// <summary>
+    /// Computes M·Q·G⁺ without G for a diagonal metric M with zeros on its diagonal. Returns null for another metric, or
+    /// if the subspace has null directions outside the radical of the metric.
+    /// </summary>
+    /// <remarks>
+    /// If the subspace is at a small angle σ to the radical, then G has the eigenvalue σ² and G⁺ multiplies the rounding
+    /// errors by 1/σ². The factor F = |M|^½·Q has the singular value σ. With F = U·Σ·Vᵀ and the signs S of M,
+    /// M·Q·G⁺ = |M|^½·S·U·(UᵀSU)⁻¹·Σ⁻¹·Vᵀ, where the errors grow only by 1/σ.
+    /// </remarks>
+    private DenseMatrix? TryGetDegenerateMetricReciprocalBasis()
+    {
+        if (BaseSpace.MetricMatrixKind != QuadraticSpaceMetricMatrixKind.Diagonal || !BaseSpace.IsDegenerate)
+            return null;
+
+        var n = SpaceDimensions;
+        var k = SubspaceDimensions;
+        var metric = BaseSpace.MetricMatrix;
+
+        // An SVD needs at least as many rows as columns, and here k ≤ n always holds.
+        var factor = new DenseMatrix(n, k);
+        for (var j = 0; j < k; j++)
+            for (var i = 0; i < n; i++)
+                factor[i, j] = Math.Sqrt(Math.Abs(metric[i, i])) * BasisMatrix[i, j];
+
+        var svd = factor.SafeSvd();
+        var threshold = Tolerances.Rank * Math.Max(MetricEntryScale, svd.S[0] * svd.S[0]);
+
+        var rank = 0;
+        while (rank < k && svd.S[rank] * svd.S[rank] > threshold) rank++;
+        if (rank == 0) return new DenseMatrix(n, k);
+
+        var left = (DenseMatrix)svd.U.SubMatrix(0, n, 0, rank);
+        var signed = DenseMatrix.Create(n, rank, (i, j) => Math.Sign(metric[i, i]) * left[i, j]);
+
+        // UᵀSU is the identity for a semidefinite metric. A small eigenvalue belongs to a null direction outside the
+        // radical, where the pseudo-inverse of G is not the product of the inverses of its factors.
+        var signature = left.TransposeThisAndMultiply(signed).Evd(Symmetricity.Symmetric);
+        for (var i = 0; i < rank; i++)
+            if (!(Math.Abs(signature.EigenValues[i].Real) > Tolerances.Rank)) return null;
+
+        var inverse = signature.EigenVectors
+                      * DenseMatrix.CreateDiagonal(rank, rank, i => 1.0 / signature.EigenValues[i].Real)
+                      * signature.EigenVectors.Transpose();
+
+        var right = DenseMatrix.Create(rank, k, (i, j) => svd.VT[i, j] / svd.S[i]);
+        for (var j = 0; j < rank; j++)
+            for (var i = 0; i < n; i++)
+                signed[i, j] *= Math.Sqrt(Math.Abs(metric[i, i]));
+
+        return DenseMatrix.OfMatrix(signed * inverse * right);
+    }
 
     /// <summary>The largest absolute entry of the base metric matrix, used as the scale for numerical thresholds.</summary>
     protected internal override double MetricEntryScale => BaseSpace.MetricEntryScale;
@@ -153,17 +212,26 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     }
 
     /// <summary>
-    /// The blade obtained by applying a linear map to the basis (the outermorphism image). The result has weight
-    /// <paramref name="weight"/> if the image keeps full rank; otherwise it is the zero blade. The constructor's rank
-    /// handling would otherwise return a lower-grade span with non-zero weight.
+    /// The blade obtained by applying a linear map to the basis (the outermorphism image). The volume of the image goes
+    /// into the weight. If the map loses a dimension, the result is the zero blade, and not a blade of lower grade.
     /// </summary>
-    /// <param name="mappedBasis">The image of the basis under the linear map.</param>
-    /// <param name="weight">The weight to assign to the image.</param>
-    private TSubspace FromLinearImage(Matrix<double> mappedBasis, double weight)
+    /// <param name="mappedBasis">The image of the orthonormal basis under the linear map.</param>
+    /// <param name="weight">The weight of the blade before the map.</param>
+    /// <param name="mapNorm">
+    /// A norm of the map. Lengths up to the Rank tolerance times this norm count as rounding errors of a cancellation.
+    /// Pass 0 for a map that is known to be invertible: its image keeps the grade, however short it is.
+    /// </param>
+    private TSubspace FromLinearImage(Matrix<double> mappedBasis, double weight, double mapNorm)
     {
-        var k = mappedBasis.ColumnCount;
-        var result = BaseSpace.Subspace(mappedBasis, weight, assumeOrthonormal: false);
-        return result.SubspaceDimensions == k ? result : BaseSpace.ScalarZero();
+        var (basis, imageWeight) = GrassmannSubspace.OrthonormalizeImage(mappedBasis, weight, Tolerances.Rank * mapNorm);
+
+        // The constructor keeps the span and returns an infinite weight if the volume overflows.
+        if (!double.IsFinite(imageWeight))
+            return BaseSpace.Subspace(mappedBasis, weight, assumeOrthonormal: false);
+
+        return basis.ColumnCount == mappedBasis.ColumnCount
+            ? BaseSpace.Subspace(basis, imageWeight, assumeOrthonormal: true)
+            : BaseSpace.ScalarZero();
     }
 
     /// <summary>
@@ -208,7 +276,8 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
                 values[offset + i] -= s * normal[i];
         }
 
-        return FromLinearImage(result, Weight);
+        // The reflection (factor 2) is invertible. The projection (factor 1) can lose a dimension.
+        return FromLinearImage(result, Weight, factor == 2.0 ? 0.0 : Math.Max(1.0, result.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -664,8 +733,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         => GetCrossGramMatrix(other).FrobeniusNorm() < Tolerances.Geometric * Math.Max(MetricEntryScale, double.Epsilon);
 
     /// <summary>
-    /// Volume-change factor when the blade is mapped onto newSubspace: √(|det G_new| / |det G_old|), computed through
-    /// logarithms. Returns zero if either operand is zero or has a zero Gram determinant.
+    /// Volume-change factor when the blade is mapped onto newSubspace: √(|det G_new| / |det G_old|). Returns zero if either operand is zero or has a zero Gram determinant.
     /// </summary>
     /// <param name="newSubspace">The subspace after the transformation.</param>
     public double GetVolumeContractionFactor(TSubspace newSubspace)
@@ -678,7 +746,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         var detNew = newSubspace.MetricGramMatrixDeterminant;
         if (detOrig.Sign.IsZero || detNew.Sign.IsZero) return 0.0;
 
-        return Math.Exp(0.5 * (detNew.LogOfAbs - detOrig.LogOfAbs));
+        return detNew.Divide(detOrig).SqrtOfAbs();
     }
 
     /// <summary>
@@ -799,7 +867,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
     /// <summary>
     /// Exponential of a 2-blade B, returned as the pair (scalar part, bivector part) of exp(B). With s = B²
-    /// (the Squared value), exp(B) = cos α + (sin α / α)·B when s < 0 (α = √(−s)), and
+    /// (the Squared value), exp(B) = cos α + (sin α / α)·B when s &lt; 0 (α = √(−s)), and
     /// exp(B) = cosh α + (sinh α / α)·B when s > 0 (α = √s). For s ≈ 0, exp(B) = 1 + B.
     /// Throws if the subspace is not a bivector.
     /// </summary>
@@ -903,7 +971,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (grA == 0) return subspace.Times(Weight);
 
         // Singular values of the cross-Gram matrix give the cosines of the principal angles between A and B.
-        var svd = GetCrossGramMatrix(subspace).Svd(computeVectors: true);
+        var svd = GetCrossGramMatrix(subspace).SafeSvd(computeVectors: true);
         var threshold = Tolerances.Rank * Math.Max(svd.S[0], MetricEntryScale);
 
         // A must be fully contained: all grA singular values must be significant.
@@ -913,8 +981,8 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
         if (significant.Count < grA) return BaseSpace.ScalarZero();
 
-        // The magnitude is the product of the significant singular values, computed through logarithms.
-        var magnitude = significant.GetProductViaLog();
+        // The magnitude is the product of the significant singular values.
+        var magnitude = significant.GetScaledProduct();
         var compDim = grB - grA;
         var localBasis = new DenseMatrix(grB, compDim);
         for (var k = 0; k < compDim; k++)
@@ -949,7 +1017,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (grB == 0) return Times(subspace.Weight);
 
         // Singular values of the cross-Gram matrix; all grB of them must be significant for B to lie in A.
-        var svd = GetCrossGramMatrix(subspace).Svd(computeVectors: true);
+        var svd = GetCrossGramMatrix(subspace).SafeSvd(computeVectors: true);
         var threshold = Tolerances.Rank * Math.Max(svd.S[0], MetricEntryScale);
 
         var significant = new List<double>(grB);
@@ -959,7 +1027,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (significant.Count < grB) return BaseSpace.ScalarZero();
 
         // The result is spanned by the columns of U that are not paired with B.
-        var magnitude = significant.GetProductViaLog();
+        var magnitude = significant.GetScaledProduct();
         var resultDim = grA - grB;
         var localBasis = new DenseMatrix(grA, resultDim);
         for (var k = 0; k < resultDim; k++)
@@ -1002,7 +1070,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (mapMatrix.RowCount != SpaceDimensions || mapMatrix.ColumnCount != SpaceDimensions)
             throw new ArgumentException("Map matrix must be square and match the space dimensions.", nameof(mapMatrix));
 
-        return FromLinearImage(mapMatrix * BasisMatrix, Weight);
+        return FromLinearImage(mapMatrix * BasisMatrix, Weight, mapMatrix.FrobeniusNorm());
     }
 
     /// <summary>
@@ -1040,7 +1108,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
             mappedValues[offset + nEuclidean + 1] = 0.75 * ep - 1.25 * em;
         }
 
-        return FromLinearImage(mappedBasis, Weight);
+        return FromLinearImage(mappedBasis, Weight, 0.0);
     }
 
     /// <summary>
@@ -1080,7 +1148,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
             Array.Copy(oldValues, offset, newValues, offset, n - k);
         }
 
-        return FromLinearImage(newBasis, Weight);
+        return FromLinearImage(newBasis, Weight, 1.0);
     }
 
     /// <summary>
@@ -1104,7 +1172,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         for (var c = 0; c < m; c++)
             Array.Copy(oldValues, c * n, newValues, c * n, n - k);
 
-        return FromLinearImage(newBasis, Weight);
+        return FromLinearImage(newBasis, Weight, 1.0);
     }
 
     /// <summary>
@@ -1237,7 +1305,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
         // Singular values of QAᵀQB near 1 correspond to directions shared by both subspaces.
         var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-        var svd = crossGram.Svd();
+        var svd = crossGram.SafeSvd();
 
         var commonIndices = new List<int>();
         for (var i = 0; i < svd.S.Count; i++)
@@ -1342,8 +1410,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         }
 
         // If the columns are dependent, the rank drops and the wedge is zero.
-        var result = BaseSpace.Subspace(combinedBasis, totalWeight, assumeOrthonormal: false);
-        return result.SubspaceDimensions != totalDim ? BaseSpace.ScalarZero() : result;
+        return FromLinearImage(combinedBasis, totalWeight, 1.0);
     }
 
     /// <summary>
@@ -1447,11 +1514,27 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (k == n) return DenseMatrix.OfMatrix(columnVectors);
 
         // Coefficients in the basis are G⁺·(QᵀMX); for a Euclidean metric G⁺ is the identity.
-        var coefficients = GetMetricCrossMatrix(columnVectors);
-        if (!BaseSpace.IsEuclidean)
-            coefficients = MetricGramPseudoInverse * coefficients;
+        return BasisMatrix * GetProjectionCoordinates(columnVectors);
+    }
 
-        return BasisMatrix * coefficients;
+    /// <summary>
+    /// The coordinates G⁺·QᵀM·X of the metric projections of the columns of X in the basis of this subspace.
+    /// </summary>
+    private Matrix<double> GetProjectionCoordinates(Matrix<double> columnVectors)
+    {
+        if (BaseSpace.IsEuclidean) return GetMetricCrossMatrix(columnVectors);
+        return BaseSpace.IsDegenerate
+            ? MetricReciprocalBasis.TransposeThisAndMultiply(columnVectors)
+            : MetricGramPseudoInverse * GetMetricCrossMatrix(columnVectors);
+    }
+
+    /// <summary>The coordinates G⁺·QᵀM·v of the metric projection of v in the basis of this subspace.</summary>
+    private Vector<double> GetProjectionCoordinates(Vector<double> vector)
+    {
+        if (BaseSpace.IsEuclidean) return GetMetricCrossVector(vector);
+        return BaseSpace.IsDegenerate
+            ? MetricReciprocalBasis.TransposeThisAndMultiply(vector)
+            : MetricGramPseudoInverse * GetMetricCrossVector(vector);
     }
 
     /// <summary>
@@ -1471,10 +1554,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (k == 0) return new DenseVector(n);
         if (k == n) return DenseVector.OfVector(projectedVector);
 
-        var y = GetMetricCrossVector(projectedVector);
-        var x = BaseSpace.IsEuclidean ? y : MetricGramPseudoInverse * y;
-
-        return BasisMatrix * x;
+        return BasisMatrix * GetProjectionCoordinates(projectedVector);
     }
 
     /// <summary>
@@ -1484,7 +1564,8 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     public TSubspace ProjectSubspace(TSubspace projectedSubspace)
     {
         ArgumentNullException.ThrowIfNull(projectedSubspace);
-        return FromLinearImage(ProjectColumnVectors(projectedSubspace.BasisMatrix), projectedSubspace.Weight);
+        var projected = ProjectColumnVectors(projectedSubspace.BasisMatrix);
+        return FromLinearImage(projected, projectedSubspace.Weight, Math.Max(1.0, projected.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -1497,7 +1578,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         ArgumentNullException.ThrowIfNull(rejectedSubspace);
 
         var rejected = rejectedSubspace.BasisMatrix - ProjectColumnVectors(rejectedSubspace.BasisMatrix);
-        return FromLinearImage(rejected, rejectedSubspace.Weight);
+        return FromLinearImage(rejected, rejectedSubspace.Weight, Math.Max(1.0, rejected.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -1512,8 +1593,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (k == 0) return new DenseMatrix(n, n);
         if (k == n) return DenseMatrix.CreateIdentity(n);
 
-        var left = BaseSpace.IsEuclidean ? BasisMatrix : BasisMatrix * MetricGramPseudoInverse;
-        return left.TransposeAndMultiply(MetricWeightedBasis);       // Q·G⁺·(M·Q)ᵀ = Q·G⁺·Qᵀ·M
+        return BasisMatrix.TransposeAndMultiply(BaseSpace.IsEuclidean ? BasisMatrix : MetricReciprocalBasis);
     }
 
     /// <summary>
@@ -1547,7 +1627,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
     public TSubspace ReflectSubspace(TSubspace reflectedSubspace)
     {
         ArgumentNullException.ThrowIfNull(reflectedSubspace);
-        return FromLinearImage(ReflectColumnVectors(reflectedSubspace.BasisMatrix), reflectedSubspace.Weight);
+        return FromLinearImage(ReflectColumnVectors(reflectedSubspace.BasisMatrix), reflectedSubspace.Weight, 0.0);
     }
 
     /// <summary>
@@ -1755,8 +1835,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (SubspaceDimensions == 0)
             throw new InvalidOperationException("Cannot factor a vector out of a scalar subspace.");
 
-        var y = GetMetricCrossVector(v);
-        var x = BaseSpace.IsEuclidean ? y : MetricGramPseudoInverse * y;
+        var x = GetProjectionCoordinates(v);
 
         return FactorOutLocalVector(x);
     }
@@ -1776,7 +1855,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
             throw new InvalidOperationException("Left contraction with a scalar subspace yields zero, which has no inverse.");
 
         var y = GetMetricCrossVector(vector);
-        var x = BaseSpace.IsEuclidean ? y : MetricGramPseudoInverse * y;
+        var x = GetProjectionCoordinates(vector);
 
         var projSqNorm = x.DotProduct(y);
         if (!(Math.Abs(projSqNorm) > Tolerances.Zero * MetricEntryScale * x.DotProduct(x)))
@@ -1812,13 +1891,12 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (dimA > 0 && dimB > 0)
         {
             // A and B intersect (not a direct sum) iff the combined frame [Q_A Q_B] is rank
-            // deficient, i.e. its smallest singular value sits at the rounding level. The old
-            // test σ_max(Q_AᵀQ_B) > 1 − Geometric also rejected transversal pairs whose smallest
-            // principal angle is below ~4.5e-5 (σ_max > 1 − 1e-9 ⟺ θ_min² < 2e-9): those are
-            // solvable, merely ill-conditioned. σ_min([Q_A Q_B]) ≈ 2·sin(θ_min/2) separates the
-            // two by ~16 orders of magnitude instead of the σ_max margin θ_min²/2.
+            // deficient, i.e. its smallest singular value sits at the rounding level. A test σ_max(Q_AᵀQ_B) > 1 −
+            // Geometric would also reject transversal pairs whose smallest principal angle is below ~4.5e-5 (σ_max >
+            // 1 − 1e-9 ⟺ θ_min² < 2e-9): those are solvable, merely ill-conditioned. σ_min([Q_A Q_B]) ≈
+            // 2·sin(θ_min/2) separates the two by ~16 orders of magnitude instead of the σ_max margin θ_min²/2.
             var combinedFrame = BasisMatrix.Append(subspace2.BasisMatrix);
-            var combinedSingularValues = combinedFrame.Svd(computeVectors: false).S;
+            var combinedSingularValues = combinedFrame.SafeSvd(computeVectors: false).S;
             var maxSingularValue = combinedSingularValues.Count > 0 ? combinedSingularValues[0] : 0.0;
             if (combinedSingularValues.Count < dimA + dimB ||
                 combinedSingularValues[dimA + dimB - 1] <= Tolerances.Rank * Math.Max(1.0, maxSingularValue))
@@ -1828,26 +1906,23 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (dimA + dimB == 0)
             return (new DenseVector(n), new DenseVector(n));
 
-        // Right-hand side: metric inner products of v with each basis vector of A and of B.
-        var pA = GetMetricCrossVector(vector);
-        var pB = subspace2.GetMetricCrossVector(vector);
+        // The coefficients solve (FᵀMF)·x = FᵀMv for the combined frame F = [Q_A Q_B]. With F = ZR this is
+        // (ZᵀMZ)·y = ZᵀMv followed by R·x = y, which avoids the squared condition number of F in FᵀMF.
+        var qr = BasisMatrix.Append(subspace2.BasisMatrix).QR(QRMethod.Thin);
+        var solution = qr.Q.TransposeThisAndMultiply(BaseSpace.IsEuclidean || dimA + dimB == n
+            ? vector
+            : BaseSpace.GetMetricWeightedVector(vector));
 
-        // Assemble the block Gram system for the combined coefficients.
-        var system = new DenseMatrix(dimA + dimB, dimA + dimB);
-        if (dimA > 0) system.SetSubMatrix(0, 0, MetricGramMatrix);
-        if (dimB > 0) system.SetSubMatrix(dimA, dimA, subspace2.MetricGramMatrix);
-        if (dimA > 0 && dimB > 0)
+        // If the sum fills the space, then y = Zᵀv for every metric.
+        if (!BaseSpace.IsEuclidean && dimA + dimB < n)
+            solution = SolveSymmetric(DenseMatrix.OfMatrix(BaseSpace.GetMetricGramMatrix(qr.Q)), solution);
+
+        for (var i = dimA + dimB - 1; i >= 0; i--)
         {
-            var cross = GetCrossGramMatrix(subspace2);
-            system.SetSubMatrix(0, dimA, cross);
-            system.SetSubMatrix(dimA, 0, cross.Transpose());
+            var value = solution[i];
+            for (var j = i + 1; j < dimA + dimB; j++) value -= qr.R[i, j] * solution[j];
+            solution[i] = value / qr.R[i, i];
         }
-
-        var rhs = new DenseVector(dimA + dimB);
-        for (var i = 0; i < dimA; i++) rhs[i] = pA[i];
-        for (var i = 0; i < dimB; i++) rhs[dimA + i] = pB[i];
-
-        var solution = SolveSymmetric(system, rhs);
 
         // Split the solution into the coefficients for A and for B, and map each back to the ambient space.
         var xA = solution.SubVector(0, dimA);
@@ -1900,13 +1975,18 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
     /// <summary>
     /// Keeps only the basis vectors for which the predicate returns true. The result is the blade spanned by the
-    /// retained columns, with the same weight.
+    /// retained columns, with the same weight. If no column is retained, the result is the scalar equal to the weight.
     /// </summary>
     /// <param name="filter">A predicate applied to each basis column.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TSubspace FilterBasisVectors(Func<Vector<double>, bool> filter)
     {
-        var basisMatrix = Matrix<double>.Build.DenseOfColumnVectors(BasisMatrix.EnumerateColumns().Where(filter));
+        ArgumentNullException.ThrowIfNull(filter);
+
+        var columns = BasisMatrix.EnumerateColumns().Where(filter).ToArray();
+        Matrix<double> basisMatrix = columns.Length > 0
+            ? DenseMatrix.OfColumnVectors(columns)
+            : new DenseMatrix(SpaceDimensions, 0);
         return BaseSpace.Subspace(basisMatrix, Weight, true);
     }
 
@@ -1967,7 +2047,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
         // Normalize the cross-Gram matrix by the inverse square roots of the two Gram matrices.
         var normalizedCrossGram = MetricInverseSquareRoot * GetCrossGramMatrix(subspace2) * subspace2.MetricInverseSquareRoot;
-        var singularValues = normalizedCrossGram.Svd(computeVectors: false).S;
+        var singularValues = normalizedCrossGram.SafeSvd(computeVectors: false).S;
 
         // Both Gram matrices definite with the same sign, all normalized cross-gram cosines ≤ 1
         // (elliptic case): an M-orthonormal basis U of the combined span S = span(A) + span(B)
@@ -1980,13 +2060,12 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (signA != 0 && signA == subspace2.DefiniteGramSign() &&
             (singularValues.Count == 0 || singularValues[0] <= 1.0 + Tolerances.Equivalence))
         {
-            // NEW: both stored (Euclidean-orthonormal) bases are already M-orthonormal
-            // (G_A ≈ G_B ≈ signA·I): the isometry x ↦ signA·UᵀMx is the identity on them up to
-            // rounding, so the metric principal angles are exactly the Euclidean angles of the
-            // stored bases. The combined-span SVD, the G_W eigen-decomposition, |G_W|^(1/2) and
-            // the five dense products would only add rounding noise (measured as a 3–6× error
-            // amplification for anti-Euclidean spaces) and cost. Anti-Euclidean results are now
-            // bit-identical to the Euclidean ones, as the mathematics demands.
+            // Both stored (Euclidean-orthonormal) bases are already M-orthonormal (G_A ≈ G_B ≈ signA·I): the isometry
+            // x ↦ signA·UᵀMx is the identity on them up to rounding, so the metric principal angles are exactly the
+            // Euclidean angles of the stored bases. The combined-span SVD, the G_W eigen-decomposition, |G_W|^(1/2)
+            // and the five dense products would only add rounding noise (measured as a 3–6× error amplification for
+            // anti-Euclidean spaces) and cost. Anti-Euclidean results are now bit-identical to the Euclidean ones, as
+            // the mathematics demands.
             if (BaseSpace.IsMetricOrthonormalGramMatrix(MetricGramMatrix, signA) && BaseSpace.IsMetricOrthonormalGramMatrix(subspace2.MetricGramMatrix, signA))
                 return BasisMatrix.EuclideanPrincipalAngles(subspace2.BasisMatrix);
 
@@ -2002,7 +2081,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
             // θ ≥ 1e-12 survives with a factor of ~5. The library's Rank tolerance (≈1e-12) is far
             // too coarse here — it would delete exactly those directions.
             var combined = BasisMatrix.Append(subspace2.BasisMatrix);
-            var combinedSvd = combined.Svd(computeVectors: true);
+            var combinedSvd = combined.SafeSvd(computeVectors: true);
             var maxS = combinedSvd.S.Count > 0 ? combinedSvd.S[0] : 0.0;
             var rankTolerance = maxS * 1e-13;
             var rank = 0;
@@ -2067,7 +2146,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (k1 == 0 || k2 == 0)
             return 0;
 
-        var singularValues = BasisMatrix.Append(subspace2.BasisMatrix).Svd(computeVectors: false).S;
+        var singularValues = BasisMatrix.Append(subspace2.BasisMatrix).SafeSvd(computeVectors: false).S;
         var maxS = singularValues.Count > 0 ? singularValues[0] : 0.0;
         var threshold = Tolerances.Rank * Math.Max(1.0, maxS);
 
@@ -2110,7 +2189,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
             var signA = DefiniteGramSign();
             if (signA != 0 && signA == subspace2.DefiniteGramSign())
             {
-                // NEW: both stored bases are already M-orthonormal (G_A ≈ G_B ≈ signA·I):
+                // Both stored bases are already M-orthonormal (G_A ≈ G_B ≈ signA·I):
                 // Q_A·G_A⁻¹·Q_Aᵀ·M is then the Euclidean projector, and the metric gap equals the
                 // Euclidean largest principal sine of the stored bases. The residual /
                 // |G_B|^(−1/2) / R̂ᵀMR̂ eigenvalue chain below would only add rounding noise and
@@ -2141,7 +2220,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
 
         // Fallback: use the smallest singular value of the normalized cross-Gram matrix.
         var normalizedCrossGram = MetricInverseSquareRoot * GetCrossGramMatrix(subspace2) * subspace2.MetricInverseSquareRoot;
-        var singularValues = normalizedCrossGram.Svd(computeVectors: false).S;
+        var singularValues = normalizedCrossGram.SafeSvd(computeVectors: false).S;
         if (singularValues.Count == 0) return 0.0;
 
         var minCos = singularValues[^1];
@@ -2203,10 +2282,10 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         if (t <= Tolerances.Zero) return (TSubspace)this;
         if (t >= 1.0 - Tolerances.Zero) return target;
 
-        // Interpolate the magnitudes geometrically: exp((1 − t)·log|wA| + t·log|wB|).
+        // Interpolate the magnitudes geometrically: |wA|^(1 − t)·|wB|^t.
         var magA = Math.Max(Tolerances.Zero, Math.Abs(Weight));
         var magB = Math.Max(Tolerances.Zero, Math.Abs(target.Weight));
-        var interpolatedMagnitude = Math.Exp((1.0 - t) * Math.Log(magA) + t * Math.Log(magB));
+        var interpolatedMagnitude = Math.Pow(magA, 1.0 - t) * Math.Pow(magB, t);
 
         // Scalars: only the magnitude and sign change.
         if (k == 0)
@@ -2219,7 +2298,7 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         }
 
         // SVD of QAᵀQB = U Σ Vᵀ gives the principal directions and angles. UA = QA·U and W = QB·V are aligned frames.
-        var svd = BasisMatrix.TransposeThisAndMultiply(target.BasisMatrix).Svd(computeVectors: true);
+        var svd = BasisMatrix.TransposeThisAndMultiply(target.BasisMatrix).SafeSvd(computeVectors: true);
         var u = svd.U;
         var s = svd.S;
         var v = svd.VT.Transpose();
@@ -2414,9 +2493,10 @@ public abstract class QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitud
         var augmented = DenseMatrix.Build.DenseOfColumnVectors(reducedA.EnumerateColumns().Concat([b]));
 
         // The right singular vector of the smallest singular value spans the null direction of [A·Q, b].
-        var svd = augmented.Svd();
-        var v = svd.VT.Transpose();
-        var lastCol = v.Column(v.ColumnCount - 1);
+        var svd = augmented.SafeSvd();
+        var lastCol = svd.VT.RowCount == augmented.ColumnCount
+            ? GrassmannSubspace.RefineSmallestSingularVector(augmented, svd.VT.Row(augmented.ColumnCount - 1))
+            : svd.VT.Row(svd.VT.RowCount - 1);
 
         var vz = lastCol.SubVector(0, SubspaceDimensions);
         var vLast = lastCol[lastCol.Count - 1];

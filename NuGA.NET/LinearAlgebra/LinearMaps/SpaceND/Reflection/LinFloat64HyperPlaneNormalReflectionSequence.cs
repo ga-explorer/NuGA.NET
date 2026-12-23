@@ -174,7 +174,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence :
     /// <summary>
     /// Creates a hyper plane normal reflection sequence.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64HyperPlaneNormalReflectionSequence Create(int dimensions)
@@ -202,7 +202,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence :
     /// Creates a hyper plane normal reflection sequence random.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64HyperPlaneNormalReflectionSequence CreateRandom(Random random, int dimensions, int count)
@@ -225,7 +225,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence :
     /// Creates a hyper plane normal reflection sequence random orthogonal.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64HyperPlaneNormalReflectionSequence CreateRandomOrthogonal(Random random, int dimensions, int count)
@@ -321,7 +321,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64HyperPlaneNormalReflectionSequence AppendMap(LinFloat64HyperPlaneNormalReflection reflection)
     {
-        if (reflection.VSpaceDimensions != VSpaceDimensions)
+        if (reflection.VSpaceDimensions > VSpaceDimensions)
             throw new ArgumentException();
 
         _mapList.Add(reflection);
@@ -586,7 +586,7 @@ public sealed class LinFloat64HyperPlaneNormalReflectionSequence :
 
 
     /// <summary>
-    /// Gets the hyper plane reflection sequence inverse.
+    /// Gets the hyperplane reflection sequence inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

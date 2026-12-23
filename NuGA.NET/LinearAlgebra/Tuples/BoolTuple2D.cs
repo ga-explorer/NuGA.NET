@@ -13,7 +13,7 @@ public readonly record struct BoolTuple2D :
     /// <summary>
     /// Computes the component-wise logical NOT.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static BoolTuple2D operator !(BoolTuple2D v1)
     {
@@ -23,8 +23,8 @@ public readonly record struct BoolTuple2D :
     /// <summary>
     /// Computes the component-wise logical OR.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static BoolTuple2D operator |(BoolTuple2D v1, BoolTuple2D v2)
     {
@@ -34,8 +34,8 @@ public readonly record struct BoolTuple2D :
     /// <summary>
     /// Computes the component-wise logical AND.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static BoolTuple2D operator &(BoolTuple2D v1, BoolTuple2D v2)
     {
@@ -45,8 +45,8 @@ public readonly record struct BoolTuple2D :
     /// <summary>
     /// Computes the component-wise logical XOR (or outer product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static BoolTuple2D operator ^(BoolTuple2D v1, BoolTuple2D v2)
     {

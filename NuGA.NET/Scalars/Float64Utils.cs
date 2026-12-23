@@ -18,14 +18,44 @@ public static class Float64Utils
     /// <summary>Double-precision machine epsilon 2⁻⁵². It scales the rounding-based tolerances of the space.</summary>
     public const double MachineEpsilon = 2.220446049250313e-16;
 
+    /// <summary>
+    /// Computes √(x² + y² + z²) without overflow or underflow of the intermediate squares.
+    /// </summary>
+    /// <param name="x">The first number.</param>
+    /// <param name="y">The second number.</param>
+    /// <param name="z">The third number.</param>
+    /// <returns>The length of the vector.</returns>
+    public static double Hypot(double x, double y, double z)
+    {
+        var sum = x * x + y * y + z * z;
+
+        return sum is > 1e-280 and < 1e300
+            ? Math.Sqrt(sum)
+            : Hypot(Hypot(x, y), z);
+    }
+
+    /// <summary>
+    /// Computes √(x² + y² + z² + w²) without overflow or underflow of the intermediate squares.
+    /// </summary>
+    /// <param name="x">The first number.</param>
+    /// <param name="y">The second number.</param>
+    /// <param name="z">The third number.</param>
+    /// <param name="w">The fourth number.</param>
+    /// <returns>The length of the vector.</returns>
+    public static double Hypot(double x, double y, double z, double w)
+    {
+        var sum = x * x + y * y + z * z + w * w;
+
+        return sum is > 1e-280 and < 1e300
+            ? Math.Sqrt(sum)
+            : Hypot(Hypot(x, y), Hypot(z, w));
+    }
+
 
     /// <summary>
     /// Compute the binomial coefficient (n, k). For more details see:
     /// http://csharphelper.com/blog/2014/08/calculate-the-binomial-coefficient-n-choose-k-efficiently-in-c/
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="k"></param>
-    /// <returns></returns>
     public static double BinomialCoefficient(int n, int k)
     {
         var result = 1.0d;
@@ -43,8 +73,6 @@ public static class Float64Utils
     /// Compute row n of Pascal's triangle. For more details see:
     /// http://csharphelper.com/blog/2016/02/calculate-a-row-of-pascals-triangle-in-c/ 
     /// </summary>
-    /// <param name="n"></param>
-    /// <returns></returns>
     public static double[] PascalTriangleRow(int n)
     {
         checked
@@ -69,9 +97,6 @@ public static class Float64Utils
     /// <summary>
     /// Compute several consecutive rows of Pascal's triangle
     /// </summary>
-    /// <param name="n1"></param>
-    /// <param name="n2"></param>
-    /// <returns></returns>
     public static List<double[]> PascalTriangleRows(int n1, int n2)
     {
         var prevRow = PascalTriangleRow(n1);
@@ -303,8 +328,6 @@ public static class Float64Utils
     /// <summary>
     /// True if x is -1 or 1
     /// </summary>
-    /// <param name="x"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsUnit(this double x)
     {
@@ -316,8 +339,6 @@ public static class Float64Utils
     /// <summary>
     /// True if x is -1, 1, or 0
     /// </summary>
-    /// <param name="x"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsUnitOrZero(this double x)
     {
@@ -1029,8 +1050,6 @@ public static class Float64Utils
     /// <summary>
     /// Convert a double precision number into a string of bits
     /// </summary>
-    /// <param name="x"></param>
-    /// <returns></returns>
     public static string ToBitPattern(this double x)
     {
         var bytesArray = BitConverter.GetBytes(x);
@@ -1159,12 +1178,6 @@ public static class Float64Utils
     /// <summary>
     /// Go from start to finish then to start again following a cos shape
     /// </summary>
-    /// <param name="start"></param>
-    /// <param name="finish"></param>
-    /// <param name="sampleCount"></param>
-    /// <param name="cycleCount"></param>
-    /// <param name="isPeriodicRange"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<double> GetCosRange(this double start, double finish, int sampleCount, int cycleCount = 1, bool isPeriodicRange = false)
     {
@@ -1294,8 +1307,6 @@ public static class Float64Utils
     /// <summary>
     /// https://www.youtube.com/watch?v=vD5g8aVscUI
     /// </summary>
-    /// <param name="t"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double SmoothUnitStep(this double t)
     {

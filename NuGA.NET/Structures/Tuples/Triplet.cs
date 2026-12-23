@@ -3,7 +3,6 @@ namespace NuGA.NET.Structures.Tuples;
 /// <summary>
 /// This structure represents an immutable triplet of items of the same type
 /// </summary>
-/// <typeparam name="T"></typeparam>
 public sealed record Triplet<T> : 
     ITriplet<T>
 {
@@ -17,7 +16,6 @@ public sealed record Triplet<T> :
     /// <summary>
     /// This structure represents an immutable triplet of items of the same type
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     public Triplet(T item1, T item2, T item3)
     {
         Item1 = item1;

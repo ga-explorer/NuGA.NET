@@ -14,19 +14,19 @@ public interface IXGaLinearCombination
     bool IsEmpty { get; }
 
     /// <summary>
-    /// Determines whether this object is output scalar.
+    /// Determines whether the output is a scalar.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     bool IsOutputScalar();
 
     /// <summary>
-    /// Determines whether this object is output vector.
+    /// Determines whether the output is a vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     bool IsOutputVector();
     
     /// <summary>
-    /// Determines whether this object is output bivector.
+    /// Determines whether the output is a bivector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     bool IsOutputBivector();

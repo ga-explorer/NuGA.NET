@@ -43,7 +43,7 @@ public interface ILinFloat64SimpleVectorToVectorRotation4D :
     LinFloat64Vector4D GetMiddleUnitVector();
 
     /// <summary>
-    /// Gets the hyper plane reflection pair.
+    /// Gets the hyperplane reflection pair.
     /// </summary>
     /// <returns>The result.</returns>
     Pair<LinFloat64HyperPlaneNormalReflection4D> GetHyperPlaneReflectionPair();
@@ -51,15 +51,15 @@ public interface ILinFloat64SimpleVectorToVectorRotation4D :
     /// <summary>
     /// Gets the rotated source vector.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
+    /// <param name="angle1">The first angle.</param>
     /// <returns>The result.</returns>
     LinFloat64Vector4D GetRotatedSourceVector(ILinFloat64Angle angle1);
 
     /// <summary>
     /// Gets the rotated source vector pair.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     Pair<LinFloat64Vector4D> GetRotatedSourceVectorPair(ILinFloat64Angle angle1, ILinFloat64Angle angle2);
 }

@@ -18,7 +18,7 @@ public sealed class LinFloat64HyperPlaneAxisReflection :
     /// <summary>
     /// Creates a hyper plane axis reflection.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="axisIndex">The axis index.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -30,7 +30,7 @@ public sealed class LinFloat64HyperPlaneAxisReflection :
     /// <summary>
     /// Creates a hyper plane axis reflection.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="axis">The axis.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -161,7 +161,7 @@ public sealed class LinFloat64HyperPlaneAxisReflection :
     }
 
     /// <summary>
-    /// Gets the hyper plane axis reflection inverse.
+    /// Gets the hyperplane axis reflection inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -171,7 +171,7 @@ public sealed class LinFloat64HyperPlaneAxisReflection :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection linear map inverse.
+    /// Gets the hyperplane normal reflection linear map inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

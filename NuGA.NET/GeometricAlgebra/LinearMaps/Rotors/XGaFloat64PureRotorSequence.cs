@@ -31,7 +31,7 @@ public sealed class XGaFloat64PureRotorSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="rotorsList">The rotors list.</param>
     /// <returns>The resulting pure rotor sequence.</returns>
@@ -42,7 +42,7 @@ public sealed class XGaFloat64PureRotorSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="rotorsList">The rotors list.</param>
     /// <returns>The resulting pure rotor sequence.</returns>
@@ -64,30 +64,16 @@ public sealed class XGaFloat64PureRotorSequence :
         Debug.Assert(targetFrame.Count == sourceFrame.Count);
         Debug.Assert(sourceFrame.IsOrthonormal() && targetFrame.IsOrthonormal());
         Debug.Assert(sourceFrame.HasSameHandedness(targetFrame));
-            
-        var rotorsSequence = new List<XGaFloat64PureRotor>();
-
-        var sourceFrameVectors = sourceFrame.ToArray();
 
         var n = fullRotorsFlag 
             ? sourceFrame.Count 
             : sourceFrame.Count - 1;
-            
-        for (var i = 0; i < n; i++)
-        {
-            var sourceVector = sourceFrameVectors[i];
-            var targetVector = targetFrame[i];
 
-            var rotor = 
-                sourceVector.CreatePureRotor(targetVector);
-
-            rotorsSequence.Add(rotor);
-
-            for (var j = i + 1; j < sourceFrame.Count; j++)
-                sourceFrameVectors[j] = rotor.OmMap(sourceFrameVectors[j]);
-        }
-
-        return new XGaFloat64PureRotorSequence(rotorsSequence);
+        return new XGaFloat64PureRotorSequence(
+            XGaFloat64RotorUtils
+                .GetEuclideanFrameRotors(sourceFrame, targetFrame, Enumerable.Range(0, n))
+                .ToArray()
+        );
     }
 
     /// <summary>
@@ -107,28 +93,12 @@ public sealed class XGaFloat64PureRotorSequence :
         Debug.Assert(sequenceArray.Min() >= 0);
         Debug.Assert(sequenceArray.Max() < sourceFrame.Count);
         Debug.Assert(sequenceArray.Distinct().Count() == sourceFrame.Count - 1);
-            
-        var rotorsSequence = new List<XGaFloat64PureRotor>();
 
-        var sourceFrameVectors = sourceFrame.ToArray();
-            
-        for (var i = 0; i < sourceFrame.Count - 1; i++)
-        {
-            var vectorIndex = sequenceArray[i];
-
-            var sourceVector = sourceFrameVectors[vectorIndex];
-            var targetVector = targetFrame[vectorIndex];
-
-            var rotor = sourceVector.CreatePureRotor(targetVector);
-
-            rotorsSequence.Add(rotor);
-
-            for (var j = i + 1; j < sourceFrame.Count; j++)
-                sourceFrameVectors[j] = 
-                    rotor.OmMap(sourceFrameVectors[j]);
-        }
-
-        return new XGaFloat64PureRotorSequence(rotorsSequence);
+        return new XGaFloat64PureRotorSequence(
+            XGaFloat64RotorUtils
+                .GetEuclideanFrameRotors(sourceFrame, targetFrame, sequenceArray)
+                .ToArray()
+        );
     }
 
     /// <summary>
@@ -141,51 +111,30 @@ public sealed class XGaFloat64PureRotorSequence :
     public static XGaFloat64PureRotorSequence CreateFromEuclideanFrames(int baseSpaceDimensions, XGaFloat64VectorFrame sourceFrame, XGaFloat64VectorFrame targetFrame)
     {
         Debug.Assert(targetFrame.Count == sourceFrame.Count);
-        //Debug.Assert(IsOrthonormal() && targetFrame.IsOrthonormal());
         Debug.Assert(sourceFrame.HasSameHandedness(targetFrame));
 
-        var metric = sourceFrame.Processor;
+        var subspace =
+            sourceFrame.Processor.CreatePseudoScalarSubspace(baseSpaceDimensions);
 
-        var rotorsSequence = new List<XGaFloat64PureRotor>();
+        // Only the orthogonal parts of the frame vectors, relative to the previous ones,
+        // decide the rotors, so orthonormalize the two frames first
+        var sourceVectors =
+            sourceFrame.Select(v => subspace.Project(v)).ApplyGramSchmidt(true);
 
-        var pseudoScalarSubspace = 
-            metric.CreatePseudoScalarSubspace(baseSpaceDimensions);
+        var targetVectors =
+            targetFrame.Select(v => subspace.Project(v)).ApplyGramSchmidt(true);
 
-        var sourceFrameVectors = new XGaFloat64Vector[sourceFrame.Count];
-        var targetFrameVectors = new XGaFloat64Vector[targetFrame.Count];
+        if (sourceVectors.Count != sourceFrame.Count || targetVectors.Count != targetFrame.Count)
+            throw new InvalidOperationException("The frame vectors are not linearly independent");
 
-        for (var i = 0; i < sourceFrame.Count; i++)
-        {
-            sourceFrameVectors[i] = sourceFrame[i];
-            targetFrameVectors[i] = targetFrame[i];
-        }
-            
-        for (var i = 0U; i < sourceFrame.Count - 1; i++)
-        {
-            var sourceVector = sourceFrameVectors[i];
-            var targetVector = targetFrameVectors[i];
-
-            var rotor = 
-                sourceVector.CreatePureRotor(targetVector);
-
-            rotorsSequence.Add(rotor);
-
-            pseudoScalarSubspace = 
-                pseudoScalarSubspace.Complement(targetVector).ToSubspace();
-
-            for (var j = i + 1; j < sourceFrame.Count; j++)
-            {
-                sourceFrameVectors[j] =
-                    pseudoScalarSubspace
-                        .Project(rotor.OmMap(sourceFrameVectors[j]));
-
-                targetFrameVectors[j] =
-                    pseudoScalarSubspace
-                        .Project(targetFrameVectors[j]);
-            }
-        }
-
-        return new XGaFloat64PureRotorSequence(rotorsSequence);
+        return new XGaFloat64PureRotorSequence(
+            XGaFloat64RotorUtils
+                .GetEuclideanFrameRotors(
+                    sourceVectors,
+                    targetVectors,
+                    Enumerable.Range(0, sourceFrame.Count - 1)
+                ).ToArray()
+        );
     }
 
     //public static PureRotorsSequence<double> CreateOrthogonalRotors(double[,] rotationMatrix)
@@ -244,7 +193,9 @@ public sealed class XGaFloat64PureRotorSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivector()
     {
+        // The first rotor of the sequence is applied first, so it is the last factor
         return _rotorsList
+            .Reverse()
             .Select(r => r.Multivector)
             .Gp();
     }
@@ -254,8 +205,7 @@ public sealed class XGaFloat64PureRotorSequence :
     public override XGaFloat64Multivector GetMultivectorReverse()
     {
         return _rotorsList
-            .Select(r => r.Multivector)
-            .Reverse()
+            .Select(r => r.MultivectorReverse)
             .Gp();
     }
 
@@ -279,9 +229,9 @@ public sealed class XGaFloat64PureRotorSequence :
 
         var rotatedFrame = Rotate(sourceFrame);
 
-        return !rotatedFrame.Select(
-            (v, i) => !(targetFrame[i] - v).IsZero
-        ).Any();
+        return rotatedFrame
+            .Select((v, i) => (targetFrame[i] - v).IsNearZero())
+            .All(isNearZero => isNearZero);
     }
         
 

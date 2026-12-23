@@ -25,8 +25,8 @@ public sealed class LinFloat64Vector2DComposer :
     /// <summary>
     /// Creates a vector 2-D composer.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2DComposer Create(double x, double y)
@@ -50,12 +50,12 @@ public sealed class LinFloat64Vector2DComposer :
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X { get; set; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y { get; set; }
 
@@ -66,13 +66,13 @@ public sealed class LinFloat64Vector2DComposer :
         => 3;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
@@ -296,8 +296,8 @@ public sealed class LinFloat64Vector2DComposer :
     /// <summary>
     /// Sets the vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
     /// <returns>The result.</returns>
     public LinFloat64Vector2DComposer SetVector(double x, double y)
     {
@@ -544,8 +544,8 @@ public sealed class LinFloat64Vector2DComposer :
     /// Adds the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector2DComposer AddTerm(int basisBlade, double scalar1, double scalar2)
@@ -560,8 +560,8 @@ public sealed class LinFloat64Vector2DComposer :
     /// Subtracts the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector2DComposer SubtractTerm(int basisBlade, double scalar1, double scalar2)
@@ -674,7 +674,7 @@ public sealed class LinFloat64Vector2DComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ENorm()
     {
-        return Math.Sqrt(X * X + Y * Y);
+        return Float64Utils.Hypot(X, Y);
     }
 
 

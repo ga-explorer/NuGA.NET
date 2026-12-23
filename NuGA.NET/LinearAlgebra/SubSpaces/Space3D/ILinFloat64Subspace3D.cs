@@ -42,7 +42,7 @@ public interface ILinFloat64Subspace3D :
     LinFloat64PolarAngle GetVectorProjectionPolarAngle(LinFloat64Vector3D vector);
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -50,7 +50,7 @@ public interface ILinFloat64Subspace3D :
     bool NearContains(LinFloat64Vector3D vector, double tolerance = Float64Utils.DefaultTolerance);
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>

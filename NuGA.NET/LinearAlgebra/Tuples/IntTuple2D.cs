@@ -19,7 +19,7 @@ public readonly record struct IntTuple2D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple2D operator -(IntTuple2D v1)
     {
@@ -29,8 +29,8 @@ public readonly record struct IntTuple2D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple2D operator +(IntTuple2D v1, IntTuple2D v2)
     {
@@ -40,8 +40,8 @@ public readonly record struct IntTuple2D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple2D operator -(IntTuple2D v1, IntTuple2D v2)
     {
@@ -51,7 +51,7 @@ public readonly record struct IntTuple2D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple2D operator *(IntTuple2D v1, int s)
@@ -63,7 +63,7 @@ public readonly record struct IntTuple2D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple2D operator *(int s, IntTuple2D v1)
     {
@@ -82,13 +82,13 @@ public readonly record struct IntTuple2D :
     public int Y { get; }
     
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public int Item1 
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public int Item2 
         => Y;

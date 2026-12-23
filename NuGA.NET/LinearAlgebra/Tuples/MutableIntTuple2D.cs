@@ -115,7 +115,7 @@ public sealed class MutableIntTuple2D : IEnumerable<int>
     }
 
     /// <summary>
-    /// Determines whether equals.
+    /// Determines whether this object equals the given one.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>

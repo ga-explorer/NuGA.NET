@@ -399,7 +399,7 @@ public sealed partial class XGaFloat64HigherKVector
     public XGaFloat64HigherKVector SubtractSameGrade(XGaFloat64HigherKVector mv2)
     {
         if (IsZero)
-            return mv2;
+            return mv2.Negative();
 
         if (mv2.IsZero)
             return this;

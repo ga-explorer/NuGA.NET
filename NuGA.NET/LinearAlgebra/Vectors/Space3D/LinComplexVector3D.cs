@@ -24,7 +24,7 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator -(LinComplexVector3D v1)
     {
@@ -38,8 +38,8 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator +(LinComplexVector3D v1, LinComplexVector3D v2)
     {
@@ -53,8 +53,8 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator -(LinComplexVector3D v1, LinComplexVector3D v2)
     {
@@ -68,7 +68,7 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator *(LinComplexVector3D v1, double s)
@@ -84,7 +84,7 @@ public readonly record struct LinComplexVector3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator *(double s, LinComplexVector3D v1)
     {
@@ -98,7 +98,7 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static LinComplexVector3D operator /(LinComplexVector3D v1, Complex s)
@@ -114,32 +114,32 @@ public readonly record struct LinComplexVector3D :
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public Complex X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public Complex Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public Complex Z { get; }
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public Complex Item1 => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public Complex Item2 => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public Complex Item3 => Z;
 
@@ -178,9 +178,9 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Initializes a new instance of the <see cref="LinComplexVector3D"/> type.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     public LinComplexVector3D(double x, double y, double z)
     {
         X = x;
@@ -193,9 +193,9 @@ public readonly record struct LinComplexVector3D :
     /// <summary>
     /// Initializes a new instance of the <see cref="LinComplexVector3D"/> type.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     public LinComplexVector3D(Complex x, Complex y, Complex z)
     {
         X = x;

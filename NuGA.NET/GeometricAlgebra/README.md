@@ -1,4 +1,4 @@
-# `GeometricAlgebraFulcrumLib.Algebra.GeometricAlgebra`
+# `NuGA.NET.GeometricAlgebra`
 
 Sparse geometric (Clifford) algebra over an **unbounded** set of basis vectors with an
 arbitrary metric signature Cl(p, q, r). Multivectors store only their non-zero terms,
@@ -11,10 +11,15 @@ terms, and products only visit pairs of stored terms.
 | --- | --- |
 | [`Basis`](Basis/README.md) | Basis blades, their ids (`IndexSet`), grades and sign rules of all products on basis blades. |
 | `XGaMetric.cs` | The metric `Cl(p, q, r)` and the allocation-free product kernels `GpSignAndId` / `EGpSignAndId`. |
-| [`Float64`](Float64/README.md) | The `double` implementation: multivectors, composers, processors, linear maps, frames, subspaces, conformal space. |
-| [`Generic`](Generic/README.md) | The same design for any scalar type `T` (symbolic, rational, decimal, ...), through an `IScalarProcessor<T>`. |
+| [`Multivectors`](Multivectors/README.md) | Multivector types over `double`, their products and composers. |
+| [`Processors`](Processors/README.md) | `XGaFloat64Processor`, the entry point of the algebra: a metric plus factories. |
+| [`LinearMaps`](LinearMaps/README.md) | Outermorphisms, rotors, versors, reflectors and projectors. |
+| [`Frames`](Frames/README.md), [`Subspaces`](Subspaces/README.md) | Vector frames and Gram-Schmidt; subspaces represented by blades. |
+| `Spaces`, [`Spaces/Conformal`](Spaces/Conformal/README.md) | Euclidean, projective and conformal spaces. |
+| `Combinations` | Linear combinations of named multivectors, used to build expressions. |
 | [`Numerical`](Numerical/README.md) | Numerical algorithms on bivectors (alignment, 4D bivector exponentials). |
 | [`Structures`](Structures/README.md), `GuidedBinaryTraversal` | Legacy dense/sparse storage and the guided binary traversal product algorithm used by code generators. |
+| [`Validations`](Validations/README.md) | Accuracy evaluators against 128-bit references and `QuadraticSpaces`. |
 | `Euclidean2D` | A small fixed-size 2D Euclidean multivector (`Ega2Multivector`). |
 
 ## Conventions
@@ -51,8 +56,8 @@ terms, and products only visit pairs of stored terms.
   basis vectors, so `UnDual(Dual(A)) = A` in non-degenerate metrics. `EDual`/`EUnDual` use the
   Euclidean metric and are also defined for degenerate metrics.
 * **Inverses.** `VersorInverse()` is Ã / (A Ã) (correct in any non-degenerate metric for versors
-  and blades). `VersorHermitianInverse()` (Float64) / `VersorPseudoInverse()` (Generic) use the
-  Euclidean norm instead and only equal the true inverse in Euclidean metrics.
+  and blades). `VersorHermitianInverse()` uses the
+  Euclidean norm instead and only equals the true inverse in Euclidean metrics.
 * **Rotors.** A rotor R acts by `R x R̃`. `CreatePureRotor(u, v)` returns the rotor taking the
   direction of u to that of v in the plane u ∧ v. Rotor factories that take vectors or angles
   (`CreatePureRotor`, `CreateEuclidean*`, `GivensRotor`) use **Euclidean** angles; in a
@@ -87,13 +92,16 @@ Mixed-grade results are returned as the most specific type available
   keyed by `IndexSet` in a composer. The sign and id of each pair come from
   `XGaMetric.GpSignAndId`, which is allocation-free and uses bit operations when both ids fit in
   64 bits.
+* Geometric products with many pairs of terms and at most 12 basis vectors accumulate into an
+  array instead (`XGaFloat64DenseGeometricProduct`).
+* `GpVectorPart`, `GpBivectorPart` and `GpHigherKVectorPart` compute one grade of a geometric
+  product. They are faster than selecting the grade of the full product, and rotors use them.
 * Basis vectors with index ≥ 64 force the block representation of `IndexSet`, which allocates an
   array per blade id. Prefer low indices for dense work.
 * `VSpaceDimensions` on multivectors scans all ids; cache it in loops.
 
 ## Tests
 
-Reference tests live in `GeometricAlgebraFulcrumLib.UnitTests/Algebra/GeometricAlgebra`. They
-compare every product, involution, norm and duality operation of both the Float64 and the Generic
-implementation with an independent implementation (`ReferenceCliffordAlgebra.cs`) for the
-signatures (3,0,0), (4,0,1), (5,1,0), (5,2,1), (6,1,2), (8,3,2), (70,2,1) and (130,1,1).
+Reference tests live in `NuGA.NET.Tests/GeometricAlgebra`. They compare the products, involutions, duals, projections and
+rotors with an independent implementation (`ReferenceAlgebra.cs`). The accuracy validations, including the comparison
+with `QuadraticSpaces`, are described in `Validations/README.md`.

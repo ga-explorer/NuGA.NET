@@ -138,7 +138,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(cosAngle is >= -1 and <= 1);
         
-        var sinAngle = Math.Sqrt(1d - cosAngle * cosAngle);
+        var sinAngle = cosAngle.CosToRadiansSin();
         if (!isSinPositive) sinAngle = -sinAngle;
         return sinAngle / cosAngle;
     }
@@ -224,7 +224,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(cosAngle is >= -1 and <= 1);
         
-        var sinAngle = Math.Sqrt(1d - cosAngle * cosAngle);
+        var sinAngle = cosAngle.CosToRadiansSin();
         if (!isSinPositive) sinAngle = -sinAngle;
         return 2d * cosAngle * sinAngle;
     }
@@ -240,7 +240,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(cosAngle is >= -1 and <= 1);
         
-        var sinAngle = Math.Sqrt(1d - cosAngle * cosAngle);
+        var sinAngle = cosAngle.CosToRadiansSin();
         if (!isSinPositive) sinAngle = -sinAngle;
         
         var cosDoubleRadians = 2d * cosAngle * cosAngle - 1d;
@@ -260,7 +260,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(cosAngle is >= -1 and <= 1);
         
-        var sinAngle = Math.Sqrt(1d - cosAngle * cosAngle);
+        var sinAngle = cosAngle.CosToRadiansSin();
         if (!isSinPositive) sinAngle = -sinAngle;
 
         var cosDoubleRadians = 2d * cosAngle * cosAngle - 1d;
@@ -338,7 +338,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
         
-        var cosAngle = Math.Sqrt(1d - sinAngle * sinAngle);
+        var cosAngle = sinAngle.CosToRadiansSin();
         return isCosPositive ? cosAngle : -cosAngle;
     }
 
@@ -353,7 +353,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
         
-        var cosAngle = Math.Sqrt(1d - sinAngle * sinAngle);
+        var cosAngle = sinAngle.CosToRadiansSin();
         if (!isCosPositive) cosAngle = -cosAngle;
         return sinAngle / cosAngle;
     }
@@ -382,7 +382,8 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
 
-        return sinAngle.SinToRadiansCos().CosToHalfRadiansSin();
+        // sin(t/2) = |sin(t)| / (2 cos(t/2)) does not cancel for small angles
+        return Math.Abs(sinAngle) / (2d * sinAngle.SinToHalfRadiansCos());
     }
 
     /// <summary>
@@ -395,7 +396,8 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
 
-        return sinAngle.SinToRadiansCos().CosToHalfRadiansTan();
+        // tan(t/2) = |sin(t)| / (1 + cos(t)) does not cancel for small angles
+        return Math.Abs(sinAngle) / (1d + sinAngle.SinToRadiansCos());
     }
 
     /// <summary>
@@ -408,7 +410,9 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
 
-        return sinAngle.SinToRadiansCos().CosToHalfRadiansCosSin();
+        var cosValue = sinAngle.SinToHalfRadiansCos();
+
+        return new Pair<double>(cosValue, Math.Abs(sinAngle) / (2d * cosValue));
     }
 
 
@@ -436,7 +440,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
         
-        var cosAngle = Math.Sqrt(1d - sinAngle * sinAngle);
+        var cosAngle = sinAngle.CosToRadiansSin();
         if (!isCosPositive) cosAngle = -cosAngle;
         return 2d * sinAngle * cosAngle;
     }
@@ -452,7 +456,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
         
-        var cosAngle = Math.Sqrt(1d - sinAngle * sinAngle);
+        var cosAngle = sinAngle.CosToRadiansSin();
         if (!isCosPositive) cosAngle = -cosAngle;
 
         var cosDoubleRadians = 1d - 2d * sinAngle * sinAngle;
@@ -472,7 +476,7 @@ public static class LinFloat64AngleUtils
     {
         Debug.Assert(sinAngle is >= -1 and <= 1);
         
-        var cosAngle = Math.Sqrt(1d - sinAngle * sinAngle);
+        var cosAngle = sinAngle.CosToRadiansSin();
         if (!isCosPositive) cosAngle = -cosAngle;
 
         var cosDoubleRadians = 1d - 2d * sinAngle * sinAngle;
@@ -547,8 +551,7 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanToRadiansCos(this double angleTan)
     {
-        // For the principal branch [-pi/2, pi/2], Cosine is strictly positive
-        return 1d / Math.Sqrt(1d + angleTan * angleTan);
+        return angleTan.TanToRadiansCosSin().Item1;
     }
 
     /// <summary>
@@ -559,7 +562,7 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanToRadiansSin(this double angleTan)
     {
-        return angleTan / Math.Sqrt(1d + angleTan * angleTan);
+        return angleTan.TanToRadiansCosSin().Item2;
     }
 
     /// <summary>
@@ -570,10 +573,19 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<double> TanToRadiansCosSin(this double angleTan)
     {
-        var cosValue = 1d / Math.Sqrt(1d + angleTan * angleTan);
-        var sinValue = angleTan * cosValue;
+        // For the principal branch [-pi/2, pi/2], Cosine is never negative.
+        // For large tangents use the cotangent, so that the square cannot overflow
+        if (Math.Abs(angleTan) <= 1d)
+        {
+            var cosValue = 1d / Math.Sqrt(1d + angleTan * angleTan);
 
-        return new Pair<double>(cosValue, sinValue);
+            return new Pair<double>(cosValue, angleTan * cosValue);
+        }
+
+        var cot = 1d / angleTan;
+        var sinValue = Math.Sign(angleTan) / Math.Sqrt(1d + cot * cot);
+
+        return new Pair<double>(cot * sinValue, sinValue);
     }
 
     
@@ -596,7 +608,10 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanSquaredToRadiansSin(this double angleTanSquared)
     {
-        return Math.Sqrt(angleTanSquared / (1 + angleTanSquared));
+        // Dividing by a large value first avoids infinity / infinity
+        return angleTanSquared <= 1d
+            ? Math.Sqrt(angleTanSquared / (1 + angleTanSquared))
+            : 1 / Math.Sqrt(1 + 1 / angleTanSquared);
     }
 
     /// <summary>
@@ -607,10 +622,10 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<double> TanSquaredToRadiansCosSin(this double angleTanSquared)
     {
-        var cosValue = 1 / Math.Sqrt(1 + angleTanSquared);
-        var sinValue = Math.Sqrt(angleTanSquared / (1 + angleTanSquared));
-
-        return new Pair<double>(cosValue, sinValue);
+        return new Pair<double>(
+            angleTanSquared.TanSquaredToRadiansCos(),
+            angleTanSquared.TanSquaredToRadiansSin()
+        );
     }
     
     
@@ -622,9 +637,7 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanToDoubleRadiansCos(this double angleTan)
     {
-        var angleTanSquared = angleTan * angleTan;
-
-        return (1 - angleTanSquared) / (1 + angleTanSquared);
+        return angleTan.TanToDoubleRadiansCosSin().Item1;
     }
 
     /// <summary>
@@ -635,9 +648,7 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanToDoubleRadiansSin(this double angleTan)
     {
-        var angleTanSquared = angleTan * angleTan;
-
-        return 2 * angleTan / (1 + angleTanSquared);
+        return angleTan.TanToDoubleRadiansCosSin().Item2;
     }
     
     /// <summary>
@@ -648,7 +659,13 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double TanToDoubleRadiansTan(this double angleTan)
     {
-        return 2 * angleTan / (1 - angleTan * angleTan);
+        if (Math.Abs(angleTan) <= 1d)
+            return 2 * angleTan / ((1 - angleTan) * (1 + angleTan));
+
+        // Use the cotangent of large values, whose squares can overflow
+        var cot = 1d / angleTan;
+
+        return -2 * cot / ((1 - cot) * (1 + cot));
     }
 
     /// <summary>
@@ -659,11 +676,24 @@ public static class LinFloat64AngleUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<double> TanToDoubleRadiansCosSin(this double angleTan)
     {
-        var angleTanSquared = angleTan * angleTan;
-        var cosValue = (1 - angleTanSquared) / (1 + angleTanSquared);
-        var sinValue = 2 * angleTan / (1 + angleTanSquared);
+        if (Math.Abs(angleTan) <= 1d)
+        {
+            var scale = 1 / (1 + angleTan * angleTan);
 
-        return new Pair<double>(cosValue, sinValue);
+            return new Pair<double>(
+                (1 - angleTan) * (1 + angleTan) * scale,
+                2 * angleTan * scale
+            );
+        }
+
+        // Use the cotangent of large values, whose squares can overflow
+        var cot = 1d / angleTan;
+        var cotScale = 1 / (1 + cot * cot);
+
+        return new Pair<double>(
+            (cot - 1) * (cot + 1) * cotScale,
+            2 * cot * cotScale
+        );
     }
 
 
@@ -1093,21 +1123,37 @@ public static class LinFloat64AngleUtils
     /// <returns>The result.</returns>
     public static double GetRadians(this LinAngleRange range, double angleInRadians)
     {
-        // Pre-normalize geometrically to [0, 2PI)
-        var radians = angleInRadians % LinFloat64AngleExtensions.PiTimes2;
-        if (radians < 0) 
-            radians += LinFloat64AngleExtensions.PiTimes2;
+        if (range is not (LinAngleRange.Positive360 or LinAngleRange.Negative360 or LinAngleRange.Symmetric180 or LinAngleRange.Symmetric360))
+            return angleInRadians;
 
-        return range switch
+        // The remainder is exact, and has the sign of the angle. A full turn is added to it only
+        // when needed, because this rounds away the low digits of small angles
+        const double fullTurn = LinFloat64AngleExtensions.PiTimes2;
+        const double halfTurn = LinFloat64AngleExtensions.Pi;
+
+        var angle = angleInRadians % fullTurn;
+
+        switch (range)
         {
-            LinAngleRange.Positive360 => radians,
-            LinAngleRange.Negative360 => radians > 0d ? radians - LinFloat64AngleExtensions.PiTimes2 : 0d,
-            LinAngleRange.Symmetric180 => radians > LinFloat64AngleExtensions.Pi 
-                ? radians - LinFloat64AngleExtensions.PiTimes2 
-                : radians,
-            LinAngleRange.Symmetric360 => angleInRadians % LinFloat64AngleExtensions.PiTimes2, // Range strictly (-2Pi, 2Pi)
-            _ => angleInRadians
-        };
+            case LinAngleRange.Positive360:
+                if (angle < 0) angle += fullTurn;
+
+                // Tiny negative angles are rounded to a full turn, which is outside [0, full turn)
+                return angle < fullTurn ? angle : 0d;
+
+            case LinAngleRange.Negative360:
+                if (angle > 0) angle -= fullTurn;
+
+                return angle > -fullTurn ? angle : 0d;
+
+            case LinAngleRange.Symmetric180:
+                return angle > halfTurn
+                    ? angle - fullTurn
+                    : angle <= -halfTurn ? angle + fullTurn : angle;
+
+            default: // Range strictly (-full turn, full turn)
+                return angle;
+        }
     }
 
     /// <summary>
@@ -1118,19 +1164,37 @@ public static class LinFloat64AngleUtils
     /// <returns>The result.</returns>
     public static double GetDegrees(this LinAngleRange range, double angleInDegrees)
     {
-        // Pre-normalize geometrically to [0, 360)
-        var degrees = angleInDegrees % 360d;
-        if (degrees < 0) 
-            degrees += 360d;
+        if (range is not (LinAngleRange.Positive360 or LinAngleRange.Negative360 or LinAngleRange.Symmetric180 or LinAngleRange.Symmetric360))
+            return angleInDegrees;
 
-        return range switch
+        // The remainder is exact, and has the sign of the angle. A full turn is added to it only
+        // when needed, because this rounds away the low digits of small angles
+        const double fullTurn = 360d;
+        const double halfTurn = 180d;
+
+        var angle = angleInDegrees % fullTurn;
+
+        switch (range)
         {
-            LinAngleRange.Positive360 => degrees,
-            LinAngleRange.Negative360 => degrees > 0d ? degrees - 360d : 0d,
-            LinAngleRange.Symmetric180 => degrees > 180d ? degrees - 360d : degrees,
-            LinAngleRange.Symmetric360 => angleInDegrees % 360d, // Range strictly (-360, 360)
-            _ => angleInDegrees
-        };
+            case LinAngleRange.Positive360:
+                if (angle < 0) angle += fullTurn;
+
+                // Tiny negative angles are rounded to a full turn, which is outside [0, full turn)
+                return angle < fullTurn ? angle : 0d;
+
+            case LinAngleRange.Negative360:
+                if (angle > 0) angle -= fullTurn;
+
+                return angle > -fullTurn ? angle : 0d;
+
+            case LinAngleRange.Symmetric180:
+                return angle > halfTurn
+                    ? angle - fullTurn
+                    : angle <= -halfTurn ? angle + fullTurn : angle;
+
+            default: // Range strictly (-full turn, full turn)
+                return angle;
+        }
     }
     
     /// <summary>
@@ -1417,152 +1481,174 @@ public static class LinFloat64AngleUtils
 
 
     /// <summary>
+    /// The cosine and sine of the smallest angle between two vectors, in [0, pi].
+    /// The angle satisfies tan(angle / 2) = |u1 - u2| / |u1 + u2| for the unit vectors u1, u2.
+    /// This is accurate for all angles, unlike the inverse cosine of the dot product which loses
+    /// half of the digits near 0 and pi (W. Kahan, "How Futile are Mindless Assessments of
+    /// Roundoff in Floating-Point Computation?", 2006, section 12). The vectors can have any norms.
+    /// By convention, the angle is a right angle if one of the vectors is zero.
+    /// </summary>
+    /// <param name="v1">The components of the first vector.</param>
+    /// <param name="v2">The components of the second vector.</param>
+    /// <returns>The cosine and sine of the angle.</returns>
+    public static Pair<double> GetAngleCosSin(ReadOnlySpan<double> v1, ReadOnlySpan<double> v2)
+    {
+        var scale1 = 0d;
+        var scale2 = 0d;
+
+        foreach (var x in v1) scale1 = Math.Max(scale1, Math.Abs(x));
+        foreach (var x in v2) scale2 = Math.Max(scale2, Math.Abs(x));
+
+        if (scale1 == 0d || scale2 == 0d)
+            return new Pair<double>(0d, 1d);
+
+        var norm1 = 0d;
+        var norm2 = 0d;
+
+        foreach (var x in v1) norm1 += x / scale1 * (x / scale1);
+        foreach (var x in v2) norm2 += x / scale2 * (x / scale2);
+
+        norm1 = Math.Sqrt(norm1);
+        norm2 = Math.Sqrt(norm2);
+
+        var sumSquared = 0d;
+        var differenceSquared = 0d;
+
+        for (var i = 0; i < Math.Max(v1.Length, v2.Length); i++)
+        {
+            var x1 = i < v1.Length ? v1[i] / scale1 / norm1 : 0d;
+            var x2 = i < v2.Length ? v2[i] / scale2 / norm2 : 0d;
+
+            sumSquared += (x1 + x2) * (x1 + x2);
+            differenceSquared += (x1 - x2) * (x1 - x2);
+        }
+
+        // The total is 4 for exactly normalized vectors
+        var total = sumSquared + differenceSquared;
+
+        return new Pair<double>(
+            (sumSquared - differenceSquared) / total,
+            2d * Math.Sqrt(sumSquared) * Math.Sqrt(differenceSquared) / total
+        );
+    }
+
+    /// <summary>
+    /// The cosine and sine of the smallest angle between two vectors, in [0, pi].
+    /// </summary>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <returns>The cosine and sine of the angle.</returns>
+    public static Pair<double> GetAngleCosSin(this IPair<double> v1, IPair<double> v2)
+    {
+        return GetAngleCosSin([v1.Item1, v1.Item2], [v2.Item1, v2.Item2]);
+    }
+
+    /// <summary>
+    /// The cosine and sine of the smallest angle between two vectors, in [0, pi].
+    /// </summary>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <returns>The cosine and sine of the angle.</returns>
+    public static Pair<double> GetAngleCosSin(this ITriplet<double> v1, ITriplet<double> v2)
+    {
+        return GetAngleCosSin([v1.Item1, v1.Item2, v1.Item3], [v2.Item1, v2.Item2, v2.Item3]);
+    }
+
+    /// <summary>
+    /// The cosine and sine of the smallest angle between two vectors, in [0, pi].
+    /// </summary>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <returns>The cosine and sine of the angle.</returns>
+    public static Pair<double> GetAngleCosSin(this IQuad<double> v1, IQuad<double> v2)
+    {
+        return GetAngleCosSin([v1.Item1, v1.Item2, v1.Item3, v1.Item4], [v2.Item1, v2.Item2, v2.Item3, v2.Item4]);
+    }
+
+    /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithUnit(this IPair<double> v1, IPair<double> v2)
     {
-        Debug.Assert(
-            v2.IsNearUnit()
-        );
-
-        var t1 =
-            v1.Item1 * v2.Item1 +
-            v1.Item2 * v2.Item2;
-
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        // The second vector is normalized again, which makes the result a true cosine
+        return v1.GetAngleCos(v2);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithE1(this ITriplet<double> v1)
     {
-        var t1 =
-            v1.Item1;
+        var norm = v1.L2Norm();
 
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2 +
-            v1.Item3 * v1.Item3
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        return norm == 0d ? 0d : (v1.Item1 / norm).Clamp(-1d, 1d);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithE2(this ITriplet<double> v1)
     {
-        var t1 =
-            v1.Item2;
+        var norm = v1.L2Norm();
 
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2 +
-            v1.Item3 * v1.Item3
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        return norm == 0d ? 0d : (v1.Item2 / norm).Clamp(-1d, 1d);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithE3(this ITriplet<double> v1)
     {
-        var t1 =
-            v1.Item3;
+        var norm = v1.L2Norm();
 
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2 +
-            v1.Item3 * v1.Item3
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        return norm == 0d ? 0d : (v1.Item3 / norm).Clamp(-1d, 1d);
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithUnit(this ITriplet<double> v1, ITriplet<double> v2)
     {
-        Debug.Assert(
-            v2.IsNearUnit()
-        );
-
-        var t1 =
-            v1.Item1 * v2.Item1 +
-            v1.Item2 * v2.Item2 +
-            v1.Item3 * v2.Item3;
-
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2 +
-            v1.Item3 * v1.Item3
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        // The second vector is normalized again, which makes the result a true cosine
+        return v1.GetAngleCos(v2);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCosWithUnit(this IQuad<double> v1, IQuad<double> v2)
     {
-        Debug.Assert(
-            v2.IsNearUnit()
-        );
-
-        var t1 =
-            v1.Item1 * v2.Item1 +
-            v1.Item2 * v2.Item2 +
-            v1.Item3 * v2.Item3 +
-            v1.Item4 * v2.Item4;
-
-        var t2 = Math.Sqrt(
-            v1.Item1 * v1.Item1 +
-            v1.Item2 * v1.Item2 +
-            v1.Item3 * v1.Item3 +
-            v1.Item4 * v1.Item4
-        );
-
-        return Float64Utils.Clamp(t1 / t2, -1d, 1d);
+        // The second vector is normalized again, which makes the result a true cosine
+        return v1.GetAngleCos(v2);
     }
 
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetUnitVectorsAngleCos(this IPair<double> v1, IPair<double> v2)
@@ -1583,8 +1669,8 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetUnitVectorsAngleCos(this ITriplet<double> v1, ITriplet<double> v2)
@@ -1604,8 +1690,8 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetUnitVectorsAngleCos(this IQuad<double> v1, IQuad<double> v2)
@@ -1629,8 +1715,8 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this IPair<double> v1, IPair<double> v2)
@@ -1658,20 +1744,22 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this ITriplet<double> v1, LinBasisVector v2)
     {
-        return (v1.GetComponent(v2) / v1.L2Norm()).Clamp(-1d, 1d);
+        var norm = v1.L2Norm();
+
+        return norm == 0d ? 0d : (v1.GetComponent(v2) / norm).Clamp(-1d, 1d);
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this ITriplet<double> v1, ITriplet<double> v2)
@@ -1701,8 +1789,8 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetAngleCos(this IQuad<double> v1, IQuad<double> v2)
@@ -1735,162 +1823,204 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithUnit(this IPair<double> v1, IPair<double> v2)
     {
-        return v1.GetAngleCosWithUnit(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithE1(this ITriplet<double> v1)
     {
-        return v1.GetAngleCosWithE1().CosToPolarAngle();
+        var (cosAngle, sinAngle) = 
+            GetAngleCosSin([v1.Item1, v1.Item2, v1.Item3], [1d, 0d, 0d]);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithE2(this ITriplet<double> v1)
     {
-        return v1.GetAngleCosWithE2().CosToPolarAngle();
+        var (cosAngle, sinAngle) = 
+            GetAngleCosSin([v1.Item1, v1.Item2, v1.Item3], [0d, 1d, 0d]);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithE3(this ITriplet<double> v1)
     {
-        return v1.GetAngleCosWithE3().CosToPolarAngle();
+        var (cosAngle, sinAngle) = 
+            GetAngleCosSin([v1.Item1, v1.Item2, v1.Item3], [0d, 0d, 1d]);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithUnit(this ITriplet<double> v1, ITriplet<double> v2)
     {
-        return v1.GetAngleCosWithUnit(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleWithUnit(this IQuad<double> v1, IQuad<double> v2)
     {
-        return v1.GetAngleCosWithUnit(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetUnitVectorsAngle(this IPair<double> v1, IPair<double> v2)
     {
-        return v1.GetUnitVectorsAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetUnitVectorsAngle(this ITriplet<double> v1, ITriplet<double> v2)
     {
-        return v1.GetUnitVectorsAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetUnitVectorsAngle(this IQuad<double> v1, IQuad<double> v2)
     {
-        return v1.GetUnitVectorsAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngle(this IPair<double> v1, IPair<double> v2)
     {
-        return v1.GetAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
+    }
+
+    /// <summary>
+    /// The signed angle in (-pi, pi] from the first vector to the second one. The vectors are scaled
+    /// by their largest components, so the products do not overflow or underflow.
+    /// </summary>
+    private static double GetSignedRadians(double x1, double y1, double x2, double y2)
+    {
+        var s1 = Math.Max(Math.Abs(x1), Math.Abs(y1));
+        var s2 = Math.Max(Math.Abs(x2), Math.Abs(y2));
+
+        if (s1 == 0d || s2 == 0d) return 0d;
+
+        x1 /= s1;
+        y1 /= s1;
+        x2 /= s2;
+        y2 /= s2;
+
+        return Math.Atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2);
     }
 
     /// <summary>
     /// Compute the CCW rotation required to rotate v1 so it aligns with v2
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleCCw(this IPair<double> v1, IPair<double> v2)
     {
-        var dot = v1.Item1 * v2.Item1 + v1.Item2 * v2.Item2;
-        var det = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
-        
-        var angle = Math.Atan2(det, dot);
-        if (angle < 0) angle += LinFloat64AngleExtensions.PiTimes2;
-
-        return LinFloat64PolarAngle.FromRadians(angle);
+        return LinFloat64PolarAngle.FromRadians(
+            GetSignedRadians(v1.Item1, v1.Item2, v2.Item1, v2.Item2)
+        );
     }
 
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngle(this ITriplet<double> v1, ITriplet<double> v2)
     {
-        return v1.GetAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngle(this IQuad<double> v1, IQuad<double> v2)
     {
-        return v1.GetAngleCos(v2).CosToPolarAngle();
+        var (cosAngle, sinAngle) = v1.GetAngleCosSin(v2);
+
+        return LinFloat64PolarAngle.FromCosSin(cosAngle, sinAngle);
     }
     
 
@@ -1898,8 +2028,8 @@ public static class LinFloat64AngleUtils
     /// Find the angle between points (p1, p0, p2); i.e. p0 is the head of the angle
     /// </summary>
     /// <param name="p0">The p 0.</param>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleFromPoints(this IPair<double> p0, IPair<double> p1, IPair<double> p2)
@@ -1921,8 +2051,8 @@ public static class LinFloat64AngleUtils
     /// Find the angle between points (p1, p0, p2); i.e. p0 is the head of the angle
     /// </summary>
     /// <param name="p0">The p 0.</param>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleFromPoints(this ITriplet<double> p0, ITriplet<double> p1, ITriplet<double> p2)
@@ -1946,8 +2076,8 @@ public static class LinFloat64AngleUtils
     /// Find the angle between points (p1, p0, p2); i.e. p0 is the head of the angle
     /// </summary>
     /// <param name="p0">The p 0.</param>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle GetAngleFromPoints(this IQuad<double> p0, IQuad<double> p1, IQuad<double> p2)
@@ -1973,16 +2103,15 @@ public static class LinFloat64AngleUtils
     /// <summary>
     /// Find the directed angle between this vector and another
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DirectedAngle GetDirectedAngle(this IPair<double> v1, IPair<double> v2)
     {
-        var dot = v1.Item1 * v2.Item1 + v1.Item2 * v2.Item2;
-        var det = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
-        
-        return LinFloat64DirectedAngle.FromRadians(Math.Atan2(det, dot));
+        return LinFloat64DirectedAngle.FromRadians(
+            GetSignedRadians(v1.Item1, v1.Item2, v2.Item1, v2.Item2)
+        );
     }
 
     /// <summary>
@@ -2000,10 +2129,9 @@ public static class LinFloat64AngleUtils
         var v2X = pointC.Item1 - pointB.Item1;
         var v2Y = pointC.Item2 - pointB.Item2;
         
-        var dot = v1X * v2X + v1Y * v2Y;
-        var det = v1X * v2Y - v1Y * v2X;
-        
-        return LinFloat64DirectedAngle.FromRadians(Math.Atan2(det, dot));
+        return LinFloat64DirectedAngle.FromRadians(
+            GetSignedRadians(v1X, v1Y, v2X, v2Y)
+        );
     }
 
 
@@ -2698,8 +2826,8 @@ public static class LinFloat64AngleUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DirectedAngle Lerp(this double t, ILinFloat64Angle angle1, ILinFloat64Angle angle2)
@@ -2713,7 +2841,7 @@ public static class LinFloat64AngleUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DirectedAngle Lerp(this double t, ILinFloat64Angle angle2)

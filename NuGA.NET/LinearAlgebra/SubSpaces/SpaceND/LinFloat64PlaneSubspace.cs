@@ -16,20 +16,20 @@ public sealed class LinFloat64PlaneSubspace :
     /// <summary>
     /// Creates a plane subspace from spanning vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace CreateFromSpanningVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
     {
         var u = vector1.ToUnitLinVector();
 
-        // Two (near-)parallel vectors do not span a plane; without this check
-        // the rejection below is 0/0 and silently produces NaN basis vectors
-        if (vector2.IsNearParallelTo(u))
-            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+        // The direction left after the rejection must be well above rounding errors, otherwise it is noise
+        var w = vector2.ToUnitLinVector().RejectOnUnitVector(u);
+        if (!(w.L2Norm() > 16d * Float64Utils.MachineEpsilon))
+            throw new ArgumentException("The two spanning vectors are parallel and do not span a plane");
 
-        var v = vector2.RejectOnUnitVector(u).DivideByENorm();
+        var v = w.ToUnitLinVector().RejectOnUnitVector(u).DivideByENorm();
 
         return new LinFloat64PlaneSubspace(u, v);
     }
@@ -37,28 +37,28 @@ public sealed class LinFloat64PlaneSubspace :
     /// <summary>
     /// Creates a plane subspace from unit vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace CreateFromUnitVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
     {
-        // Two (near-)parallel vectors do not span a plane; without this check
-        // the rejection below is 0/0 and silently produces NaN basis vectors
-        if (vector2.IsNearParallelTo(vector1))
-            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+        // The direction left after the rejection must be well above rounding errors, otherwise it is noise
+        var w = vector2.ToUnitLinVector().RejectOnUnitVector(vector1);
+        if (!(w.L2Norm() > 16d * Float64Utils.MachineEpsilon))
+            throw new ArgumentException("The two spanning vectors are parallel and do not span a plane");
 
         return new LinFloat64PlaneSubspace(
             vector1,
-            vector2.RejectOnUnitVector(vector1).DivideByENorm()
+            w.ToUnitLinVector().RejectOnUnitVector(vector1).DivideByENorm()
         );
     }
 
     /// <summary>
     /// Creates a plane subspace from orthogonal vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace CreateFromOrthogonalVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
@@ -72,8 +72,8 @@ public sealed class LinFloat64PlaneSubspace :
     /// <summary>
     /// Creates a plane subspace from orthonormal vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace CreateFromOrthonormalVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
@@ -131,41 +131,19 @@ public sealed class LinFloat64PlaneSubspace :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool NearContains(LinFloat64Vector vector, double tolerance = 1E-12D)
     {
-        if (vector.IsNearZero(tolerance))
-            return true;
-
-        // Project vector on subspace plane and compare with original vector.
-        // Compare the norm (a distance) with the tolerance - comparing the
-        // squared norm against a linear tolerance made the test sqrt(tolerance)
-        // times too permissive (1e-6 instead of the requested 1e-12)
-        var (xuDot, xvDot) = vector.VectorDot(BasisVector1, BasisVector2);
-
-        var diffNorm = (vector - (xuDot * BasisVector1 + xvDot * BasisVector2)).L2Norm();
-
-        return diffNorm < tolerance;
-
-        //var rank = Matrix<double>.Build.DenseOfColumnArrays(
-        //    vector,
-        //    BasisVector1,
-        //    BasisVector2
-        //).Rank();
-
-        //Debug.Assert(
-        //    rank is 2 or 3
-        //);
-
-        //return rank == 2;
+        // The distance of the vector from the plane, relative to its length
+        return GetVectorRejection(vector).L2Norm() <= tolerance * Math.Max(1d, vector.L2Norm());
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>

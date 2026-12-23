@@ -60,7 +60,7 @@ public static class XGaFloat64OutermorphismUtils
 
 
     /// <summary>
-    /// Computes the outermorphism map basis vector.
+    /// Computes the image of a basis vector under the outermorphism.
     /// </summary>
     /// <param name="omList">The outermorphism list.</param>
     /// <param name="index">The zero-based index of the basis vector.</param>
@@ -79,7 +79,7 @@ public static class XGaFloat64OutermorphismUtils
     }
         
     /// <summary>
-    /// Computes the outermorphism map basis bivector.
+    /// Computes the image of a basis bivector under the outermorphism.
     /// </summary>
     /// <param name="omList">The outermorphism list.</param>
     /// <param name="index1">The zero-based index of the first basis vector.</param>
@@ -99,7 +99,7 @@ public static class XGaFloat64OutermorphismUtils
     }
         
     /// <summary>
-    /// Computes the outermorphism map basis blade.
+    /// Computes the image of a basis blade under the outermorphism.
     /// </summary>
     /// <param name="omList">The outermorphism list.</param>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>

@@ -105,7 +105,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Creates a quaternion.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion Create(in Quaternion v)
@@ -125,11 +125,11 @@ public readonly record struct LinFloat64Quaternion :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion FromVector(double x, double y, double z)
@@ -138,7 +138,7 @@ public readonly record struct LinFloat64Quaternion :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
@@ -258,38 +258,16 @@ public readonly record struct LinFloat64Quaternion :
     /// <returns>The newly created quaternion.</returns>
     public static LinFloat64Quaternion CreateFromRotationMatrix(Matrix4x4 matrix)
     {
-        var trace = matrix.M11 + matrix.M22 + matrix.M33;
-
-        if (trace > 0.0)
-        {
-            var s = Math.Sqrt(trace + 1d);
-            var invS = 0.5d / s;
-
-            return new LinFloat64Quaternion(s * 0.5, (matrix.M23 - matrix.M32) * invS, (matrix.M31 - matrix.M13) * invS, (matrix.M12 - matrix.M21) * invS);
-        }
-
-        if (matrix.M11 >= matrix.M22 && matrix.M11 >= matrix.M33)
-        {
-            var s = Math.Sqrt(1d + matrix.M11 - matrix.M22 - matrix.M33);
-            var invS = 0.5d / s;
-
-            return new LinFloat64Quaternion((matrix.M23 - matrix.M32) * invS, 0.5d * s, (matrix.M12 + matrix.M21) * invS, (matrix.M13 + matrix.M31) * invS);
-        }
-
-        if (matrix.M22 > matrix.M33)
-        {
-            var s = Math.Sqrt(1d + matrix.M22 - matrix.M11 - matrix.M33);
-            var invS = 0.5d / s;
-
-            return new LinFloat64Quaternion((matrix.M31 - matrix.M13) * invS, (matrix.M21 + matrix.M12) * invS, 0.5d * s, (matrix.M32 + matrix.M23) * invS);
-        }
-        else
-        {
-            var s = Math.Sqrt(1d + matrix.M33 - matrix.M11 - matrix.M22);
-            var invS = 0.5d / s;
-
-            return new LinFloat64Quaternion((matrix.M12 - matrix.M21) * invS, (matrix.M31 + matrix.M13) * invS, (matrix.M32 + matrix.M23) * invS, 0.5d * s);
-        }
+        // The matrices of System.Numerics act on row vectors, so they are the transposes of the
+        // matrices that act on column vectors
+        return CreateFromRotationMatrix(
+            new SquareMatrix3
+            {
+                Scalar00 = matrix.M11, Scalar01 = matrix.M21, Scalar02 = matrix.M31,
+                Scalar10 = matrix.M12, Scalar11 = matrix.M22, Scalar12 = matrix.M32,
+                Scalar20 = matrix.M13, Scalar21 = matrix.M23, Scalar22 = matrix.M33
+            }
+        );
     }
 
     /// <summary>
@@ -315,14 +293,22 @@ public readonly record struct LinFloat64Quaternion :
         var sy = Math.Sin(halfYaw);
         var cy = Math.Cos(halfYaw);
 
-        return new LinFloat64Quaternion(cy * cp * cr + sy * sp * sr, cy * sp * cr + sy * cp * sr, sy * cp * cr - cy * sp * sr, cy * cp * sr - sy * sp * cr);
+        // Same as Quaternion.CreateFromYawPitchRoll of System.Numerics: a roll about the z axis, then
+        // a pitch about the x axis, then a yaw about the y axis. The imaginary parts are negated
+        // because this class stores the reverse of the usual quaternion
+        return new LinFloat64Quaternion(
+            cy * cp * cr + sy * sp * sr, 
+            -(cy * sp * cr + sy * cp * sr), 
+            -(sy * cp * cr - cy * sp * sr), 
+            -(cy * cp * sr - sy * sp * cr)
+        );
     }
 
 
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator -(LinFloat64Quaternion v1)
@@ -333,8 +319,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator +(LinFloat64Quaternion v1, LinFloat64Quaternion v2)
@@ -345,8 +331,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator -(LinFloat64Quaternion v1, LinFloat64Quaternion v2)
@@ -357,7 +343,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -370,7 +356,7 @@ public readonly record struct LinFloat64Quaternion :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator *(double s, LinFloat64Quaternion v1)
@@ -381,7 +367,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -396,8 +382,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="value1">The value 1.</param>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="value1">The first value.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator *(LinFloat64Quaternion value1, LinFloat64Quaternion q2)
@@ -408,8 +394,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="value1">The value 1.</param>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="value1">The first value.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator /(LinFloat64Quaternion value1, LinFloat64Quaternion q2)
@@ -442,43 +428,43 @@ public readonly record struct LinFloat64Quaternion :
     public double Scalar { get; }
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     public double Scalar1
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     public double Scalar2
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     public double Scalar3
         => 0d;
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12
         => -ScalarK;
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     public double Scalar13
         => ScalarJ;
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     public double Scalar23
         => -ScalarI;
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     public double Scalar123
         => 0d;
@@ -490,25 +476,25 @@ public readonly record struct LinFloat64Quaternion :
         => 4;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => ScalarI;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => ScalarJ;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => ScalarK;
 
     /// <summary>
-    /// Gets the item 4.
+    /// Gets the fourth item.
     /// </summary>
     public double Item4
         => Scalar;
@@ -535,7 +521,7 @@ public readonly record struct LinFloat64Quaternion :
             {
                 0 => Scalar,
                 3 => -ScalarK,
-                5 => ScalarK,
+                5 => ScalarJ,
                 6 => -ScalarI,
                 _ => 0d
             };
@@ -564,7 +550,7 @@ public readonly record struct LinFloat64Quaternion :
     }
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <param name="iScalar">The i scalar.</param>
@@ -642,7 +628,7 @@ public readonly record struct LinFloat64Quaternion :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -782,7 +768,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Computes the Euclidean scalar product.
     /// </summary>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ESp(LinFloat64Quaternion q2)
@@ -797,7 +783,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Quaternion product
     /// </summary>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result.</returns>
     public LinFloat64Quaternion Times(LinFloat64Quaternion q2)
     {
@@ -822,7 +808,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Quaternion division
     /// </summary>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q2">The second q.</param>
     /// <returns>The result.</returns>
     public LinFloat64Quaternion Divide(LinFloat64Quaternion q2)
     {
@@ -908,7 +894,7 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Linearly interpolates the value.
     /// </summary>
-    /// <param name="q2">The q 2.</param>
+    /// <param name="q2">The second q.</param>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
     public LinFloat64Quaternion Lerp(LinFloat64Quaternion q2, double t)
@@ -936,86 +922,50 @@ public readonly record struct LinFloat64Quaternion :
     /// </summary>
     public LinFloat64Quaternion Slerp(LinFloat64Quaternion q2, double t, double tolerance = Float64Utils.DefaultTolerance)
     {
-        // Compute the cosine of the angle between the two vectors (dot product).
-        var cosTheta =
-            ScalarI * q2.ScalarI +
-            ScalarJ * q2.ScalarJ +
-            ScalarK * q2.ScalarK +
-            Scalar * q2.Scalar;
+        // If the dot product is negative, use -q2, which is the same rotation, to take the shorter path
+        var cosTheta = ESp(q2);
 
-        // If the dot product is negative, the quaternions have opposite handedness.
-        // Slerp won't take the shorter path automatically. Fix by reversing q2.
-        var sign = 1.0d;
-        if (cosTheta < 0.0d)
+        if (cosTheta < 0d)
         {
-            sign = -1.0d;
+            q2 = -q2;
             cosTheta = -cosTheta;
         }
 
-        // If the inputs are too close for comfort, linearly interpolate and normalize the result (NLerp).
-        // This avoids taking the ArcCos of a value extremely close to 1, which causes numerical instability.
-        if (cosTheta > 1.0d - tolerance)
-        {
-            var s = 1.0d - t;
-            var tSign = t * sign;
+        // The component of the difference q2 - q1 orthogonal to q1 has the length sin(theta). It
+        // keeps its precision for nearly equal quaternions, so no other method is needed for them
+        var qPerp = q2 - this;
+        qPerp -= this * qPerp.ESp(this);
 
-            var w = s * Scalar + tSign * q2.Scalar;
-            var x = s * ScalarI + tSign * q2.ScalarI;
-            var y = s * ScalarJ + tSign * q2.ScalarJ;
-            var z = s * ScalarK + tSign * q2.ScalarK;
+        var sinTheta = qPerp.L2Norm();
 
-            // Normalize
-            var invNorm = 1.0d / Math.Sqrt(x * x + y * y + z * z + w * w);
+        if (sinTheta == 0d) return this;
 
-            return new LinFloat64Quaternion(w * invNorm, x * invNorm, y * invNorm, z * invNorm);
-        }
+        var theta = Math.Atan2(sinTheta, cosTheta) * t;
 
-        // Robustness: Clamp to stay strictly within the domain of Math.Acos()
-        cosTheta = Math.Clamp(cosTheta, -1.0d, 1.0d);
-        var theta = Math.Acos(cosTheta);
-
-        // thetaP = angle between this quaternion and the resulting interpolated quaternion
-        var thetaP = theta * t;
-        var cosThetaP = Math.Cos(thetaP);
-        var sinThetaP = Math.Sin(thetaP);
-
-        // Make { this, qPerp } an orthogonal basis in the quaternion vector space
-        var qPerpW = sign * q2.Scalar - Scalar * cosTheta;
-        var qPerpX = sign * q2.ScalarI - ScalarI * cosTheta;
-        var qPerpY = sign * q2.ScalarJ - ScalarJ * cosTheta;
-        var qPerpZ = sign * q2.ScalarK - ScalarK * cosTheta;
-
-        var qPerpInvLength = 1.0d / Math.Sqrt(qPerpX * qPerpX + qPerpY * qPerpY + qPerpZ * qPerpZ + qPerpW * qPerpW);
-
-        // Final result: Combine the parallel and perpendicular components
-        return new LinFloat64Quaternion(
-            Scalar * cosThetaP + qPerpW * qPerpInvLength * sinThetaP,
-            ScalarI * cosThetaP + qPerpX * qPerpInvLength * sinThetaP,
-            ScalarJ * cosThetaP + qPerpY * qPerpInvLength * sinThetaP,
-            ScalarK * cosThetaP + qPerpZ * qPerpInvLength * sinThetaP
-        );
+        return (this * Math.Cos(theta) + qPerp * (Math.Sin(theta) / sinTheta)).Normalize();
     }
 
 
     /// <summary>
-    /// Concatenates rotation. Mathematically, applying q1 then q2 is equivalent to q2 * q1.
+    /// Concatenates rotations. The result q2 * this applies the rotation of q2 first, then the rotation
+    /// of this quaternion, because rotations are of the form reverse(q) * v * q in this class.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Quaternion Concatenate(LinFloat64Quaternion q2)
         => q2 * this;
 
     /// <summary>
-    /// Concatenates the value.
+    /// Concatenates rotations. The last rotation is applied first, and the rotation of this quaternion last.
     /// </summary>
-    /// <param name="q2">The q 2.</param>
-    /// <param name="quaternion3">The quaternion 3.</param>
+    /// <param name="q2">The second q.</param>
+    /// <param name="quaternion3">The third quaternion.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Quaternion Concatenate(LinFloat64Quaternion q2, LinFloat64Quaternion quaternion3)
         => quaternion3 * (q2 * this);
 
     /// <summary>
-    /// Concatenates the value.
+    /// Concatenates rotations. The last rotation is applied first, and the rotation of this quaternion last.
     /// </summary>
     /// <param name="quaternionList">The quaternion list.</param>
     /// <returns>The result.</returns>
@@ -1118,7 +1068,7 @@ public readonly record struct LinFloat64Quaternion :
     {
         var normSquared = L2NormSquared();
 
-        if (normSquared.IsNearZero())
+        if (normSquared.IsZero())
             throw new InvalidOperationException();
 
         var s = 2d / normSquared;
@@ -1148,7 +1098,7 @@ public readonly record struct LinFloat64Quaternion :
     {
         var normSquared = L2NormSquared();
 
-        if (normSquared.IsNearZero())
+        if (normSquared.IsZero())
             throw new InvalidOperationException();
 
         var s = 2d / normSquared;
@@ -1181,7 +1131,7 @@ public readonly record struct LinFloat64Quaternion :
     {
         var normSquared = L2NormSquared();
 
-        if (normSquared.IsNearZero())
+        if (normSquared.IsZero())
             throw new InvalidOperationException();
 
         var s = 2d / normSquared;
@@ -1211,9 +1161,9 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Rotates the vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D RotateVector(double x, double y, double z)
@@ -1249,8 +1199,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Rotates the vectors.
     /// </summary>
-    /// <param name="axis1">The axis 1.</param>
-    /// <param name="axis2">The axis 2.</param>
+    /// <param name="axis1">The first axis.</param>
+    /// <param name="axis2">The second axis.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<LinFloat64Vector3D> RotateVectors(LinBasisVector axis1, LinBasisVector axis2)
@@ -1284,8 +1234,8 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Rotates the vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<LinFloat64Vector3D> RotateVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
@@ -1302,9 +1252,9 @@ public readonly record struct LinFloat64Quaternion :
     /// <summary>
     /// Rotates the vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
-    /// <param name="vector3">The vector 3.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
+    /// <param name="vector3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Triplet<LinFloat64Vector3D> RotateVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2, ILinFloat64Vector3D vector3)

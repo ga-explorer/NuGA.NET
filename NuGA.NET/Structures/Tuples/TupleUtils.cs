@@ -9,9 +9,6 @@ public static class TupleUtils
     /// See this for more details:
     /// https://blogs.msdn.microsoft.com/ericlippert/2011/12/05/whats-the-difference-remainder-vs-modulus/
     /// </summary>
-    /// <param name="a"></param>
-    /// <param name="b"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Mod(this int a, int b)
     {
@@ -225,9 +222,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new pair containing (pair.Item2, nextItem)
     /// </summary>
-    /// <param name="pair"></param>
-    /// <param name="nextItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<T> NextPair<T>(this IPair<T> pair, T nextItem)
     {
@@ -237,9 +231,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new pair containing (previousItem, pair.Item1)
     /// </summary>
-    /// <param name="pair"></param>
-    /// <param name="previousItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<T> PreviousPair<T>(this IPair<T> pair, T previousItem)
     {
@@ -249,7 +240,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new pair containing (pair.Item2, pair.Item1)
     /// </summary>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<T> SwapItems<T>(this IPair<T> pair)
     {
@@ -393,9 +383,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new triplet containing (this.Item2, nextItem)
     /// </summary>
-    /// <param name="triplet"></param>
-    /// <param name="nextItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<T> NextTriplet<T>(this ITriplet<T> triplet, T nextItem)
     {
@@ -405,9 +392,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new triplet containing (previousItem, this.Item1)
     /// </summary>
-    /// <param name="triplet"></param>
-    /// <param name="previousItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<T> PreviousTriplet<T>(this ITriplet<T> triplet, T previousItem)
     {
@@ -580,9 +564,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new quad containing (this.Item2, nextItem)
     /// </summary>
-    /// <param name="quad"></param>
-    /// <param name="nextItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quad<T> NextQuad<T>(this IQuad<T> quad, T nextItem)
     {
@@ -592,9 +573,6 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new quad containing (previousItem, this.Item1)
     /// </summary>
-    /// <param name="quad"></param>
-    /// <param name="previousItem"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quad<T> PreviousQuad<T>(this IQuad<T> quad, T previousItem)
     {
@@ -758,9 +736,6 @@ public static class TupleUtils
     /// For example, having the sequence 0, 1, 2, 3 this returns pairs
     /// (0, 1), (1, 2), (2, 3)
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="itemsList"></param>
-    /// <returns></returns>
     public static IEnumerable<Pair<T>> GetPairsChain<T>(this IEnumerable<T> itemsList)
     {
         var firstItemSkipped = false;
@@ -786,9 +761,6 @@ public static class TupleUtils
     /// For example, having the sequence 0, 1, 2, 3 this returns pairs
     /// (0, 1), (2, 3)
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="itemsList"></param>
-    /// <returns></returns>
     public static IEnumerable<Pair<T>> GetPairsSequence<T>(this IEnumerable<T> itemsList)
     {
         var firstItemSkipped = false;
@@ -872,10 +844,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="item1"></param>
-    /// <param name="item2"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<T> SortItems<T>(T item1, T item2)
         where T : IComparable
@@ -888,9 +856,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="pair"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<T> SortItems<T>(this IPair<T> pair)
         where T : IComparable
@@ -905,9 +870,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="triplet"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<T> SortItems<T>(this ITriplet<T> triplet) 
         where T : IComparable
@@ -932,9 +894,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="quad"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quad<T> SortItems<T>(this IQuad<T> quad) 
         where T : IComparable
@@ -964,9 +923,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="quint"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quint<T> SortItems<T>(this IQuint<T> quint) 
         where T : IComparable
@@ -1005,9 +961,6 @@ public static class TupleUtils
     /// <summary>
     /// https://bertdobbelaere.github.io/sorting_networks_extended.html
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="hexad"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Hexad<T> SortItems<T>(this IHexad<T> hexad) 
         where T : IComparable

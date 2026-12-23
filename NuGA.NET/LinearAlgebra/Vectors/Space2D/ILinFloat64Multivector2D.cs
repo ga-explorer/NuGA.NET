@@ -15,17 +15,17 @@ public interface ILinFloat64Multivector2D :
     Float64Scalar Scalar { get; }
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     Float64Scalar Scalar1 { get; }
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     Float64Scalar Scalar2 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     Float64Scalar Scalar12 { get; }
 

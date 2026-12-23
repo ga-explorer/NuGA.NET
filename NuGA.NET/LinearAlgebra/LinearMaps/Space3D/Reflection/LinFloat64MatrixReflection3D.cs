@@ -58,14 +58,22 @@ public sealed class LinFloat64MatrixReflection3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool IsIdentity()
     {
-        return false;
+        for (var basisIndex = 0; basisIndex < 3; basisIndex++)
+            if (!MapBasisVector(basisIndex).IsVectorBasis(basisIndex))
+                return false;
+
+        return true;
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool IsNearIdentity(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return false;
+        for (var basisIndex = 0; basisIndex < 3; basisIndex++)
+            if (!MapBasisVector(basisIndex).IsNearVectorBasis(basisIndex, tolerance))
+                return false;
+
+        return true;
     }
 
     /// <inheritdoc />

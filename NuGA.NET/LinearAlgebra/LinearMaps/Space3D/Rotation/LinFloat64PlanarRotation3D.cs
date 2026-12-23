@@ -34,24 +34,18 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <summary>
     /// Creates a planar rotation 3-D from spanning vectors.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlanarRotation3D CreateFromSpanningVectors(LinFloat64Vector3D spanningVector1, LinFloat64Vector3D spanningVector2, LinFloat64PolarAngle rotationAngle)
     {
-        Debug.Assert(
-            !spanningVector1.IsNearParallelTo(spanningVector2)
-        );
-
         var basisVector1 =
             spanningVector1.ToUnitLinVector3D();
 
-        var basisVector2 =
-            spanningVector2.IsNearOppositeToUnit(basisVector1)
-                ? basisVector1.GetUnitNormal()
-                : spanningVector2.RejectOnUnitVector(basisVector1).ToUnitLinVector3D();
+        var (basisVector2, _) =
+            GetRotationPlane(basisVector1, spanningVector2, true);
 
         return new LinFloat64PlanarRotation3D(
             basisVector1,
@@ -63,8 +57,8 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <summary>
     /// Creates a planar rotation 3-D from orthogonal vectors.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -83,8 +77,8 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <summary>
     /// Creates a planar rotation 3-D from orthonormal vectors.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -113,28 +107,41 @@ public sealed class LinFloat64PlanarRotation3D :
         var basisVector1 =
             vector.ToUnitLinVector3D();
 
-        var rotationAngle =
-            useShortArc
-                ? rotatedVector.GetAngleWithUnit(basisVector1)
-                : LinFloat64PolarAngle.Angle360 - rotatedVector.GetAngleWithUnit(basisVector1);
-
-        if (rotationAngle.IsStraight() || rotationAngle.IsZeroOrFull())
-            return new LinFloat64PlanarRotation3D(
-                basisVector1,
-                basisVector1.GetUnitNormal(),
-                rotationAngle.ToPolarAngle()
-            );
-
-        var basisVector2 =
-            useShortArc
-                ? rotatedVector.RejectOnUnitVector(basisVector1).ToUnitLinVector3D()
-                : rotatedVector.RejectOnUnitVector(basisVector1).NegativeUnitVector();
+        var (basisVector2, rotationAngle) =
+            GetRotationPlane(basisVector1, rotatedVector, useShortArc);
 
         return new LinFloat64PlanarRotation3D(
             basisVector1,
             basisVector2,
-            rotationAngle.ToPolarAngle()
+            rotationAngle
         );
+    }
+
+    /// <summary>
+    /// Finds the second basis vector of the rotation plane and the angle that rotate the unit
+    /// vector basisVector1 to the direction of rotatedVector. The rejection is orthogonalized
+    /// twice, so the basis stays orthonormal for nearly parallel and nearly opposite vectors.
+    /// For exactly parallel or opposite vectors, any plane containing basisVector1 works.
+    /// </summary>
+    private static (LinFloat64Vector3D BasisVector2, LinFloat64PolarAngle Angle) GetRotationPlane(LinFloat64Vector3D basisVector1, LinFloat64Vector3D rotatedVector, bool useShortArc)
+    {
+        var w = rotatedVector.ToUnitLinVector3D();
+        var cos = w.VectorDot(basisVector1);
+        var rejection = w - basisVector1 * cos;
+        var sin = LinFloat64Vector3DUtils.L2Norm(rejection);
+
+        if (sin < 1e-15d)
+            return (
+                basisVector1.GetUnitNormal(),
+                cos >= 0d ? LinFloat64PolarAngle.Angle0 : LinFloat64PolarAngle.Angle180
+            );
+
+        var basisVector2 = rejection / sin;
+        basisVector2 = (basisVector2 - basisVector1 * basisVector2.VectorDot(basisVector1)).ToUnitLinVector3D();
+
+        return useShortArc
+            ? (basisVector2, LinFloat64PolarAngle.FromVector(cos, sin))
+            : (-basisVector2, LinFloat64PolarAngle.FromVector(cos, -sin));
     }
 
     /// <summary>
@@ -147,28 +154,13 @@ public sealed class LinFloat64PlanarRotation3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlanarRotation3D CreateFromRotatedUnitVector(LinFloat64Vector3D vector, LinFloat64Vector3D rotatedVector, bool useShortArc = true)
     {
-        var basisVector1 =
-            vector.ToLinVector3D();
-
-        var rotationAngle =
-            useShortArc
-                ? rotatedVector.GetAngleWithUnit(basisVector1)
-                : LinFloat64PolarAngle.Angle360 - rotatedVector.GetAngleWithUnit(basisVector1);
-
-        if (rotationAngle.IsStraight())
-            return new LinFloat64PlanarRotation3D(
-                basisVector1,
-                basisVector1.GetUnitNormal(),
-                rotationAngle.ToPolarAngle()
-            );
-
-        var basisVector2 =
-            rotatedVector.RejectOnUnitVector(vector).ToUnitLinVector3D();
+        var (basisVector2, rotationAngle) =
+            GetRotationPlane(vector, rotatedVector, useShortArc);
 
         return new LinFloat64PlanarRotation3D(
-            basisVector1,
+            vector,
             basisVector2,
-            rotationAngle.ToPolarAngle()
+            rotationAngle
         );
     }
 
@@ -318,7 +310,7 @@ public sealed class LinFloat64PlanarRotation3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool IsIdentity()
     {
-        return (RotationAngle.Cos() - 1d).IsZero();
+        return RotationAngle.CosValue > 0d && RotationAngle.SinValue.IsZero();
     }
 
     /// <inheritdoc />
@@ -646,8 +638,8 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <summary>
     /// Maps the basis vector 1.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<LinFloat64Vector3D> MapBasisVector1(ILinFloat64Angle angle1, ILinFloat64Angle angle2)
@@ -661,8 +653,8 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <summary>
     /// Maps the basis vector 2.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<LinFloat64Vector3D> MapBasisVector2(ILinFloat64Angle angle1, ILinFloat64Angle angle2)
@@ -824,7 +816,7 @@ public sealed class LinFloat64PlanarRotation3D :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -836,7 +828,7 @@ public sealed class LinFloat64PlanarRotation3D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -852,7 +844,7 @@ public sealed class LinFloat64PlanarRotation3D :
     /// Create the simplest planar rotation that aligns the plane of this rotation
     /// with the plane of the target rotation, the basis vectors might not be aligned.
     /// </summary>
-    /// <param name="planarRotation2">The planar rotation 2.</param>
+    /// <param name="planarRotation2">The second planar rotation.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PlanarRotation3D GetPlaneAlignmentRotationTo(LinFloat64PlanarRotation3D planarRotation2)
@@ -868,33 +860,44 @@ public sealed class LinFloat64PlanarRotation3D :
     /// Create a planar rotation that rotates the basis vectors of this
     /// planar rotation into the basis vectors of the given planar rotation
     /// </summary>
-    /// <param name="planarRotation2">The planar rotation 2.</param>
+    /// <param name="planarRotation2">The second planar rotation.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PlanarRotation3D GetBasisAlignmentRotationTo(LinFloat64PlanarRotation3D planarRotation2)
     {
-        //var r = this.ToSquareMatrix3().GetPlanarRotation3D();
+        // The first rotation takes the first basis vector to its target. The second one turns
+        // about that target, so it is still correct if the second basis vectors are opposite.
+        var target1 = planarRotation2.BasisVector1;
+        var r1 = CreateFromRotatedVector(BasisVector1, target1);
+        var vector2 = r1.MapVector(BasisVector2);
 
-        //Debug.Assert(
-        //    r.NearContains(this) &&
-        //    r.RotationAngle.IsNearEqual(RotationAngle)
-        //);
+        var axisCross = target1.VectorCross(vector2);
 
-        //TODO: Generalize this to n-dimensions
-        var r1 = CreateFromRotatedVector(
-            BasisVector1,
-            planarRotation2.BasisVector1
+        var r2 = new LinFloat64PlanarRotation3D(
+            vector2,
+            axisCross.ToUnitLinVector3D(),
+            LinFloat64PolarAngle.FromVector(
+                planarRotation2.BasisVector2.VectorDot(vector2),
+                planarRotation2.BasisVector2.VectorDot(axisCross)
+            )
         );
 
-        var r2 = CreateFromRotatedVector(
-            r1.MapVector(BasisVector2),
-            planarRotation2.BasisVector2
+        return (r2.ToSquareMatrix3() * r1.ToSquareMatrix3()).GetPlanarRotation3D();
+    }
+
+    private LinFloat64PlanarRotation3D InterpolateTo(LinFloat64PlanarRotation3D alignmentRotation, LinFloat64PlanarRotation3D targetRotation, double tValue)
+    {
+        var planeRotation = alignmentRotation.SetRotationAngle(
+            tValue.Lerp(alignmentRotation.RotationAngle).ToPolarAngle()
         );
 
-        var m =
-            r2.ToSquareMatrix3() * r1.ToSquareMatrix3();
-
-        return m.GetPlanarRotation3D();
+        // A rotation does not change when its basis turns inside its own plane, so the
+        // rotation angle is interpolated independently of the alignment of the basis
+        return new LinFloat64PlanarRotation3D(
+            planeRotation.MapVector(BasisVector1),
+            planeRotation.MapVector(BasisVector2),
+            tValue.Lerp(RotationAngle, targetRotation.RotationAngle).ToPolarAngle()
+        );
     }
 
     /// <summary>
@@ -906,31 +909,10 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <returns>The result.</returns>
     public LinFloat64PlanarRotation3D InterpolateTo(LinFloat64PlanarRotation3D targetRotation, double tValue)
     {
-        //var planeRotation = GetPlaneAlignmentRotationTo(targetRotation);
-        var planeRotation = GetBasisAlignmentRotationTo(targetRotation);
-
-        // This is only needed if we use plane alignment, not basis alignment
-        var angleDelta =
-            targetRotation.GetVectorProjectionPolarAngle(
-                planeRotation.MapVector(BasisVector1)
-            );
-
-        planeRotation = planeRotation.SetRotationAngle(
-            tValue.Lerp(planeRotation.RotationAngle).ToPolarAngle()
-        );
-
-        var basisVector1 = planeRotation.MapVector(BasisVector1);
-        var basisVector2 = planeRotation.MapVector(BasisVector2);
-
-        var rotationAngle = tValue.Lerp(
-            RotationAngle,
-            targetRotation.RotationAngle.RadiansSubtract(angleDelta.RadiansValue)
-        ).ToPolarAngle();
-
-        return new LinFloat64PlanarRotation3D(
-            basisVector1,
-            basisVector2,
-            rotationAngle
+        return InterpolateTo(
+            GetBasisAlignmentRotationTo(targetRotation),
+            targetRotation,
+            tValue
         );
     }
 
@@ -944,40 +926,13 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <returns>The result.</returns>
     public IEnumerable<LinFloat64PlanarRotation3D> InterpolateTo(LinFloat64PlanarRotation3D targetRotation, int count, bool isPeriodicRange = false)
     {
-        var planeRotation = GetPlaneAlignmentRotationTo(targetRotation);
-        //var planeRotation = GetBasisAlignmentRotationTo(targetRotation);
-        var planeRotationAngle = planeRotation.RotationAngle;
-
-        // This is only needed if we use plane alignment, not basis alignment
-        var angleDelta =
-            targetRotation.BasisVector1.GetUnitVectorsAngle(
-                planeRotation.MapVector(BasisVector1)
-            );
+        var alignmentRotation = GetBasisAlignmentRotationTo(targetRotation);
 
         var tValueList =
             0d.GetLinearRange(1d, count, isPeriodicRange);
 
         foreach (var tValue in tValueList)
-        {
-            var basisRotation =
-                planeRotation.SetRotationAngle(
-                    tValue.Lerp(planeRotationAngle).ToPolarAngle()
-                );
-
-            var basisVector1 = basisRotation.MapVector(BasisVector1);
-            var basisVector2 = basisRotation.MapVector(BasisVector2);
-
-            var rotationAngle = tValue.Lerp(
-                RotationAngle,
-                targetRotation.RotationAngle.RadiansSubtract(angleDelta.RadiansValue)
-            ).ToPolarAngle();
-
-            yield return new LinFloat64PlanarRotation3D(
-                basisVector1,
-                basisVector2,
-                rotationAngle
-            );
-        }
+            yield return InterpolateTo(alignmentRotation, targetRotation, tValue);
     }
 
     /// <summary>
@@ -1083,19 +1038,15 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <returns>The result.</returns>
     public LinFloat64PlanarRotation3D AlignBasisVector1(LinFloat64Vector3D vector, bool assumeProjected = false)
     {
-        var basisVector1 =
-            assumeProjected
-                ? vector.ToLinVector3D()
-                : GetVectorProjection(vector);
+        var (x, y) = BasisESp(vector);
 
-        if (vector.IsNearZero())
+        // A vector orthogonal to the plane has no projection to align with
+        if (Math.Sqrt(x * x + y * y) <= 1e-12d * LinFloat64Vector3DUtils.L2Norm(vector))
             return this;
 
-        basisVector1 = basisVector1.ToUnitLinVector3D();
-
-        var rotationAngle = BasisVector1.GetUnitVectorsAngle(basisVector1);
-
-        return RotateBasisVectors(rotationAngle);
+        return RotateBasisVectors(
+            LinFloat64PolarAngle.FromVector(x, y)
+        );
     }
 
     /// <summary>
@@ -1109,19 +1060,15 @@ public sealed class LinFloat64PlanarRotation3D :
     /// <returns>The result.</returns>
     public LinFloat64PlanarRotation3D AlignBasisVector2(LinFloat64Vector3D vector, bool assumeProjected = false)
     {
-        var basisVector2 =
-            assumeProjected
-                ? vector.ToLinVector3D()
-                : GetVectorProjection(vector);
+        var (x, y) = BasisESp(vector);
 
-        if (vector.IsNearZero())
+        // A vector orthogonal to the plane has no projection to align with
+        if (Math.Sqrt(x * x + y * y) <= 1e-12d * LinFloat64Vector3DUtils.L2Norm(vector))
             return this;
 
-        basisVector2 = basisVector2.ToUnitLinVector3D();
-
-        var rotationAngle = BasisVector2.GetUnitVectorsAngle(basisVector2);
-
-        return RotateBasisVectors(rotationAngle);
+        return RotateBasisVectors(
+            LinFloat64PolarAngle.FromVector(y, -x)
+        );
     }
 
     /// <summary>
@@ -1161,7 +1108,7 @@ public sealed class LinFloat64PlanarRotation3D :
     }
 
     /// <summary>
-    /// Gets the hyper plane reflection pair.
+    /// Gets the hyperplane reflection pair.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

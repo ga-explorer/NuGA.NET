@@ -1123,14 +1123,22 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             if (n == 0) 
                 return Processor.ScalarOne;
 
-            var mv = this;
-            while (n > 1)
-            {
-                mv = Gp(mv);
-                n--;
-            }
+            // Binary powering: O(log n) geometric products, and less accumulated rounding
+            XGaFloat64Multivector result = null;
+            var power = this;
 
-            return mv;
+            while (true)
+            {
+                if ((n & 1) != 0)
+                    result = result is null ? power : result.Gp(power);
+
+                n >>= 1;
+
+                if (n == 0)
+                    return result;
+
+                power = power.Gp(power);
+            }
         }
 
         /// <summary>
@@ -1161,7 +1169,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
                 termSum += term;
 
                 if (term.EMagnitude() <= tolerance * Math.Max(1d, termSum.EMagnitude()))
-                    return termSum.RemoveSmallTerms(tolerance);
+                    return termSum;
             }
 
             throw new MaximumIterationsException("Value did not converge");
@@ -1173,9 +1181,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// argument has a Euclidean magnitude of at most 1/2.
         /// </summary>
         /// <param name="tolerance">Relative tolerance for truncating the series.</param>
-        public XGaFloat64Multivector ExpByTaylor(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector ExpByTaylor(double tolerance = Float64Utils.MachineEpsilon)
         {
-            if (IsNearZero(tolerance))
+            if (IsZero)
                 return Processor.ScalarOne;
 
             var magnitude = EMagnitude();
@@ -1192,7 +1200,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             for (var i = 0; i < squaringCount; i++)
                 result = result.Gp(result);
 
-            return result.RemoveSmallTerms(tolerance);
+            return result;
         }
         
         /// <summary>
@@ -1200,7 +1208,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// x - x^3/3! + x^5/5! - ...
         /// </summary>
         /// <param name="tolerance">Relative tolerance for truncating the series.</param>
-        public XGaFloat64Multivector SinByTaylor(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector SinByTaylor(double tolerance = Float64Utils.MachineEpsilon)
         {
             if (IsNearZero(tolerance))
                 return this;
@@ -1213,7 +1221,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// 1 - x^2/2! + x^4/4! - ...
         /// </summary>
         /// <param name="tolerance">Relative tolerance for truncating the series.</param>
-        public XGaFloat64Multivector CosByTaylor(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector CosByTaylor(double tolerance = Float64Utils.MachineEpsilon)
         {
             if (IsNearZero(tolerance))
                 return Processor.ScalarOne;
@@ -1226,7 +1234,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// x + x^3/3! + x^5/5! + ...
         /// </summary>
         /// <param name="tolerance">Relative tolerance for truncating the series.</param>
-        public XGaFloat64Multivector SinhByTaylor(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector SinhByTaylor(double tolerance = Float64Utils.MachineEpsilon)
         {
             if (IsNearZero(tolerance))
                 return this;
@@ -1239,7 +1247,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// 1 + x^2/2! + x^4/4! + ...
         /// </summary>
         /// <param name="tolerance">Relative tolerance for truncating the series.</param>
-        public XGaFloat64Multivector CoshByTaylor(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector CoshByTaylor(double tolerance = Float64Utils.MachineEpsilon)
         {
             if (IsNearZero(tolerance))
                 return Processor.ScalarOne;
@@ -1250,14 +1258,22 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <summary>
         /// Computes the inverse by matrix.
         /// </summary>
-        /// <param name="tolerance">The tolerance used for near-zero comparisons.</param>
+        /// <param name="tolerance">Terms below this fraction of the magnitude of the inverse are removed as rounding noise.</param>
         /// <returns>The resulting multivector.</returns>
-        public XGaFloat64Multivector InverseByMatrix(double tolerance = Float64Utils.DefaultTolerance)
+        public XGaFloat64Multivector InverseByMatrix(double tolerance = Float64Utils.MachineEpsilon)
         {
+            if (IsZero)
+                throw new DivideByZeroException("The zero multivector has no inverse");
+
+            if (VSpaceDimensions == 0)
+                return Processor.Scalar(1d / Scalar());
+
             // TODO: For sparse multivectors try to compactify the basis vectors by ignoring the ones not used in this multivector to reduce dimensions of matrix
-            return Processor.Multivector(
+            var inverse = Processor.Multivector(
                 LeftGpMapMatrix(VSpaceDimensions).FirstColumnOfInverse().ToArray()
-            ).RemoveSmallTerms(tolerance);
+            );
+
+            return inverse.RemoveSmallTerms(tolerance * inverse.EMagnitude());
         }
 
         /// <summary>
@@ -1274,7 +1290,9 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             var mvB = 1 - Divide(a);
 
-            if (mvB.Magnitude() >= 1)
+            // The Euclidean magnitude is used because the magnitude under an indefinite
+            // or degenerate metric can be small, or zero, for large multivectors
+            if (mvB.EMagnitude() >= 1)
                 throw new InvalidOperationException();
 
             XGaFloat64Multivector termPower = Processor.ScalarOne;
@@ -1288,7 +1306,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
                 termSum += termPower;
 
                 if (termPower.EMagnitude() < tolerance)
-                    return termSum.Divide(a).RemoveSmallTerms(tolerance);
+                    return termSum.Divide(a);
 
                 n++;
             }
@@ -1332,13 +1350,46 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         }
         
         /// <summary>
+        /// Computes the square root of the sum of squared scalars without overflow or
+        /// underflow of the intermediate squares.
+        /// </summary>
+        /// <returns>The Euclidean magnitude.</returns>
+        private double RobustEMagnitude()
+        {
+            var sum = 0d;
+            var maxScalar = 0d;
+
+            foreach (var scalar in Scalars)
+            {
+                sum += scalar * scalar;
+                maxScalar = Math.Max(maxScalar, Math.Abs(scalar));
+            }
+
+            if (sum is > 1e-280 and < 1e300)
+                return Math.Sqrt(sum);
+
+            if (maxScalar == 0d || !double.IsFinite(maxScalar))
+                return maxScalar;
+
+            sum = 0d;
+            foreach (var scalar in Scalars)
+            {
+                var s = scalar / maxScalar;
+
+                sum += s * s;
+            }
+
+            return maxScalar * Math.Sqrt(sum);
+        }
+
+        /// <summary>
         /// Computes the Euclidean magnitude of this element (square root of the sum of squared coefficients).
         /// </summary>
         /// <returns>The resulting double.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual double EMagnitude()
         {
-            return EMagnitudeSquared().Sqrt();
+            return RobustEMagnitude();
         }
 
         /// <summary>
@@ -1348,7 +1399,30 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual double Magnitude()
         {
-            return MagnitudeSquared().SqrtOfAbs();
+            if (Metric.IsEuclidean)
+                return EMagnitude();
+
+            var magnitudeSquared = MagnitudeSquared();
+            var magnitude = Math.Sqrt(Math.Abs(magnitudeSquared));
+
+            if (magnitude is > 1e-140 and < 1e140)
+                return magnitude;
+
+            // The squares may have overflowed or underflowed: repeat with scaled scalars
+            var maxScalar = Scalars.Aggregate(0d, (m, s) => Math.Max(m, Math.Abs(s)));
+
+            if (maxScalar == 0d || !double.IsFinite(maxScalar))
+                return maxScalar;
+
+            var sum = 0d;
+            foreach (var (id, scalar) in IdScalarPairs)
+            {
+                var s = scalar / maxScalar;
+
+                sum += Metric.Signature(id) * s * s;
+            }
+
+            return maxScalar * Math.Sqrt(Math.Abs(sum));
         }
 
     }

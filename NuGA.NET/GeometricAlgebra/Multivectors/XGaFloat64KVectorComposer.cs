@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Scalars;
@@ -512,26 +513,22 @@ public sealed partial class XGaFloat64KVectorComposer :
             return this;
 
         if (basisBladeId.IsEmptySet)
-            AddScalarTerm(scalar);
+            return AddScalarTerm(scalar);
 
         Debug.Assert(scalar.IsValid());
         
         if (basisBladeId.Count != Grade)
             throw new InvalidOperationException();
         
-        if (_idScalarDictionary.TryGetValue(basisBladeId, out var scalar1))
-        {
-            var scalar2 = scalar1 + scalar;
+        // One dictionary lookup reads and updates the term
+        ref var termScalar = ref CollectionsMarshal.GetValueRefOrAddDefault(_idScalarDictionary, basisBladeId, out _);
 
-            Debug.Assert(scalar2.IsValid());
+        termScalar += scalar;
 
-            if (scalar2.IsZero())
-                _idScalarDictionary.Remove(basisBladeId);
-            else
-                _idScalarDictionary[basisBladeId] = scalar2;
-        }
-        else
-            _idScalarDictionary.Add(basisBladeId, scalar);
+        Debug.Assert(termScalar.IsValid());
+
+        if (termScalar.IsZero())
+            _idScalarDictionary.Remove(basisBladeId);
 
         return this;
     }
@@ -591,7 +588,7 @@ public sealed partial class XGaFloat64KVectorComposer :
     public XGaFloat64KVectorComposer AddKVector(XGaFloat64KVector kv)
     {
         if (kv is XGaFloat64Scalar s)
-            AddScalarTerm(s.ScalarValue);
+            return AddScalarTerm(s.ScalarValue);
 
         foreach (var (basisBlade, scalar) in kv.IdScalarPairs)
             AddTerm(basisBlade, scalar);
@@ -609,7 +606,7 @@ public sealed partial class XGaFloat64KVectorComposer :
     public XGaFloat64KVectorComposer AddKVectorScaled(XGaFloat64KVector kv, double scalingFactor)
     {
         if (kv is XGaFloat64Scalar s)
-            AddScalarTerm(s.ScalarValue * scalingFactor);
+            return AddScalarTerm(s.ScalarValue * scalingFactor);
 
         foreach (var (basisBlade, scalar) in kv.IdScalarPairs)
             AddTerm(
@@ -665,7 +662,7 @@ public sealed partial class XGaFloat64KVectorComposer :
             return this;
 
         if (basisBladeId.IsEmptySet)
-            SubtractScalarTerm(scalar);
+            return SubtractScalarTerm(scalar);
 
         Debug.Assert(scalar.IsValid());
 
@@ -744,7 +741,7 @@ public sealed partial class XGaFloat64KVectorComposer :
     public XGaFloat64KVectorComposer SubtractKVector(XGaFloat64Multivector kv)
     {
         if (kv is XGaFloat64Scalar s)
-            SubtractScalarTerm(s.ScalarValue);
+            return SubtractScalarTerm(s.ScalarValue);
 
         foreach (var (basisBlade, scalar) in kv.IdScalarPairs)
             SubtractTerm(basisBlade, scalar);
@@ -762,7 +759,7 @@ public sealed partial class XGaFloat64KVectorComposer :
     public XGaFloat64KVectorComposer SubtractKVectorScaled(XGaFloat64KVector kv, double scalingFactor)
     {
         if (kv is XGaFloat64Scalar s)
-            SubtractScalarTerm(s.ScalarValue * scalingFactor);
+            return SubtractScalarTerm(s.ScalarValue * scalingFactor);
 
         foreach (var (basisBlade, scalar) in kv.IdScalarPairs)
             SubtractTerm(
@@ -1311,9 +1308,7 @@ public sealed partial class XGaFloat64KVectorComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public XGaFloat64KVectorComposer Divide(double scalarFactor)
     {
-        var s1 = 1d / scalarFactor;
-
-        return MapScalars(s => s * s1);
+        return MapScalars(s => s / scalarFactor);
     }
 
     /// <summary>

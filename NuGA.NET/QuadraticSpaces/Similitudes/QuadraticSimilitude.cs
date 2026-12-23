@@ -465,7 +465,7 @@ public abstract class QuadraticSimilitude<TSpace, TSubspace, TBivector, TSimilit
     /// <summary>
     /// Conjugates this similitude by the reflection in the hyperplane orthogonal to the given vector, computing
     /// R_m·S·R_m⁻¹. Each normal nⱼ is mapped to R_m·nⱼ, and the scale is unchanged. The result uses the same
-    /// validation as the constructor and the same reflection kernel as <see cref="MapVector(RealVector, RealVector)"/>.
+    /// validation as the constructor and the same reflection kernel as <c>MapVector</c>.
     /// </summary>
     /// <param name="normalVector">The normal m of the hyperplane.</param>
     /// <exception cref="ArgumentException">The vector's dimension does not match the space dimension.</exception>
@@ -542,10 +542,16 @@ public abstract class QuadraticSimilitude<TSpace, TSubspace, TBivector, TSimilit
         var mapped = new DenseMatrix(SpaceDimensions, k);
         MapColumnVectors(basis, mapped);
 
-        var result = BaseSpace.Subspace(mapped, subspace.Weight, assumeOrthonormal: false);
+        // The map is invertible, so the image keeps the grade, even if it is short or nearly dependent.
+        var (image, weight) = GrassmannSubspace.OrthonormalizeImage(mapped, subspace.Weight, 0.0);
 
-        // If the image has lost dimension, the subspace is degenerate, and the zero blade is returned.
-        return result.SubspaceDimensions == k ? result : BaseSpace.ScalarZero();
+        // The constructor keeps the span and returns an infinite weight if the volume overflows.
+        if (!double.IsFinite(weight))
+            return BaseSpace.Subspace(mapped, subspace.Weight, assumeOrthonormal: false);
+
+        return image.ColumnCount == k
+            ? BaseSpace.Subspace(image, weight, assumeOrthonormal: true)
+            : BaseSpace.ScalarZero();
     }
 
     /// <summary>

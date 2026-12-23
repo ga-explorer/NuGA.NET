@@ -22,7 +22,7 @@ public static class LinFloat64UnilinearMapComposerUtils
     /// Gets the vector directional scaling.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="minValue">The min value.</param>
     /// <param name="maxValue">The max value.</param>
     /// <returns>The result.</returns>
@@ -36,10 +36,10 @@ public static class LinFloat64UnilinearMapComposerUtils
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection.
+    /// Gets the hyperplane normal reflection.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64HyperPlaneNormalReflection GetHyperPlaneNormalReflection(this Random random, int dimensions)
@@ -53,7 +53,7 @@ public static class LinFloat64UnilinearMapComposerUtils
     /// Gets the vector to vector rotation.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorToVectorRotation GetVectorToVectorRotation(this Random random, int dimensions)
@@ -65,10 +65,10 @@ public static class LinFloat64UnilinearMapComposerUtils
     }
 
     /// <summary>
-    /// Gets the hyper plane reflection.
+    /// Gets the hyperplane reflection.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64HyperPlaneNormalReflection GetHyperPlaneReflection(this Random random, int dimensions)
@@ -408,10 +408,10 @@ public static class LinFloat64UnilinearMapComposerUtils
         if (scalingFactor.IsZero())
             throw new ArgumentException(nameof(scalingFactor));
 
-        var dimensions = scalingVector.Count;
+        var dimensions = scalingVector.Count == 0 ? 1 : scalingVector.Keys.Max() + 1;
 
         // An identity map
-        if (scalingFactor.IsNearOne())
+        if (scalingFactor == 1d)
             return LinFloat64IdentityLinearMap.Create(dimensions);
 
         // Find if the given scaling vector is parallel to a basis vector
@@ -419,7 +419,7 @@ public static class LinFloat64UnilinearMapComposerUtils
             scalingVector.TryVectorToAxis();
 
         // A hyper plane reflection
-        if (scalingFactor.IsNearMinusOne())
+        if (scalingFactor == -1d)
             return scalingVectorIsAxis
                 ? LinFloat64HyperPlaneAxisReflection.Create(
                     dimensions,
@@ -456,7 +456,7 @@ public static class LinFloat64UnilinearMapComposerUtils
         var dimensions = scalingVector.Count;
 
         // An identity map
-        if (scalingFactor.IsNearOne())
+        if (scalingFactor == 1d)
             return LinFloat64IdentityLinearMap.Create(dimensions);
 
         // Find if the given scaling vector is parallel to a basis vector
@@ -464,7 +464,7 @@ public static class LinFloat64UnilinearMapComposerUtils
             scalingVector.TryVectorToAxis();
 
         // A hyper plane reflection
-        if (scalingFactor.IsNearMinusOne())
+        if (scalingFactor == -1d)
             return scalingVectorIsAxis
                 ? LinFloat64HyperPlaneAxisReflection.Create(
                     dimensions,

@@ -6,6 +6,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.LinearAlgebra.Angles;
+using NuGA.NET.LinearAlgebra.LinearMaps;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
@@ -16,6 +17,7 @@ using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Scaling;
 using NuGA.NET.LinearAlgebra.SubSpaces.Space3D;
 using NuGA.NET.LinearAlgebra.SubSpaces.Space4D;
@@ -110,9 +112,6 @@ namespace NuGA.NET
         /// Approximates log2(binomial(n, k)) using entropy-based approximation
         /// useful when k ≈ αn for α between 0 and 1
         /// </summary>
-        /// <param name="n"></param>
-        /// <param name="k"></param>
-        /// <returns></returns>
         public static double BinomialLog2ViaEntropy(this long n, long k)
         {
             if (k == 0 || k == n) return 0.0;
@@ -768,6 +767,137 @@ namespace NuGA.NET
             return eigenPairList;
         }
 
+        private static LinFloat64PlanarRotation3D ToPlanarRotation3D(this OrthogonalMatrixDecomposition.RotationPlane plane)
+        {
+            return LinFloat64PlanarRotation3D.CreateFromOrthonormalVectors(
+                plane.U.ToLinVector3D(),
+                plane.V.ToLinVector3D(),
+                LinFloat64PolarAngle.FromVector(plane.Cos, plane.Sin)
+            );
+        }
+
+        private static LinFloat64VectorToVectorRotation4D ToVectorToVectorRotation4D(this OrthogonalMatrixDecomposition.RotationPlane plane)
+        {
+            return LinFloat64VectorToVectorRotation4D.CreateFromPlane(
+                plane.U.ToLinVector4D(),
+                plane.V.ToLinVector4D(),
+                plane.Cos,
+                plane.Sin
+            );
+        }
+
+        private static LinFloat64VectorToVectorRotation ToVectorToVectorRotation(this OrthogonalMatrixDecomposition.RotationPlane plane)
+        {
+            return LinFloat64VectorToVectorRotation.CreateFromOrthonormalVectors(
+                plane.U.ToLinVector(),
+                plane.V.ToLinVector(),
+                LinFloat64PolarAngle.FromVector(plane.Cos, plane.Sin)
+            );
+        }
+
+        /// <summary>
+        /// Lists the eigenvalues other than 1 and the matching complex eigenvectors of an
+        /// orthogonal matrix. Each rotation plane gives one eigenvalue of its conjugate pair,
+        /// and half-turn planes give two separate eigenvalues equal to -1.
+        /// </summary>
+        private static IEnumerable<(Complex EigenValue, ComplexVector EigenVector)> GetOrthogonalEigenPairs(RealMatrix matrix)
+        {
+            var decomposition = OrthogonalMatrixDecomposition.Create(matrix);
+
+            static ComplexVector ToComplexVector(double[] real, double[]? imaginary)
+            {
+                return ComplexVector.Build.Dense(
+                    real.Length,
+                    i => new Complex(real[i], imaginary?[i] ?? 0d)
+                );
+            }
+
+            foreach (var plane in decomposition.Planes)
+            {
+                if (plane.IsHalfTurn)
+                {
+                    yield return (-Complex.One, ToComplexVector(plane.U, null));
+                    yield return (-Complex.One, ToComplexVector(plane.V, null));
+                }
+                else
+                    yield return (new Complex(plane.Cos, plane.Sin), ToComplexVector(plane.V, plane.U));
+            }
+
+            if (decomposition.ReflectionNormal is not null)
+                yield return (-Complex.One, ToComplexVector(decomposition.ReflectionNormal, null));
+        }
+
+        /// <summary>
+        /// Finds orthonormal directions and scaling factors whose sequence of directional
+        /// scalings equals the given matrix. A symmetric matrix gives its eigenvalues and
+        /// eigenvectors. Any other matrix is factored as M = R P using a singular value
+        /// decomposition, giving the scalings of the symmetric part P followed by the
+        /// reflections (scalings by -1) of the orthogonal part R.
+        /// </summary>
+        private static IEnumerable<(double Factor, double[] Direction)> GetDirectionalScalings(RealMatrix matrix)
+        {
+            var n = matrix.RowCount;
+            var tolerance = 1e-15d * matrix.FrobeniusNorm();
+
+            var isSymmetric = true;
+            for (var i = 0; i < n && isSymmetric; i++)
+                for (var j = 0; j < i && isSymmetric; j++)
+                    isSymmetric = Math.Abs(matrix[i, j] - matrix[j, i]) <= tolerance;
+
+            if (isSymmetric)
+            {
+                var evd = matrix.Evd(Symmetricity.Symmetric);
+
+                for (var k = 0; k < n; k++)
+                    if (evd.EigenValues[k].Real != 1d)
+                        yield return (evd.EigenValues[k].Real, evd.EigenVectors.Column(k).ToArray());
+
+                yield break;
+            }
+
+            var svd = matrix.SafeSvd();
+
+            for (var k = 0; k < n; k++)
+                if (svd.S[k] != 1d)
+                    yield return (svd.S[k], svd.VT.Row(k).ToArray());
+
+            foreach (var normal in GetReflectionNormals(svd.U * svd.VT))
+                yield return (-1d, normal);
+        }
+
+        /// <summary>
+        /// Finds unit normals of hyperplane reflections whose sequence equals the given
+        /// orthogonal matrix. The number of reflections is the smallest possible one.
+        /// </summary>
+        private static IEnumerable<double[]> GetReflectionNormals(RealMatrix matrix)
+        {
+            var decomposition = OrthogonalMatrixDecomposition.Create(matrix);
+
+            foreach (var plane in decomposition.Planes)
+            {
+                // Rotating U by half the angle gives the normal of the second reflection
+                var halfAngle = 0.5d * Math.Atan2(plane.Sin, plane.Cos);
+                var cos = Math.Cos(halfAngle);
+                var sin = Math.Sin(halfAngle);
+
+                yield return plane.U;
+                yield return plane.U.Zip(plane.V, (u, v) => cos * u + sin * v).ToArray();
+            }
+
+            if (decomposition.ReflectionNormal is not null)
+                yield return decomposition.ReflectionNormal;
+        }
+
+        private static RealMatrix ToRealMatrix(this SquareMatrix3 matrix)
+        {
+            return RealMatrix.Build.Dense(3, 3, (i, j) => matrix[i, j]);
+        }
+
+        private static RealMatrix ToRealMatrix(this SquareMatrix4 matrix)
+        {
+            return RealMatrix.Build.Dense(4, 4, (i, j) => matrix[i, j]);
+        }
+
         /// <summary>
         /// Extracts the rotational part of a 3D linear map as a planar rotation: among the simple
         /// eigen-subspaces it selects the unique 2-dimensional one — the rotation plane, whose complex
@@ -779,19 +909,11 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64Rotation3D GetRotationPart(this SquareMatrix3 matrix)
         {
-            var subspaceList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .Where(s =>
-                        s.SubspaceDimensions == 2
-                    ).ToImmutableArray();
+            var planes = OrthogonalMatrixDecomposition.Create(matrix).Planes;
 
-            if (subspaceList.Length == 0)
-                return LinFloat64IdentityLinearMap3D.Instance;
-
-            Debug.Assert(subspaceList.Length == 1);
-
-            return subspaceList[0].GetPlanarRotation();
+            return planes.Count == 0
+                ? LinFloat64IdentityLinearMap3D.Instance
+                : planes[0].ToPlanarRotation3D();
         }
 
         /// <summary>
@@ -821,6 +943,15 @@ namespace NuGA.NET
         /// <returns>The simple eigen-subspaces, largest first.</returns>
         public static IReadOnlyList<LinFloat64SimpleEigenSubspace3D> GetSimpleEigenSubspaces(this SquareMatrix3 matrix)
         {
+            // Orthogonal matrices have an exact set of mutually orthogonal eigen-subspaces,
+            // including repeated eigenvalues that the general eigen-solver cannot separate
+            var realMatrix = matrix.ToRealMatrix();
+
+            if (OrthogonalMatrixDecomposition.IsNearOrthogonal(realMatrix))
+                return GetOrthogonalEigenPairs(realMatrix)
+                    .Select(p => new LinFloat64SimpleEigenSubspace3D(p.EigenValue, p.EigenVector))
+                    .ToList();
+
             var list1 = new List<LinFloat64SimpleEigenSubspace3D>();
 
             // complex eigendecomposition
@@ -901,12 +1032,8 @@ namespace NuGA.NET
         {
             var scaling = LinFloat64VectorDirectionalScalingSequence3D.Create();
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetVectorDirectionalScalingMaps());
-
-            scaling.AppendMaps(mapList);
+            foreach (var (factor, direction) in GetDirectionalScalings(matrix.ToRealMatrix()))
+                scaling.AppendMap(factor, direction.ToLinVector3D());
 
             return scaling;
         }
@@ -923,12 +1050,8 @@ namespace NuGA.NET
         {
             var scaling = LinFloat64VectorDirectionalScalingSequence4D.Create();
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetVectorDirectionalScalingMaps());
-
-            scaling.AppendMaps(mapList);
+            foreach (var (factor, direction) in GetDirectionalScalings(matrix.ToRealMatrix()))
+                scaling.AppendMap(factor, direction.ToLinVector4D());
 
             return scaling;
         }
@@ -946,12 +1069,8 @@ namespace NuGA.NET
         {
             var scaling = LinFloat64VectorDirectionalScalingSequence.Create(matrix.RowCount);
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetVectorDirectionalScalingMaps());
-
-            scaling.AppendMaps(mapList);
+            foreach (var (factor, direction) in GetDirectionalScalings(matrix))
+                scaling.AppendMap(factor, direction.ToLinVector());
 
             return scaling;
         }
@@ -968,18 +1087,10 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64HyperPlaneNormalReflectionSequence3D GetHyperPlaneNormalReflectionSequence(this SquareMatrix3 matrix)
         {
-            Debug.Assert(
-                matrix.Determinant.Abs().IsNearOne()
-            );
-
             var reflection = LinFloat64HyperPlaneNormalReflectionSequence3D.Create();
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetHyperPlaneNormalReflectionMaps());
-
-            reflection.AppendMaps(mapList);
+            foreach (var normal in GetReflectionNormals(matrix.ToRealMatrix()))
+                reflection.AppendMap(normal.ToLinVector3D());
 
             return reflection;
         }
@@ -996,18 +1107,10 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64HyperPlaneNormalReflectionSequence4D GetHyperPlaneNormalReflectionSequence(this SquareMatrix4 matrix)
         {
-            Debug.Assert(
-                matrix.Determinant.Abs().IsNearOne()
-            );
-
             var reflection = LinFloat64HyperPlaneNormalReflectionSequence4D.Create();
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetHyperPlaneNormalReflectionMaps());
-
-            reflection.AppendMaps(mapList);
+            foreach (var normal in GetReflectionNormals(matrix.ToRealMatrix()))
+                reflection.AppendMap(normal.ToLinVector4D());
 
             return reflection;
         }
@@ -1024,18 +1127,10 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64HyperPlaneNormalReflectionSequence GetHyperPlaneNormalReflectionSequence(this RealMatrix matrix)
         {
-            Debug.Assert(
-                matrix.Determinant().Abs().IsNearOne()
-            );
-
             var reflection = LinFloat64HyperPlaneNormalReflectionSequence.Create(matrix.RowCount);
 
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetHyperPlaneNormalReflectionMaps());
-
-            reflection.AppendMaps(mapList);
+            foreach (var normal in GetReflectionNormals(matrix))
+                reflection.AppendMap(normal.ToLinVector());
 
             return reflection;
         }
@@ -1050,16 +1145,11 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64PlanarRotation3D GetPlanarRotation3D(this SquareMatrix3 matrix)
         {
-            var planarSubspace =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .FirstOrDefault(s =>
-                        s.Subspace is LinFloat64PlaneSubspace3D
-                    );
+            var planes = OrthogonalMatrixDecomposition.Create(matrix).Planes;
 
-            return planarSubspace is null
+            return planes.Count == 0
                 ? LinFloat64PlanarRotation3D.Identity
-                : planarSubspace.GetPlanarRotation();
+                : planes[0].ToPlanarRotation3D();
         }
 
         /// <summary>
@@ -1076,16 +1166,14 @@ namespace NuGA.NET
                 matrix.Determinant.IsNearOne()
             );
 
-            var rotation = LinFloat64VectorToVectorRotationSequence4D.Create();
-
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetVectorToVectorRotationMaps());
-
-            rotation.AppendMaps(mapList);
-
-            return rotation;
+            return LinFloat64VectorToVectorRotationSequence4D
+                .Create()
+                .AppendMaps(
+                    OrthogonalMatrixDecomposition
+                        .Create(matrix)
+                        .Planes
+                        .Select(p => p.ToVectorToVectorRotation4D())
+                );
         }
 
         /// <summary>
@@ -1097,16 +1185,14 @@ namespace NuGA.NET
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static LinFloat64PlanarRotationSequence GetVectorToVectorRotationSequence(this RealMatrix matrix)
         {
-            var rotation = LinFloat64PlanarRotationSequence.Create(matrix.RowCount);
-
-            var mapList =
-                matrix
-                    .GetSimpleEigenSubspaces()
-                    .SelectMany(s => s.GetVectorToVectorRotationMaps());
-
-            rotation.AppendMaps(mapList);
-
-            return rotation;
+            return LinFloat64PlanarRotationSequence
+                .Create(matrix.RowCount)
+                .AppendMaps(
+                    OrthogonalMatrixDecomposition
+                        .Create(matrix)
+                        .Planes
+                        .Select(p => p.ToVectorToVectorRotation())
+                );
         }
         
         /// <summary>
@@ -1674,7 +1760,7 @@ namespace NuGA.NET
         public static (RealMatrix U, RealVector S, RealMatrix VT) ThinSvd(this RealMatrix x)
         {
             var qr = x.QR(QRMethod.Thin);
-            var svd = qr.R.Svd(computeVectors: true);
+            var svd = qr.R.SafeSvd(computeVectors: true);
             return (qr.Q * svd.U, svd.S, svd.VT);
         }
         
@@ -1800,7 +1886,7 @@ namespace NuGA.NET
             try
             {
                 // singular values σ₁ ≥ ⋯ ≥ σₙ
-                var s = matrix.Svd(false).S;
+                var s = matrix.SafeSvd(false).S;
                 if (s.Count == 0)
                     return double.PositiveInfinity;
 
@@ -1907,7 +1993,7 @@ namespace NuGA.NET
             if (n == 0)
                 return new RealDenseMatrix(0, 0);
 
-            var svd = matrix.Svd(computeVectors: true);
+            var svd = matrix.SafeSvd(computeVectors: true);
             var s = svd.S;
 
             var maxSingular = s.Count > 0 ? s[0] : 0.0;
@@ -2204,6 +2290,15 @@ namespace NuGA.NET
         /// <returns>The simple eigen-subspaces, largest first.</returns>
         public static IReadOnlyList<LinFloat64SimpleEigenSubspace4D> GetSimpleEigenSubspaces(this SquareMatrix4 matrix)
         {
+            // Orthogonal matrices have an exact set of mutually orthogonal eigen-subspaces,
+            // including repeated eigenvalues that the general eigen-solver cannot separate
+            var realMatrix = matrix.ToRealMatrix();
+
+            if (OrthogonalMatrixDecomposition.IsNearOrthogonal(realMatrix))
+                return GetOrthogonalEigenPairs(realMatrix)
+                    .Select(p => new LinFloat64SimpleEigenSubspace4D(p.EigenValue, p.EigenVector))
+                    .ToList();
+
             var list1 = new List<LinFloat64SimpleEigenSubspace4D>();
 
             // complex eigendecomposition
@@ -2268,6 +2363,15 @@ namespace NuGA.NET
         /// <returns>The simple eigen-subspaces, largest first.</returns>
         public static IReadOnlyList<LinFloat64SimpleEigenSubspace> GetSimpleEigenSubspaces(this RealMatrix matrix)
         {
+            // Orthogonal matrices have an exact set of mutually orthogonal eigen-subspaces,
+            // including repeated eigenvalues that the general eigen-solver cannot separate
+            var realMatrix = matrix;
+
+            if (OrthogonalMatrixDecomposition.IsNearOrthogonal(realMatrix))
+                return GetOrthogonalEigenPairs(realMatrix)
+                    .Select(p => new LinFloat64SimpleEigenSubspace(p.EigenValue, p.EigenVector))
+                    .ToList();
+
             var list1 = new List<LinFloat64SimpleEigenSubspace>(matrix.RowCount);
 
             // complex eigendecomposition
@@ -2485,8 +2589,7 @@ namespace NuGA.NET
         /// of [0, π/2]. Each angle is otherwise recovered from its sine (arcsin) when cos²θ ≥ ½ —
         /// the regime where the sine is the better conditioned quantity — and from its cosine
         /// (arccos) otherwise. The k = smaller column count angles are returned in ascending order;
-        /// an empty basis yields an empty result. Cost O(n·k_large·k_small), about 5/3 of the old
-        /// constant because of the refinement pass.
+        /// an empty basis yields an empty result. Cost O(n·k_large·k_small).
         /// </summary>
         /// <param name="qa">Matrix whose columns form the first orthonormal basis.</param>
         /// <param name="qb">Matrix whose columns form the second orthonormal basis.</param>
@@ -2515,7 +2618,7 @@ namespace NuGA.NET
 
             // cosines of the principal angles: singular values of C = Q_largeᵀ·Q_small (descending)
             var cross = large.TransposeThisAndMultiply(small);
-            var cosines = cross.Svd(false).S;
+            var cosines = cross.SafeSvd(false).S;
 
             // sines: singular values of the residual Q_small − Q_large·C (descending), after one
             // refinement pass. The first pass inherits the whole rounding error of the cross-Gram
@@ -2524,7 +2627,7 @@ namespace NuGA.NET
             // final entry-wise rounding of the subtraction (~eps per entry).
             var residual = small - large * cross;
             residual = residual - large * large.TransposeThisAndMultiply(residual);
-            var sines = residual.Svd(false).S;
+            var sines = residual.SafeSvd(false).S;
 
             var noise = PrincipalSineNoiseFloor(n, k, kLarge);
             var angles = new double[k];
@@ -2580,7 +2683,7 @@ namespace NuGA.NET
 
             if (residual.ColumnCount == 0) return 0.0;
 
-            var s1 = residual.Svd(false).S[0];
+            var s1 = residual.SafeSvd(false).S[0];
 
             // All directions shared: the top singular value is pure rounding noise ⇒ sin θ_max = 0.
             var noise = PrincipalSineNoiseFloor(qa.RowCount, Math.Min(qa.ColumnCount, qb.ColumnCount), qa.ColumnCount);
@@ -2596,9 +2699,6 @@ namespace NuGA.NET
         /// <summary>
         /// Scale the point around the origin
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="scalingFactor"></param>
-        /// <returns></returns>
         public static RealVector ApplyUniformScaling(this RealVector point, double scalingFactor)
         {
             return scalingFactor * point;
@@ -2607,10 +2707,6 @@ namespace NuGA.NET
         /// <summary>
         /// Scale the point around a given origin 
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="scalingFactor"></param>
-        /// <param name="scalingOrigin"></param>
-        /// <returns></returns>
         public static RealVector ApplyUniformScaling(this RealVector point, double scalingFactor, RealVector scalingOrigin)
         {
             return scalingFactor * point + (1 - scalingFactor) * scalingOrigin;
@@ -2619,10 +2715,6 @@ namespace NuGA.NET
         /// <summary>
         /// Scale the point around the origin parallel to a given direction
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="scalingFactor"></param>
-        /// <param name="scalingDirection"></param>
-        /// <returns></returns>
         public static RealVector ApplyDirectionalScaling(this RealVector point, double scalingFactor, RealVector scalingDirection)
         {
             return point + (scalingFactor - 1) * point.DotProduct(scalingDirection) / scalingDirection.L2NormSquared() * scalingDirection;
@@ -2631,11 +2723,6 @@ namespace NuGA.NET
         /// <summary>
         /// Scale the point parallel to a given direction around a given origin
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="scalingFactor"></param>
-        /// <param name="scalingOrigin"></param>
-        /// <param name="scalingDirection"></param>
-        /// <returns></returns>
         public static RealVector ApplyDirectionalScaling(this RealVector point, double scalingFactor, RealVector scalingOrigin, RealVector scalingDirection)
         {
             return point + (scalingFactor - 1) * (point - scalingOrigin).DotProduct(scalingDirection) / scalingDirection.L2NormSquared() * scalingDirection;
@@ -2644,9 +2731,6 @@ namespace NuGA.NET
         /// <summary>
         /// Reflect the point in a reflection point
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="reflectionPoint"></param>
-        /// <returns></returns>
         public static RealVector ApplyPointReflection(this RealVector point, RealVector reflectionPoint)
         {
             return 2 * reflectionPoint - point;
@@ -2655,9 +2739,6 @@ namespace NuGA.NET
         /// <summary>
         /// Reflect the point in a mirror hyperplane defined using the origin and normal
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="mirrorNormal"></param>
-        /// <returns></returns>
         public static RealVector ApplyHyperPlaneReflection(this RealVector point, RealVector mirrorNormal)
         {
             return point - 2 * point.DotProduct(mirrorNormal) / mirrorNormal.L2NormSquared() * mirrorNormal;
@@ -2666,10 +2747,6 @@ namespace NuGA.NET
         /// <summary>
         /// Reflect the point in a mirror hyperplane defined using a signed-distance and normal
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="mirrorDistance"></param>
-        /// <param name="mirrorNormal"></param>
-        /// <returns></returns>
         public static RealVector ApplyHyperPlaneReflection(this RealVector point, double mirrorDistance, RealVector mirrorNormal)
         {
             var mirrorUnitNormal = mirrorNormal.Normalize(2);
@@ -2679,10 +2756,6 @@ namespace NuGA.NET
         /// <summary>
         /// Reflect the point in a mirror hyperplane defined using a point and normal
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="mirrorPoint"></param>
-        /// <param name="mirrorNormal"></param>
-        /// <returns></returns>
         public static RealVector ApplyHyperPlaneReflection(this RealVector point, RealVector mirrorPoint, RealVector mirrorNormal)
         {
             return point - 2 * (point - mirrorPoint).DotProduct(mirrorNormal) / mirrorNormal.L2NormSquared() * mirrorNormal;
@@ -2720,9 +2793,6 @@ namespace NuGA.NET
         /// <summary>
         /// Map a point using a linear square matrix
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="matrix"></param>
-        /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
         public static RealVector ApplyLinearMap(this RealVector point, RealMatrix matrix)
         {
@@ -2735,9 +2805,6 @@ namespace NuGA.NET
         /// <summary>
         /// Map a point using an affine matrix with n rows and (n+1) columns where n is the size of the point
         /// </summary>
-        /// <param name="point"></param>
-        /// <param name="matrix"></param>
-        /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
         public static RealVector ApplyAffineMap(this RealVector point, RealMatrix matrix)
         {
@@ -2805,7 +2872,7 @@ namespace NuGA.NET
         /// </summary>
         public static RealVector ApplyConformalTransversion(this RealVector point, RealVector translationVector, double tolerance = Float64Utils.DefaultTolerance)
         {
-            // BUG FIX: Use DotProduct with itself to get the squared L2 Norm (||x||^2)
+            // Use DotProduct with itself to get the squared L2 Norm (||x||^2)
             // This avoids the square root calculation of standard L2Norm() and provides the correct mathematical scalar.
             var xSq = point.DotProduct(point);
             var tSq = translationVector.DotProduct(translationVector);

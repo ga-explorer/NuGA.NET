@@ -1,3 +1,4 @@
+using NuGA.NET.Scalars;
 using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.Processors;
 
@@ -44,9 +45,14 @@ public static class XGaFloat64KVectorUtils
 
         foreach (var vector in mvList)
         {
+            var vectorNorm = vector.EMagnitude();
+
+            if (vectorNorm.IsNearZero()) continue;
+
             var newBlade = blade.Op(vector);
 
-            if (newBlade.IsNearZero())
+            // Dependent vectors are found relative to the magnitudes of the operands
+            if (newBlade.EMagnitude() <= Float64Utils.DefaultTolerance * vectorNorm * blade.EMagnitude())
                 continue;
 
             blade = newBlade;

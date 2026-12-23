@@ -28,7 +28,7 @@ public abstract class QuadraticSpaceBase
     /// <returns>The orthogonal matrix U·Vᵀ.</returns>
     private static RealMatrix NearestOrthogonalMatrix(RealMatrix matrix)
     {
-        var svd = matrix.Svd(computeVectors: true);
+        var svd = matrix.SafeSvd(computeVectors: true);
         return svd.U * svd.VT;
     }
 
@@ -333,7 +333,7 @@ public abstract class QuadraticSpaceBase
             return null;
 
         // The right singular vectors of (MA)ᵀ beyond rank k span the null space of AᵀM, which is the M-complement.
-        var svd = GetMetricWeightedColumnVectors(frame).Transpose().Svd(computeVectors: true);
+        var svd = GetMetricWeightedColumnVectors(frame).Transpose().SafeSvd(computeVectors: true);
         var s = svd.S;
         if (!(s[0] > 0.0) || !(s[k - 1] > Tolerances.Rank * s[0]))
             return null;
@@ -405,7 +405,7 @@ public abstract class QuadraticSpaceBase
         var xTilde = lower.Solve(x.TransposeThisAndMultiply(lower)).Transpose();
 
         // SVD of X̃ in the Euclidean coordinates given by L.
-        var svd = xTilde.Svd(computeVectors: true);
+        var svd = xTilde.SafeSvd(computeVectors: true);
         var u = svd.U;
         var vt = svd.VT;
 
@@ -1011,17 +1011,33 @@ public abstract class QuadraticSpaceBase
     }
 
     /// <summary>
-    /// Metric reciprocal frame F* = F·(FᵀMF)⁺ of a frame F. When F has full column rank, F*ᵀMF = I, so the columns
-    /// of F* are the dual basis of F under M.
+    /// Metric reciprocal frame F* = F·(FᵀMF)⁺ of a frame F. When FᵀMF is invertible, F*ᵀMF = I, so the columns
+    /// of F* are the dual basis of F under M. The Gram matrix FᵀMF squares the condition number of F, so it is not
+    /// inverted directly: with F = QR, the same frame is F* = Q·(QᵀMQ)⁻¹·R⁻ᵀ, whose error grows with the first power.
     /// </summary>
     /// <param name="frame">Frame F with n rows.</param>
     /// <returns>The n × k reciprocal frame F*.</returns>
     public RealMatrix GetReciprocalFrame(RealMatrix frame)
     {
-        // Gram matrix FᵀMF of the frame, then the pseudo-inverse of that Gram matrix.
-        var gram = GetMetricGramMatrix(frame);
+        return QuadraticSpacesUtils.TryGetReciprocalFrame(frame, Tolerances.Rank, ApplyInverseMetricGram)
+            ?? frame * GetMetricGramMatrix(frame).SymmetricPseudoInverse(Tolerances.Rank);
+    }
 
-        return frame * gram.SymmetricPseudoInverse(Tolerances.Rank);
+    /// <summary>
+    /// Q·(QᵀMQ)⁻¹ for a matrix Q with orthonormal columns, or null if the Gram matrix is singular to the Rank tolerance.
+    /// </summary>
+    /// <param name="q">The matrix Q.</param>
+    private RealMatrix? ApplyInverseMetricGram(RealMatrix q)
+    {
+        if (IsEuclidean) return q;
+
+        var evd = GetMetricGramMatrix(q).Evd(Symmetricity.Symmetric);
+        var values = evd.EigenValues;
+        var threshold = Tolerances.Rank * Math.Max(MetricEntryScale, values.Max(v => Math.Abs(v.Real)));
+        if (values.Any(v => !(Math.Abs(v.Real) > threshold))) return null;
+
+        var inverse = DenseMatrix.CreateDiagonal(q.ColumnCount, q.ColumnCount, i => 1.0 / values[i].Real);
+        return q * (evd.EigenVectors * inverse).TransposeAndMultiply(evd.EigenVectors);
     }
 
     /// <summary>
@@ -1042,7 +1058,7 @@ public abstract class QuadraticSpaceBase
         var V = frameB.OrthonormalizeColumns();
 
         var crossGram = U.TransposeThisAndMultiply(V);
-        var svd = crossGram.Svd(computeVectors: true);
+        var svd = crossGram.SafeSvd(computeVectors: true);
 
         var X = svd.U;
         var Y = svd.VT.Transpose();
@@ -1283,8 +1299,8 @@ public abstract class QuadraticSpaceBase
     /// an anti-Euclidean space (M = −I ⇒ G = −I ± eps) and for every pair constructed inside a
     /// definite ±1 block — the accuracy evaluator's definite-block cases.
     /// </summary>
-    /// <param name="metricGramMatrix"></param>
     /// <param name="sign">The common definite sign (+1 or −1) of the two Gram matrices.</param>
+    /// <param name="metricGramMatrix">The metric gram matrix.</param>
     public bool IsMetricOrthonormalGramMatrix(RealMatrix metricGramMatrix, int sign)
     {
         var k = metricGramMatrix.Size();
@@ -1864,8 +1880,9 @@ public abstract class QuadraticSpaceBase
     public abstract RealMatrix RandomOrthonormalMatrix(Random randomGenerator, double minValue = -1, double maxValue = 1);
 
     /// <summary>
-    /// Aligns a source basis to a target basis with a similarity that preserves M. Euclidean spaces use the
-    /// orthonormal frame alignment. Other spaces apply the optimal frame isometry to the source basis.
+    /// Aligns a source basis to a target basis with a similarity that preserves M. Orthonormal frames of a Euclidean
+    /// space use Householder reflections, which map one frame to the other exactly. All other bases use the optimal
+    /// frame isometry, which is an exact fit when the two bases are related by an isometry.
     /// </summary>
     /// <param name="sourceBasis">Source basis with n rows.</param>
     /// <param name="targetBasis">Target basis with n rows.</param>
@@ -1874,8 +1891,8 @@ public abstract class QuadraticSpaceBase
     /// </returns>
     public (RealMatrix alignedBasis, RealMatrix similitudeMatrix) AlignBases(RealMatrix sourceBasis, RealMatrix targetBasis)
     {
-        if (IsEuclidean)
-            return sourceBasis.AlignOrthonormalFrame(targetBasis, Tolerances.Zero);
+        if (IsEuclidean && QuadraticSpacesUtils.AreOrthonormalFrames(sourceBasis, targetBasis))
+            return QuadraticSpacesUtils.AlignOrthonormalFrames(sourceBasis, targetBasis, Tolerances.Zero);
 
         // Find the optimal isometry S, then apply it to the source basis.
         var similitudeMatrix = GetOptimalFrameIsometryMatrix(sourceBasis, targetBasis);

@@ -33,7 +33,7 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Negates the operand.
     /// </summary>
-    /// <param name="s1">The first s.</param>
+    /// <param name="s1">The first value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1)
@@ -48,8 +48,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -63,8 +63,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, int s2)
@@ -78,8 +78,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(int s1, XGaFloat64Scalar s2)
@@ -93,8 +93,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, uint s2)
@@ -108,8 +108,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(uint s1, XGaFloat64Scalar s2)
@@ -123,8 +123,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, long s2)
@@ -138,8 +138,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(long s1, XGaFloat64Scalar s2)
@@ -153,8 +153,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, ulong s2)
@@ -168,8 +168,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(ulong s1, XGaFloat64Scalar s2)
@@ -183,8 +183,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, float s2)
@@ -198,8 +198,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(float s1, XGaFloat64Scalar s2)
@@ -213,8 +213,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(XGaFloat64Scalar s1, double s2)
@@ -228,8 +228,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Adds the two operands.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator +(double s1, XGaFloat64Scalar s2)
@@ -244,8 +244,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -259,8 +259,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, int s2)
@@ -274,8 +274,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(int s1, XGaFloat64Scalar s2)
@@ -289,8 +289,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, uint s2)
@@ -304,8 +304,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(uint s1, XGaFloat64Scalar s2)
@@ -319,8 +319,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, long s2)
@@ -334,8 +334,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(long s1, XGaFloat64Scalar s2)
@@ -349,8 +349,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, ulong s2)
@@ -364,8 +364,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(ulong s1, XGaFloat64Scalar s2)
@@ -379,8 +379,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, float s2)
@@ -394,8 +394,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(float s1, XGaFloat64Scalar s2)
@@ -409,8 +409,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(XGaFloat64Scalar s1, double s2)
@@ -424,8 +424,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Subtracts the second operand from the first.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator -(double s1, XGaFloat64Scalar s2)
@@ -440,8 +440,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -455,8 +455,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, int s2)
@@ -470,8 +470,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(int s1, XGaFloat64Scalar s2)
@@ -485,8 +485,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, uint s2)
@@ -500,8 +500,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(uint s1, XGaFloat64Scalar s2)
@@ -515,8 +515,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, long s2)
@@ -530,8 +530,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(long s1, XGaFloat64Scalar s2)
@@ -545,8 +545,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, ulong s2)
@@ -560,8 +560,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(ulong s1, XGaFloat64Scalar s2)
@@ -575,8 +575,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, float s2)
@@ -590,8 +590,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(float s1, XGaFloat64Scalar s2)
@@ -605,8 +605,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(XGaFloat64Scalar s1, double s2)
@@ -620,8 +620,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Multiplies the two operands (scalar scaling or the geometric product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator *(double s1, XGaFloat64Scalar s2)
@@ -636,8 +636,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -651,8 +651,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, int s2)
@@ -666,8 +666,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(int s1, XGaFloat64Scalar s2)
@@ -681,8 +681,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, uint s2)
@@ -696,8 +696,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(uint s1, XGaFloat64Scalar s2)
@@ -711,8 +711,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, long s2)
@@ -726,8 +726,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(long s1, XGaFloat64Scalar s2)
@@ -741,8 +741,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, ulong s2)
@@ -756,8 +756,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(ulong s1, XGaFloat64Scalar s2)
@@ -771,8 +771,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, float s2)
@@ -786,8 +786,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(float s1, XGaFloat64Scalar s2)
@@ -801,8 +801,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, Float64Scalar s2)
@@ -816,8 +816,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, IFloat64Scalar s2)
@@ -831,8 +831,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(XGaFloat64Scalar s1, double s2)
@@ -846,8 +846,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Divides the first operand by the second (scalar division or multiplication by the inverse).
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static XGaFloat64Scalar operator /(double s1, XGaFloat64Scalar s2)
@@ -862,8 +862,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(XGaFloat64Scalar s1, int s2)
@@ -874,8 +874,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are not equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator !=(XGaFloat64Scalar s1, int s2)
@@ -886,8 +886,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(int s1, XGaFloat64Scalar s2)
@@ -898,8 +898,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are not equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator !=(int s1, XGaFloat64Scalar s2)
@@ -910,8 +910,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(XGaFloat64Scalar s1, double s2)
@@ -922,8 +922,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are not equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator !=(XGaFloat64Scalar s1, double s2)
@@ -934,8 +934,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(double s1, XGaFloat64Scalar s2)
@@ -946,8 +946,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the two operands are not equal.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator !=(double s1, XGaFloat64Scalar s2)
@@ -958,8 +958,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -970,8 +970,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -982,8 +982,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <(XGaFloat64Scalar s1, int s2)
@@ -994,8 +994,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >(XGaFloat64Scalar s1, int s2)
@@ -1006,8 +1006,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <(int s1, XGaFloat64Scalar s2)
@@ -1018,8 +1018,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >(int s1, XGaFloat64Scalar s2)
@@ -1030,8 +1030,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <(XGaFloat64Scalar s1, double s2)
@@ -1042,8 +1042,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >(XGaFloat64Scalar s1, double s2)
@@ -1054,8 +1054,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <(double s1, XGaFloat64Scalar s2)
@@ -1066,8 +1066,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >(double s1, XGaFloat64Scalar s2)
@@ -1078,8 +1078,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <=(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -1090,8 +1090,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >=(XGaFloat64Scalar s1, XGaFloat64Scalar s2)
@@ -1102,8 +1102,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <=(XGaFloat64Scalar s1, int s2)
@@ -1114,8 +1114,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >=(XGaFloat64Scalar s1, int s2)
@@ -1126,8 +1126,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <=(int s1, XGaFloat64Scalar s2)
@@ -1138,8 +1138,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >=(int s1, XGaFloat64Scalar s2)
@@ -1150,8 +1150,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <=(XGaFloat64Scalar s1, double s2)
@@ -1162,8 +1162,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >=(XGaFloat64Scalar s1, double s2)
@@ -1174,8 +1174,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is less than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator <=(double s1, XGaFloat64Scalar s2)
@@ -1186,8 +1186,8 @@ public sealed partial class XGaFloat64Scalar
     /// <summary>
     /// Determines whether the first operand is greater than or equal to the second.
     /// </summary>
-    /// <param name="s1">The first s.</param>
-    /// <param name="s2">The second s.</param>
+    /// <param name="s1">The first value.</param>
+    /// <param name="s2">The second value.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator >=(double s1, XGaFloat64Scalar s2)

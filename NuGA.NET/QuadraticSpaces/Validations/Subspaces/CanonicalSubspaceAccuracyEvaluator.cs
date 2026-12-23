@@ -79,17 +79,13 @@ public  class CanonicalSubspaceAccuracyEvaluator(
     /// (<c>QuadraticSubspaceAccuracyEvaluator.AngleFloor</c>), so the irreducible rounding noise of
     /// the principal-angle kernels (~1e-16 rad absolute) is *reported* as O(1e-7) relative error
     /// no matter how the kernels are implemented - eliminating it would require compensated
-    /// (double-double) arithmetic. Measured post-fix plateau: worst trial max 1.56e-7 across all
-    /// signatures at dims 2-7 with 100 trials, and the ~5 floored terms per trial keep the full
-    /// default benchmark (dims up to 11, 1000 trials) an order below 1e-6. The 1e-6 gate accepts
-    /// that plateau with headroom while still reporting the pre-fix regression class
-    /// (metric-branch amplification: 1.15e-6 - 1.50e-6 max) and every contract failure
-    /// (FailureScore = 10).
+    /// (double-double) arithmetic. Measured plateau: worst trial max 1.56e-7 across all signatures at dims 2-7 with
+    /// 100 trials, and the ~5 floored terms per trial keep the full default benchmark (dims up to 11, 1000 trials) an
+    /// order below 1e-6. The 1e-6 gate accepts that plateau with headroom while still reporting an amplification of
+    /// the errors in the metric branch (about 1.15e-6 - 1.50e-6 max) and every contract failure (FailureScore = 10).
     /// </para>
     /// <para>
-    /// Tighten to ~2e-7 for a regression audit that must also flag the pre-fix Euclidean / Witt
-    /// levels (4.8e-7 / 6.1e-7 max); at that level the borderline intrinsic-plateau blocks print
-    /// again, so a clean run then certifies the plateau has not drifted.
+    /// Use about 2e-7 to detect smaller regressions. At that level, some results at the rounding level are printed too.
     /// </para>
     /// </summary>
     public double DisplayTolerance { get; set; } = DefaultDisplayTolerance;
@@ -357,9 +353,7 @@ public  class CanonicalSubspaceAccuracyEvaluator(
     // ============================================================
 
     /// <summary>
-    /// Gap distance: in [0, 1], symmetric, and zero between two different bases of one span (the old self
-    /// test used the same object; with the library fix that is short-circuited, so a re-based copy is
-    /// used to exercise the computation).
+    /// Gap distance: in [0, 1], symmetric, and zero between two different bases of one span.
     /// Error = range violation + |gap(A,B) − gap(B,A)| + gap(A, A·R)
     /// </summary>
     public void RunGapDistanceBenchmark()
@@ -455,8 +449,7 @@ public  class CanonicalSubspaceAccuracyEvaluator(
     // ============================================================
 
     /// <summary>
-    /// AlignWithBasis is documented as Euclidean-only (NotSupportedException otherwise); the old test counted
-    /// that exception as a 10-point failure in every non-Euclidean space and skipped degenerate ones.
+    /// AlignWithBasis is documented as Euclidean-only (NotSupportedException otherwise).
     /// Euclidean: the similitude T is orthogonal, the aligned basis equals T·Q, its first k columns are ±e_j
     /// (Householder QR of an orthonormal frame) and the weight is unchanged.
     /// Non-Euclidean: 0 if NotSupportedException is thrown, 1 otherwise.
@@ -795,10 +788,8 @@ public  class CanonicalSubspaceAccuracyEvaluator(
     // Factory + reporting
     // ============================================================
 
-    // The old catalogue had one degenerate family (PSD, one radical) and an "indefinite" family that could
-    // draw all +1 or all −1. Large parts of the library were therefore never exercised: negative-definite
-    // metrics, signs interleaved as in Witt-ordered spaces, radicals at the front (PGA), several radicals,
-    // and — most importantly — degenerate metrics with an indefinite quotient, which select the indefinite
+    // The catalogue covers negative-definite metrics, signs interleaved as in Witt-ordered spaces, radicals at the
+    // front (PGA), several radicals, and degenerate metrics with an indefinite quotient, which select the indefinite
     // branches of FactorizeIsometryIntoReflections, IsIsometryInExpImage and LogOfRadicalFixingIsometry.
     private static List<(string name, CanonicalQuadraticSpace space)> GetSpaces(int minDim, int maxDim, int seed = 42)
     {

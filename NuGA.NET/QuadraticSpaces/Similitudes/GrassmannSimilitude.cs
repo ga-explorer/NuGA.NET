@@ -8,6 +8,7 @@ using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.BitManipulation;
+using NuGA.NET.Matrices;
 
 namespace NuGA.NET.QuadraticSpaces.Similitudes;
 
@@ -508,7 +509,7 @@ public sealed class GrassmannSimilitude : IReadOnlyList<RealVector>
         try
         {
             var b = GetLogarithmMatrix();
-            return b.Svd(false).S[0];
+            return b.SafeSvd(false).S[0];
         }
         catch (InvalidOperationException)
         {
@@ -671,10 +672,16 @@ public sealed class GrassmannSimilitude : IReadOnlyList<RealVector>
         var mapped = new DenseMatrix(SpaceDimensions, k);
         MapColumnVectors(basis, mapped);
 
-        var result = BaseSpace.Subspace(mapped, subspace.Weight, assumeOrthonormal: false);
+        // The map is invertible, so the image keeps the grade, even if it is short or nearly dependent.
+        var (image, weight) = GrassmannSubspace.OrthonormalizeImage(mapped, subspace.Weight, 0.0);
 
-        // If the image has lost dimension, the subspace is degenerate, and the zero blade is returned.
-        return result.SubspaceDimensions == k ? result : BaseSpace.ScalarZero();
+        // The constructor keeps the span and returns an infinite weight if the volume overflows.
+        if (!double.IsFinite(weight))
+            return BaseSpace.Subspace(mapped, subspace.Weight, assumeOrthonormal: false);
+
+        return image.ColumnCount == k
+            ? BaseSpace.Subspace(image, weight, assumeOrthonormal: true)
+            : BaseSpace.ScalarZero();
     }
 
     /// <summary>

@@ -38,49 +38,24 @@ public sealed class LinFloat64OrthogonalLinearMapSequence4D :
     /// <returns>The result.</returns>
     public static LinFloat64OrthogonalLinearMapSequence4D CreateFromMatrix(SquareMatrix4 matrix)
     {
-        Debug.Assert(
-            matrix.ComputeDeterminant().Abs().IsNearOne()
-        );
-
         var rotationSequence = LinFloat64VectorToVectorRotationSequence4D.Create();
         var reflectionSequence = LinFloat64HyperPlaneNormalReflectionSequence4D.Create();
 
-        var subspaceList =
-            matrix.GetSimpleEigenSubspaces();
+        var decomposition =
+            OrthogonalMatrixDecomposition.Create(matrix);
 
-        foreach (var subspace in subspaceList)
-        {
-            if (subspace.SubspaceDimensions == 2)
-            {
-                var angle = subspace.EigenValue.GetPhaseAsPolarAngle();
+        foreach (var plane in decomposition.Planes)
+            rotationSequence.AppendMap(
+                LinFloat64VectorToVectorRotation4D.CreateFromPlane(
+                    plane.U.ToLinVector4D(),
+                    plane.V.ToLinVector4D(),
+                    plane.Cos,
+                    plane.Sin
+                )
+            );
 
-                if (angle.IsZero())
-                    continue;
-
-                var planeSubspace =
-                    (LinFloat64PlaneSubspace4D)subspace.Subspace;
-
-                var sourceVector = planeSubspace.BasisVector1;
-                var targetVector = planeSubspace.BasisVector2;
-
-                rotationSequence.AppendMap(sourceVector, targetVector, angle);
-            }
-            else if (subspace.SubspaceDimensions == 1)
-            {
-                var scalingFactor =
-                    subspace.EigenValue.Real;
-
-                var scalingVector =
-                    ((LinFloat64LineSubspace4D)subspace.Subspace).BasisVector;
-
-                if (scalingFactor.IsNearMinusOne())
-                    reflectionSequence.AppendMap(scalingVector);
-                else
-                    throw new InvalidOperationException();
-            }
-            else
-                throw new InvalidOperationException();
-        }
+        if (decomposition.ReflectionNormal is not null)
+            reflectionSequence.AppendMap(decomposition.ReflectionNormal.ToLinVector4D());
 
         return new LinFloat64OrthogonalLinearMapSequence4D(
             rotationSequence,
@@ -115,7 +90,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence4D :
         var mapSequence = Create();
 
         var vectorList =
-            random.GetMathNetOrthonormalVectors(3, count);
+            random.GetMathNetOrthonormalVectors(4, count);
 
         for (var i = 0; i < count / 2; i++)
         {
@@ -144,7 +119,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence4D :
         => RotationSequence.VSpaceDimensions;
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => ReflectionSequence.Count.IsOdd();
@@ -218,7 +193,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence4D :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

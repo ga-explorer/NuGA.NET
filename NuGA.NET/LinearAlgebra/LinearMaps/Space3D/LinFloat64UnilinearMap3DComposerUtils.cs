@@ -295,7 +295,7 @@ public static class LinFloat64UnilinearMap3DComposerUtils
         //var dimensions = scalingVector.Count;
 
         // An identity map
-        if (scalingFactor.IsNearOne())
+        if (scalingFactor == 1d)
             return LinFloat64IdentityLinearMap3D.Instance;
 
         // Find if the given scaling vector is parallel to a basis vector
@@ -303,7 +303,7 @@ public static class LinFloat64UnilinearMap3DComposerUtils
             scalingVector.TryVectorToAxis();
 
         // A hyper plane reflection
-        if (scalingFactor.IsNearMinusOne())
+        if (scalingFactor == -1d)
             return scalingVectorIsAxis
                 ? LinFloat64HyperPlaneAxisReflection3D.Create(scalingAxis.Index)
                 : LinFloat64HyperPlaneNormalReflection3D.Create(scalingVector);

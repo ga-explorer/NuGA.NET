@@ -6,7 +6,7 @@
 :source-highlighter: none
 :icons: font
 :stem: latexmath
-:keywords: NuGA, API guide, quadratic spaces, C# library, GeometricAlgebraFulcrumLib
+:keywords: NuGA, API guide, quadratic spaces, C# library, NuGA.NET
 :toc-title: Table of Contents
 
 ////
@@ -18,13 +18,13 @@ Companion document: The NuGA Math Guide (mathematics and algorithms).
 
 [preface]
 .About this guide
-This guide documents the NuGA quadratic-spaces subsystem of `GeometricAlgebraFulcrumLib` from the software perspective: the system architecture, the class hierarchy, the public API of every class family, and complete usage examples. It is written for library users who want to create spaces, build subspaces, bivectors, and similitudes, and call the numerical algorithms correctly. The mathematics behind each member — the theory of quadratic spaces, the algorithms, and their error analysis — is documented in the companion *NuGA Math Guide* and is referenced from here only where it explains how to choose a member.
+This guide documents the NuGA quadratic-spaces subsystem of `NuGA.NET` from the software perspective: the system architecture, the class hierarchy, the public API of every class family, and complete usage examples. It is written for library users who want to create spaces, build subspaces, bivectors, and similitudes, and call the numerical algorithms correctly. The mathematics behind each member — the theory of quadratic spaces, the algorithms, and their error analysis — is documented in the companion *NuGA Math Guide* and is referenced from here only where it explains how to choose a member.
 
 == Package overview
 
 === What the library provides
 
-The NuGA subsystem lives in the namespace `GeometricAlgebraFulcrumLib.Algebra.LinearAlgebra.Numerical.QuadraticSpaces` (with the space files in the .Spaces sub-namespace, the subspace, bivector and similitude files in the .Subspaces, .Bivectors and .Similitudes sub-namespaces, and the shared kernels in the parent namespace). It provides:
+The NuGA subsystem lives in the namespace `NuGA.NET.QuadraticSpaces` (with the space files in the .Spaces sub-namespace, the subspace, bivector and similitude files in the .Subspaces, .Bivectors and .Similitudes sub-namespaces, and the shared kernels in the parent namespace). It provides:
 
 * *Spaces* — quadratic spaces of every supported metric: Euclidean, anti-Euclidean, semi-Euclidean, Minkowski, Lorentzian, Galilean, general symmetric (Sylvester), and Witt-layout metrics with null pairs.
 * *Subspaces* — blades: weighted stem:[k]-dimensional subspaces with a complete geometric algebra of products, duals, projections, principal angles, and interpolation on the Grassmannian.
@@ -53,15 +53,15 @@ The linear algebra backend is `MathNet.Numerics`: vectors and matrices are `Math
 
 The library is written in modern C#: primary constructors, required and init members, record structs, and field-backed property accessors, so a recent C# language version is required.
 
-Some types used by these files are defined elsewhere in the project: the fixed-size value types `LinFloat64PolarAngle`, `LinFloat64Bivector2D`/3D, `LinFloat64Trivector3D`, `LinFloat64Vector2D`–4D, the XGa geometric-algebra types `XGaFloat64*`, `NumericalLinearAlgebraTolerances`, `DeterminantData`, `IndexSet`, `RotationPlane`, `Float64Utils`, `RealSchurReduction`, `RealSchurMatrixFunctions`, `SparseSkewSymmetricMatrixSchurReduction`, and `SparseSkewSymmetricMatrix`. This guide documents how the quadratic-space classes use those types.
+Some types used by these files are defined elsewhere in the project: the fixed-size value types `LinFloat64PolarAngle`, `LinFloat64Bivector2D`/3D, `LinFloat64Trivector3D`, `LinFloat64Vector2D`–4D, the XGa geometric-algebra types `XGaFloat64*`, `NumericalTolerances`, `DeterminantData`, `IndexSet`, `RotationPlane`, `Float64Utils`, `RealSchurReduction`, `RealSchurMatrixFunctions`, `SparseSkewSymmetricMatrixSchurReduction`, and `SparseSkewSymmetricMatrix`. This guide documents how the quadratic-space classes use those types.
 
 === How to read this guide
 
 Section 2 describes the system design: the class hierarchy, the delegation pattern, and the tolerance model. Section 3 is the space reference: construction, metric properties, and operations for every space class. Section 4 documents the subspace API. Section 5 documents the bivector API. Section 6 documents the similitude API. Section 7 collects complete worked examples. Section 8 covers performance guidance, errors, and reproducibility.
 
+[[sec-architecture]]
 == System design
 
-[[sec-architecture]]
 === Class hierarchy
 
 The space classes form a small, strict hierarchy:
@@ -92,6 +92,7 @@ The bivector hierarchy is: `QuadraticBivectorBase` (metric-independent: coeffici
 
 The similitude hierarchy is: `QuadraticSimilitudeBase` (normals as a dense matrix, scale, matrix-level operations) stem:[\to] `QuadraticSimilitude`<…> (metric-dependent reflection kernel, composition, inversion, conjugation, eigen-structure, logarithm) stem:[\to] four concrete classes with typed operators (`CanonicalSimilitude`, `EuclideanSimilitude`, `SylvesterSimilitude`, `WittSimilitude`, all declared non-sealed); `GrassmannSimilitude` is a sealed standalone implementation of the same contract for the identity metric; `SimilitudeAccuracy` is an internal static class of compensated kernels.
 
+[[sec-delegation]]
 === Delegation pattern
 
 Each concrete space picks one of four strategies for every algorithm:
@@ -138,7 +139,6 @@ The Sylvester coordinate maps are public members, and they are the bridge betwee
 
 Each map is built from the stored matrices stem:[T] and stem:[T^{-1}] and their transposes: the operator, bilinear-form, and bivector maps cost two dense products, while the vector and column-vector maps cost one. The vector and column-vector maps are also exposed under the shorter names `MapToDiagonal` and `MapFromDiagonal`.
 
-[[sec-delegation]]
 === Composition and order conventions
 
 Several members build a product of factors. The convention is the same everywhere:
@@ -151,9 +151,10 @@ This is implemented by the shared composition routine. `CompositeRotation` and `
 
 Rotation direction: `Rotation(plane, θ)` moves the first basis vector of the plane towards the second for positive stem:[\theta].
 
+[[sec-tolerances]]
 === The tolerance model
 
-Every class is constructed from a `NumericalLinearAlgebraTolerances` value. The members the library uses:
+Every class is constructed from a `NumericalTolerances` value. The members the library uses:
 
 [cols="1,2"]
 |===
@@ -172,9 +173,8 @@ Every class is constructed from a `NumericalLinearAlgebraTolerances` value. The 
 |`MetricCheckTolerance(n)` |Relative tolerance of Gram-based tests (orthonormality, isometry, similarity), exposed as the `MetricCheckTolerance` property.
 |===
 
-The factories build a set from a dimension, for example `NumericalLinearAlgebraTolerances.FromDimensions(n)`, and the overloads that take a double pass a single zero tolerance through to it. Every class calls `SetDimensions` so that dimension-dependent defaults match the space's dimension. Constructors reject invalid sets through `IsValid`.
+The factories build a set from a dimension, for example `NumericalTolerances.FromDimensions(n)`, and the overloads that take a double pass a single zero tolerance through to it. Every class calls `SetDimensions` so that dimension-dependent defaults match the space's dimension. Constructors reject invalid sets through `IsValid`.
 
-[[sec-tolerances]]
 === Object lifecycle, caching, and immutability
 
 Spaces are immutable after construction: their metric data is fixed at construction and no operation changes it. Several derived values are computed lazily and cached:
@@ -208,11 +208,12 @@ The caches use plain assignment with no locking. Two threads that first touch th
 
 Constructors check their arguments and raise `ArgumentException` or `ArgumentOutOfRangeException` for bad input. Some invariants are checked only in debug builds through Debug.Assert — for example the validity check at the end of the canonical constructor, the symmetry check of the general metric in the Sylvester factory, and the check in `BivectorFromRotorMatrix` that the rotor is in the exponential image. Release builds skip these checks, so callers must supply valid input.
 
+[[sec-spaces]]
 == The space reference
 
 Every factory in this section comes in up to three overloads: default tolerances for the dimension, a single zero tolerance (double), or a full tolerance set. The tolerance argument is described once, in <<sec-tolerances>>.
 
-[[sec-spaces]]
+[[sec-grassmann]]
 === GrassmannSpace — the identity-metric engine
 
 `GrassmannSpace` is sealed and has no base class. It represents stem:[R^n] with the dot product, so stem:[M=I]; its algorithms never form stem:[M]. It is the numerical core used by `EuclideanQuadraticSpace`, which reuses its real Schur spectral analysis, its reflection factorisation, and its point-fitting routines, wrapping the results in Euclidean types; its closed-form plane exponential and its plane-based similitude construction are shared with the Grassmann bivector and similitude classes. The canonical class implements its own diagonal-metric reflection factorisation and generator exponential, and the generic layer carries its own copy of the spectral analysis, so the canonical, Sylvester and Witt spaces never call this engine. For a pure Euclidean problem, prefer this class directly: it avoids the wrapping of results in Euclidean types and the metric-independent checks of the general layer.
@@ -226,11 +227,11 @@ Every factory in this section comes in up to three overloads: default tolerances
 
 |Grassmann |static `GrassmannSpace` `Grassmann(int dimensions, double zeroTolerance)` |Creates the space with a caller-chosen zero tolerance.
 
-|Grassmann |static `GrassmannSpace` `Grassmann(int dimensions, NumericalLinearAlgebraTolerances tolerances)` |Creates the space from a supplied tolerance set, adjusted to dimensions.
+|Grassmann |static `GrassmannSpace` `Grassmann(int dimensions, NumericalTolerances tolerances)` |Creates the space from a supplied tolerance set, adjusted to dimensions.
 
 |Dimensions |int Dimensions { get; } |Dimension stem:[n].
 
-|Tolerances |`NumericalLinearAlgebraTolerances` Tolerances { get; } |The validated tolerance set.
+|Tolerances |`NumericalTolerances` Tolerances { get; } |The validated tolerance set.
 
 |`MetricCheckTolerance` |double `MetricCheckTolerance` { get; } |Relative tolerance of the Gram-based tests.
 
@@ -280,7 +281,7 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 
 |`GetMetricGramMatrix(RealMatrix basisMatrix)` |stem:[G=B^{T}B].
 
-|`GetReciprocalFrame(RealMatrix frame)` |stem:[F^{\ast}=F(F^{T}F)^+].
+|`GetReciprocalFrame(RealMatrix frame)` |stem:[F^{\ast}=F(F^{T}F)^{\mathord+}], computed from the stem:[QR] factorisation stem:[F=QR] as stem:[Q\,R^{-T}] when stem:[F] has full rank.
 
 |`CheckColumnGrassmannGram(RealMatrix basisMatrix, bool pseudo)` |Checks stem:[B^{T}B] against the orthonormal pattern, or a pseudo-orthonormal pattern when pseudo is true.
 
@@ -430,7 +431,7 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 |===
 |Member |Purpose
 
-|`AlignBases(RealMatrix sourceBasis, RealMatrix targetBasis)` |Returns the aligned basis and the orthogonal map stem:[S] with aligned = stem:[S\,\cdot] source.
+|`AlignBases(RealMatrix sourceBasis, RealMatrix targetBasis)` |Returns the aligned basis and the orthogonal map stem:[S] with aligned = stem:[S\,\cdot] source. Orthonormal bases are aligned with Householder reflections, other bases with the optimal frame isometry.
 
 |`GetOptimalFrameRotationMatrix(RealMatrix frameA, RealMatrix frameB)` |Rotation with det = +1 that best maps frame stem:[A] to frame stem:[B].
 
@@ -499,7 +500,7 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 |`ToGaLaTeX(RealVector vector, string[]? basisSubscripts = null)` |The same expression as `LaTeX` markup, with each blade in e-notation, such as 2stem:[e_1] + 3stem:[e_2].
 |===
 
-[[sec-grassmann]]
+[[sec-euclidean-space]]
 === EuclideanQuadraticSpace — the identity metric
 
 `EuclideanQuadraticSpace` derives from the generic layer with the Euclidean space. Its metric is stem:[M=I], so the space is positive definite, has no null vectors and no radical, and is its own canonical form. Most of its algorithms come from its owned `GrassmannSpace`, so its results are numerically identical to the Grassmann results, wrapped in Euclidean types.
@@ -608,10 +609,10 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 |`RandomOrthonormalMatrix()` / `RandomOrthonormalMatrix(Random, double, double)` |Random orthogonal matrix from the default or a supplied source.
 |===
 
-[[sec-euclidean-space]]
+[[sec-canonical-space]]
 === CanonicalQuadraticSpace — the diagonal metric
 
-`CanonicalQuadraticSpace` represents a metric stem:[M=\operatorname{diag}(\eta)] with stem:[\eta_i\,\in \{-1,0,+1\}]. It implements its own algorithms for the diagonal case; its reflection factorisation and its bivector logarithm are the reference implementations that the Sylvester and Witt spaces reuse through conjugation.
+`CanonicalQuadraticSpace` represents a metric stem:[M=\operatorname{diag}(\eta)] with stem:[\eta_i\,\in \{-1,0,\mathord+1\}]. It implements its own algorithms for the diagonal case; its reflection factorisation and its bivector logarithm are the reference implementations that the Sylvester and Witt spaces reuse through conjugation.
 
 .Named families and signature factories
 [cols="1,2,1"]
@@ -632,13 +633,13 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 
 |`FromSignature(p, q, r)` |stem:[(1_p,(-1)_q,0_r)] |stem:[p+q+r]
 
-|`Witt(p, q, r)` |stem:[(+1,-1)_{\min}(p,q)], then the unpaired stem:[+1s], the unpaired stem:[-1s], then stem:[0_r] |stem:[p+q+r]
+|`Witt(p, q, r)` |stem:[(\mathord+1,-1)_{\min}(p,q)], then the unpaired stem:[\mathord+1s], the unpaired stem:[-1s], then stem:[0_r] |stem:[p+q+r]
 
 |`Witt(p, q)` |The same with stem:[r=0] |stem:[p+q]
 
-|`WittMinkowski(n)` |stem:[(+1,-1,+1,\ldots,+1)] |stem:[n]
+|`WittMinkowski(n)` |stem:[(\mathord+1,-1,\mathord+1,\ldots,\mathord+1)] |stem:[n]
 
-|`WittLorentzian(n)` |stem:[(+1,-1,\ldots,-1)] |stem:[n]
+|`WittLorentzian(n)` |stem:[(\mathord+1,-1,\ldots,-1)] |stem:[n]
 |===
 
 Note that `CanonicalQuadraticSpace.Witt(p, q, r)` builds a *diagonal* space whose entries are alternating (+1, −1) pairs followed by unpaired entries and zeros; the Witt layout with hyperbolic stem:[2\times 2] blocks is `WittQuadraticSpace` (Section <<sec-witt-space>>).
@@ -653,7 +654,7 @@ Note that `CanonicalQuadraticSpace.Witt(p, q, r)` builds a *diagonal* space whos
 |`Canonical(RealVector metricMatrixDiagonal)` |From a vector.
 |===
 
-Each explicit factory also has overloads taking a double zeroTolerance or a `NumericalLinearAlgebraTolerances`.
+Each explicit factory also has overloads taking a double zeroTolerance or a `NumericalTolerances`.
 
 .Metric properties and flags
 [cols="1,2"]
@@ -662,7 +663,7 @@ Each explicit factory also has overloads taking a double zeroTolerance or a `Num
 
 |`MetricMatrixKind` |Always the diagonal kind.
 
-|`IsPositiveDefinite` |Every stem:[\eta_i=+1].
+|`IsPositiveDefinite` |Every stem:[\eta_i=\mathord+1].
 
 |`IsNegativeDefinite` |Every stem:[\eta_i=-1].
 
@@ -670,9 +671,9 @@ Each explicit factory also has overloads taking a double zeroTolerance or a `Num
 
 |`IsEuclidean` |stem:[M=I].
 
-|`IsGalilean` |stem:[\eta_1..n-1=+1] and stem:[\eta_n=0].
+|`IsGalilean` |stem:[\eta_1..n-1=\mathord+1] and stem:[\eta_n=0].
 
-|`IsMinkowski` |stem:[\eta_1..n-1=+1] and stem:[\eta_n=-1].
+|`IsMinkowski` |stem:[\eta_1..n-1=\mathord+1] and stem:[\eta_n=-1].
 
 |`IsDiagonal`, `IsCanonical` |Always true.
 
@@ -716,7 +717,7 @@ Each explicit factory also has overloads taking a double zeroTolerance or a `Num
 .Subspaces, bivectors, similitudes, random generators, eigenspaces
 The canonical space inherits the full generic factory layer (Section <<sec-generic-layer>>) and implements: Scalar, Pseudoscalar, `Subspace(RealMatrix, …)`, `BivectorFromCoefficientsMatrix`, `BivectorIsometryGeneratorFromCoefficientsMatrix`, `BivectorCoefficientsFromIsometryGeneratorMatrix`, `BivectorIsometryGeneratorMatrixFromRotorMatrix`, Similitude, `SimilitudeFromBivectorCoefficientsMatrix`, `SimilitudeFromBivectorIsometryGeneratorMatrix`, `SimilitudeFromIsometryMatrix`, `GetInvariantEigenspaces`, `RandomBivectorIsometryGeneratorMatrix`, and `RandomOrthonormalMatrix` (with and without a Random). All return the `Canonical*` types. `ToSylvesterSpace(RealMatrix? orthogonalMatrix = null)` re-expresses the space as a Sylvester space with the given frame (identity if null).
 
-[[sec-canonical-space]]
+[[sec-sylvester-space]]
 === SylvesterQuadraticSpace — a general symmetric metric
 
 `SylvesterQuadraticSpace` represents any symmetric metric stem:[M] as
@@ -753,7 +754,7 @@ with stem:[Q] orthogonal (the orthogonal frame), stem:[s>0] the squared scales, 
 
 |`Sylvester(CanonicalQuadraticSpace baseMetricSpace, RealVector squaredScalingVector, RealMatrix orthogonalFrame, double zeroTolerance)` |Explicit base, scales, and frame.
 
-|`Sylvester(CanonicalQuadraticSpace, RealVector, RealMatrix, NumericalLinearAlgebraTolerances)` |The same, with a tolerance set.
+|`Sylvester(CanonicalQuadraticSpace, RealVector, RealMatrix, NumericalTolerances)` |The same, with a tolerance set.
 |===
 
 .Metric data, products, and structure
@@ -763,7 +764,7 @@ with stem:[Q] orthogonal (the orthogonal frame), stem:[s>0] the squared scales, 
 
 |`GetMetricMatrix()` |Copy of the stored metric stem:[M].
 
-|`GetMetricMatrixInverse()` |Copy of stem:[M^+].
+|`GetMetricMatrixInverse()` |Copy of stem:[M^{\mathord+}].
 
 |`MetricMatrixItem` / `MetricMatrixDiagonalItem` / `GetMetricMatrixDiagonal` |Entries and diagonal of stem:[M].
 
@@ -794,10 +795,10 @@ The Sylvester space inherits the full generic factory layer (Section <<sec-gener
 |`ToSylvesterSpace(RealMatrix? orthogonalMatrix = null)` |Re-expresses the space in the new frame stem:[O\,\cdot Q]; with a null argument it returns this space unchanged.
 |===
 
-[[sec-sylvester-space]]
+[[sec-witt-space]]
 === WittQuadraticSpace — Witt layout with hyperbolic pairs
 
-`WittQuadraticSpace` is sealed and represents a metric with stem:[p] positive and stem:[q] negative directions in Witt layout. The first stem:[r=\min(p,q)] null pairs occupy coordinates stem:[(2k,2k+1)] (zero-based), and each carries the block (0 1; 1 0). The remaining stem:[t=|p-q|] tail coordinates are diagonal with entries +1 if stem:[p\,\ge q] and −1 otherwise. For example, `Witt(2, 1)` in dimension 3 has metric [[0,1,0],[1,0,0],[0,0,1]]. Every null pair has signature (1, 1), so the form is equivalent to stem:[\operatorname{diag}(+1_p,-1_q)]. Because stem:[M_W^{-1}=M_W], the metric and its inverse are the same matrix.
+`WittQuadraticSpace` is sealed and represents a metric with stem:[p] positive and stem:[q] negative directions in Witt layout. The first stem:[r=\min(p,q)] null pairs occupy coordinates stem:[(2k,2k+1)] (zero-based), and each carries the block (0 1; 1 0). The remaining stem:[t=|p-q|] tail coordinates are diagonal with entries +1 if stem:[p\,\ge q] and −1 otherwise. For example, `Witt(2, 1)` in dimension 3 has metric [[0,1,0],[1,0,0],[0,0,1]]. Every null pair has signature (1, 1), so the form is equivalent to stem:[\operatorname{diag}(\mathord+1_p,-1_q)]. Because stem:[M_W^{-1}=M_W], the metric and its inverse are the same matrix.
 
 .Construction and layout properties
 [cols="2,3"]
@@ -854,7 +855,7 @@ The constructor rejects a negative stem:[p] or stem:[q] with `ArgumentOutOfRange
 |===
 |Member |Purpose
 
-|`ToCanonicalSpace()` |The canonical space `FromSignature(p, q, 0)`, that is stem:[\operatorname{diag}(+1_p,-1_q)] of the same signature; cached in the internal `CanonicalSpace`.|
+|`ToCanonicalSpace()` |The canonical space `FromSignature(p, q, 0)`, that is stem:[\operatorname{diag}(\mathord+1_p,-1_q)] of the same signature; cached in the internal `CanonicalSpace`.
 
 |`GetHadamardMatrix()` |The orthogonal matrix stem:[H] with stem:[M_W=H\,D\,H^T], where stem:[D] is the canonical diagonal.
 
@@ -888,7 +889,7 @@ The class also exposes the internal kernels on which the Witt subspace, bivector
 .Subspaces, bivectors, similitudes, random generators
 The Witt space inherits the full generic factory layer with the `Witt*` types: Scalar, Pseudoscalar, `Subspace(RealMatrix, …)`, `BivectorFromCoefficientsMatrix`, `BivectorIsometryGeneratorFromCoefficientsMatrix`, `BivectorCoefficientsFromIsometryGeneratorMatrix`, `BivectorIsometryGeneratorMatrixFromRotorMatrix`, Similitude, `SimilitudeFromBivectorCoefficientsMatrix`, `SimilitudeFromBivectorIsometryGeneratorMatrix`, `SimilitudeFromIsometryMatrix`, `RandomBivectorIsometryGeneratorMatrix`, and `RandomOrthonormalMatrix`; the abstract `GetInvariantEigenspaces` is supplied by the Witt class itself, as a delegation to `GetGeneralizedEigenspaces`. Note that the no-argument `RandomOrthonormalMatrix()` draws from a fresh Random instance on each call, unlike the other spaces which use the shared default source, and the seeded overload draws the isometry in the canonical space and maps it back through the Hadamard matrix, stem:[H\,A\,H^T].
 
-[[sec-witt-space]]
+[[sec-generic-layer]]
 === QuadraticSpaceBase and QuadraticSpace<…> — the base layers
 
 `QuadraticSpaceBase` is the metric-independent layer. Every concrete space exposes its members. `QuadraticSpace`<TSpace,TSubspace,TBivector,TSimilitude> is the generic factory layer: it supplies every factory that builds subspaces, bivectors, and similitudes, typed with the concrete space's own types, plus the spectral decomposition and random object generators. It is generic so that a concrete space returns its own object types without casts.
@@ -924,7 +925,7 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 |===
 |Member |Purpose
 
-|`GetMetricMatrix()`, `GetMetricMatrixInverse()` |Copies of stem:[M] and stem:[M^+].
+|`GetMetricMatrix()`, `GetMetricMatrixInverse()` |Copies of stem:[M] and stem:[M^{\mathord+}].
 
 |`GetMetricMatrixDiagonal()` |Diagonal of stem:[M].
 
@@ -952,7 +953,7 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 
 |`GetMetricGramMatrix(basisMatrix)` |stem:[B^{T}MB], computed with a shared deterministic kernel that keeps it exactly symmetric.
 
-|`GetReciprocalFrame(frame)` |stem:[F^{\ast}=F(F^{T}MF)^+].
+|`GetReciprocalFrame(frame)` |stem:[F^{\ast}=F(F^{T}MF)^{\mathord+}], computed from stem:[F=QR] as stem:[Q(Q^{T}MQ)^{-1}R^{-T}] when both factors are invertible, and with the pseudo-inverse otherwise.
 
 |`ValidateFramePair(frameA, frameB)` |Checks rows and column counts of two frames.
 
@@ -964,7 +965,7 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 
 |`GetOptimalFrameRotationMatrixViaNewton(A, B)` / `GetOptimalFrameIsometryMatrixViaNewton(A, B)` |The Newton polar iteration, with or without the proper-rotation constraint; for the identity metric they return the Euclidean Procrustes solution directly.
 
-|`AlignBases(source, target)` |Returns the aligned basis and the orthogonal matrix that produced it.
+|`AlignBases(source, target)` |Returns the aligned basis and the isometry stem:[S] that produced it, with aligned = stem:[S\,\cdot] source. Orthonormal bases of a Euclidean space are aligned with Householder reflections, other bases with the optimal frame isometry.
 |===
 
 .Orthonormality and isometry tests
@@ -1123,12 +1124,11 @@ The generic layer also exposes `ToEuclideanSpace()`, which returns the Euclidean
 .Similitude factories on each concrete space
 Every concrete space implements the four abstract similitude factories of the base layer in its own types — `Similitude(normalVectors, scalingFactor)`, `SimilitudeFromBivectorCoefficientsMatrix(bivector)`, `SimilitudeFromBivectorIsometryGeneratorMatrix(bivector)`, and `SimilitudeFromIsometryMatrix(matrix, scale)` — and inherits the implemented factories `SimilitudeFromSimilarityMatrix(matrix)`, `SimilitudeFromBivector(bivector, scalingFactor)`, `SimilitudeFromBivector(bivector)`, `IdentitySimilitude(scalingFactor)`, and `RandomSimilitude(rng, k, scale)`. Only `EuclideanQuadraticSpace` additionally forwards the plane-rotation and subspace-reflection factories of its Grassmann engine — `Rotation(plane, angle)`, `CompositeRotation(planeAnglePairs)`, `Reflection(subspace)`, `CompositeReflection(subspaces)`, and `RandomSimilitudeWithLog(random, reflectionCount, scalingFactor)` — wrapping the results in Euclidean types; the canonical, Sylvester and Witt classes have no such members, and the Grassmann engine exposes them directly. Section <<sec-similitude-api>> documents the objects they return.
 
-[[sec-generic-layer]]
+[[sec-subspace-api]]
 == The subspace API
 
 A subspace is a blade stem:[A=w(q_1\,\wedge \cdots \wedge q_k)]: it stores an orthonormal basis and a weight. Construction normalises the input through stem:[QR] or stem:[SVD] and absorbs the volume into the weight, so linearly dependent input produces a blade of lower grade and is not an error. The basis matrix itself is internal; `GetBasisMatrix()` returns a public copy.
 
-[[sec-subspace-api]]
 === Representation, grade, and weight
 
 [cols="2,3"]
@@ -1153,7 +1153,7 @@ A subspace is a blade stem:[A=w(q_1\,\wedge \cdots \wedge q_k)]: it stores an or
 
 |`GetWeightedBasisMatrix()` |stem:[w\,Q].
 
-|`BasisVector(i)`, stem:[this[int\],this[row,col\]] |Column stem:[i] of stem:[Q], and an entry of stem:[Q].
+|`BasisVector(i)`, `this[int]`, `this[row, col]` |Column stem:[i] of stem:[Q], and an entry of stem:[Q].
 
 |`BasisVectors()`, `GetBasisVectors()`, `GetEnumerator()` |Columns, one at a time; enumerating a subspace enumerates its columns.
 
@@ -1173,7 +1173,7 @@ A subspace is a blade stem:[A=w(q_1\,\wedge \cdots \wedge q_k)]: it stores an or
 
 |`GetCrossGramMatrix(B)`, `GetMetricCrossMatrix(X)`, `GetMetricCrossVector(v)` |The pairings stem:[Q_A^T\,M\,Q_B], stem:[Q^T\,M\,X], and stem:[Q^T\,M\,v] between the basis and other columns.
 
-|`GetVolumeContractionFactor(B)`, `GetEffectiveVolumeContractionFactor(B)` |Volume change stem:[\sqrt{(|\det G_B|/|\det G_A|)}] when the blade is mapped onto stem:[B], computed through logarithms, and its signed version stem:[|w_B/w_A|] times it.
+|`GetVolumeContractionFactor(B)`, `GetEffectiveVolumeContractionFactor(B)` |Volume change stem:[\sqrt{(\|\det G_B\|/\|\det G_A\|)}] when the blade is mapped onto stem:[B], computed from `DeterminantData` values so that it cannot overflow in between, and its signed version stem:[\|w_B/w_A\|] times it.
 
 |`RandomizeBasis(rng, ignoreOrientation = false)` |A random basis of the same subspace; the weight absorbs the orientation sign unless it is ignored.
 
@@ -1221,7 +1221,7 @@ A subspace is a blade stem:[A=w(q_1\,\wedge \cdots \wedge q_k)]: it stores an or
 |===
 |Expression |Meaning |Grade requirement
 
-|stem:[+A,-A] |Identity, negated weight |any
+|stem:[\mathord+A,-A] |Identity, negated weight |any
 
 |stem:[A+s,s+A,A-s,s-A] |Add or subtract a real scalar |grade 0
 
@@ -1234,6 +1234,7 @@ A subspace is a blade stem:[A=w(q_1\,\wedge \cdots \wedge q_k)]: it stores an or
 
 Same-grade addition follows the rules of the addition table in the Math Guide: scalars add; vectors add; hyperplanes add their normals; pseudoscalars add with an orientation sign; and blades of grade stem:[2\,\le k\,\le n-2] add only when parallel (the result is a blade with the weights added). Adding non-parallel blades of that grade, or adding a scalar or vector to a blade of another grade, raises an `InvalidOperationException`, because the result would be a mixed-grade multivector which this library does not represent.
 
+[[sec-ga-api]]
 === Geometric algebra products
 
 [cols="2,2"]
@@ -1257,7 +1258,6 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 |`GaExp()` |The exponential of a grade-2 blade, as the pair stem:[(\cos \alpha,\operatorname{sinc}(\alpha)B)]; raises an error for other grades.
 |===
 
-[[sec-ga-api]]
 === Reversion, involutions, inverses
 
 [cols="2,2"]
@@ -1272,19 +1272,19 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 
 |`GaHermitianConjugate(s)` |Reversion adjusted by the sign of stem:[\det G].
 
-|`GaInverse(s)` |stem:[\tilde{A}/]|A|stem:[^2]; undefined for null blades.
+|`GaInverse(s)` |stem:[\tilde{A}/\|A\|^2]; undefined for null blades.
 
 |`GaHermitianInverse(s)` |Hermitian conjugate divided by the Hermitian norm squared.
 
 |`GetReciprocalSubspace()` |stem:[(-1)^{k(k-1)/2}\,A/w^2] in the Euclidean case; stem:[(-1)^{k(k-1)/2}\,A/(w^2\,\det G)] in a general metric, rejected for null blades.
 
-|`GetReciprocalBasis()` |stem:[Q\,G^+], the reciprocal basis; equals stem:[Q] in the Euclidean case.
+|`GetReciprocalBasis()` |stem:[Q\,G^{\mathord+}], the reciprocal basis; equals stem:[Q] in the Euclidean case.
 
 |`Squared()` |stem:[A\,\ast A].
 
-|`Magnitude()`, `MagnitudeSquared()` |\|A\| = stem:[\sqrt{|A\,\cdot A|}] and its square; for null blades these are zero.
+|`Magnitude()`, `MagnitudeSquared()` |\|A\| = stem:[\sqrt{\|A\,\cdot A\|}] and its square; for null blades these are zero.
 
-|`DivideByMagnitude()`, `DivideByMagnitudeSquared()` |The normalised blades A/|A| and A/|A|stem:[^2]; test `IsNull()` first in Witt and Sylvester spaces, since these divide by zero for null blades.
+|`DivideByMagnitude()`, `DivideByMagnitudeSquared()` |The normalised blades stem:[A/\|A\|] and stem:[A/\|A\|^2]; test `IsNull()` first in Witt and Sylvester spaces, since these divide by zero for null blades.
 
 |`Divide(s)` |Weight / stem:[s]; test `IsNull()` before dividing by a magnitude in spaces that can have null blades.
 |===
@@ -1315,9 +1315,9 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 
 |`FactorOutVector(v)` |The same quotient for a vector that lies in the subspace.
 
-|`FactorOutProjectionOfVector(v)` |Factors out the metric projection stem:[P\,v], with stem:[P=Q\,G^+Q^T\,M] (stem:[Q\,Q^Tv] in the Euclidean case).
+|`FactorOutProjectionOfVector(v)` |Factors out the metric projection stem:[P\,v], with stem:[P=Q\,G^{\mathord+}Q^T\,M] (stem:[Q\,Q^Tv] in the Euclidean case).
 
-|`InverseProjectionOfVector(v)` |The inverse of the projection, stem:[(P\,v)/\Vert P\,v\Vert^2] in the Euclidean case and stem:[(P\,v)/\langle P\,v,P\,v\rangle_M] in a general metric, computed as stem:[Q\,(x/(x^T y))] from the basis coordinates stem:[x=G^+\,Q^T\,M\,v] of the projection, with stem:[y=Q^T\,M\,v] and the denominator stem:[x^T y] equal to the squared metric norm of the projection; rejects a null projection.
+|`InverseProjectionOfVector(v)` |The inverse of the projection, stem:[(P\,v)/\Vert P\,v\Vert^2] in the Euclidean case and stem:[(P\,v)/\langle P\,v,P\,v\rangle_M] in a general metric, computed as stem:[Q\,(x/(x^T y))] from the basis coordinates stem:[x=G^{\mathord+}\,Q^T\,M\,v] of the projection, with stem:[y=Q^T\,M\,v] and the denominator stem:[x^T y] equal to the squared metric norm of the projection; rejects a null projection.
 |===
 
 === Projections, reflections, and decomposition
@@ -1326,7 +1326,7 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 |===
 |Member |Computes
 
-|`GetProjectionMatrix()` |stem:[P=Q\,G^+Q^T\,M]; in the Euclidean case stem:[P=QQ^T].
+|`GetProjectionMatrix()` |stem:[P=Q\,G^{\mathord+}Q^T\,M]; in the Euclidean case stem:[P=QQ^T].
 
 |`ProjectVector(v)`, `ProjectColumnVectors(X)` |stem:[P\,v] applied to a vector or to each column.
 
@@ -1350,7 +1350,7 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 
 |`ProjectSubspace(B)`, `RejectSubspace(B)` |The projection of stem:[B] onto stem:[A], and the component of stem:[B] orthogonal to stem:[A].
 
-|`Decompose(v, B)` |The pair stem:[(a,b)] with stem:[a\,\in A,b\,\in B], the (metric) least-squares fit of stem:[v] on stem:[A\,\oplus B]: from the thin stem:[SVD] of the stacked frame in the Grassmann class, and from the symmetric block system of the two Gram matrices and the cross-Gram matrix in the generic layer; raises an error when stem:[A] and stem:[B] intersect.
+|`Decompose(v, B)` |The pair stem:[(a,b)] with stem:[a\,\in A,b\,\in B], the (metric) least-squares fit of stem:[v] on stem:[A\,\oplus B]: from the thin stem:[SVD] of the stacked frame in the Grassmann class, and from the stem:[QR] factorisation of the stacked frame and the Gram matrix of its orthonormal factor in the generic layer; raises an error when stem:[A] and stem:[B] intersect.
 
 |`MapUsing(T)` |The outermorphism of the linear map stem:[T], re-orthonormalised.
 
@@ -1412,7 +1412,7 @@ Same-grade addition follows the rules of the addition table in the Math Guide: s
 Both optimal-rotation members take an optional array of weights, one per basis direction; null means uniform weighting.
 
 .Conformal helpers (canonical subspaces)
-The canonical subspace layer adds conformal geometric algebra helpers for a Minkowski metric whose last two coordinates are stem:[e_+] and stem:[e_-]: `GetCGaVectorEoScalar()` returns the origin coefficient stem:[w\,(v_--v_+)], the stem:[e_-] minus the stem:[e_+] component; `GetCGaVectorEiScalar()` returns the point-at-infinity coefficient stem:[w\,(v_-+v_+)/2] (both return 0 in the Euclidean metric and raise an error for blades that are not grade 1 or for a metric that is neither Euclidean nor Minkowski); `ToCGaEpnText()` and `ToCGaEpnLaTeX()` write the blade in the stem:[e_+/e_-] notation; `ToCGaEoiText()` and `ToCGaEoiLaTeX()` rewrite it in the stem:[(e_0,e_{\infty})] basis, expanding each term by the substitution identities stem:[e_+=-e_0+e_{\infty}/2], stem:[e_-=e_0+e_{\infty}/2] and cancelling pairs; they require a Minkowski metric, discard terms below the zero tolerance, and sort the output by grade and then by index set.
+The canonical subspace layer adds conformal geometric algebra helpers for a Minkowski metric whose last two coordinates are stem:[e_+] and stem:[e_-]: `GetCGaVectorEoScalar()` returns the origin coefficient stem:[w\,(v_--v_+)], the stem:[e_-] minus the stem:[e_+] component; `GetCGaVectorEiScalar()` returns the point-at-infinity coefficient stem:[w\,(v_-\mathord+v_+)/2] (both return 0 in the Euclidean metric and raise an error for blades that are not grade 1 or for a metric that is neither Euclidean nor Minkowski); `ToCGaEpnText()` and `ToCGaEpnLaTeX()` write the blade in the stem:[e_+/e_-] notation; `ToCGaEoiText()` and `ToCGaEoiLaTeX()` rewrite it in the stem:[(e_0,e_{\infty})] basis, expanding each term by the substitution identities stem:[e_+=-e_0+e_{\infty}/2], stem:[e_-=e_0+e_{\infty}/2] and cancelling pairs; they require a Minkowski metric, discard terms below the zero tolerance, and sort the output by grade and then by index set.
 
 .Sylvester-specific members
 `SylvesterSubspace` adds two members for metric-orthogonal bases: `GetMetricOrthogonalBasis()` returns a basis of the subspace whose columns are mutually stem:[M]-orthogonal — the stored basis itself in a Euclidean space, otherwise stem:[B\,\cdot W] with stem:[W] the eigenvectors of the metric Gram matrix stem:[G=B^TMB]; and `GetMetricOrthogonalBasisViaMgs()`, which delegates to the base space's two-pass modified Gram–Schmidt on the stored basis.
@@ -1429,7 +1429,8 @@ The canonical and Witt subspace classes provide the static factories `FromColumn
 .The subspace utilities (internal kernels)
 `QuadraticSpacesUtils` is an internal static class of shared kernels. It is not callable from client code, but every subspace algorithm relies on it, and its guarantees are part of the library's contract: Dot accumulates in a fixed order of four interleaved lanes, so the vector path and the scalar path agree bit for bit; `DiagonalDot2` implements the Dot2 compensated scheme of Ogita, Rump and Oishi for non-definite metrics, where the sum cancels near the null cone, and `DiagonalDistanceSquared2` is its companion for metric squared distances, each term evaluated as if in twice the working precision; `ApplyWittMetric` multiplies by the Witt metric in stem:[O(n)]; `SymmetricMultiply` and `SymmetricCongruence` read the matrix once in column-major order; `NeumaierAdd` keeps the rounding error of each addition; `Determinant2x2Symmetric` uses fused multiply-add to recover the rounding error of Gram determinants; `DeterminantSignInPlace` reduces a matrix in place by Gaussian elimination with partial pivoting and reports its determinant as a sign and a logarithm; `IsNearSkewSymmetric` is the relative skew-symmetry test applied to bivector coefficient matrices; Sinc and Sinhc are the unnormalised kernels used by the exponentials; `SafeNorm` is overflow- and underflow-safe; `SymmetricSpectralFunction` applies a scalar function to the eigenvalues and mirrors the triangle, which is the basis of the Gram pseudo-inverse and inverse square root.
 
-== The bivector API
+[[sec-bivector-api]]
+== [[sec-exp-api]]The bivector API
 
 A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diagonal is zero and stem:[C_{ji}=-C_{ij}] bit for bit). Creation goes through the space factories: `BivectorFromCoefficientsMatrix`, `BivectorFromOuterProduct`, `BivectorFromSubspace`, `BivectorFromSubspaceSum`, `BivectorFromRotorMatrix`, `BivectorFromRotorSimilitude`, `RandomBivector`, and `ZeroBivector`.
 
@@ -1452,11 +1453,11 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 
 |`NormSquared()` |−(1/2) stem:[\operatorname{tr}(L^2)], with compensated summation.
 
-|`Magnitude()` |stem:[\sqrt{|\langle B,B\rangle|}].
+|`Magnitude()` |stem:[\sqrt{\|\langle B,B\rangle\|}].
 
 |`InnerProduct(B_2)` |−(1/2) stem:[\operatorname{tr}(L_1\,L_2)], with compensated summation.
 
-|`MetricDistanceTo(B_2)` |stem:[\sqrt{|\langle B_1-B_2,B_1-B_2\rangle|}].
+|`MetricDistanceTo(B_2)` |stem:[\sqrt{\|\langle B_1-B_2,B_1-B_2\rangle\|}].
 
 |`EuclideanDistanceTo(B_2)` / `GrassmannDistanceTo(B_2)` |Distances over the strictly upper-triangular coefficients.
 
@@ -1464,7 +1465,7 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 
 |`QuadBladeNormSquared()` |stem:[2\langle B,B\rangle^2-\operatorname{tr}(L^4)]; zero for a simple blade.
 
-|`Determinant()` / `Pfaffian()` |stem:[\det C] and stem:[\operatorname{Pf}\,C] as log-sign pairs (`DeterminantData`), Pf satisfying stem:[\operatorname{Pf}(C)^2=\det C]. In the generic layer a pivot at or below the zero tolerance relative to max|C| is treated as zero (a rank-deficient bivector reports a zero Pfaffian); the Grassmann and Euclidean classes test pivots against exact zero.
+|`Determinant()` / `Pfaffian()` |stem:[\det C] and stem:[\operatorname{Pf}\,C] as `DeterminantData` (a mantissa with a separate power-of-two exponent), Pf satisfying stem:[\operatorname{Pf}(C)^2=\det C]. In the generic layer a pivot at or below the zero tolerance relative to max\|C\| is treated as zero (a rank-deficient bivector reports a zero Pfaffian); the Grassmann and Euclidean classes test pivots against exact zero.
 |===
 
 .Operators and mutation
@@ -1478,7 +1479,7 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 
 |`AddInPlace`, `SubtractInPlace`, `ScaleInPlace` |Mutate the coefficients and clear every cache.
 
-|`Normalize()`, `NormalizeInPlace()` |Divide by the magnitude; a null bivector is returned or left unchanged instead of divided by zero — in the identity metric the zero bivector, in the generic layer any bivector whose stem:[|\langle B,B\rangle |] is at or below stem:[\varepsilon_{\mathrm{zero}}\,\mu^2\,\Vert C\Vert_F^2/2], with stem:[\mu] the metric entry scale.
+|`Normalize()`, `NormalizeInPlace()` |Divide by the magnitude; a null bivector is returned or left unchanged instead of divided by zero — in the identity metric the zero bivector, in the generic layer any bivector whose stem:[\|\langle B,B\rangle \|] is at or below stem:[\varepsilon_{\mathrm{zero}}\,\mu^2\,\Vert C\Vert_F^2/2], with stem:[\mu] the metric entry scale.
 |===
 
 .Lie algebra members
@@ -1514,7 +1515,7 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 
 |`DecomposeToBlades()`, `GetInvariantSubspaces()`, `GetCommutingSubspaces()` |The plane decomposition, as blades of the owning space; the list is cached and cleared when the coefficients change.
 
-|`GetCanonicalSubspaces()` |The coordinate blades stem:[C_{ij}\,e_i\,\wedge e_j] for stem:[i<j] in lexicographic order, skipping coefficients at or below the zero tolerance relative to max|C|.
+|`GetCanonicalSubspaces()` |The coordinate blades stem:[C_{ij}\,e_i\,\wedge e_j] for stem:[i<j] in lexicographic order, skipping coefficients at or below the zero tolerance relative to max\|C\|.
 
 |`ProjectVector(v)`, `RejectionOfVector(v)` |Projection onto the support (the range of stem:[L)] and the rejection.
 
@@ -1568,8 +1569,7 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 * *`CanonicalBivector`* — the plane decomposition for diagonal metrics: the Euclidean Schur planes are used directly in dimension at most 3 and for definite metrics, while for indefinite metrics the metric-commuting decomposition is tried first and the Euclidean one is used when it cannot be verified. The three plane overrides return the same cached list, and the plane list is cleared whenever the coefficients change.
 * *`SylvesterBivector` and `WittBivector`* — thin layers over the canonical space of their base metric: they map the coefficients into the base space stem:[(T\,C\,T^T] and stem:[H^T\,C\,H] respectively), decompose there, map each blade's basis back, and rebuild each blade with the weight carried over unchanged, the mapped basis not being assumed orthonormal.
 
-[[sec-bivector-api]]
-[[sec-exp-api]]
+[[sec-similitude-api]]
 == The similitude API
 
 A similitude stem:[S=s\,V] is a scale stem:[s] times a versor stem:[V=H(n_0)\cdots H(n_{k-1})]. Creation goes through the space factories: `Similitude(normals, scale)`, `Rotation(plane, angle)`, `CompositeRotation`, `Reflection(subspace)`, `CompositeReflection`, `SimilitudeFromBivectorMatrix`, `SimilitudeFromBivector`, `SimilitudeFromIsometryMatrix`, `SimilitudeFromSimilarityMatrix`, `IdentitySimilitude`, `RandomSimilitude`, and `RandomSimilitudeWithLog`.
@@ -1669,7 +1669,7 @@ The operators * and / are defined in the Canonical, Euclidean, Witt, and Sylvest
 .Normal validation
 Every normal is validated at construction: the matrix must have stem:[n] rows; entries must be finite; each normal must be nonzero; each normal is rescaled by an exact power of two so its largest entry lies in [1, 2); the co-normals stem:[M\,\hat{n}] are computed (reusing the normals array when the metric is Euclidean or there are no normals); and the squared norm is evaluated with the compensated dot product, accepting the normal when stem:[|\langle \hat{n},\hat{n}\rangle |/\Vert \hat{n}\Vert^2>\varepsilon_{\mathrm{zero}}\,\mu] with stem:[\mu] the metric entry scale. A zero, non-finite, or null/light-like normal raises `InvalidOperationException`; a non-finite scale or dimension mismatch raises `ArgumentException`; a zero scale is rejected on inversion with `DivideByZeroException`.
 
-[[sec-similitude-api]]
+[[sec-examples]]
 == Usage examples
 
 All examples assume the following using directives and aliases:
@@ -1680,16 +1680,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using GeometricAlgebraFulcrumLib.Algebra.LinearAlgebra.Numerical.QuadraticSpaces.Spaces;
+using NuGA.NET.QuadraticSpaces.Spaces;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using RealMatrix = MathNet.Numerics.LinearAlgebra.Matrix<double>;
 using RealVector = MathNet.Numerics.LinearAlgebra.Vector<double>;
 ----
 
-The examples have not been compiled; they use only members documented in this guide, and the external types they touch (`LinFloat64PolarAngle`, `IndexSet`, `DeterminantData`) are noted in the comments. Debug.Assert needs System.Diagnostics.
+The examples compile and run against the current library when they are read in order: an example can use the variables of the examples before it. The external types they touch (`LinFloat64PolarAngle`, `IndexSet`, `DeterminantData`) are noted in the comments. Debug.Assert needs System.Diagnostics.
 
-[[sec-examples]]
 === Creating a space and computing metric quantities
 
 [source,csharp]
@@ -2072,8 +2071,8 @@ double mag = B.Magnitude();                         // ||C||_F / sqrt(2)
 double quad = B.QuadBladeNormSquared();              // 0 for a simple blade
 double dInner = outer.InnerProduct(B);              // -1/2 tr(C_a C_b)
 
-DeterminantData det = B.Determinant();              // log-sign pair of det C
-DeterminantData pf = B.Pfaffian();                  // log-sign pair of Pf C
+DeterminantData det = B.Determinant();              // det C as mantissa and exponent
+DeterminantData pf = B.Pfaffian();                  // Pf C as mantissa and exponent
 Debug.Assert(Math.Abs(2.0 * pf.LogOfAbs - det.LogOfAbs) < 1e-10);  // Pf^2 = det (dim 4)
 
 var simple = g.BivectorFromOuterProduct(
@@ -2534,11 +2533,11 @@ Several optimal-frame members do not throw when the Newton iteration fails: they
 
 |Normals |The columns of a similitude's normal matrix; their order encodes the composition order.
 
-|Tolerance set |`NumericalLinearAlgebraTolerances`: the five tolerances (zero, geometric, equivalence, rank, convergence) that scale all numerical decisions.
+|Tolerance set |`NumericalTolerances`: the five tolerances (zero, geometric, equivalence, rank, convergence) that scale all numerical decisions.
 
 |Workspace |A reusable scratch-buffer object of the bivector classes, sized to the dimension, avoiding allocation on repeated calls.
 
-|`DeterminantData` |The external log-sign pair type returned by Determinant and Pfaffian; compare against `DeterminantData.Zero` and read `LogOfAbs`.
+|`DeterminantData` |The type returned by Determinant and Pfaffian. It stores a signed mantissa and a separate binary exponent, so products do not overflow or lose digits. Compare against `DeterminantData.Zero`, and read `Value` for the number or `LogOfAbs` for the logarithm of its magnitude.
 |===
 
 == Where to go next
@@ -2611,7 +2610,7 @@ CanonicalSubspace p        = space.Point(new double[] { 1, 2, 3 });
 
 === Constructing blades
 
-Blades are built in the OPNS or IPNS encoding for each kind. The IPNS round, for example, is obtained from the OPNS round with the attitude dualised and the squared radius negated.
+Blades are built in the OPNS or IPNS encoding for each kind. The basis of a round or tangent has one vector with a nonzero coefficient of stem:[e_o], and that vector is as short as possible, so the centre keeps its relative accuracy far from the origin. The IPNS round, for example, is obtained from the OPNS round with the attitude dualised and the squared radius negated.
 
 [cols="1,2,2",options="header"]
 |===

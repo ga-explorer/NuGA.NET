@@ -11,17 +11,17 @@ public interface ILinComplexVector3D :
     ITriplet<Complex>
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     Complex X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     Complex Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     Complex Z { get; }
 }

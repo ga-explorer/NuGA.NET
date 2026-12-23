@@ -44,7 +44,7 @@ public sealed class LinFloat64SimpleEigenSubspace :
     public ILinFloat64Subspace Subspace { get; }
 
     /// <summary>
-    /// Gets the eigen value.
+    /// Gets the eigenvalue.
     /// </summary>
     public Complex EigenValue { get; }
 
@@ -116,7 +116,7 @@ public sealed class LinFloat64SimpleEigenSubspace :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -128,7 +128,7 @@ public sealed class LinFloat64SimpleEigenSubspace :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -180,7 +180,7 @@ public sealed class LinFloat64SimpleEigenSubspace :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection maps.
+    /// Gets the hyperplane normal reflection maps.
     /// </summary>
     /// <returns>The result.</returns>
     public IEnumerable<LinFloat64HyperPlaneNormalReflection> GetHyperPlaneNormalReflectionMaps()

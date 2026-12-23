@@ -18,14 +18,14 @@ public interface IXGaFloat64Outermorphism :
 
 
     /// <summary>
-    /// Computes the outermorphism map basis vector.
+    /// Computes the image of a basis vector under the outermorphism.
     /// </summary>
     /// <param name="index">The zero-based index of the basis vector.</param>
     /// <returns>The resulting vector.</returns>
     XGaFloat64Vector OmMapBasisVector(int index);
         
     /// <summary>
-    /// Computes the outermorphism map basis bivector.
+    /// Computes the image of a basis bivector under the outermorphism.
     /// </summary>
     /// <param name="index1">The zero-based index of the first basis vector.</param>
     /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -33,7 +33,7 @@ public interface IXGaFloat64Outermorphism :
     XGaFloat64Bivector OmMapBasisBivector(int index1, int index2);
 
     /// <summary>
-    /// Computes the outermorphism map basis blade.
+    /// Computes the image of a basis blade under the outermorphism.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns>The resulting k-vector.</returns>

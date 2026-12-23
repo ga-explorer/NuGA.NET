@@ -54,6 +54,12 @@ public abstract class AccuracyEvaluatorBase<TInput, TProblem>(
     /// <summary>Print one table row per stratum as well as the aggregate.</summary>
     public bool PrintStrata { get; set; }
 
+    /// <summary>
+    /// The defect candidates of the last call to <see cref="Run"/>, one text line per operation and contestant.
+    /// Regression tests require this list to be empty.
+    /// </summary>
+    public IReadOnlyList<string> Defects { get; private set; } = [];
+
     /// <summary>When set, aggregate statistics are appended to this CSV file.</summary>
     public string? CsvPath { get; set; }
 
@@ -774,6 +780,8 @@ public abstract class AccuracyEvaluatorBase<TInput, TProblem>(
         Console.WriteLine("Summary of significant paired results (operations won / lost):");
         for (var c = 0; c < contestants.Count; c++)
             Console.WriteLine($"    {contestants[c].Name,-10} won {wins[c],3}  lost {losses[c],3}");
+
+        Defects = defects;
 
         Console.WriteLine();
         if (defects.Count == 0)

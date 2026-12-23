@@ -199,7 +199,8 @@ namespace NuGA.NET.Matrices.Orthogonal
         /// via the SVD C = W·Σ·Zᵀ, returning R = W·Zᵀ. If det(R) &lt; 0 the last column of W
         /// is negated so det(R) = +1. A small regularization ε is added to the diagonal
         /// of C (ε = ‖C‖F·DefaultTolerance) so that a zero or rank-deficient
-        /// cross-covariance still yields a well-defined SVD.
+        /// cross-covariance still yields a well-defined SVD. A Newton step on the residuals
+        /// vᵢ − R·uᵢ then removes the effect of ε and of the squared condition number of C.
         /// </summary>
         /// <param name="frameU">First orthonormal frame; its columns are the uᵢ.</param>
         /// <param name="frameV">Second orthonormal frame; its columns are the vᵢ.</param>
@@ -232,7 +233,7 @@ namespace NuGA.NET.Matrices.Orthogonal
                 crossCovariance[i, i] += epsilon;
 
             // Orthogonal Procrustes solution R = W·Zᵀ from the SVD C = W·Σ·Zᵀ
-            var svd = crossCovariance.Svd();
+            var svd = crossCovariance.SafeSvd();
             var matrixW = svd.U;
             var matrixZt = svd.VT;
 
@@ -247,10 +248,88 @@ namespace NuGA.NET.Matrices.Orthogonal
                 var col = matrixW.Column(lastColIndex);
                 matrixW.SetColumn(lastColIndex, col * -1.0);
 
-                rotationMatrix = matrixW * matrixZt;
+                // The corrected matrix is not the unconstrained minimum, so the refinement does not apply to it.
+                return matrixW * matrixZt;
             }
 
-            return rotationMatrix;
+            return RefineFrameIsometry(rotationMatrix, frameU, frameV, weights);
+        }
+
+        /// <summary>
+        /// Refines a solution R of the orthogonal Procrustes problem for two frames that an isometry maps onto each
+        /// other up to small residuals. The SVD of the cross-covariance V·Uᵀ loses accuracy in proportion to the square
+        /// of the condition number of the frame, and the regularization of its diagonal adds an error of the order of
+        /// the default tolerance. One Newton step from R removes both, because it uses only the residual E = V − R·U:
+        /// with U = P·Σ·Kᵀ, the correction is exp(Ω)·R, where in the basis R·P the skew matrix Ω has the entries
+        /// (Fᵢⱼσⱼ − σᵢFⱼᵢ)/(σᵢ² + σⱼ²) with F = (R·P)ᵀ·E·K. Frames with large residuals are returned unchanged.
+        /// </summary>
+        /// <param name="isometry">The orthogonal matrix R to refine.</param>
+        /// <param name="frameU">The source frame, with the vectors uᵢ in its columns.</param>
+        /// <param name="frameV">The target frame, with the vectors vᵢ in its columns.</param>
+        /// <param name="weights">Optional per-column weights wᵢ ≥ 0; null means wᵢ = 1.</param>
+        /// <returns>The refined orthogonal matrix, with the same determinant.</returns>
+        private static RealMatrix RefineFrameIsometry(RealMatrix isometry, RealMatrix frameU, RealMatrix frameV, double[]? weights)
+        {
+            var n = frameU.RowCount;
+            var m = frameU.ColumnCount;
+
+            var source = RealDenseMatrix.OfMatrix(frameU);
+            var target = RealDenseMatrix.OfMatrix(frameV);
+            if (weights != null)
+                for (var j = 0; j < m; j++)
+                {
+                    var factor = Math.Sqrt(weights[j]);
+                    source.SetColumn(j, source.Column(j) * factor);
+                    target.SetColumn(j, target.Column(j) * factor);
+                }
+
+            var svd = source.SafeSvd();
+            var rank = 0;
+            while (rank < svd.S.Count && svd.S[rank] > Float64Utils.DefaultTolerance * svd.S[0]) rank++;
+            if (rank == 0) return isometry;
+
+            var sigma = new double[n];
+            for (var i = 0; i < rank; i++) sigma[i] = svd.S[i];
+
+            var right = svd.VT.SubMatrix(0, rank, 0, m).Transpose();
+            var result = isometry;
+
+            for (var step = 0; step < 2; step++)
+            {
+                var basis = result * svd.U;
+                var residual = basis.TransposeThisAndMultiply((target - result * source) * right);
+
+                // The step is valid only while the residual is small against the length of the frame in each direction.
+                for (var j = 0; j < rank; j++)
+                    if (!(residual.Column(j).L2Norm() <= 1e-3 * sigma[j])) return result;
+
+                var omega = new RealDenseMatrix(n, n);
+                var largest = 0d;
+                for (var i = 0; i < n; i++)
+                for (var j = 0; j < i; j++)
+                {
+                    var sum = sigma[i] * sigma[i] + sigma[j] * sigma[j];
+                    if (sum == 0d) continue;
+
+                    var fij = j < rank ? residual[i, j] : 0d;
+                    var fji = i < rank ? residual[j, i] : 0d;
+                    var value = (fij * sigma[j] - sigma[i] * fji) / sum;
+                    omega[i, j] = value;
+                    omega[j, i] = -value;
+                    largest = Math.Max(largest, Math.Abs(value));
+                }
+
+                if (!double.IsFinite(largest)) return result;
+
+                // exp(Ω) to second order, then one Newton step X·(3I − XᵀX)/2 back to the nearest orthogonal matrix.
+                var updated = (basis + basis * (omega + omega * omega * 0.5)).TransposeAndMultiply(svd.U);
+                var defect = RealDenseMatrix.CreateIdentity(n) - updated.TransposeThisAndMultiply(updated);
+                result = updated + updated * defect * 0.5;
+
+                if (largest <= 1e-9) break;
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -259,7 +338,8 @@ namespace NuGA.NET.Matrices.Orthogonal
         /// cross-covariance C = ∑ᵢ wᵢ·vᵢuᵀ from the frame columns uᵢ, vᵢ, regularizes its
         /// diagonal with ε = ‖C‖F·DefaultTolerance, and returns W·Zᵀ from the SVD
         /// C = W·Σ·Zᵀ. Unlike the rotation variant, no det &lt; 0 correction is applied, so
-        /// reflections are kept when they fit the frames better.
+        /// reflections are kept when they fit the frames better. The result is refined
+        /// by the same Newton step as the rotation variant.
         /// </summary>
         /// <param name="frameU">First orthonormal frame; its columns are the uᵢ.</param>
         /// <param name="frameV">Second orthonormal frame; its columns are the vᵢ.</param>
@@ -289,11 +369,11 @@ namespace NuGA.NET.Matrices.Orthogonal
                 crossCovariance[i, i] += epsilon;
 
             // Isometry solution W·Zᵀ from the SVD C = W·Σ·Zᵀ; reflections are allowed
-            var svd = crossCovariance.Svd();
+            var svd = crossCovariance.SafeSvd();
             var matrixW = svd.U;
             var matrixZt = svd.VT;
 
-            return matrixW * matrixZt;
+            return RefineFrameIsometry(matrixW * matrixZt, frameU, frameV, weights);
         }
 
 
@@ -838,7 +918,7 @@ namespace NuGA.NET.Matrices.Orthogonal
             var U = frameU.OrthonormalizeColumns();
             var V = frameV.OrthonormalizeColumns();
 
-            var svd = U.TransposeThisAndMultiply(V).Svd(computeVectors: true);
+            var svd = U.TransposeThisAndMultiply(V).SafeSvd(computeVectors: true);
             var uPrime = U * svd.U;
             var vPrime = V * svd.VT.Transpose();
 

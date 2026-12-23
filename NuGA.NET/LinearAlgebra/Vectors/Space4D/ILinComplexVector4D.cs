@@ -11,22 +11,22 @@ public interface ILinComplexVector4D :
     IQuad<Complex>
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     Complex X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     Complex Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     Complex Z { get; }
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     Complex W { get; }
 }

@@ -16,8 +16,8 @@ public sealed class LinFloat64AxisToVectorRotation :
     /// <summary>
     /// Creates an axis to vector rotation from spanning vector.
     /// </summary>
-    /// <param name="basisAxis1">The basis axis 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="basisAxis1">The first basis axis.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -51,8 +51,8 @@ public sealed class LinFloat64AxisToVectorRotation :
     /// <summary>
     /// Creates an axis to vector rotation from orthogonal vector.
     /// </summary>
-    /// <param name="basisAxis1">The basis axis 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="basisAxis1">The first basis axis.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -70,8 +70,8 @@ public sealed class LinFloat64AxisToVectorRotation :
     /// <summary>
     /// Creates an axis to vector rotation from orthonormal vector.
     /// </summary>
-    /// <param name="basisAxis1">The basis axis 1.</param>
-    /// <param name="basisVector2">The basis vector 2.</param>
+    /// <param name="basisAxis1">The first basis axis.</param>
+    /// <param name="basisVector2">The second basis vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

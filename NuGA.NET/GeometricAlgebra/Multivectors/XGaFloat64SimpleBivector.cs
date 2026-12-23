@@ -76,23 +76,13 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
             if (!bivector.IsNearBlade(tolerance))
                 throw new InvalidOperationException("Input bivector is not (near) simple");
 
+            // The basis satisfies e1 ∧ e2 = B, with e1 a unit vector
             var (e1, e2) = bivector.GetVectorBasis();
 
-            // Compute unit-simple blade U = e1 ∧ e2
-            var e12 = e1.Op(e2);
-
-            // s = <B, U> / <U, U>;
-            var denom = e12.SpSquared();
-            if (denom.IsNearZero(tolerance))
-                throw new InvalidOperationException("Degenerate orthonormal basis for bivector decomposition");
-
-            var numer = bivector.Sp(e12);
-            var s = numer / denom;
-
-            // Factor scale evenly across e1, e2: choose alpha = sqrt(|s|), and fold sign into second vector if s < 0
-            var alpha = Math.Sqrt(Math.Abs(s));
+            // Distribute the magnitude evenly across the two vectors
+            var alpha = Math.Sqrt(e2.EMagnitude() / e1.EMagnitude());
             var v1 = e1.Times(alpha);
-            var v2 = s >= 0.0 ? e2.Times(alpha) : e2.Times(-alpha);
+            var v2 = e2.Divide(alpha);
 
             return new XGaFloat64SimpleBivector(v1, v2);
         }
@@ -485,7 +475,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar EGpSquared()
         {
-            return Vector1.ESp(Vector2).Square() - Vector1.ESpSquared() * Vector2.ESpSquared();
+            return -ENormSquared();
         }
 
         /// <summary>
@@ -495,7 +485,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar ENormSquared()
         {
-            return Vector1.ESpSquared() * Vector2.ESpSquared() - Vector1.ESp(Vector2).Square();
+            return ToBivector().EMagnitudeSquared();
         }
 
         /// <summary>
@@ -505,7 +495,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar ENorm()
         {
-            return ENormSquared().SqrtOfAbs();
+            return ToBivector().EMagnitude();
         }
 
         /// <summary>
@@ -515,7 +505,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar GpSquared()
         {
-            return Vector1.Sp(Vector2).Square() - Vector1.SpSquared() * Vector2.SpSquared();
+            return -NormSquared();
         }
 
         /// <summary>
@@ -525,7 +515,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar NormSquared()
         {
-            return Vector1.SpSquared() * Vector2.SpSquared() - Vector1.Sp(Vector2).Square();
+            return ToBivector().MagnitudeSquared();
         }
 
         /// <summary>
@@ -535,7 +525,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Float64Scalar Norm()
         {
-            return NormSquared().SqrtOfAbs();
+            return ToBivector().Magnitude();
         }
 
         /// <summary>
@@ -1029,32 +1019,18 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The resulting scalar scalar part simple bivector bivector part.</returns>
         public (XGaFloat64Scalar scalarPart, XGaFloat64SimpleBivector bivectorPart) Exp(double tolerance = Float64Utils.DefaultTolerance)
         {
-            var bv2 =
-                GpSquared();
+            // sin(x) / x and sinh(x) / x are smooth at zero, so no threshold is needed
+            // to separate the small angle case
+            var bladeSignature = GpSquared().ScalarValue;
 
-            var bladeSignature = bv2.ScalarValue;
-
-            if (bladeSignature.IsNearZero(tolerance))
+            if (bladeSignature == 0d)
                 return (Processor.ScalarOne, this);
 
-            if (bladeSignature < 0)
-            {
-                var alpha = (-bladeSignature).Sqrt();
+            var alpha = Math.Sqrt(Math.Abs(bladeSignature));
 
-                return (
-                    Processor.Scalar(alpha.Cos()),
-                    Times(alpha.Sin() / alpha)
-                );
-            }
-            else
-            {
-                var alpha = bladeSignature.Sqrt();
-
-                return (
-                    Processor.Scalar(alpha.Cosh()),
-                    Times(alpha.Sinh() / alpha)
-                );
-            }
+            return bladeSignature < 0
+                ? (Processor.Scalar(Math.Cos(alpha)), Times(Math.Sin(alpha) / alpha))
+                : (Processor.Scalar(Math.Cosh(alpha)), Times(Math.Sinh(alpha) / alpha));
         }
 
         /// <summary>

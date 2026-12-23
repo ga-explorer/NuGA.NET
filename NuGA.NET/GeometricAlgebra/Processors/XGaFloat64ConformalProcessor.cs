@@ -116,10 +116,12 @@ public class XGaFloat64ConformalProcessor :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsValidIpnsPoint(XGaFloat64Vector ipnsPoint)
     {
-        var sn = ipnsPoint[0];
-        var sp = ipnsPoint[1];
+        // A point is a null vector with a non-zero weight
+        var scale = ipnsPoint.EMagnitudeSquared();
+        var weight = ipnsPoint[0] + ipnsPoint[1];
 
-        return sn.IsNearEqual(sp);
+        return weight * weight > Float64Utils.MachineEpsilon * Float64Utils.MachineEpsilon * scale &&
+               Math.Abs(ipnsPoint.SpSquared()) <= Float64Utils.DefaultTolerance * scale;
     }
 
     

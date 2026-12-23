@@ -458,7 +458,7 @@ public abstract class XGaMetric
     }
 
     /// <summary>
-    /// Computes the clifford conjugate sign.
+    /// Computes the Clifford conjugate sign.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
     /// <returns>The resulting integer sign.</returns>
@@ -977,25 +977,69 @@ public abstract class XGaMetric
 
 
     /// <summary>
-    /// Counts the number of transpositions needed to reorder the concatenation of the
-    /// basis vectors of <paramref name="bits1"/> followed by those of <paramref name="bits2"/>
-    /// into canonical (ascending) order, i.e. the number of pairs (i, j) with
-    /// i in <paramref name="bits1"/>, j in <paramref name="bits2"/> and i &gt; j.
+    /// Bit j of the result is the parity of the number of basis vectors of a blade with index greater than j.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int CountCanonicalSwaps(ulong bits1, ulong bits2)
+    private static ulong HigherIndexParities(ulong bits)
     {
-        var count = 0;
-        while (bits2 != 0)
+        bits >>= 1;
+        bits ^= bits >> 1;
+        bits ^= bits >> 2;
+        bits ^= bits >> 4;
+        bits ^= bits >> 8;
+        bits ^= bits >> 16;
+        bits ^= bits >> 32;
+
+        return bits;
+    }
+
+    /// <summary>
+    /// Computes the parity (0 or 1) of the number of swaps that sort the basis vectors of two concatenated basis blades:
+    /// the pairs with an index of the first blade greater than an index of the second.
+    /// </summary>
+    /// <param name="bits1">The bit pattern of the first blade.</param>
+    /// <param name="bits2">The bit pattern of the second blade.</param>
+    /// <returns>The parity of the number of swaps.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int CanonicalSwapsParity(ulong bits1, ulong bits2)
+    {
+        return BitOperations.PopCount(HigherIndexParities(bits1) & bits2) & 1;
+    }
+
+    /// <summary>
+    /// Adds the products of all pairs of terms of two multivectors to an array indexed by the bit pattern of the
+    /// resulting basis blades.
+    /// </summary>
+    /// <param name="ids1">The bit patterns of the terms of the first multivector.</param>
+    /// <param name="scalars1">The scalars of the terms of the first multivector.</param>
+    /// <param name="ids2">The bit patterns of the terms of the second multivector.</param>
+    /// <param name="scalars2">The scalars of the terms of the second multivector.</param>
+    /// <param name="useEuclideanMetric">True for the Euclidean product, false for the product of this metric.</param>
+    /// <param name="products">The array that receives the products.</param>
+    internal void AccumulateGp(ReadOnlySpan<ulong> ids1, ReadOnlySpan<double> scalars1, ReadOnlySpan<ulong> ids2, ReadOnlySpan<double> scalars2, bool useEuclideanMetric, Span<double> products)
+    {
+        var zeroMask = useEuclideanMetric || IsEuclidean ? 0UL : _zeroSignatureMask;
+        var negativeMask = useEuclideanMetric || IsEuclidean ? 0UL : _negativeSignatureMask;
+
+        for (var i = 0; i < ids1.Length; i++)
         {
-            var j = BitOperations.TrailingZeroCount(bits2);
-            bits2 &= bits2 - 1;
+            var id1 = ids1[i];
+            var scalar1 = scalars1[i];
 
-            // Basis vectors of the first blade with index greater than j
-            count += BitOperations.PopCount(j == 63 ? 0UL : bits1 >> (j + 1));
+            // The sign is the parity of the swaps plus the number of common basis vectors that square to -1
+            var signMask = HigherIndexParities(id1) ^ (id1 & negativeMask);
+
+            for (var j = 0; j < ids2.Length; j++)
+            {
+                var id2 = ids2[j];
+
+                if ((id1 & id2 & zeroMask) != 0) continue;
+
+                var scalar = scalar1 * scalars2[j];
+
+                products[(int)(id1 ^ id2)] += (BitOperations.PopCount(signMask & id2) & 1) == 0 ? scalar : -scalar;
+            }
         }
-
-        return count;
     }
 
     /// <summary>
@@ -1017,7 +1061,7 @@ public abstract class XGaMetric
 
             id = IndexSet.CreateFromUInt64Pattern(bits1 ^ bits2);
 
-            return (CountCanonicalSwaps(bits1, bits2) & 1) == 0 ? 1 : -1;
+            return (CanonicalSwapsParity(bits1, bits2) & 1) == 0 ? 1 : -1;
         }
 
         var (swapCount, id1) =
@@ -1059,7 +1103,7 @@ public abstract class XGaMetric
             id = IndexSet.CreateFromUInt64Pattern(bits1 ^ bits2);
 
             var parity =
-                CountCanonicalSwaps(bits1, bits2) +
+                CanonicalSwapsParity(bits1, bits2) +
                 BitOperations.PopCount(meet & _negativeSignatureMask);
 
             return (parity & 1) == 0 ? 1 : -1;
@@ -1181,7 +1225,7 @@ public abstract class XGaMetric
     public IXGaSignedBasisBlade HSp(IndexSet basisBladeId1, IndexSet basisBladeId2)
     {
         return basisBladeId1.ESpIsNonZero(basisBladeId2)
-            ? Gp(basisBladeId1, basisBladeId2).Conjugate()
+            ? Gp(basisBladeId1, basisBladeId2).Times(HermitianConjugateSign(basisBladeId1))
             : ZeroBasisScalar;
     }
 
@@ -1442,7 +1486,7 @@ public abstract class XGaMetric
     }
 
     /// <summary>
-    /// Computes the basis blade.
+    /// Creates a basis blade.
     /// </summary>
     /// <param name="basisVectorIndexList">The basis vector index list.</param>
     /// <returns>The resulting basis blade.</returns>
@@ -1467,7 +1511,7 @@ public abstract class XGaMetric
     }
 
     /// <summary>
-    /// Computes the basis blade.
+    /// Creates a basis blade.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns>The resulting basis blade.</returns>
@@ -1481,7 +1525,7 @@ public abstract class XGaMetric
     }
 
     /// <summary>
-    /// Computes the basis blade.
+    /// Creates a basis blade.
     /// </summary>
     /// <param name="grade">The grade.</param>
     /// <param name="index">The zero-based index of the basis vector.</param>
@@ -1496,7 +1540,7 @@ public abstract class XGaMetric
     }
           
     /// <summary>
-    /// Computes the basis blade.
+    /// Creates a basis blade.
     /// </summary>
     /// <param name="grade">The grade.</param>
     /// <param name="index">The zero-based index of the basis vector.</param>
@@ -1511,7 +1555,7 @@ public abstract class XGaMetric
     }
     
     /// <summary>
-    /// Computes the basis blade.
+    /// Creates a basis blade.
     /// </summary>
     /// <param name="grade">The grade.</param>
     /// <param name="index">The zero-based index of the basis vector.</param>

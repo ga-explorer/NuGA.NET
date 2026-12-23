@@ -81,7 +81,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 12.
+    /// Gets the basis blade e12.
     /// </summary>
     public static LinFloat64Bivector3D E12 { get; }
         = new LinFloat64Bivector3D(
@@ -91,7 +91,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 21.
+    /// Gets the basis blade e21.
     /// </summary>
     public static LinFloat64Bivector3D E21 { get; }
         = new LinFloat64Bivector3D(
@@ -101,7 +101,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 13.
+    /// Gets the basis blade e13.
     /// </summary>
     public static LinFloat64Bivector3D E13 { get; }
         = new LinFloat64Bivector3D(
@@ -111,7 +111,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 31.
+    /// Gets the basis blade e31.
     /// </summary>
     public static LinFloat64Bivector3D E31 { get; }
         = new LinFloat64Bivector3D(
@@ -121,7 +121,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 23.
+    /// Gets the basis blade e23.
     /// </summary>
     public static LinFloat64Bivector3D E23 { get; }
         = new LinFloat64Bivector3D(
@@ -131,7 +131,7 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Gets the e 32.
+    /// Gets the basis blade e32.
     /// </summary>
     public static LinFloat64Bivector3D E32 { get; }
         = new LinFloat64Bivector3D(
@@ -215,7 +215,7 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
+    /// <param name="mv1">The first multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator +(LinFloat64Bivector3D mv1)
@@ -226,7 +226,7 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
+    /// <param name="mv1">The first multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator -(LinFloat64Bivector3D mv1)
@@ -242,8 +242,8 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator +(LinFloat64Bivector3D mv1, LinFloat64Bivector3D mv2)
@@ -258,8 +258,8 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator -(LinFloat64Bivector3D mv1, LinFloat64Bivector3D mv2)
@@ -275,8 +275,8 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator *(LinFloat64Bivector3D mv1, double mv2)
@@ -291,8 +291,8 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator *(double mv1, LinFloat64Bivector3D mv2)
@@ -307,8 +307,8 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D operator /(LinFloat64Bivector3D mv1, double mv2)
@@ -336,19 +336,19 @@ public readonly record struct LinFloat64Bivector3D :
         => 2;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => Xy;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Xz;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Yz;
@@ -393,43 +393,43 @@ public readonly record struct LinFloat64Bivector3D :
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     public double Scalar1
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     public double Scalar2
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     public double Scalar3
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12 
         => Xy;
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     public double Scalar13 
         => Xz;
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     public double Scalar23 
         => Yz;
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     public double Scalar123
         => Float64Scalar.Zero;
@@ -560,7 +560,7 @@ public readonly record struct LinFloat64Bivector3D :
         var s13 = Xz / maxVal;
         var s23 = Yz / maxVal;
 
-        return maxVal * Math.Sqrt(s12 * s12 + s13 * s13 + s23 * s23);
+        return maxVal * Float64Utils.Hypot(s12, s13, s23);
     }
 
     /// <summary>
@@ -655,7 +655,7 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the clifford conjugate.
+    /// Computes the Clifford conjugate.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -826,9 +826,9 @@ public readonly record struct LinFloat64Bivector3D :
 
     
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Sp(LinFloat64Scalar3D mv2)
@@ -837,9 +837,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Sp(LinFloat64Vector3D mv2)
@@ -848,9 +848,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Sp(LinFloat64Bivector3D mv2)
@@ -861,9 +861,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Sp(LinFloat64Trivector3D mv2)
@@ -872,9 +872,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the sp.
+    /// Computes the scalar product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Sp(LinFloat64Multivector3D mv2)
@@ -889,9 +889,9 @@ public readonly record struct LinFloat64Bivector3D :
     
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Bivector3D Op(LinFloat64Scalar3D mv2)
@@ -904,9 +904,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
     
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Trivector3D Op(LinFloat64Vector3D mv2)
@@ -919,9 +919,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Op(LinFloat64Bivector3D mv2)
@@ -930,9 +930,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Op(LinFloat64Trivector3D mv2)
@@ -941,9 +941,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
     
     /// <summary>
-    /// Computes the op.
+    /// Computes the outer product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Op(LinFloat64Multivector3D mv2)
@@ -961,27 +961,27 @@ public readonly record struct LinFloat64Bivector3D :
 
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Lcp(LinFloat64Scalar3D mv2) 
         => LinFloat64Scalar3D.Zero;
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Lcp(LinFloat64Vector3D mv2) 
         => LinFloat64Vector3D.Zero; // grade 2 > 1
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Lcp(LinFloat64Bivector3D mv2) =>
@@ -990,17 +990,17 @@ public readonly record struct LinFloat64Bivector3D :
         );
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Lcp(LinFloat64Trivector3D mv2) => Gp(mv2); // <B*T>_1 = B*T in 3D
 
     /// <summary>
-    /// Computes the lcp.
+    /// Computes the left contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Lcp(LinFloat64Multivector3D mv2)
@@ -1013,17 +1013,17 @@ public readonly record struct LinFloat64Bivector3D :
 
 
     /// <summary>
-    /// Computes the rcp.
+    /// Computes the right contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Bivector3D Rcp(LinFloat64Scalar3D mv2) => Op(mv2);
 
     /// <summary>
-    /// Computes the rcp.
+    /// Computes the right contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Rcp(LinFloat64Vector3D mv2)
@@ -1044,27 +1044,27 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the rcp.
+    /// Computes the right contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Rcp(LinFloat64Bivector3D mv2) 
         => Lcp(mv2); // same scalar for equal grades
 
     /// <summary>
-    /// Computes the rcp.
+    /// Computes the right contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Scalar3D Rcp(LinFloat64Trivector3D mv2) 
         => LinFloat64Scalar3D.Zero; // grade 2 < 3
 
     /// <summary>
-    /// Computes the rcp.
+    /// Computes the right contraction.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Rcp(LinFloat64Multivector3D mv2)
@@ -1078,9 +1078,9 @@ public readonly record struct LinFloat64Bivector3D :
 
 
     /// <summary>
-    /// Computes the gp.
+    /// Computes the geometric product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Gp(LinFloat64Vector3D mv2)
@@ -1102,9 +1102,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the gp.
+    /// Computes the geometric product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Gp(LinFloat64Bivector3D mv2)
@@ -1126,9 +1126,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
 
     /// <summary>
-    /// Computes the gp.
+    /// Computes the geometric product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D Gp(LinFloat64Trivector3D mv2)
@@ -1142,9 +1142,9 @@ public readonly record struct LinFloat64Bivector3D :
     }
     
     /// <summary>
-    /// Computes the gp.
+    /// Computes the geometric product.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Multivector3D Gp(LinFloat64Multivector3D mv2)
@@ -1179,7 +1179,7 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Computes the angle with.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double AngleWith(LinFloat64Bivector3D mv2)
@@ -1251,7 +1251,7 @@ public readonly record struct LinFloat64Bivector3D :
     /// <summary>
     /// Spherically interpolates the value.
     /// </summary>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1260,17 +1260,21 @@ public readonly record struct LinFloat64Bivector3D :
         var u1 = ToUnitBivector();
         var u2 = mv2.ToUnitBivector();
 
-        var dot = -u1.Sp(u2).ScalarValue;
-        dot = Math.Max(-1.0d, Math.Min(1.0d, dot));
+        // Use the shorter path
+        if (u1.Xy * u2.Xy + u1.Xz * u2.Xz + u1.Yz * u2.Yz < 0d)
+            u2 = -u2;
 
-        var angle = Math.Acos(Math.Abs(dot));
-        if (angle < 1e-10d) return u1.Lerp(u2, t).ToUnitBivector();
+        var angle = LinFloat64AngleUtils.GetAngleCosSin(
+            [u1.Xy, u1.Xz, u1.Yz], 
+            [u2.Xy, u2.Xz, u2.Yz]
+        );
 
-        var sinA = Math.Sin(angle);
-        var w1 = Math.Sin((1d - t) * angle) / sinA;
-        var w2 = Math.Sin(t * angle) / sinA;
+        var theta = Math.Atan2(angle.Item2, angle.Item1);
 
-        if (dot < 0) w2 = -w2; // shorter path
+        if (theta == 0d) return u1;
+
+        var w1 = Math.Sin((1d - t) * theta) / angle.Item2;
+        var w2 = Math.Sin(t * theta) / angle.Item2;
 
         return new LinFloat64Bivector3D(
             u1.Xy * w1 + u2.Xy * w2,

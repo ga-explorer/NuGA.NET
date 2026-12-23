@@ -59,8 +59,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Gets the element at the given index.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     public double this[int index1, int index2]
     {
         get => _indexPairScalarDictionary.TryGetValue(
@@ -108,8 +108,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Removes the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMapComposer RemoveTerm(int index1, int index2)
@@ -148,8 +148,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Gets the term scalar value.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetTermScalarValue(int index1, int index2)
@@ -164,8 +164,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Gets the term scalar.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetTermScalar(int index1, int index2)
@@ -177,8 +177,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -205,7 +205,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="basisVector">The basis vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -228,7 +228,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="basisVector">The basis vector.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -252,7 +252,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -268,7 +268,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -288,7 +288,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -303,7 +303,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column term negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -332,7 +332,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnTerms(int index2, IEnumerable<KeyValuePair<int, double>> termList)
@@ -346,7 +346,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnTerms(int index2, IEnumerable<KeyValuePair<LinBasisVector, double>> termList)
@@ -360,7 +360,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnTerms(int index2, IEnumerable<LinFloat64VectorTerm> termList)
@@ -374,7 +374,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnVector(int index2, LinFloat64Vector vector)
@@ -388,7 +388,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnVectorNegative(int index2, LinFloat64Vector vector)
@@ -402,7 +402,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -417,7 +417,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnVector(int index2, IReadOnlyList<double> vector)
@@ -431,7 +431,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -450,7 +450,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Sets the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SetColumnVectorNegative(int index2, IReadOnlyList<double> vector)
@@ -583,8 +583,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -617,10 +617,10 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMapComposer AddTerm(int index1, int index2, double scalar1, double scalar2)
@@ -640,7 +640,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="basisVector">The basis vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -663,7 +663,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="index">The index.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -687,10 +687,10 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="index">The index.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMapComposer AddColumnTerm(int index2, LinBasisVector index, double scalar1, double scalar2)
@@ -710,7 +710,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -729,7 +729,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -753,7 +753,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -775,7 +775,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column term negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -794,7 +794,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnTerms(int index2, IEnumerable<KeyValuePair<LinBasisVector, double>> termList)
@@ -808,7 +808,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnTerms(int index2, IEnumerable<LinFloat64VectorTerm> termList)
@@ -822,7 +822,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnTerms(int index2, IEnumerable<KeyValuePair<int, double>> termList)
@@ -836,7 +836,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnVector(int index2, LinFloat64Vector vector)
@@ -850,7 +850,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -869,7 +869,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnVectorNegative(int index2, LinFloat64Vector vector)
@@ -887,7 +887,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnVector(int index2, IReadOnlyList<double> vector)
@@ -901,7 +901,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -920,7 +920,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Adds the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer AddColumnVectorNegative(int index2, IReadOnlyList<double> vector)
@@ -1033,8 +1033,8 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1067,10 +1067,10 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the term.
     /// </summary>
-    /// <param name="index1">The index 1.</param>
-    /// <param name="index2">The index 2.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="index1">The first index.</param>
+    /// <param name="index2">The second index.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMapComposer SubtractTerm(int index1, int index2, double scalar1, double scalar2)
@@ -1090,7 +1090,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="index">The index.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1113,7 +1113,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="index">The index.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -1137,10 +1137,10 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="index">The index.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMapComposer SubtractColumnTerm(int index2, LinBasisVector index, double scalar1, double scalar2)
@@ -1163,7 +1163,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1182,7 +1182,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -1202,7 +1202,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The result.</returns>
@@ -1220,7 +1220,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column term negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="term">The term.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1239,13 +1239,13 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnTerms(int index2, IEnumerable<KeyValuePair<LinBasisVector, double>> termList)
     {
         foreach (var (basisVector, scalar) in termList)
-            AddColumnTerm(index2, basisVector, scalar);
+            SubtractColumnTerm(index2, basisVector, scalar);
 
         return this;
     }
@@ -1253,7 +1253,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnTerms(int index2, IEnumerable<LinFloat64VectorTerm> termList)
@@ -1267,7 +1267,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column terms.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="termList">The term list.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnTerms(int index2, IEnumerable<KeyValuePair<int, double>> termList)
@@ -1281,7 +1281,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnVector(int index2, LinFloat64Vector vector)
@@ -1295,7 +1295,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -1314,7 +1314,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnVectorNegative(int index2, LinFloat64Vector vector)
@@ -1332,7 +1332,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnVector(int index2, IReadOnlyList<double> vector)
@@ -1346,7 +1346,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -1365,7 +1365,7 @@ public class LinFloat64UnilinearMapComposer :
     /// <summary>
     /// Subtracts the column vector negative.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
     public LinFloat64UnilinearMapComposer SubtractColumnVectorNegative(int index2, IReadOnlyList<double> vector)

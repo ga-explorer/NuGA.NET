@@ -43,7 +43,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     public ILinFloat64Subspace3D Subspace { get; }
 
     /// <summary>
-    /// Gets the eigen value.
+    /// Gets the eigenvalue.
     /// </summary>
     public Complex EigenValue { get; }
 
@@ -125,7 +125,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -137,7 +137,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -189,7 +189,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection maps.
+    /// Gets the hyperplane normal reflection maps.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -280,7 +280,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return Subspace.IsValid() && !double.IsNaN(EigenValue.Real) && !double.IsNaN(EigenValue.Imaginary);
     }
 
     /// <summary>
@@ -290,7 +290,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorProjection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return Subspace.GetVectorProjection(vector);
     }
 
     /// <summary>
@@ -300,7 +300,7 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorRejection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return Subspace.GetVectorRejection(vector);
     }
 
 }

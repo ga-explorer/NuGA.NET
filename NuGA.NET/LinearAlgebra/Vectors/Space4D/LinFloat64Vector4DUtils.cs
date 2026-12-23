@@ -45,7 +45,7 @@ public static class LinFloat64Vector4DUtils
 
 
     /// <summary>
-    /// Computes the clamp to.
+    /// Limits the value to the given range.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <param name="maxTuple">The max tuple.</param>
@@ -62,7 +62,7 @@ public static class LinFloat64Vector4DUtils
     }
 
     /// <summary>
-    /// Computes the clamp to.
+    /// Limits the value to the given range.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <param name="minTuple">The min tuple.</param>
@@ -202,19 +202,20 @@ public static class LinFloat64Vector4DUtils
 
     /// <summary>
     /// The Euclidean distance between the given vectors
+    /// Use the extension method of the same name in <see cref="LinFloat64Vector4DAffineUtils"/> with the dot syntax.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static double GetDistanceToPoint(this IQuad<double> v1, IQuad<double> v2)
+    public static double GetDistanceToPoint(IQuad<double> v1, IQuad<double> v2)
     {
         var vX = v2.Item1 - v1.Item1;
         var vY = v2.Item2 - v1.Item2;
         var vZ = v2.Item3 - v1.Item3;
         var vW = v2.Item4 - v1.Item4;
 
-        return Math.Sqrt(vX * vX + vY * vY + vZ * vZ + vW * vW);
+        return Float64Utils.Hypot(vX, vY, vZ, vW);
     }
 
     /// <summary>
@@ -266,7 +267,7 @@ public static class LinFloat64Vector4DUtils
                 ? (-u.X * u.Z, -u.Y * u.Z, 1d - u.Z * u.Z, -u.W * u.Z)
                 : (-u.X * u.W, -u.Y * u.W, -u.Z * u.W, 1d - u.W * u.W);
 
-        var s = 1d / Math.Sqrt(nx * nx + ny * ny + nz * nz + nw * nw);
+        var s = 1d / Float64Utils.Hypot(nx, ny, nz, nw);
 
         return LinFloat64Vector4D.Create(nx * s, ny * s, nz * s, nw * s);
     }
@@ -318,12 +319,7 @@ public static class LinFloat64Vector4DUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double L2Norm(double vectorX, double vectorY, double vectorZ, double vectorW)
     {
-        return Math.Sqrt(
-            vectorX * vectorX +
-            vectorY * vectorY +
-            vectorZ * vectorZ +
-            vectorW * vectorW
-        );
+        return Float64Utils.Hypot(vectorX, vectorY, vectorZ, vectorW);
     }
 
     /// <summary>
@@ -357,8 +353,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorESp(this IQuad<double> v1, LinBasisVector v2)
@@ -382,7 +378,7 @@ public static class LinFloat64Vector4DUtils
     public static bool IsNearZeroVector(this IQuad<double> vector)
     {
         return vector
-            .L2NormSquared()
+            .L2Norm()
             .IsNearZero();
     }
 
@@ -399,10 +395,10 @@ public static class LinFloat64Vector4DUtils
     }
 
     /// <summary>
-    /// Computes the vector add.
+    /// Adds the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorAdd(this IQuad<double> v1, IQuad<double> v2)
@@ -416,10 +412,10 @@ public static class LinFloat64Vector4DUtils
     }
 
     /// <summary>
-    /// Computes the vector subtract.
+    /// Subtracts the second vector from the first.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorSubtract(this IQuad<double> v1, IQuad<double> v2)
@@ -433,10 +429,10 @@ public static class LinFloat64Vector4DUtils
     }
 
     /// <summary>
-    /// Computes the vector times.
+    /// Multiplies the vector by a scalar.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorTimes(this IQuad<double> v1, double v2)
@@ -452,8 +448,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Computes the vector component times.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorComponentTimes(this IQuad<double> v1, IQuad<double> v2)
@@ -467,10 +463,10 @@ public static class LinFloat64Vector4DUtils
     }
 
     /// <summary>
-    /// Computes the vector times.
+    /// Multiplies the vector by a scalar.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorTimes(this double v1, IQuad<double> v2)
@@ -486,8 +482,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Computes the vector divide.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D VectorDivide(this IQuad<double> v1, double v2)
@@ -521,9 +517,9 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D VectorDot(this IQuad<double> v1, IQuad<double> v2, IQuad<double> v3)
@@ -537,8 +533,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorDot(this IQuad<double> v1, IQuad<double> v2)
@@ -549,8 +545,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// The absolute value of the Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorDotAbs(this IQuad<double> v1, IQuad<double> v2)
@@ -560,12 +556,13 @@ public static class LinFloat64Vector4DUtils
 
     /// <summary>
     /// Projects the given value on vector.
+    /// Use the extension method of the same name in <see cref="LinFloat64Vector4DAffineUtils"/> with the dot syntax.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static LinFloat64Vector4D ProjectOnVector(this IQuad<double> v, IQuad<double> u)
+    public static LinFloat64Vector4D ProjectOnVector(IQuad<double> v, IQuad<double> u)
     {
         var s1 = v.Item1 * u.Item1 + v.Item2 * u.Item2 + v.Item3 * u.Item3 + v.Item4 * u.Item4;
         var s2 = u.Item1 * u.Item1 + u.Item2 * u.Item2 + u.Item3 * u.Item3 + u.Item4 * u.Item4;
@@ -581,12 +578,13 @@ public static class LinFloat64Vector4DUtils
 
     /// <summary>
     /// Projects the given value on unit vector.
+    /// Use the extension method of the same name in <see cref="LinFloat64Vector4DAffineUtils"/> with the dot syntax.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static LinFloat64Vector4D ProjectOnUnitVector(this IQuad<double> v, IQuad<double> u)
+    public static LinFloat64Vector4D ProjectOnUnitVector(IQuad<double> v, IQuad<double> u)
     {
         var s = v.Item1 * u.Item1 + v.Item2 * u.Item2 + v.Item3 * u.Item3 + v.Item4 * u.Item4;
 
@@ -626,8 +624,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthonormal with, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -641,8 +639,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthonormal with unit, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -659,8 +657,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Determines whether the given value is nearly parallel to, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -672,8 +670,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Determines whether the given value is nearly parallel to unit, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -685,8 +683,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthogonal to, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -864,8 +862,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Returns a new tuple containing component-wise minimum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Min(this IQuad<double> v1, IQuad<double> v2)
@@ -881,8 +879,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Returns a new tuple containing component-wise maximum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Max(this IQuad<double> v1, IQuad<double> v2)
@@ -1032,8 +1030,8 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Computes the components product.
     /// </summary>
-    /// <param name="tuple1">The tuple 1.</param>
-    /// <param name="tuple2">The tuple 2.</param>
+    /// <param name="tuple1">The first tuple.</param>
+    /// <param name="tuple2">The second tuple.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D ComponentsProduct(this IQuad<double> tuple1, IQuad<double> tuple2)
@@ -1049,9 +1047,9 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Computes the components product.
     /// </summary>
-    /// <param name="tuple1">The tuple 1.</param>
-    /// <param name="tuple2">The tuple 2.</param>
-    /// <param name="tuple3">The tuple 3.</param>
+    /// <param name="tuple1">The first tuple.</param>
+    /// <param name="tuple2">The second tuple.</param>
+    /// <param name="tuple3">The third tuple.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D ComponentsProduct(this IQuad<double> tuple1, IQuad<double> tuple2, IQuad<double> tuple3)
@@ -1411,7 +1409,7 @@ public static class LinFloat64Vector4DUtils
     /// <summary>
     /// Rotates the given value to unit linear vector 4-D.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
+    /// <param name="vector1">The first vector.</param>
     /// <param name="unitVector">The unit vector.</param>
     /// <param name="angle">The angle.</param>
     /// <returns>The result.</returns>

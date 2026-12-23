@@ -14,7 +14,7 @@ public static class LinFloat64UnilinearMapUtils
     /// Computes the log.
     /// </summary>
     /// <param name="scalar">The scalar.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap Log(this double scalar, LinFloat64UnilinearMap v1)
@@ -26,7 +26,7 @@ public static class LinFloat64UnilinearMapUtils
     /// Computes the power.
     /// </summary>
     /// <param name="scalar">The scalar.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap Power(this double scalar, LinFloat64UnilinearMap v1)
@@ -107,10 +107,6 @@ public static class LinFloat64UnilinearMapUtils
         for (var i = 0; i < vSpaceDimensions; i++)
             map[i, i] = 1d;
 
-        // Special case: u == e_k
-        if (uk.IsOne())
-            return map.GetMap();
-
         // Special case: u == -e_k (the formula below is singular): rotate by 180
         // degrees in the plane of e_k and some other basis vector e_j
         if (uk <= -1d + 1e-15 && unitVector.Count(p => p.Key != k && p.Value != 0d) == 0)
@@ -123,7 +119,11 @@ public static class LinFloat64UnilinearMapUtils
             return map.GetMap();
         }
 
-        var c = 1d / (1d + uk);
+        // For a unit vector, 1 + u_k = (Σ_{i≠k} u_i²) / (1 - u_k). The right hand side has no
+        // cancellation if u is nearly opposite to e_k.
+        var c = uk >= -0.5d
+            ? 1d / (1d + uk)
+            : (1d - uk) / unitVector.Where(p => p.Key != k).Sum(p => p.Value * p.Value);
 
         // Column k is u
         foreach (var (i, ui) in unitVector)

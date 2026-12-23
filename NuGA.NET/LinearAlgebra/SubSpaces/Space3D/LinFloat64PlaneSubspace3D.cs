@@ -15,20 +15,20 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <summary>
     /// Creates a plane subspace 3-D from vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace3D CreateFromVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
     {
         var u = vector1.ToUnitLinVector3D();
 
-        // Two (near-)parallel vectors do not span a plane; without this check
-        // the rejection below is 0/0 and silently produces NaN basis vectors
-        if (vector2.IsNearParallelTo(u))
-            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+        // The direction left after the rejection must be well above rounding errors, otherwise it is noise
+        var w = vector2.ToUnitLinVector3D().RejectOnUnitVector(u);
+        if (!(w.L2Norm() > 16d * Float64Utils.MachineEpsilon))
+            throw new ArgumentException("The two spanning vectors are parallel and do not span a plane");
 
-        var v = vector2.RejectOnUnitVector(u).ToUnitLinVector3D();
+        var v = w.ToUnitLinVector3D().RejectOnUnitVector(u).ToUnitLinVector3D();
 
         return new LinFloat64PlaneSubspace3D(u, v);
 
@@ -37,23 +37,28 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <summary>
     /// Creates a plane subspace 3-D from unit vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace3D CreateFromUnitVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
     {
+        // The direction left after the rejection must be well above rounding errors, otherwise it is noise
+        var w = vector2.ToUnitLinVector3D().RejectOnUnitVector(vector1);
+        if (!(w.L2Norm() > 16d * Float64Utils.MachineEpsilon))
+            throw new ArgumentException("The two spanning vectors are parallel and do not span a plane");
+
         return new LinFloat64PlaneSubspace3D(
             vector1.ToLinVector3D(),
-            vector2.RejectOnUnitVector(vector1).ToUnitLinVector3D()
+            w.ToUnitLinVector3D().RejectOnUnitVector(vector1).ToUnitLinVector3D()
         );
     }
 
     /// <summary>
     /// Creates a plane subspace 3-D from orthogonal vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace3D CreateFromOrthogonalVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
@@ -67,8 +72,8 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <summary>
     /// Creates a plane subspace 3-D from orthonormal vectors.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace3D CreateFromOrthonormalVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
@@ -128,39 +133,21 @@ public sealed class LinFloat64PlaneSubspace3D :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool NearContains(LinFloat64Vector3D vector, double tolerance = 1E-12D)
     {
-        if (vector.IsNearZero(tolerance))
-            return true;
+        // The distance of the vector from the plane, relative to its length
+        var rejection = GetVectorRejection(vector);
 
-        // Project vector on subspace plane and compare with original vector
-
-        var (xuDot, xvDot) = vector.VectorDot(BasisVector1, BasisVector2);
-
-        var diffNorm = LinFloat64Vector3DUtils.L2NormSquared((vector - (xuDot * BasisVector1 + xvDot * BasisVector2)));
-
-        return diffNorm < tolerance;
-
-        //var rank = Matrix<double>.Build.DenseOfColumnArrays(
-        //    vector,
-        //    BasisVector1,
-        //    BasisVector2
-        //).Rank();
-
-        //Debug.Assert(
-        //    rank is 2 or 3
-        //);
-
-        //return rank == 2;
+        return LinFloat64Vector3DUtils.L2Norm(rejection) <= tolerance * Math.Max(1d, LinFloat64Vector3DUtils.L2Norm(vector));
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -178,7 +165,9 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return BasisVector1.IsValid() &&
+               BasisVector2.IsValid() &&
+               BasisVector1.IsNearOrthonormalWith(BasisVector2);
     }
 
     /// <summary>
@@ -188,7 +177,10 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorProjection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        var (u1Dot, u2Dot) =
+            vector.VectorDot(BasisVector1, BasisVector2);
+
+        return u1Dot * BasisVector1 + u2Dot * BasisVector2;
     }
 
     /// <summary>
@@ -212,7 +204,7 @@ public sealed class LinFloat64PlaneSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorRejection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return vector - GetVectorProjection(vector);
     }
 
 }

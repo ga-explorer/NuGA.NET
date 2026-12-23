@@ -100,7 +100,7 @@ public static class LinFloat64UnilinearMap4DUtils
         var vector0 = map.MapBasisVector(0);
         var vector1 = map.MapBasisVector(1);
         var vector2 = map.MapBasisVector(2);
-        var vector3 = map.MapBasisVector(4);
+        var vector3 = map.MapBasisVector(3);
 
         matrix[0, 0] = vector0.X;
         matrix[0, 1] = vector1.X;

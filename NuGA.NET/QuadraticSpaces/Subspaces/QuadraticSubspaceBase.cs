@@ -119,7 +119,7 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
             }
         }
 
-        /// <summary>The determinant of the metric Gram matrix (its sign and the logarithm of its magnitude), cached.</summary>
+        /// <summary>The determinant of the metric Gram matrix as a mantissa and an exponent, cached.</summary>
         public DeterminantData MetricGramMatrixDeterminant
             => _metricGramMatrixDeterminant ??= ComputeMetricGramMatrixDeterminant();
 
@@ -214,10 +214,10 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
         /// Creates the subspace from a basis matrix and a weight. If assumeOrthonormal is false, the constructor
         /// orthonormalizes the columns and folds the resulting volume into the weight. Non-finite entries or weights throw.
         /// </summary>
-        /// <param name="space"></param>
         /// <param name="basisVectors">The matrix whose columns are the spanning vectors.</param>
         /// <param name="weight">The scalar weight of the blade.</param>
         /// <param name="assumeOrthonormal">True if the columns are already orthonormal, so that no work is needed.</param>
+        /// <param name="space">The space.</param>
         protected QuadraticSubspaceBase(GrassmannSpace space, RealMatrix basisVectors, double weight, bool assumeOrthonormal)
         {
             BaseGrassmannSubspace = space.Subspace(basisVectors, weight, assumeOrthonormal);
@@ -274,24 +274,19 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
 
         /// <summary>
         /// Computes w₁·w₂·det as a double. The direct product is used when it is finite and non-zero, which is exact
-        /// for a unit determinant as in a Euclidean metric. Otherwise the product is computed through logarithms.
-        /// This single routine serves MagnitudeSquared, HermitianNormSquared, InnerProduct and GetReciprocalSubspace,
-        /// so that A*A, |A|² and A⁻¹ agree to the last bit.
+        /// for a unit determinant as in a Euclidean metric. Otherwise the exponents are added separately, so the
+        /// product does not overflow in between. This single routine serves MagnitudeSquared, HermitianNormSquared,
+        /// InnerProduct and GetReciprocalSubspace, so that A*A, |A|² and A⁻¹ agree to the last bit.
         /// </summary>
         /// <param name="w1">The first weight.</param>
         /// <param name="w2">The second weight.</param>
-        /// <param name="det">The determinant data, holding its sign and the logarithm of its magnitude.</param>
+        /// <param name="det">The determinant, stored as a mantissa and an exponent.</param>
         protected static double WeightedDeterminant(double w1, double w2, DeterminantData det)
         {
             if (w1 == 0.0 || w2 == 0.0 || det.Sign.IsZero)
                 return 0.0;
 
-            var direct = w1 * w2 * det.Value;
-            if (double.IsFinite(direct) && direct != 0.0)
-                return direct;
-
-            var totalSign = Math.Sign(w1) * Math.Sign(w2) * det.Sign;
-            return totalSign * Math.Exp(Math.Log(Math.Abs(w1)) + Math.Log(Math.Abs(w2)) + det.LogOfAbs);
+            return det.Times(w1).Times(w2).Value;
         }
 
         /// <summary>Computes the determinant of the Gram matrix with the library's square-matrix determinant routine. Derived classes may override this.</summary>
@@ -684,12 +679,10 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
         public bool IsIsoclinicTo(QuadraticSubspaceBase other)
         {
             if (SubspaceDimensions != other.SubspaceDimensions) return false;
-            if (ReferenceEquals(this, other)) return true;
+            if (ReferenceEquals(this, other) || SubspaceDimensions == 0) return true;
 
             var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-            var svd = crossGram.Svd(computeVectors: false);
-
-            if (svd.S.Count == 0) return true;
+            var svd = crossGram.SafeSvd(computeVectors: false);
             var maxCos = svd.S[0];
             var minCos = svd.S[^1];
 
@@ -760,20 +753,12 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
 
         /// <summary>
         /// The metric volume √|det G| of the blade, the factor by which the Gram determinant scales its volume.
-        /// Returns 0 for a degenerate blade and +∞ if the logarithm overflows.
+        /// Returns 0 for a degenerate blade and +∞ if the volume overflows.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double MetricVolume()
         {
-            var detData = MetricGramMatrixDeterminant;
-            if (detData.Sign.IsZero) return 0.0;
-
-            // Work with the logarithm to avoid overflow and underflow; the bounds are the largest and smallest exponentials.
-            var logVolume = 0.5 * detData.LogOfAbs;
-            if (logVolume > 709.78) return double.PositiveInfinity;
-            if (logVolume < -708.39) return 0.0;
-
-            return Math.Exp(logVolume);
+            return MetricGramMatrixDeterminant.SqrtOfAbs();
         }
 
         /// <summary>
@@ -1442,16 +1427,15 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
         }
 
         /// <summary>
-        /// The volume overlap |det(QAᵀQB)| between two subspaces of equal dimension, computed through the logarithm of
-        /// the determinant. Returns 0 if the dimensions differ.
+        /// The volume overlap |det(QAᵀQB)| between two subspaces of equal dimension, computed without overflow or
+        /// underflow in between. Returns 0 if the dimensions differ.
         /// </summary>
         /// <param name="other">The other subspace.</param>
         public double GetVolumeOverlap(QuadraticSubspaceBase other)
         {
             if (SubspaceDimensions != other.SubspaceDimensions) return 0.0;
             var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-            var logAbsDet = crossGram.GetSquareMatrixDeterminantData(Tolerances.Zero).LogOfAbs;
-            return Math.Exp(logAbsDet);
+            return crossGram.GetSquareMatrixDeterminantData(Tolerances.Zero).Abs().Value;
         }
 
         /// <summary>
@@ -1468,10 +1452,7 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
             var k = SubspaceDimensions;
 
             // The coordinates are w·s·det(Q[S, :]) with |det(Q[S, :])| ≤ 1 for the orthonormal basis,
-            // so the drop threshold is relative to the blade's own scale |w·s|. The old absolute
-            // Tolerances.Zero floor silently deleted significant coordinates of small-|w| blades
-            // (at |w| ≈ 1e-10 every coordinate of grade ≥ 2 went below it), so a rebuilt
-            // Subspace(dictionary) lost the blade.
+            // so the drop threshold is relative to the blade's own scale |w·s|.
             var weightScale = Math.Abs(Weight * scalingFactor);
             var tol = Tolerances.Zero * weightScale;
 
@@ -1630,15 +1611,14 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
             return dict;
 
             // Determinant of a dim × dim column-major matrix by Gaussian elimination with partial pivoting. The
-            // result is returned as sign · exp(log|det|), so overflow becomes ±∞ and underflow becomes 0.
+            // pivots are multiplied with a separate exponent, so overflow becomes ±∞ and underflow becomes 0.
             // A pivot with magnitude below the tolerance means the determinant is zero.
             static double ComputeDeterminant(double[] m, int dim, double tolerance)
             {
                 if (dim == 1) return m[0];
                 if (dim == 2) return m[0] * m[3] - m[2] * m[1];
 
-                var logDet = 0.0;
-                var sign = 1.0;
+                var product = DeterminantData.One;
 
                 for (var col = 0; col < dim; col++)
                 {
@@ -1660,12 +1640,11 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
                             var i1 = col + c * dim; var i2 = pivotRow + c * dim;
                             (m[i1], m[i2]) = (m[i2], m[i1]);
                         }
-                        sign = -sign;
+                        product = product.Negative();
                     }
 
                     var pivot = m[col + col * dim];
-                    logDet += Math.Log(Math.Abs(pivot));
-                    if (pivot < 0) sign = -sign;
+                    product = product.Times(pivot);
 
                     for (var row = col + 1; row < dim; row++)
                     {
@@ -1675,14 +1654,12 @@ namespace NuGA.NET.QuadraticSpaces.Subspaces
                     }
                 }
 
-                if (logDet > 709.78) return double.PositiveInfinity * sign;
-                if (logDet < -708.39) return 0.0;
-                return sign * Math.Exp(logDet);
+                return product.Value;
             }
         }
 
         /// <summary>
-        /// Formats the blade as plain text in the form c·<e₁,e₂,…> , with the terms in ascending order of grade
+        /// Formats the blade as plain text in the form c·&lt;e₁,e₂,…&gt;, with the terms in ascending order of grade
         /// and then by index set. Each basis element is labelled by the given subscripts; if none are given, the labels
         /// are 1, 2, …, n. Returns "0" when no coefficient survives the tolerance. Labels are checked against the dimension.
         /// </summary>

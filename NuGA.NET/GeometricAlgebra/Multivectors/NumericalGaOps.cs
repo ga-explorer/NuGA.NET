@@ -183,26 +183,18 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         public double GetClusteringIndex()
         {
             var matrix = ToSkewSymmetricMatrix(); 
-            // 1. Compute A^T A (Symmetric)
-            var ata = matrix.TransposeThisAndMultiply(matrix);
 
-            // 2. Compute symmetric EVD (O(N^3) but faster constant time than general EVD)
-            var evd = ata.Evd(Symmetricity.Symmetric);
-
-            // 3. Extract the magnitudes of the imaginary parts
-            // (Eigenvalues of A^T A are the squares of the imaginary parts of A)
-            double[] mags = new double[matrix.RowCount];
-            for (int i = 0; i < matrix.RowCount; i++)
-            {
-                // Math.Max(0, ...) prevents NaN from tiny negative floating-point artifacts
-                mags[i] = Math.Sqrt(Math.Max(0, evd.EigenValues[i].Real));
-            }
+            // The singular values of a skew-symmetric matrix are the magnitudes of
+            // its imaginary eigenvalues. Computing them directly, instead of as square
+            // roots of the eigenvalues of A^T A, keeps small magnitudes accurate
+            // (forming A^T A loses everything below sqrt(eps) * |A|).
+            double[] mags = matrix.SafeSvd(false).S.ToArray();
 
             // Sort the magnitudes. They will look like [w1, w1, w2, w2...] 
             // (Or [0, w1, w1...] if N is odd)
             Array.Sort(mags);
 
-            // 4. Reconstruct the true 1D imaginary axis distribution
+            // Reconstruct the true 1D imaginary axis distribution
             double[] imagParts = new double[matrix.RowCount];
             int left = 0;
             int right = matrix.RowCount - 1;
@@ -220,7 +212,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
 
             // (Notice: imagParts is now automatically perfectly sorted!)
 
-            // 5. Find the minimum distance between adjacent eigenvalues (O(N) time)
+            // Find the minimum distance between adjacent eigenvalues (O(N) time)
             double minDistance = double.MaxValue;
             for (int i = 0; i < imagParts.Length - 1; i++)
             {
@@ -241,29 +233,37 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The resulting multivector.</returns>
         public XGaFloat64Multivector BladeExp(double tolerance = Float64Utils.DefaultTolerance)
         {
-            var bv2 = 
-                Gp(this).RemoveSmallTerms(tolerance);
-
-            if (!bv2.IsScalar())
-                throw new InvalidOperationException("Bivector is not a blade");
-
+            var bv2 = Gp(this);
             var bladeSignature = bv2.Scalar();
 
-            if (bladeSignature.IsNearZero(tolerance))
+            // The non-scalar part N of B * B must be negligible. Dropping it changes exp(B) by about N / 2,
+            // so it is compared with the size of exp(B), which is at least 1, and not with a tiny B * B.
+            // The product of two nearly parallel vectors is such a tiny blade with rounding errors.
+            var nonScalarPart = bv2 - bladeSignature;
+
+            if (nonScalarPart.EMagnitude() > tolerance * Math.Max(1d, EMagnitudeSquared()))
+                throw new InvalidOperationException("Bivector is not a blade");
+
+            return BladeExpFromSquare(bladeSignature);
+        }
+
+        /// <summary>
+        /// Computes the exponential of this 2-blade given its square. The functions
+        /// sin(x) / x and sinh(x) / x are smooth at zero, so no threshold is needed
+        /// to separate the small angle case.
+        /// </summary>
+        /// <param name="bladeSignature">The scalar square of this blade.</param>
+        /// <returns>The resulting multivector.</returns>
+        private XGaFloat64Multivector BladeExpFromSquare(double bladeSignature)
+        {
+            if (bladeSignature == 0d)
                 return 1d + this;
 
-            if (bladeSignature < 0)
-            {
-                var alpha = (-bladeSignature).Sqrt();
+            var alpha = Math.Sqrt(Math.Abs(bladeSignature));
 
-                return alpha.Cos() + alpha.Sin() / alpha * this;
-            }
-            else
-            {
-                var alpha = bladeSignature.Sqrt();
-            
-                return alpha.Cosh() + alpha.Sinh() / alpha * this;
-            }
+            return bladeSignature < 0
+                ? Math.Cos(alpha) + Times(Math.Sin(alpha) / alpha)
+                : Math.Cosh(alpha) + Times(Math.Sinh(alpha) / alpha);
         }
 
         /// <summary>
@@ -274,23 +274,15 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The resulting multivector.</returns>
         public XGaFloat64Multivector BladeExp(IntegerSign bladeSignatureSign, double tolerance = Float64Utils.DefaultTolerance)
         {
-            var bladeSignature = SpSquared();
-
             if (bladeSignatureSign.IsZero)
                 return 1d + this;
 
-            if (bladeSignatureSign.IsNegative)
-            {
-                var alpha = (-bladeSignature).Sqrt();
+            // The sign is given by the caller, only the magnitude is computed
+            var magnitude = SpSquared().Abs();
 
-                return alpha.Cos() + alpha.Sin() / alpha * this;
-            }
-            else
-            {
-                var alpha = bladeSignature.Sqrt();
-            
-                return alpha.Cosh() + alpha.Sinh() / alpha * this;
-            }
+            return BladeExpFromSquare(
+                bladeSignatureSign.IsNegative ? -magnitude : magnitude
+            );
         }
 
         

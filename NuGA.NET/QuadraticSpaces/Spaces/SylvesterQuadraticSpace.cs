@@ -281,7 +281,7 @@ public class SylvesterQuadraticSpace :
     }
 
     /// <summary>
-    /// NEW. Shared body of the Diagonal factories. A canonical space holds only the signs η ∈ {-1, 0, +1}, so the
+    /// Shared body of the Diagonal factories. A canonical space holds only the signs η ∈ {-1, 0, +1}, so the
     /// diagonal d is split into η = sign(d) for the base and s = |d| (1 where d = 0) for the squared scaling vector,
     /// with the identity frame. Then M = diag(s∘η) = diag(d) exactly. When every |dᵢ| is 0 or 1 the scales are all
     /// one and the space is the plain wrapper of the canonical space, as before.
@@ -642,11 +642,11 @@ public class SylvesterQuadraticSpace :
     public override bool IsEuclidean => BaseMetricSpace.IsEuclidean && IsUnitScaling;
 
     /// <summary>
-    /// The determinant of M. It is the base determinant times the product of the squared scales, the product being
-    /// taken through logarithms.
+    /// The determinant of M. It is the base determinant times the product of the squared scales, which is computed
+    /// without overflow.
     /// </summary>
     public override DeterminantData MetricMatrixDeterminant
-        => BaseMetricSpace.MetricMatrixDeterminant.Times(SquaredScalingVector.GetProductViaLog());
+        => BaseMetricSpace.MetricMatrixDeterminant.Times(SquaredScalingVector.GetScaledProduct());
 
     /// <summary>
     /// True when the canonical diagonal pattern of M has its last entry equal to zero and every other entry equal to

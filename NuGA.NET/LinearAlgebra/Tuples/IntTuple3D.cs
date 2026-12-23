@@ -13,7 +13,7 @@ public readonly record struct IntTuple3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple3D operator -(IntTuple3D v1)
     {
@@ -23,8 +23,8 @@ public readonly record struct IntTuple3D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple3D operator +(IntTuple3D v1, IntTuple3D v2)
     {
@@ -34,8 +34,8 @@ public readonly record struct IntTuple3D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple3D operator -(IntTuple3D v1, IntTuple3D v2)
     {
@@ -45,7 +45,7 @@ public readonly record struct IntTuple3D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple3D operator *(IntTuple3D v1, int s)
@@ -57,7 +57,7 @@ public readonly record struct IntTuple3D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     public static IntTuple3D operator *(int s, IntTuple3D v1)
     {
@@ -164,7 +164,7 @@ public readonly record struct IntTuple3D :
     /// <summary>
     /// Initializes a new instance of the <see cref="IntTuple3D"/> type.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     public IntTuple3D(IntTuple3D v)
     {
         ItemX = v.ItemX;

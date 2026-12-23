@@ -759,7 +759,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsEuclideanRotor()
         {
-            return IsEven() && (EGp(Reverse()) - 1d).IsZero;
+            return IsEven() && (EGp(Reverse()) - 1d).IsNearZero();
         }
 
 
@@ -822,25 +822,12 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         /// <returns>The pure scaling rotor from basis vector.</returns>
         public XGaFloat64PureScalingRotor CreatePureScalingRotorFromBasisVector(int sourceBasisVectorIndex, bool assumeUnitVector = false)
         {
-            var processor = Metric;
-            var k = sourceBasisVectorIndex;
-            var vNorm =
-                assumeUnitVector
-                    ? 1d
-                    : EMagnitude();
+            var vector = GetVectorPart();
 
-            var v =
-                assumeUnitVector
-                    ? this
-                    : this / vNorm;
-
-            var ek = processor.BasisVector(k).ToKVector();
-
-            var vk = v.Scalar(k);
-            var vk1 = 1 + vk;
-
-            return XGaFloat64PureScalingRotor.Create(
-                (vNorm * vk1 / 2).Sqrt() + v.Op(ek) * (vNorm / (vk1 * 2)).Sqrt()
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                Processor.VectorTerm(sourceBasisVectorIndex),
+                vector,
+                assumeUnitVector ? 1d : vector.EMagnitude()
             );
         }
 
@@ -920,7 +907,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
                 rotationAngle.HalfPolarAngle();
 
             var rotationBladeScalar =
-                sinHalfAngle / (-ESpSquared()).Sqrt();
+                sinHalfAngle / EMagnitude();
 
             return XGaFloat64PureRotor.Create(
                 cosHalfAngle,
@@ -940,7 +927,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
                 (0.5d * rotationAngle.RadiansValue).SinCos();
 
             var bivectorPart =
-                sinHalfAngle / (-ESpSquared()).Sqrt() * this;
+                sinHalfAngle / EMagnitude() * this;
 
             return XGaFloat64PureScalingRotor.Create(
                 cosHalfAngle + bivectorPart,

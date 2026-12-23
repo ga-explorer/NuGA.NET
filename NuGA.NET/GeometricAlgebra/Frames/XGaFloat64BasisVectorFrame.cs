@@ -16,7 +16,7 @@ public class XGaFloat64BasisVectorFrame :
     IXGaFloat64VectorFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="vSpaceDimensions">The dimension of the base vector space.</param>
@@ -35,7 +35,7 @@ public class XGaFloat64BasisVectorFrame :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vectorList">The vector list.</param>
     /// <returns>The resulting basis vector frame.</returns>
@@ -208,23 +208,48 @@ public class XGaFloat64BasisVectorFrame :
     /// <returns>The rotor to frame.</returns>
     public XGaFloat64Rotor CreateRotorToFrame(XGaFloat64BasisVectorFrame targetFrame)
     {
-        var metric = Processor;
+        var sourceBlades = CreateBasisKVectorFrame().ToArray();
+        var sourceBladeInverses = sourceBlades.Select(mv => mv.VersorInverse()).ToArray();
+        var targetBlades = targetFrame.CreateBasisKVectorFrame().ToArray();
 
-        var mvFrame1 = CreateBasisKVectorFrame().MapAsBasisUsing(mv => mv.VersorInverse());
-        var mvFrame2 = targetFrame.CreateBasisKVectorFrame();
+        // For orthonormal frames related by a rotor R, and any even multivector M, the sum over
+        // all basis blades of the frames is
+        //    sum_A target_A M inverse(source_A) = 2^n scalar(reverse(R) M) R
+        // The usual choice M = 1 fails when R has no scalar part (for a half turn, for example),
+        // so try the even basis blades until the factor is large enough. There are 2^(n-1) of
+        // them, so at least one has a factor of size 2^(-(n-1)/2) or more
+        var bladeCount = sourceBlades.Length;
+        var minFactor = 0.5d * bladeCount / Math.Sqrt(0.5d * bladeCount);
 
-        var rotorMultivector =
-            mvFrame2
-                .Zip(mvFrame1)
-                .Select(vectorPair => vectorPair.First.Gp(vectorPair.Second))
-                .Aggregate(
-                    (XGaFloat64Multivector) metric.GradedMultivectorZero,
-                    (mv1, mv2) => mv1.Add(mv2)
+        XGaFloat64Multivector bestMultivector = null;
+        var bestNorm = 0d;
+
+        foreach (var probe in sourceBlades.Where(blade => blade.Grade % 2 == 0))
+        {
+            var composer = Processor.CreateMultivectorComposer();
+
+            for (var i = 0; i < bladeCount; i++)
+                composer.AddMultivector(
+                    targetBlades[i].Gp(probe).Gp(sourceBladeInverses[i])
                 );
 
-        rotorMultivector /= rotorMultivector.Sp(rotorMultivector.Reverse()).Sqrt();
+            var multivector = composer.GetMultivector();
+            var norm = multivector.Sp(multivector.Reverse()).SqrtOfAbs();
 
-        return XGaFloat64Rotor.Create(rotorMultivector);
+            if (norm <= bestNorm) continue;
+
+            bestNorm = norm;
+            bestMultivector = multivector;
+
+            if (bestNorm >= minFactor) break;
+        }
+
+        if (bestMultivector is null)
+            throw new InvalidOperationException("The two frames are not related by a rotor");
+
+        return XGaFloat64Rotor.Create(
+            bestMultivector.Divide(bestNorm)
+        );
     }
 
 

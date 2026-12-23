@@ -1,3 +1,4 @@
+using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
@@ -13,166 +14,25 @@ public static class LinFloat64FrameInterpolationUtils
     /// Interpolates the given value by rotation.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="u1">The u 1.</param>
-    /// <param name="u2">The u 2.</param>
+    /// <param name="u1">The first u.</param>
+    /// <param name="u2">The second u.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>The result.</returns>
     public static LinFloat64Vector3D InterpolateByRotation(this double t, LinFloat64Vector3D u1, LinFloat64Vector3D u2, double tolerance = Float64Utils.DefaultTolerance)
     {
-        // --- Normalize inputs (work with unit vectors) ---
-        var u1X = u1.X;
-        var u1Y = u1.Y;
-        var u1Z = u1.Z;
+        var u1Zero = LinFloat64Vector3DUtils.L2Norm(u1) < tolerance;
+        var u2Zero = LinFloat64Vector3DUtils.L2Norm(u2) < tolerance;
 
-        var u2X = u2.X;
-        var u2Y = u2.Y;
-        var u2Z = u2.Z;
+        // A zero vector has no direction: use the other vector, or an arbitrary one
+        if (u1Zero) return u2Zero ? LinFloat64Vector3D.E1 : u2.ToUnitLinVector3D();
+        if (u2Zero) return u1.ToUnitLinVector3D();
 
-        var u1Len = Math.Sqrt(u1X * u1X + u1Y * u1Y + u1Z * u1Z);
-        var u2Len = Math.Sqrt(u2X * u2X + u2Y * u2Y + u2Z * u2Z);
+        var rotation = LinFloat64PlanarRotation3D.CreateFromRotatedVector(u1, u2);
 
-        // both zero -> arbitrary vector
-        if (u1Len < tolerance && u2Len < tolerance)
-            return LinFloat64Vector3D.E1;
+        // u(t) = cos(tθ) b1 + sin(tθ) b2 in the orthonormal basis of the rotation plane
+        var (sin, cos) = Math.SinCos(t * rotation.RotationAngle.RadiansValue);
 
-        // if u1 zero, start from u2 (no meaningful plane)
-        if (u1Len < tolerance)
-            return LinFloat64Vector3D.Create(u2X / u2Len, u2Y / u2Len, u2Z / u2Len);
-
-        // normalize
-        u1X /= u1Len;
-        u1Y /= u1Len;
-        u1Z /= u1Len;
-
-        // If u2 is zero, just return u1 (nothing to go to)
-        if (u2Len < tolerance)
-            return LinFloat64Vector3D.Create(u1X, u1Y, u1Z);
-
-        u2X /= u2Len;
-        u2Y /= u2Len;
-        u2Z /= u2Len;
-
-        // --- Dot and angle ---
-        var dot = u1X * u2X + u1Y * u2Y + u1Z * u2Z;
-        if (dot > 1.0) dot = 1.0;
-        if (dot < -1.0) dot = -1.0;
-
-        // principal angle in [0, pi]
-        var theta = Math.Acos(dot);
-
-        // If nearly identical, return u1 (or small smooth step)
-        if (theta < 1e-15)
-            return LinFloat64Vector3D.Create(u1X, u1Y, u1Z);
-
-        // --- Cross product to get rotation axis ---
-        var cx = u1Y * u2Z - u1Z * u2Y;
-        var cy = u1Z * u2X - u1X * u2Z;
-        var cz = u1X * u2Y - u1Y * u2X;
-        var cLenSq = cx * cx + cy * cy + cz * cz;
-
-        // rotation axis (unit)
-        double nx, ny, nz;
-
-        // non-degenerate plane: axis is cross(u1,u2)
-        if (cLenSq > tolerance * tolerance)
-        {
-            var cLen = Math.Sqrt(cLenSq);
-            nx = cx / cLen; ny = cy / cLen; nz = cz / cLen;
-        }
-        else
-        {
-            // cross is (near) zero -> u1 and u2 are parallel or antiparallel.
-
-            // parallel and same direction -> nothing to do
-            if (dot > 0.0)
-                return LinFloat64Vector3D.Create(u1X, u1Y, u1Z);
-
-            // antiparallel: choose a stable axis perpendicular to u1
-            // pick coordinate axis least aligned with u1 as helper
-            var ax = Math.Abs(u1X);
-            var ay = Math.Abs(u1Y);
-            var az = Math.Abs(u1Z);
-
-            double tx, ty, tz;
-            if (ax <= ay && ax <= az)
-            {
-                tx = 1.0; ty = 0.0; tz = 0.0;
-            }
-            else if (ay <= az)
-            {
-                tx = 0.0; ty = 1.0; tz = 0.0;
-            }
-            else
-            {
-                tx = 0.0; ty = 0.0; tz = 1.0;
-            }
-
-            // axis = normalize(u1 × temp)
-            cx = u1Y * tz - u1Z * ty;
-            cy = u1Z * tx - u1X * tz;
-            cz = u1X * ty - u1Y * tx;
-
-            var cLen = Math.Sqrt(cx * cx + cy * cy + cz * cz);
-
-            // extremely degenerate (shouldn't happen), fallback
-            if (cLen < tolerance)
-            {
-                // choose any orthonormal axis
-                if (Math.Abs(u1X) < Math.Abs(u1Y) && Math.Abs(u1X) < Math.Abs(u1Z))
-                {
-                    nx = 1.0;
-                    ny = 0.0;
-                    nz = 0.0;
-                }
-                else if (Math.Abs(u1Y) < Math.Abs(u1Z))
-                {
-                    nx = 0.0;
-                    ny = 1.0;
-                    nz = 0.0;
-                }
-                else
-                {
-                    nx = 0.0;
-                    ny = 0.0;
-                    nz = 1.0;
-                }
-            }
-            else
-            {
-                nx = cx / cLen; ny = cy / cLen; nz = cz / cLen;
-            }
-
-            // set theta to pi (antiparallel), dot is approx -1
-            theta = Math.PI;
-        }
-
-        // --- Interpolated angle ---
-        var th = theta * t;
-        var cosTh = Math.Cos(th);
-        var sinTh = Math.Sin(th);
-
-        // For Rodriguez' formula we need n x u1.
-        // But since n is perpendicular to the plane of u1,u2,
-        // n·u1 = 0 so the Rodriguez formula reduces:
-        // u(t) = u1*cos(th) + (n × u1)*sin(th)
-        var nxuX = ny * u1Z - nz * u1Y;
-        var nxuY = nz * u1X - nx * u1Z;
-        var nxuZ = nx * u1Y - ny * u1X;
-
-        var rx = u1X * cosTh + nxuX * sinTh;
-        var ry = u1Y * cosTh + nxuY * sinTh;
-        var rz = u1Z * cosTh + nxuZ * sinTh;
-
-        // Normalise result to avoid tiny round-off
-        var rLen = Math.Sqrt(rx * rx + ry * ry + rz * rz);
-
-        // shouldn't happen, fallback
-        if (rLen < tolerance)
-            return LinFloat64Vector3D.Create(u1X, u1Y, u1Z);
-
-        rx /= rLen; ry /= rLen; rz /= rLen;
-
-        return LinFloat64Vector3D.Create(rx, ry, rz);
+        return (cos * rotation.BasisVector1 + sin * rotation.BasisVector2).ToUnitLinVector3D();
     }
 
     /// <summary>
@@ -180,195 +40,38 @@ public static class LinFloat64FrameInterpolationUtils
     /// R * u1 = interpolated vector = rotate(u1, axis n, angle = theta * t)
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="u1">The u 1.</param>
-    /// <param name="u2">The u 2.</param>
+    /// <param name="u1">The first u.</param>
+    /// <param name="u2">The second u.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>The result.</returns>
     public static double[,] GetRotationMatrixInterpolation(this double t, LinFloat64Vector3D u1, LinFloat64Vector3D u2, double tolerance = Float64Utils.DefaultTolerance)
     {
-        // Unpack
-        var u1X = u1.X;
-        var u1Y = u1.Y;
-        var u1Z = u1.Z;
-
-        var u2X = u2.X;
-        var u2Y = u2.Y;
-        var u2Z = u2.Z;
-
-        // Lengths
-        var u1Len = Math.Sqrt(u1X * u1X + u1Y * u1Y + u1Z * u1Z);
-        var u2Len = Math.Sqrt(u2X * u2X + u2Y * u2Y + u2Z * u2Z);
-
-        // If both zero, return identity
-        if (u1Len < tolerance && u2Len < tolerance)
-            return new double[,]
-            {
-                { 1, 0, 0 }, 
-                { 0, 1, 0 }, 
-                { 0, 0, 1 }
-            };
-
-        // If u1 is zero, treat as no meaningful rotation (return matrix rotating nothing)
-        if (u1Len < tolerance)
+        var matrix = new double[,]
         {
-            // If u2 non-zero, return matrix that maps x-axis to u2 (optional).
-            // Simpler: return identity so caller can handle special-case vector interpolation.
-            return new double[,]
-            {
-                { 1, 0, 0 }, 
-                { 0, 1, 0 }, 
-                { 0, 0, 1 }
-            };
-        }
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 0, 0, 1 }
+        };
 
-        // Normalize inputs (u1 guaranteed non-zero)
-        u1X /= u1Len; 
-        u1Y /= u1Len; 
-        u1Z /= u1Len;
+        // A zero vector has no direction, so there is no meaningful rotation
+        if (LinFloat64Vector3DUtils.L2Norm(u1) < tolerance || LinFloat64Vector3DUtils.L2Norm(u2) < tolerance)
+            return matrix;
 
-        if (u2Len < tolerance)
-        {
-            // u2 zero -> no target; return identity
-            return new double[,]
-            {
-                { 1, 0, 0 }, 
-                { 0, 1, 0 }, 
-                { 0, 0, 1 }
-            };
-        }
+        var rotation = LinFloat64PlanarRotation3D.CreateFromRotatedVector(u1, u2);
+        var a = rotation.BasisVector1;
+        var b = rotation.BasisVector2;
 
-        u2X /= u2Len; 
-        u2Y /= u2Len; 
-        u2Z /= u2Len;
+        // I + (cos(tθ) - 1) (a aᵀ + b bᵀ) + sin(tθ) (b aᵀ - a bᵀ), with cos - 1 = -2 sin²(tθ/2)
+        var angle = t * rotation.RotationAngle.RadiansValue;
+        var halfSin = Math.Sin(0.5d * angle);
+        var c = -2d * halfSin * halfSin;
+        var s = Math.Sin(angle);
 
-        // Dot, clamp and principal angle theta in [0, pi]
-        var dot = u1X * u2X + u1Y * u2Y + u1Z * u2Z;
-        if (dot > 1.0) dot = 1.0;
-        if (dot < -1.0) dot = -1.0;
+        for (var i = 0; i < 3; i++)
+            for (var j = 0; j < 3; j++)
+                matrix[i, j] += c * (a[i] * a[j] + b[i] * b[j]) + s * (b[i] * a[j] - a[i] * b[j]);
 
-        var theta = Math.Acos(dot);
-
-        // If almost identical, return identity (no rotation)
-        if (theta < 1e-15)
-            return new double[,]
-            {
-                { 1, 0, 0 }, 
-                { 0, 1, 0 }, 
-                { 0, 0, 1 }
-            };
-
-        // Compute cross = u1 x u2
-        var cx = u1Y * u2Z - u1Z * u2Y;
-        var cy = u1Z * u2X - u1X * u2Z;
-        var cz = u1X * u2Y - u1Y * u2X;
-        var cLenSq = cx * cx + cy * cy + cz * cz;
-
-        double nx, ny, nz; // rotation axis
-        if (cLenSq > tolerance * tolerance)
-        {
-            var cLen = Math.Sqrt(cLenSq);
-            nx = cx / cLen; ny = cy / cLen; nz = cz / cLen;
-        }
-        else
-        {
-            // cross ~ 0 --> parallel or antiparallel
-            if (dot > 0.0)
-            {
-                // parallel, same direction -> identity
-                return new double[,] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
-            }
-
-            // antiparallel: pick stable perpendicular axis (least aligned coordinate axis)
-            double ax = Math.Abs(u1X), ay = Math.Abs(u1Y), az = Math.Abs(u1Z);
-            double tx, ty, tz;
-            if (ax <= ay && ax <= az)
-            {
-                tx = 1.0; 
-                ty = 0.0; 
-                tz = 0.0;
-            }
-            else if (ay <= az)
-            {
-                tx = 0.0; 
-                ty = 1.0; 
-                tz = 0.0;
-            }
-            else
-            {
-                tx = 0.0; 
-                ty = 0.0; 
-                tz = 1.0;
-            }
-
-            // axis = normalize(u1 x temp)
-            cx = u1Y * tz - u1Z * ty;
-            cy = u1Z * tx - u1X * tz;
-            cz = u1X * ty - u1Y * tx;
-            var cLen = Math.Sqrt(cx * cx + cy * cy + cz * cz);
-            if (cLen < tolerance)
-            {
-                // extremely degenerate: pick canonical axis
-                if (Math.Abs(u1X) < Math.Abs(u1Y) && Math.Abs(u1X) < Math.Abs(u1Z))
-                {
-                    nx = 1.0;
-                    ny = 0.0;
-                    nz = 0.0;
-                }
-                else if (Math.Abs(u1Y) < Math.Abs(u1Z))
-                {
-                    nx = 0.0;
-                    ny = 1.0;
-                    nz = 0.0;
-                }
-                else
-                {
-                    nx = 0.0;
-                    ny = 0.0;
-                    nz = 1.0;
-                }
-            }
-            else
-            {
-                nx = cx / cLen; ny = cy / cLen; nz = cz / cLen;
-            }
-
-            // ensure theta = pi for antiparallel
-            theta = Math.PI;
-        }
-
-        // Interpolated rotation angle phi = theta * t
-        var phi = theta * t;
-        var c = Math.Cos(phi);       // cos(phi)
-        var s = Math.Sin(phi);       // sin(phi)
-        var oneMinusC = 1.0 - c;
-
-        // Build outer product n n^T and skew-symmetric [n]_x
-        // nn^T:
-        double nn00 = nx * nx, nn01 = nx * ny, nn02 = nx * nz;
-        double nn11 = ny * ny, nn12 = ny * nz;
-        var nn22 = nz * nz;
-
-        // [n]_x:
-        double k01 = -nz, k02 = ny;
-        double k10 = nz, k12 = -nx;
-        double k20 = -ny, k21 = nx;
-
-        // Rodriguez: R = I*c + (1-c) * n n^T + s * [n]_x
-        var r = new double[3, 3];
-
-        r[0, 0] = c + oneMinusC * nn00 + s * 0.0;
-        r[0, 1] = oneMinusC * nn01 + s * k01;
-        r[0, 2] = oneMinusC * nn02 + s * k02;
-
-        r[1, 0] = oneMinusC * nn01 + s * k10;
-        r[1, 1] = c + oneMinusC * nn11 + s * 0.0;
-        r[1, 2] = oneMinusC * nn12 + s * k12;
-
-        r[2, 0] = oneMinusC * nn02 + s * k20;
-        r[2, 1] = oneMinusC * nn12 + s * k21;
-        r[2, 2] = c + oneMinusC * nn22 + s * 0.0;
-
-        return r;
+        return matrix;
     }
 
 
@@ -492,8 +195,8 @@ public static class LinFloat64FrameInterpolationUtils
     /// Interpolate two orthonormal frames
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="frame1">The frame 1.</param>
-    /// <param name="frame2">The frame 2.</param>
+    /// <param name="frame1">The first frame.</param>
+    /// <param name="frame2">The second frame.</param>
     /// <returns>The result.</returns>
     public static Pair<LinFloat64Vector3D> InterpolateOrthonormalFrames(this double t, IPair<LinFloat64Vector3D> frame1, IPair<LinFloat64Vector3D> frame2)
     {
@@ -519,8 +222,8 @@ public static class LinFloat64FrameInterpolationUtils
     /// Interpolate two orthonormal frames
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="frame1">The frame 1.</param>
-    /// <param name="frame2">The frame 2.</param>
+    /// <param name="frame1">The first frame.</param>
+    /// <param name="frame2">The second frame.</param>
     /// <returns>The result.</returns>
     public static Triplet<LinFloat64Vector3D> InterpolateOrthonormalFrames(this double t, ITriplet<LinFloat64Vector3D> frame1, ITriplet<LinFloat64Vector3D> frame2)
     {
@@ -545,8 +248,8 @@ public static class LinFloat64FrameInterpolationUtils
     /// <summary>
     /// Gets the frame to frame rotation matrix.
     /// </summary>
-    /// <param name="frame1">The frame 1.</param>
-    /// <param name="frame2">The frame 2.</param>
+    /// <param name="frame1">The first frame.</param>
+    /// <param name="frame2">The second frame.</param>
     /// <returns>The result.</returns>
     public static double[,] GetFrameToFrameRotationMatrix(this IPair<LinFloat64Vector3D> frame1, IPair<LinFloat64Vector3D> frame2)
     {
@@ -581,8 +284,8 @@ public static class LinFloat64FrameInterpolationUtils
     /// <summary>
     /// Gets the frame to frame rotation matrix.
     /// </summary>
-    /// <param name="frame1">The frame 1.</param>
-    /// <param name="frame2">The frame 2.</param>
+    /// <param name="frame1">The first frame.</param>
+    /// <param name="frame2">The second frame.</param>
     /// <returns>The result.</returns>
     public static double[,] GetFrameToFrameRotationMatrix(this ITriplet<LinFloat64Vector3D> frame1, ITriplet<LinFloat64Vector3D> frame2)
     {
@@ -621,20 +324,16 @@ public static class LinFloat64FrameInterpolationUtils
     {
         var (u1, v1) = frame.ToPair();
 
-        var w1 = u1.VectorUnitCross(v1);
-
-        // Columns of B1 = [u1 | v1 | w1]; mapping with R gives
-        // R B1 = [R u1 | R v1 | R w1], computed column by column
         var u = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
-            matrix[1, 0] * u1.X + matrix[1, 1] * v1.X + matrix[1, 2] * w1.X,
-            matrix[2, 0] * u1.X + matrix[2, 1] * v1.X + matrix[2, 2] * w1.X
+            matrix[0, 0] * u1.X + matrix[0, 1] * u1.Y + matrix[0, 2] * u1.Z,
+            matrix[1, 0] * u1.X + matrix[1, 1] * u1.Y + matrix[1, 2] * u1.Z,
+            matrix[2, 0] * u1.X + matrix[2, 1] * u1.Y + matrix[2, 2] * u1.Z
         );
 
         var v = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.Y + matrix[0, 1] * v1.Y + matrix[0, 2] * w1.Y,
-            matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Y + matrix[2, 1] * v1.Y + matrix[2, 2] * w1.Y
+            matrix[0, 0] * v1.X + matrix[0, 1] * v1.Y + matrix[0, 2] * v1.Z,
+            matrix[1, 0] * v1.X + matrix[1, 1] * v1.Y + matrix[1, 2] * v1.Z,
+            matrix[2, 0] * v1.X + matrix[2, 1] * v1.Y + matrix[2, 2] * v1.Z
         );
 
         return new Pair<LinFloat64Vector3D>(u, v);
@@ -650,24 +349,22 @@ public static class LinFloat64FrameInterpolationUtils
     {
         var (u1, v1, w1) = frame.ToTriplet();
 
-        // Columns of B1 = [u1 | v1 | w1]; mapping with R gives
-        // R B1 = [R u1 | R v1 | R w1], computed column by column
         var u = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
-            matrix[1, 0] * u1.X + matrix[1, 1] * v1.X + matrix[1, 2] * w1.X,
-            matrix[2, 0] * u1.X + matrix[2, 1] * v1.X + matrix[2, 2] * w1.X
+            matrix[0, 0] * u1.X + matrix[0, 1] * u1.Y + matrix[0, 2] * u1.Z,
+            matrix[1, 0] * u1.X + matrix[1, 1] * u1.Y + matrix[1, 2] * u1.Z,
+            matrix[2, 0] * u1.X + matrix[2, 1] * u1.Y + matrix[2, 2] * u1.Z
         );
 
         var v = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.Y + matrix[0, 1] * v1.Y + matrix[0, 2] * w1.Y,
-            matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Y + matrix[2, 1] * v1.Y + matrix[2, 2] * w1.Y
+            matrix[0, 0] * v1.X + matrix[0, 1] * v1.Y + matrix[0, 2] * v1.Z,
+            matrix[1, 0] * v1.X + matrix[1, 1] * v1.Y + matrix[1, 2] * v1.Z,
+            matrix[2, 0] * v1.X + matrix[2, 1] * v1.Y + matrix[2, 2] * v1.Z
         );
 
         var w = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.Z + matrix[0, 1] * v1.Z + matrix[0, 2] * w1.Z,
-            matrix[1, 0] * u1.Z + matrix[1, 1] * v1.Z + matrix[1, 2] * w1.Z,
-            matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
+            matrix[0, 0] * w1.X + matrix[0, 1] * w1.Y + matrix[0, 2] * w1.Z,
+            matrix[1, 0] * w1.X + matrix[1, 1] * w1.Y + matrix[1, 2] * w1.Z,
+            matrix[2, 0] * w1.X + matrix[2, 1] * w1.Y + matrix[2, 2] * w1.Z
         );
 
         return new Triplet<LinFloat64Vector3D>(u, v, w);
@@ -739,30 +436,34 @@ public static class LinFloat64FrameInterpolationUtils
     private static double[] Slerp(double[] q1, double[] q2, double t)
     {
         var dot = q1[0] * q2[0] + q1[1] * q2[1] + q1[2] * q2[2] + q1[3] * q2[3];
-        if (dot < 0.0) { for (var i = 0; i < 4; i++) q2[i] = -q2[i]; dot = -dot; }
+        var sign = dot < 0d ? -1d : 1d;
 
-        const double dotThreshold = 0.9995;
-        if (dot > dotThreshold)
+        // The angle between the two unit quaternions from the lengths of their difference and
+        // sum, which is accurate for all angles
+        var differenceNorm = 0d;
+        var sumNorm = 0d;
+
+        for (var i = 0; i < 4; i++)
         {
-            // Linear interpolation for very small angles
-            var result = new double[4];
-            for (var i = 0; i < 4; i++)
-                result[i] = q1[i] + t * (q2[i] - q1[i]);
-            Normalize(result);
-            return result;
+            var difference = sign * q2[i] - q1[i];
+            var sum = sign * q2[i] + q1[i];
+
+            differenceNorm += difference * difference;
+            sumNorm += sum * sum;
         }
 
-        var theta0 = Math.Acos(dot);
-        var theta = theta0 * t;
+        var theta = 2d * Math.Atan2(Math.Sqrt(differenceNorm), Math.Sqrt(sumNorm));
         var sinTheta = Math.Sin(theta);
-        var sinTheta0 = Math.Sin(theta0);
 
-        var s0 = Math.Cos(theta) - dot * sinTheta / sinTheta0;
-        var s1 = sinTheta / sinTheta0;
+        // Below this angle linear interpolation is exact to rounding error
+        var s0 = theta < 1e-8d ? 1d - t : Math.Sin((1d - t) * theta) / sinTheta;
+        var s1 = sign * (theta < 1e-8d ? t : Math.Sin(t * theta) / sinTheta);
 
         var q = new double[4];
         for (var i = 0; i < 4; i++)
-            q[i] = (s0 * q1[i]) + (s1 * q2[i]);
+            q[i] = s0 * q1[i] + s1 * q2[i];
+
+        Normalize(q);
         return q;
     }
 

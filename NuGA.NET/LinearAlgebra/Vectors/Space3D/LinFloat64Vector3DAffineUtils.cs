@@ -20,7 +20,7 @@ public static class LinFloat64Vector3DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthXy(this ITriplet<double> tuple)
     {
-        return (tuple.Item1.Square() + tuple.Item2.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item1, tuple.Item2);
     }
 
     /// <summary>
@@ -31,7 +31,7 @@ public static class LinFloat64Vector3DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthXz(this ITriplet<double> tuple)
     {
-        return (tuple.Item1.Square() + tuple.Item3.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item1, tuple.Item3);
     }
 
     /// <summary>
@@ -42,15 +42,15 @@ public static class LinFloat64Vector3DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthYz(this ITriplet<double> tuple)
     {
-        return (tuple.Item2.Square() + tuple.Item3.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item2, tuple.Item3);
     }
 
     /// <summary>
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D Lerp(this double t, ITriplet<double> v1, ITriplet<double> v2)
@@ -68,8 +68,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="tList">The t list.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<LinFloat64Vector3D> Lerp(this IEnumerable<double> tList, ITriplet<double> v1, ITriplet<double> v2)
@@ -80,9 +80,9 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Computes the determinant.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar Determinant(this ITriplet<double> v1, ITriplet<double> v2, ITriplet<double> v3)
@@ -93,7 +93,7 @@ public static class LinFloat64Vector3DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationX">The translation x.</param>
@@ -111,7 +111,7 @@ public static class LinFloat64Vector3DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationVector">The translation vector.</param>
@@ -272,7 +272,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Rotates the given value to unit vector.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
+    /// <param name="vector1">The first vector.</param>
     /// <param name="unitVector">The unit vector.</param>
     /// <param name="angle">The angle.</param>
     /// <returns>The result.</returns>
@@ -286,15 +286,23 @@ public static class LinFloat64Vector3DAffineUtils
         // Create a unit normal to u in the u-v rotational plane
         var v1Dot2 = unitVector.VectorDot(vector1);
 
-        var v1 = v1Dot2.Abs().IsNearOne()
-            ? vector1.GetNormal()
-            : unitVector.VectorSubtract(vector1.VectorTimes(v1Dot2));
+        // The difference (or sum) of the vectors keeps the digits that identify the plane of
+        // nearly parallel (or opposite) vectors
+        var v1 = v1Dot2 >= 0d
+            ? unitVector.VectorSubtract(vector1)
+            : unitVector.VectorAdd(vector1);
+
+        v1 = v1.VectorSubtract(vector1.VectorTimes(v1.VectorDot(vector1)));
+
+        // Any plane can be used for parallel or opposite vectors
+        if (v1.L2Norm() == 0d)
+            v1 = vector1.GetNormal();
 
         var v1Length = LinFloat64Vector3DUtils.L2Norm(v1);
 
         Debug.Assert(
             v1.VectorDot(vector1).IsNearZero() &&
-            !v1Length.IsNearZero()
+            v1Length > 0d
         );
 
         // Compute a rotated version of v in the u-v rotational plane by the given angle
@@ -307,25 +315,25 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the coordinate system.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void GetCoordinateSystem(this ITriplet<double> v1, out LinFloat64Vector3D v2, out LinFloat64Vector3D v3)
     {
         v2 = Math.Abs(v1.Item1) > Math.Abs(v1.Item2)
-            ? LinFloat64Vector3D.Create(-v1.Item3, 0, v1.Item1) / Math.Sqrt(v1.Item1 * v1.Item1 + v1.Item3 * v1.Item3)
-            : LinFloat64Vector3D.Create(0, v1.Item3, -v1.Item2) / Math.Sqrt(v1.Item2 * v1.Item2 + v1.Item3 * v1.Item3);
+            ? LinFloat64Vector3D.Create(-v1.Item3, 0, v1.Item1) / Float64Utils.Hypot(v1.Item1, v1.Item3)
+            : LinFloat64Vector3D.Create(0, v1.Item3, -v1.Item2) / Float64Utils.Hypot(v1.Item2, v1.Item3);
 
-        v3 = v1.VectorCross(v2);
+        v3 = v1.VectorUnitCross(v2);
     }
 
     /// <summary>
     /// Gets the triangle normal.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p3">The p 3.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p3">The third point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetTriangleNormal(ITriplet<double> p1, ITriplet<double> p2, ITriplet<double> p3)
@@ -363,9 +371,9 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the triangle unit normal.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p3">The p 3.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p3">The third point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetTriangleUnitNormal(ITriplet<double> p1, ITriplet<double> p2, ITriplet<double> p3)
@@ -380,9 +388,9 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the triangle inverse unit normal.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p3">The p 3.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p3">The third point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetTriangleInverseUnitNormal(ITriplet<double> p1, ITriplet<double> p2, ITriplet<double> p3)
@@ -391,9 +399,22 @@ public static class LinFloat64Vector3DAffineUtils
         var v12 = LinFloat64Vector3D.Create(p2.Item1 - p1.Item1, p2.Item2 - p1.Item2, p2.Item3 - p1.Item3);
         var v23 = LinFloat64Vector3D.Create(p3.Item1 - p2.Item1, p3.Item2 - p2.Item2, p3.Item3 - p2.Item3);
 
-        return v12.VectorUnitCross(v23);
+        return v23.VectorUnitCross(v12);
     }
 
+
+    /// <summary>
+    /// The vector made by rotating a basis vector e2 with the smallest rotation that takes the
+    /// orthogonal basis vector e1 to the direction of the given vector. It is orthogonal to the given
+    /// vector, and changes smoothly with it. The basis vector e1 must be the nearest one to the vector,
+    /// so that the denominator is never small.
+    /// </summary>
+    private static LinFloat64Vector3D RotateBasisVector(LinBasisVector e1, LinBasisVector e2, LinFloat64Vector3D unitVector)
+    {
+        var s = unitVector.GetComponent(e2) / (1d + unitVector.GetComponent(e1));
+
+        return e2.ToLinVector3D() - s * (e1.ToLinVector3D() + unitVector);
+    }
 
     /// <summary>
     /// Gets the normal.
@@ -412,12 +433,7 @@ public static class LinFloat64Vector3DAffineUtils
         var e1 = vector.SelectNearestBasisVector();
         var e2 = e1.NextBasisVector3D();
 
-        if (vector.GetAngleCos(e1).IsNearOne())
-            return e2.ToLinVector3D();
-
-        return e1
-            .VectorToVectorRotationQuaternion(vector.ToUnitLinVector3D())
-            .RotateVector(e2);
+        return RotateBasisVector(e1, e2, vector.ToUnitLinVector3D());
     }
 
     /// <summary>
@@ -464,17 +480,12 @@ public static class LinFloat64Vector3DAffineUtils
         var e2 = e1.NextBasisVector3D();
         var e3 = e2.NextBasisVector3D();
         
-        if (vector.GetAngleCos(e1).IsNearOne())
-            return new Pair<LinFloat64Vector3D>(
-                e2.ToLinVector3D(), 
-                e3.ToLinVector3D()
-            );
+        var unitVector = vector.ToUnitLinVector3D();
 
-        // For smoother motions, find the quaternion q that
-        // rotates e1 to vector, then use q to rotate e2, e3
-        return e1
-            .VectorToVectorRotationQuaternion(vector.ToUnitLinVector3D())
-            .RotateVectors(e2, e3);
+        return new Pair<LinFloat64Vector3D>(
+            RotateBasisVector(e1, e2, unitVector),
+            RotateBasisVector(e1, e3, unitVector)
+        );
     }
 
     /// <summary>
@@ -492,7 +503,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Projects the given value on vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -512,7 +523,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Rejects the given value on vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -532,7 +543,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Projects the given value on unit vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -550,7 +561,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Rejects the given value on axis.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="axis">The axis.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -567,7 +578,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Rejects the given value on unit vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -663,8 +674,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetDirectionTo(this ITriplet<double> p1, ITriplet<double> p2)
@@ -677,7 +688,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p2">The second point.</param>
     /// <param name="p1X">The p 1 x.</param>
     /// <param name="p1Y">The p 1 y.</param>
     /// <param name="p1Z">The p 1 z.</param>
@@ -693,8 +704,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetDirectionFrom(this ITriplet<double> p2, ITriplet<double> p1)
@@ -707,8 +718,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the unit direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetUnitDirectionTo(this ITriplet<double> p1, ITriplet<double> p2)
@@ -717,12 +728,12 @@ public static class LinFloat64Vector3DAffineUtils
         var dy = p2.Item2 - p1.Item2;
         var dz = p2.Item3 - p1.Item3;
 
-        var normSquared = dx * dx + dy * dy + dz * dz;
+        var norm = Float64Utils.Hypot(dx, dy, dz);
 
-        if (normSquared.IsZero())
+        if (norm.IsZero())
             return LinFloat64Vector3D.E1;
 
-        var dInv = 1d / Math.Sqrt(normSquared);
+        var dInv = 1d / norm;
 
         return LinFloat64Vector3D.Create(dx * dInv, dy * dInv, dz * dInv);
     }
@@ -730,8 +741,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the unit direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetUnitDirectionFrom(this ITriplet<double> p2, ITriplet<double> p1)
@@ -740,12 +751,12 @@ public static class LinFloat64Vector3DAffineUtils
         var dy = p2.Item2 - p1.Item2;
         var dz = p2.Item3 - p1.Item3;
 
-        var normSquared = dx * dx + dy * dy + dz * dz;
+        var norm = Float64Utils.Hypot(dx, dy, dz);
 
-        if (normSquared.IsZero())
+        if (norm.IsZero())
             return LinFloat64Vector3D.E1;
 
-        var dInv = 1d / Math.Sqrt(normSquared);
+        var dInv = 1d / norm;
 
         return LinFloat64Vector3D.Create(dx * dInv, dy * dInv, dz * dInv);
     }
@@ -754,7 +765,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetPointInDirection(this ITriplet<double> p, ITriplet<double> v)
@@ -768,7 +779,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -827,8 +838,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceSquaredToPoint(this ITriplet<double> v1, ITriplet<double> v2)
@@ -841,7 +852,7 @@ public static class LinFloat64Vector3DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose normal is the reflection vector: x - 2(x·n)n/(n·n).
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -892,8 +903,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// Reflects the vectors on vector.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<LinFloat64Vector3D> ReflectVectorsOnVector(this ITriplet<double> reflectionVector, ITriplet<double> v1, ITriplet<double> v2)
@@ -918,9 +929,9 @@ public static class LinFloat64Vector3DAffineUtils
     /// Reflects the vectors on vector.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<LinFloat64Vector3D> ReflectVectorsOnVector(this ITriplet<double> reflectionVector, ITriplet<double> v1, ITriplet<double> v2, ITriplet<double> v3)
@@ -967,7 +978,7 @@ public static class LinFloat64Vector3DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on unit vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose unit normal is the reflection vector: x - 2(x·n)n.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -1071,7 +1082,7 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// Gets the distance squared to point.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p1">The first point.</param>
     /// <param name="p2X">The p 2 x.</param>
     /// <param name="p2Y">The p 2 y.</param>
     /// <param name="p2Z">The p 2 z.</param>
@@ -1111,8 +1122,8 @@ public static class LinFloat64Vector3DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceToPoint(this ITriplet<double> p1, ITriplet<double> p2)
@@ -1121,13 +1132,13 @@ public static class LinFloat64Vector3DAffineUtils
         var vY = p2.Item2 - p1.Item2;
         var vZ = p2.Item3 - p1.Item3;
 
-        return Math.Sqrt(vX * vX + vY * vY + vZ * vZ);
+        return Float64Utils.Hypot(vX, vY, vZ);
     }
 
     /// <summary>
     /// Gets the distance to point.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p1">The first point.</param>
     /// <param name="p2X">The p 2 x.</param>
     /// <param name="p2Y">The p 2 y.</param>
     /// <param name="p2Z">The p 2 z.</param>
@@ -1139,7 +1150,7 @@ public static class LinFloat64Vector3DAffineUtils
         var vY = p2Y - p1.Item2;
         var vZ = p2Z - p1.Item3;
 
-        return Math.Sqrt(vX * vX + vY * vY + vZ * vZ);
+        return Float64Utils.Hypot(vX, vY, vZ);
     }
 
     /// <summary>

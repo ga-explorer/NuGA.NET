@@ -377,22 +377,38 @@ public abstract partial class XGaFloat64KVector :
         // independent of the actual metric
 
         // Normalize the current blade
-        var oldBlade = DivideByEMagnitude();
+        XGaFloat64KVector oldBlade = DivideByEMagnitude();
+
+        var remainingProbes = probeVectors.ToList();
 
         // Repeat until the current blade is a single vector
-        var basisVectorIndex = 0;
         while (oldBlade.Grade > 1)
         {
-            // Get the next significant basis vector in the original blade
-            var basisVector = probeVectors[basisVectorIndex];
+            // The contraction of a probe vector into the current blade is the orthogonal
+            // complement, inside the blade, of the projection of the probe vector. Probes
+            // that are nearly orthogonal to the blade are skipped, because the direction
+            // of their projection is not well-defined
+            var newBlades =
+                remainingProbes
+                    .Select(probe => probe.ELcp(oldBlade))
+                    .ToArray();
 
-            // Get orthogonal complement of basis vector inside the current blade
+            var magnitudes =
+                newBlades
+                    .Select((blade, i) => blade.EMagnitude() / remainingProbes[i].EMagnitude())
+                    .ToArray();
+
+            var maxMagnitude = magnitudes.DefaultIfEmpty(0d).Max();
+
+            if (!(maxMagnitude > Float64Utils.DefaultTolerance))
+                throw new InvalidOperationException("The probe vectors do not span this blade");
+
+            var probeIndex = Array.FindIndex(magnitudes, m => m >= 0.1d * maxMagnitude);
+
+            remainingProbes.RemoveAt(probeIndex);
+
             // This is the new smaller blade for the next iteration
-            var newBlade =
-                basisVector.ELcp(oldBlade).DivideByEMagnitude();
-
-            if (newBlade.Grade == oldBlade.Grade)
-                continue;
+            XGaFloat64KVector newBlade = newBlades[probeIndex].DivideByEMagnitude();
 
             // Get the Un-Dual of the new blade inside the current blade
             // This is one vector of the required vectors
@@ -401,14 +417,12 @@ public abstract partial class XGaFloat64KVector :
             vectorList.Add(vector);
 
             oldBlade = newBlade;
-            basisVectorIndex++;
         }
 
         // Add the current blade, which is a single vector
-        if (vectorList.Count < Grade)
-            vectorList.Add(
-                oldBlade.GetVectorPart().DivideByEMagnitude()
-            );
+        vectorList.Add(
+            oldBlade.GetVectorPart().DivideByEMagnitude()
+        );
 
         return vectorList;
     }
@@ -422,11 +436,40 @@ public abstract partial class XGaFloat64KVector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsNearBlade(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return Gp(Reverse())
-            .GetKVectorParts()
-            .All(kv1 =>
-                kv1.Grade == 0 || kv1.IsNearZero(tolerance)
-            );
+        if (Grade <= 1 || IsZero)
+            return true;
+
+        var unitBlade = DivideByEMagnitude();
+
+        // A k-vector A with largest scalar at e_I is a blade if, and only if, it is equal,
+        // up to scale, to the outer product of its contractions by the k basis (k-1)-blades
+        // that divide e_I. Testing A * reverse(A) alone is not enough: e123 + e456, for
+        // example, has a scalar square but is not a blade.
+        var (maxId, _) = unitBlade.IdScalarPairs.MaxBy(p => Math.Abs(p.Value));
+
+        XGaFloat64KVector blade = Processor.ScalarOne;
+
+        foreach (var index in maxId)
+        {
+            var id = maxId.Remove(index);
+
+            var vector =
+                Processor
+                    .KVectorTerm(id)
+                    .ELcp(unitBlade)
+                    .GetVectorPart();
+
+            blade = blade.Op(vector.DivideByEMagnitude());
+        }
+
+        if (blade.IsZero) return false;
+
+        blade = blade.DivideByEMagnitude();
+
+        if (blade[maxId] * unitBlade[maxId] < 0)
+            blade = blade.Negative();
+
+        return (blade - unitBlade).EMagnitude() <= tolerance;
     }
 
 

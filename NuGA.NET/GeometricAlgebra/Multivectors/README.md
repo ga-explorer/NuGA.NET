@@ -23,6 +23,7 @@ All types are partial classes; each operation family lives in its own file:
 | `NumericalGaOps.cs` | Bivector ↔ skew-symmetric matrix conversions, tridiagonality tests and closed-form blade exponentials (`BladeExp`). |
 | `LinearMapOps.cs`, `SubspaceOps.cs` | Product matrices, rotor construction from vectors, projections and reflections. |
 | `ConvertOps.cs` | Conversions to arrays, matrices and other vector types. |
+| `XGaFloat64DenseGeometricProduct.cs` | Geometric product accumulated in an array, for many terms and at most 12 basis vectors. |
 | `*Composer.cs` | Mutable builders that accumulate terms (all products end up here). |
 | `XGaFloat64RandomComposer.cs` | Random multivectors for tests and benchmarks. |
 | `XGaFloat64SimpleBivector.cs` | Bivectors known to be blades (closed-form exponentials). |

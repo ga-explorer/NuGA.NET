@@ -2,6 +2,15 @@
 
 Dec 21, 2026 · @Ahmad
 
+> This is the design document from before the implementation. The implemented library differs in some names. The
+> `README.md` in this folder has the current map from the theory to the classes.
+>
+> - The tests are grouped into fewer classes than the verification plan lists: `SequenceAndCirculantTests` (C1 to C3),
+>   `CommutantAnalysisTests` (T1), `EquivariantProjectionTests` (T2), `TimeSymmetryTests` (T3 to T5),
+>   `PolarizationTests` (T6, T9) and `TransformTests` (T7, T8, D1).
+> - Operators are plain MathNet matrices, so there is no `RealLinearOperator` class, and `SignalSpace` does not exist.
+> - `OperatorLadder` has the methods `CyclicRungs`, `DihedralRungs` and `CircuitRungs` in place of `Rungs`.
+
 ## Summary
 
 The theory fits in one new folder, `NuGA.NET/SymmetryOperators/`, with six namespaces that follow the paper’s own chain: choose a symmetry group G, take its commutant as the filter class, decompose the signal space into G’s irreducible pieces, and read each filter as one small matrix per piece. That chain is exactly Algebraic Signal Processing’s signal model (filters, signals, Fourier transform, frequency response), with the symmetry group as the free parameter.

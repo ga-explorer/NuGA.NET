@@ -12,7 +12,7 @@ public sealed class XGaFloat64PureReflector :
     XGaFloat64ReflectorBase
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The resulting pure reflector.</returns>
@@ -99,21 +99,21 @@ public sealed class XGaFloat64PureReflector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Vector OmMap(XGaFloat64Vector mv)
     {
-        return Vector.Gp(mv).Gp(VectorInverse).GetVectorPart();
+        return Vector.Gp(mv).GpVectorPart(VectorInverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Bivector OmMap(XGaFloat64Bivector mv)
     {
-        return Vector.Gp(mv).Gp(VectorInverse).GetBivectorPart();
+        return Vector.Gp(mv).GpBivectorPart(VectorInverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64HigherKVector OmMap(XGaFloat64HigherKVector kVector)
     {
-        return Vector.Gp(kVector).Gp(VectorInverse).GetHigherKVectorPart(kVector.Grade);
+        return Vector.Gp(kVector).GpHigherKVectorPart(VectorInverse, kVector.Grade);
     }
         
     /// <inheritdoc />

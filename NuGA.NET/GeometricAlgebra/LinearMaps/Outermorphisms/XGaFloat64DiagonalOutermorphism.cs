@@ -62,7 +62,7 @@ public sealed class XGaFloat64DiagonalOutermorphism :
     }
 
     /// <summary>
-    /// Computes the outermorphism map basis vector.
+    /// Computes the image of a basis vector under the outermorphism.
     /// </summary>
     /// <param name="index">The zero-based index of the basis vector.</param>
     /// <returns>The resulting vector.</returns>
@@ -77,7 +77,7 @@ public sealed class XGaFloat64DiagonalOutermorphism :
     }
         
     /// <summary>
-    /// Computes the outermorphism map basis bivector.
+    /// Computes the image of a basis bivector under the outermorphism.
     /// </summary>
     /// <param name="index1">The zero-based index of the first basis vector.</param>
     /// <param name="index2">The zero-based index of the second basis vector.</param>
@@ -85,26 +85,26 @@ public sealed class XGaFloat64DiagonalOutermorphism :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public XGaFloat64Bivector OmMapBasisBivector(int index1, int index2)
     {
-        if (index1 < 0 || index1 >= index2)
+        if (index1 < 0 || index2 < 0)
             throw new InvalidOperationException();
 
-        var id1 = index1.ToUnitIndexSet();
-
-        if (!DiagonalVector.TryGetBasisBladeScalarValue(id1, out var scalar1))
+        if (index1 == index2)
             return Processor.BivectorZero;
 
-        var id2 = index2.ToUnitIndexSet();
+        if (!DiagonalVector.TryGetBasisBladeScalarValue(index1.ToUnitIndexSet(), out var scalar1))
+            return Processor.BivectorZero;
 
-        return !DiagonalVector.TryGetBasisBladeScalarValue(id2, out var scalar2)
-            ? Processor.BivectorZero
-            : Processor.BivectorTerm(
-                IndexSet.Pair(index1, index2), 
-                scalar1 * scalar2
-            );
+        if (!DiagonalVector.TryGetBasisBladeScalarValue(index2.ToUnitIndexSet(), out var scalar2))
+            return Processor.BivectorZero;
+
+        return Processor.BivectorTerm(
+            IndexSet.Pair(index1, index2),
+            index1 < index2 ? scalar1 * scalar2 : -scalar1 * scalar2
+        );
     }
         
     /// <summary>
-    /// Computes the outermorphism map basis blade.
+    /// Computes the image of a basis blade under the outermorphism.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns>The resulting k-vector.</returns>
@@ -128,7 +128,7 @@ public sealed class XGaFloat64DiagonalOutermorphism :
         foreach (var index in id)
         {
             if (!DiagonalVector.TryGetBasisBladeScalarValue(index.ToUnitIndexSet(), out var s))
-                return Processor.ScalarZero;
+                return Processor.KVectorZero(id.Count);
 
             scalar *= s;
         }
@@ -309,15 +309,16 @@ public sealed class XGaFloat64DiagonalOutermorphism :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<KeyValuePair<IndexSet, XGaFloat64Multivector>> GetMappedBasisBlades(int vSpaceDimensions)
     {
-        return DiagonalVector
-            .Ids
-            .Where(id => id.VSpaceDimensions() <= vSpaceDimensions)
-            .Select(id => 
+        // The outermorphism always maps the unit scalar to itself, and maps each basis
+        // blade made of the basis vectors of the diagonal to a multiple of itself
+        return Processor
+            .GetBasisBladeIds(vSpaceDimensions)
+            .Select(id =>
                 new KeyValuePair<IndexSet, XGaFloat64Multivector>(
-                    id, 
+                    id,
                     OmMapBasisBlade(id)
                 )
-            );
+            ).Where(p => !p.Value.IsZero);
     }
         
     /// <summary>

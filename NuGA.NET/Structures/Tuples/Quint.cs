@@ -3,7 +3,6 @@ namespace NuGA.NET.Structures.Tuples;
 /// <summary>
 /// This structure represents an immutable quint of items of the same type
 /// </summary>
-/// <typeparam name="T"></typeparam>
 public sealed record Quint<T> : 
     IQuint<T>
 {
@@ -21,7 +20,6 @@ public sealed record Quint<T> :
     /// <summary>
     /// This structure represents an immutable quint of items of the same type
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     public Quint(T item1, T item2, T item3, T item4, T item5)
     {
         Item1 = item1;

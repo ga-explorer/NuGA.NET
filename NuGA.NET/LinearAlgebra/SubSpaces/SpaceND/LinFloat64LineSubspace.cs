@@ -20,13 +20,7 @@ public sealed class LinFloat64LineSubspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64LineSubspace CreateFromVector(LinFloat64Vector vector)
     {
-        var length =
-            vector.L2Norm();
-
-        var unitVector =
-            length.IsNearOne() ? vector : vector / length;
-
-        return new LinFloat64LineSubspace(unitVector);
+        return new LinFloat64LineSubspace(vector.ToUnitLinVector());
     }
 
     /// <summary>
@@ -82,7 +76,7 @@ public sealed class LinFloat64LineSubspace :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -90,12 +84,14 @@ public sealed class LinFloat64LineSubspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NearContains(LinFloat64Vector vector, double tolerance = 1E-12D)
     {
-        return vector.IsNearZero(tolerance) ||
-               vector.IsNearParallelToUnit(BasisVector, tolerance);
+        // The distance of the vector from the line, relative to its length
+        var rejection = vector - BasisVector * vector.ESp(BasisVector);
+
+        return rejection.L2Norm() <= tolerance * Math.Max(1d, vector.L2Norm());
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -136,7 +132,10 @@ public sealed class LinFloat64LineSubspace :
     /// <returns>The result.</returns>
     public LinFloat64PolarAngle GetVectorProjectionPolarAngle(LinFloat64Vector vector)
     {
-        throw new NotImplementedException();
+        // Only two directions are possible on a line: along or against the basis vector
+        return vector.ESp(BasisVector) >= 0d
+            ? LinFloat64PolarAngle.Angle0
+            : LinFloat64PolarAngle.Angle180;
     }
 
     /// <summary>

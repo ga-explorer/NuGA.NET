@@ -12,7 +12,7 @@ public sealed class XGaFloat64EuclideanScalingRotor2D
     : XGaFloat64ScalingRotorBase
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="scalar0">The 0th scalar.</param>
@@ -24,7 +24,7 @@ public sealed class XGaFloat64EuclideanScalingRotor2D
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="scalar0">The 0th scalar.</param>
@@ -50,12 +50,12 @@ public sealed class XGaFloat64EuclideanScalingRotor2D
 
 
     /// <summary>
-    /// Gets the scalar 0.
+    /// Gets the scalar part.
     /// </summary>
     public double Scalar0 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12 { get; }
 
@@ -129,7 +129,7 @@ public sealed class XGaFloat64EuclideanScalingRotor2D
     /// <returns>The resulting vector.</returns>
     public XGaFloat64Vector OmMap(double u1, double u2)
     {
-        var s0 = Scalar0 * Scalar0 - Scalar12 * Scalar12;
+        var s0 = (Scalar0 - Scalar12) * (Scalar0 + Scalar12);
         var s12 = 2 * Scalar0 * Scalar12;
         var v1 = s0 * u1 + s12 * u2;
         var v2 = s0 * u2 - s12 * u1;
@@ -167,7 +167,7 @@ public sealed class XGaFloat64EuclideanScalingRotor2D
         var mv2 = mv[1];
         var mv12 = mv[0, 1];
 
-        var s0 = Scalar0 * Scalar0 - Scalar12 * Scalar12;
+        var s0 = (Scalar0 - Scalar12) * (Scalar0 + Scalar12);
         var s12 = 2 * Scalar0 * Scalar12;
 
         var scalingFactor = GetScalingFactor();

@@ -42,14 +42,14 @@ public class EuclideanSimilitudeAccuracyEvaluator(int dimensions, int trials = 1
 
 
     // =================================================================================================
-    //  EuclideanSimilitude-specific API (never exercised by the old evaluator)
+    //  EuclideanSimilitude-specific API 
     // =================================================================================================
 
     /// <summary>
     /// GetPrimaryRotationAngle on constructed rotors: two reflections in unit normals u and cos φ·u + sin φ·w rotate by
     /// θ = 2φ in span(u, w); for n ≥ 4 a second plane rotated by θ/3 is added (the primary angle is the largest).
-    /// θ ∈ {1e-12, 1e-8, 1e-4, 0.5, 2, 3} and π − 1e-6 for n ≤ 3 (the documented atan2 path; the old acos-of-trace
-    /// formula lost every angle below ≈ 1e-8). Error = |θ̂ − θ|/max(θ, 1e-8), +1 if an odd count does not give NaN.
+    /// θ ∈ {1e-12, 1e-8, 1e-4, 0.5, 2, 3} and π − 1e-6 for n ≤ 3 (the documented atan2 path). Error = |θ̂ − θ|/max(θ,
+    /// 1e-8), +1 if an odd count does not give NaN.
     /// </summary>
     public void RunPrimaryRotationAngleBenchmark()
     {

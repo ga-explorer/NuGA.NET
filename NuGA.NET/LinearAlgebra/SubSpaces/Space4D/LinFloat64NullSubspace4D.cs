@@ -46,7 +46,7 @@ public readonly record struct LinFloat64NullSubspace4D :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -58,7 +58,7 @@ public readonly record struct LinFloat64NullSubspace4D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -75,6 +75,6 @@ public readonly record struct LinFloat64NullSubspace4D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return true;
     }
 }

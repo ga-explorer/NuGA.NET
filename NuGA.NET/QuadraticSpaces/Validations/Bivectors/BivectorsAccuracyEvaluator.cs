@@ -97,7 +97,7 @@ public sealed class BivectorsAccuracyEvaluator
 
     private static void RunAll(IEnumerable<(string Name, WittQuadraticSpace Space)> configs, int trials, int seed, string? csvPath)
     {
-        var consoleFilePath = Path.Combine(@"D:\", "BivectorsAccuracyEvaluator.txt");
+        var consoleFilePath = Path.Combine(Path.GetTempPath(), "BivectorsAccuracyEvaluator.txt");
         var originalOut = Console.Out;
         var fileWriter = new StreamWriter(consoleFilePath, append: false) { AutoFlush = true };
         using var writer = new CompositeTextWriter(originalOut, fileWriter);

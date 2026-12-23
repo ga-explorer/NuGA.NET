@@ -140,7 +140,7 @@ public static class WittMetricQuadraticValidations
     } 
 
     /// <summary>
-    /// NEW. ‖a − b‖ / max(1, ‖a‖, ‖b‖): the absolute distance for values of size up to 1, relative above that.
+    /// ‖a − b‖ / max(1, ‖a‖, ‖b‖): the absolute distance for values of size up to 1, relative above that.
     /// </summary>
     private static double RelativeDistance(Matrix<double> a, Matrix<double> b)
     {
@@ -149,7 +149,7 @@ public static class WittMetricQuadraticValidations
     }
 
     /// <summary>
-    /// NEW. ‖a − b‖ / max(1, ‖a‖, ‖b‖) for vectors.
+    /// ‖a − b‖ / max(1, ‖a‖, ‖b‖) for vectors.
     /// </summary>
     private static double RelativeDistance(Vector<double> a, Vector<double> b)
     {
@@ -158,7 +158,7 @@ public static class WittMetricQuadraticValidations
     }
 
     /// <summary>
-    /// NEW. ‖a − b‖ / max(1, ‖a‖, ‖b‖) for the k-vectors of two blades. Blades of different grades have disjoint
+    /// ‖a − b‖ / max(1, ‖a‖, ‖b‖) for the k-vectors of two blades. Blades of different grades have disjoint
     /// support, so their distance is sqrt(‖a‖² + ‖b‖²), as the multivector difference gives.
     /// </summary>
     private static double RelativeDistance(XGaFloat64KVector a, XGaFloat64KVector b)
@@ -168,7 +168,7 @@ public static class WittMetricQuadraticValidations
     }
 
     /// <summary>
-    /// NEW. max over the reflection normals n of ‖n‖² / |n·n| (1 for unit Euclidean normals). A similitude stored as a
+    /// max over the reflection normals n of ‖n‖² / |n·n| (1 for unit Euclidean normals). A similitude stored as a
     /// product of reflections whose normals lie close to the null cone has a similarity matrix known only to about
     /// ε times this number, in every representation.
     /// </summary>
@@ -191,7 +191,7 @@ public static class WittMetricQuadraticValidations
     }
 
     /// <summary>
-    /// NEW. <see cref="RelativeDistance(Matrix{double}, Matrix{double})"/> between the similarity matrix of a Witt
+    /// <see cref="RelativeDistance(Matrix{double}, Matrix{double})"/> between the similarity matrix of a Witt
     /// similitude and a second matrix, divided by the <see cref="ReflectionConditioning"/> of the Witt similitude.
     /// </summary>
     private static double SimilitudeDistance(WittSimilitude similitude, Matrix<double> other)
@@ -338,11 +338,14 @@ public static class WittMetricQuadraticValidations
             RelativeDistance(sub1.GetCrossGramMatrix(sub3), sub2.GetCrossGramMatrix(sub4))
                 .Should().BeApproximately(0, 1e-10);
     
+            // These two maps divide by v·v, so their rounding error grows by |v|²/|v·v| for a nearly null normal v.
+            var hyperPlaneTolerance = 1e-12 * Math.Max(100d, v2.DotProduct(v2) / Math.Abs(sub2.BaseSpace.NormSquared(v2)));
+
             RelativeDistance(sub1.ProjectOnHyperPlane(v1).ToVGaKVector(), converter.MetricToWittSubspace(sub2.ProjectOnHyperPlane(v2)).ToVGaKVector())
-                .Should().BeApproximately(0, 1e-10);
+                .Should().BeApproximately(0, hyperPlaneTolerance);
     
             RelativeDistance(sub1.ReflectInHyperPlane(v1).ToVGaKVector(), converter.MetricToWittSubspace(sub2.ReflectInHyperPlane(v2)).ToVGaKVector())
-                .Should().BeApproximately(0, 1e-10);
+                .Should().BeApproximately(0, hyperPlaneTolerance);
     
             RelativeDistance(sub1.ReflectInSubspace(sub3).ToVGaKVector(), converter.MetricToWittSubspace(sub2.ReflectInSubspace(sub4)).ToVGaKVector())
                 .Should().BeApproximately(0, 1e-10);
@@ -387,8 +390,10 @@ public static class WittMetricQuadraticValidations
             (sub1.ReflectVector(v) - sub2.ReflectVector(v)).L2Norm()
                 .Should().BeApproximately(0, 1e-5);
             
-            (sub1.InverseProjectionOfVector(v).ToVGaKVector() - sub2.InverseProjectionOfVector(v).ToVGaKVector()).Magnitude()
-                .Should().BeApproximately(0, 1e-5);
+            // The inverse P/(P·P) of a nearly null projection P is long, and its error grows with the square of its length.
+            var inverseProjection = sub1.InverseProjectionOfVector(v).ToVGaKVector();
+            (inverseProjection - sub2.InverseProjectionOfVector(v).ToVGaKVector()).Magnitude()
+                .Should().BeApproximately(0, 1e-5 * Math.Max(1, Math.Pow(inverseProjection.Magnitude(), 2)));
             
             (sub1.FactorOutProjectionOfVector(v).ToVGaKVector() - sub2.FactorOutProjectionOfVector(v).ToVGaKVector()).Magnitude()
                 .Should().BeApproximately(0, 1e-5);

@@ -100,12 +100,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary not present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue1>> LeftAntiJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         return dictionary1
@@ -115,12 +109,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the right dictionary not present in the left dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue2>> RightAntiJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         return dictionary2
@@ -130,12 +118,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary even if not present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> LeftOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         foreach (var pair1 in dictionary1)
@@ -150,13 +132,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary even if not present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> LeftOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue2 defaultValue2)
     {
         foreach (var pair1 in dictionary1)
@@ -171,15 +146,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary even if not present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue2"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> LeftOuterJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue2 defaultValue2, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         foreach (var pair1 in dictionary1)
@@ -194,12 +160,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the right dictionary even if not present in the left dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> RightOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         foreach (var pair2 in dictionary2)
@@ -214,13 +174,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the right dictionary even if not present in the left dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue1"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> RightOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue1 defaultValue1)
     {
         foreach (var pair2 in dictionary2)
@@ -235,14 +188,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the right dictionary even if not present in the left dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> RightOuterJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         foreach (var pair2 in dictionary2)
@@ -257,15 +202,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the right dictionary even if not present in the left dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue1"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> RightOuterJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue1 defaultValue1, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         foreach (var pair2 in dictionary2)
@@ -280,12 +216,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left and right dictionaries even if not present in the other dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> FullOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         foreach (var (key1, value1) in dictionary1)
@@ -304,14 +234,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left and right dictionaries even if not present in the other dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue1"></param>
-    /// <param name="defaultValue2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> FullOuterJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue1 defaultValue1, TValue2 defaultValue2)
     {
         foreach (var pair1 in dictionary1)
@@ -330,14 +252,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left and right dictionaries even if not present in the other dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> FullOuterJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         foreach (var pair1 in dictionary1)
@@ -356,16 +270,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left and right dictionaries even if not present in the other dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="defaultValue1"></param>
-    /// <param name="defaultValue2"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> FullOuterJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, TValue1 defaultValue1, TValue2 defaultValue2, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         //var queryResult = 
@@ -398,12 +302,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary also present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <returns></returns>
     public static IEnumerable<Tuple<TKey, TValue1, TValue2>> InnerJoin<TKey, TValue1, TValue2>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2)
     {
         foreach (var pair1 in dictionary1)
@@ -416,14 +314,6 @@ public static class DictionaryExtensions
     /// <summary>
     /// Returns all pairs from the left dictionary also present in the right dictionary 
     /// </summary>
-    /// <typeparam name="TKey"></typeparam>
-    /// <typeparam name="TValue1"></typeparam>
-    /// <typeparam name="TValue2"></typeparam>
-    /// <typeparam name="TValue3"></typeparam>
-    /// <param name="dictionary1"></param>
-    /// <param name="dictionary2"></param>
-    /// <param name="mappingFunc"></param>
-    /// <returns></returns>
     public static IEnumerable<KeyValuePair<TKey, TValue3>> InnerJoin<TKey, TValue1, TValue2, TValue3>(this IReadOnlyDictionary<TKey, TValue1> dictionary1, IReadOnlyDictionary<TKey, TValue2> dictionary2, Func<TValue1, TValue2, TValue3> mappingFunc)
     {
         foreach (var pair1 in dictionary1)

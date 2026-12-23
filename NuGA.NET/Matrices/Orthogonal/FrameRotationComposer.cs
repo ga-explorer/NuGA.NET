@@ -61,7 +61,7 @@ public class FrameRotationComposer
         }
         // --- Adaptive Regularization End ---
 
-        var svdM = crossCovariance.Svd();
+        var svdM = crossCovariance.SafeSvd();
         var w = svdM.U;
         var zt = svdM.VT;
         
@@ -100,7 +100,7 @@ public class FrameRotationComposer
         // SVD of U: U = L * S * R^T.
         // Columns of L corresponding to non-zero singular values are the Locked Subspace.
         // Columns of L corresponding to zero singular values are the Null Space.
-        var svdU = u.Svd(); // ComputeFull = true to get full basis L
+        var svdU = u.SafeSvd(); // ComputeFull = true to get full basis L
         var l = svdU.U;
         var s = svdU.S;
 
@@ -174,7 +174,6 @@ public class FrameRotationComposer
     /// Returns an optimal rotation matrix Q such that Q*u_i approx v_i and the RMS
     /// of the plane rotation angles is minimum
     /// </summary>
-    /// <returns></returns>
     public Matrix<double> GetOptimalRotationMatrix()
     {
         return _baseRotation.Clone();

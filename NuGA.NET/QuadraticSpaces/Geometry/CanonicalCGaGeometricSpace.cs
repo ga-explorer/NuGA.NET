@@ -39,6 +39,7 @@ using RealMatrix = Matrix<double>;
 /// </remarks>
 public class CanonicalCGaGeometricSpace
 {
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static CanonicalCGaGeometricSpace Create(int euclideanDimensions)
     {
         var minkowskiSpace = CanonicalQuadraticSpace.Minkowski(euclideanDimensions + 2);
@@ -47,6 +48,7 @@ public class CanonicalCGaGeometricSpace
         return new CanonicalCGaGeometricSpace(minkowskiSpace, euclideanSpace);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static CanonicalCGaGeometricSpace Create(EuclideanQuadraticSpace euclideanSpaceBase)
     {
         var minkowskiSpace = CanonicalQuadraticSpace.Minkowski(euclideanSpaceBase.Dimensions + 2);
@@ -54,6 +56,7 @@ public class CanonicalCGaGeometricSpace
         return new CanonicalCGaGeometricSpace(minkowskiSpace, euclideanSpaceBase);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static CanonicalCGaGeometricSpace Create(CanonicalQuadraticSpace minkowskiSpaceBase)
     {
         var euclideanSpace = EuclideanQuadraticSpace.Euclidean(minkowskiSpaceBase.Dimensions - 2);
@@ -61,16 +64,20 @@ public class CanonicalCGaGeometricSpace
         return new CanonicalCGaGeometricSpace(minkowskiSpaceBase, euclideanSpace);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static CanonicalCGaGeometricSpace Create(CanonicalQuadraticSpace minkowskiSpaceBase, EuclideanQuadraticSpace euclideanSpaceBase)
     {
         return new CanonicalCGaGeometricSpace(minkowskiSpaceBase, euclideanSpaceBase);
     }
     
     
+    /// <summary>The Minkowski space with two more dimensions that holds the conformal blades.</summary>
     public CanonicalQuadraticSpace MinkowskiSpaceBase { get; }
 
+    /// <summary>The Euclidean space that is embedded in this space.</summary>
     public EuclideanQuadraticSpace EuclideanSpaceBase { get; }
     
+    /// <summary>The numerical tolerances.</summary>
     public NumericalTolerances Tolerances 
         => MinkowskiSpaceBase.Tolerances;
 
@@ -194,6 +201,7 @@ public class CanonicalCGaGeometricSpace
         return MinkowskiSpaceBase.Vector(vec, weight);
     }
     
+    /// <summary>The pseudoscalar of the Euclidean space as a conformal blade.</summary>
     public CanonicalSubspace EuclideanPseudoscalar(double weight = 1)
     {
         return new CanonicalSubspace(
@@ -593,70 +601,7 @@ public class CanonicalCGaGeometricSpace
     /// <para>Table 14.1 condition: ∞∧X ≠ 0, ∞⌋X ≠ 0, X² = 0.</para>
     /// </summary>
     public CanonicalSubspace OpnsTangent(RealVector center, EuclideanSubspace attitude, double weight = 1)
-    {
-        var n = MinkowskiSpaceBase.Dimensions;
-        var nEuc = n - 2;
-        var k = attitude.SubspaceDimensions;
-        var matrix = new DenseMatrix(n, k + 1);
-        var span = matrix.Values;
-
-        var centerSpan = center is DenseVector denseC 
-            ? denseC.Values.AsSpan() 
-            : center.ToArray().AsSpan();
-
-        // Col 0: point p
-        var centerSqNorm = 0.0;
-        for (var i = 0; i < nEuc; i++)
-        {
-            var val = centerSpan[i];
-            span[i] = val;
-            centerSqNorm += val * val;
-        }
-        span[n - 2] = 0.5 * (centerSqNorm - 1.0);
-        span[n - 1] = 0.5 * (centerSqNorm + 1.0);
-
-        // Col 1..k: T_p[E] (Translated attitude)
-        if (attitude.BasisMatrix is DenseMatrix denseE)
-        {
-            var src = denseE.Values;
-            for (var col = 0; col < k; col++)
-            {
-                var colOffsetA = col * nEuc;
-                var colOffsetM = (col + 1) * n;
-                
-                var dist = 0.0;
-                for (var row = 0; row < nEuc; row++)
-                {
-                    var ai = src[colOffsetA + row];
-                    span[colOffsetM + row] = ai;
-                    dist += centerSpan[row] * ai;
-                }
-                
-                span[colOffsetM + n - 2] = dist; // e_+
-                span[colOffsetM + n - 1] = dist; // e_-
-            }
-        }
-        else
-        {
-            for (var col = 0; col < k; col++)
-            {
-                var colOffsetM = (col + 1) * n;
-                var dist = 0.0;
-                for (var row = 0; row < nEuc; row++)
-                {
-                    var ai = attitude.BasisMatrix[row, col];
-                    span[colOffsetM + row] = ai;
-                    dist += centerSpan[row] * ai;
-                }
-                
-                span[colOffsetM + n - 2] = dist; // e_+
-                span[colOffsetM + n - 1] = dist; // e_-
-            }
-        }
-
-        var baseWeight = attitude.Weight * weight;
-        return MinkowskiSpaceBase.Subspace(matrix, baseWeight, assumeOrthonormal: false);
-    }
+        => OpnsRound(center, attitude, 0.0, weight);
 
     /// <summary>
     /// Constructs a Direct Real Round (OPNS) from a set of Euclidean points on its surface.
@@ -686,69 +631,24 @@ public class CanonicalCGaGeometricSpace
     /// </summary>
     public CanonicalSubspace OpnsRound(RealVector center, EuclideanSubspace attitude, double squaredRadius, double weight = 1)
     {
-        var n = MinkowskiSpaceBase.Dimensions;
-        var nEuc = n - 2;
-        var k = attitude.SubspaceDimensions;
-        var matrix = new DenseMatrix(n, k + 1);
-        var span = matrix.Values;
+        ArgumentNullException.ThrowIfNull(center);
+        ArgumentNullException.ThrowIfNull(attitude);
 
-        var centerSpan = center is DenseVector denseC 
-            ? denseC.Values.AsSpan() 
-            : center.ToArray().AsSpan();
+        var n = EuclideanSpaceBase.Dimensions;
+        var (euclidean, weights, infinities, factor) =
+            ConformalRoundUtils.CreateBasis(center.ToArray(), attitude, squaredRadius, 0.5, 2.0);
 
-        // Col 0: seed S
-        var centerSqNorm = 0.0;
-        for (var i = 0; i < nEuc; i++)
+        var matrix = new DenseMatrix(n + 2, infinities.Length);
+        for (var j = 0; j < infinities.Length; j++)
         {
-            var val = centerSpan[i];
-            span[i] = val;
-            centerSqNorm += val * val;
-        }
-        // S = c + 0.5(|c|² + ρ² - 1)e_+ + 0.5(|c|² + ρ² + 1)e_-
-        span[n - 2] = 0.5 * (centerSqNorm - 1.0) + 0.5 * squaredRadius;
-        span[n - 1] = 0.5 * (centerSqNorm + 1.0) + 0.5 * squaredRadius;
+            for (var i = 0; i < n; i++) matrix[i, j] = euclidean[i, j];
 
-        // Col 1..k: T_p[E] (Translated attitude)
-        if (attitude.BasisMatrix is DenseMatrix denseE)
-        {
-            var src = denseE.Values;
-            for (var col = 0; col < k; col++)
-            {
-                var colOffsetA = col * nEuc;
-                var colOffsetM = (col + 1) * n;
-                
-                var dist = 0.0;
-                for (var row = 0; row < nEuc; row++)
-                {
-                    var ai = src[colOffsetA + row];
-                    span[colOffsetM + row] = ai;
-                    dist += centerSpan[row] * ai;
-                }
-                
-                span[colOffsetM + n - 2] = dist; // e_+
-                span[colOffsetM + n - 1] = dist; // e_-
-            }
-        }
-        else
-        {
-            for (var col = 0; col < k; col++)
-            {
-                var colOffsetM = (col + 1) * n;
-                var dist = 0.0;
-                for (var row = 0; row < nEuc; row++)
-                {
-                    var ai = attitude.BasisMatrix[row, col];
-                    span[colOffsetM + row] = ai;
-                    dist += centerSpan[row] * ai;
-                }
-                
-                span[colOffsetM + n - 2] = dist; // e_+
-                span[colOffsetM + n - 1] = dist; // e_-
-            }
+            // w·e_o + s·e_∞ = (s - w/2)·e₊ + (s + w/2)·e₋
+            matrix[_ePlusIndex, j] = infinities[j] - 0.5 * weights[j];
+            matrix[_eMinusIndex, j] = infinities[j] + 0.5 * weights[j];
         }
 
-        var baseWeight = weight * attitude.Weight;
-        return MinkowskiSpaceBase.Subspace(matrix, baseWeight, assumeOrthonormal: false);
+        return MinkowskiSpaceBase.Subspace(matrix, factor * attitude.Weight * weight, assumeOrthonormal: true);
     }
     
 
@@ -864,7 +764,7 @@ public class CanonicalCGaGeometricSpace
     /// Constructed directly as the wedge product of orthogonal IPNS hyperplanes.
     /// For higher-codimension flats (grade > 1), the <paramref name="signedDistance"/> is applied 
     /// strictly along the primary normal direction (the first basis vector of the subspace). 
-    /// This flawlessly pairs with the output of <see cref="EuclideanQuadraticSpace.GetSubspaceFlatNormalDistance"/>.
+    /// The inputs are the unit normal and the distance of the hyperplane.
     /// </para>
     /// </summary>
     /// <param name="signedDistance">The orthogonal signed distance from the origin to the flat.</param>
@@ -1079,9 +979,8 @@ public class CanonicalCGaGeometricSpace
         var epIndex = n;
         var emIndex = n + 1;
 
-        // BUG FIX: The transversion versor generator is K_v = 1 - v * e_o (not 1 - 0.5 * v * e_o).
-        // The 0.5 factor from the translation versor T_v is canceled out by the conformal 
-        // inversion S_0 e_inf S_0 = -2 e_o. 
+        // The transversion versor is K_v = 1 - v * e_o. The 0.5 factor from the translation versor T_v is canceled
+        // out by the conformal inversion S_0 e_inf S_0 = -2 e_o.
         // Since e_o = -0.5 e_+ + 0.5 e_-, we need n_2 = v_hat - ||v|| e_o = v_hat + 0.5 ||v|| e_+ - 0.5 ||v|| e_-.
         var halfNorm = 0.5 * vNorm;
 
@@ -1586,9 +1485,8 @@ public class CanonicalCGaGeometricSpace
     /// circle are fixed.
     /// </summary>
     /// <remarks>
-    /// The second sphere of the pencil must be cos(θ/2)·σ̂ + sin(θ/2)·π̂ with σ̂, π̂ unit and metric-orthogonal; the old
-    /// code used the unnormalised σ (σ² = ρ²), so the angle was only right for ρ = 1, and its column order reversed the
-    /// sense. π is now orthogonalised against σ within the pencil, so any plane that cuts the sphere is accepted.
+    /// The second sphere of the pencil must be cos(θ/2)·σ̂ + sin(θ/2)·π̂ with σ̂, π̂ unit and metric-orthogonal. The
+    /// plane π is orthogonalised against σ within the pencil, so any plane that cuts the sphere is accepted.
     /// </remarks>
     public CanonicalSimilitude CircularRotation(
         RealVector sphereEuclideanCenter,
@@ -1782,8 +1680,7 @@ public class CanonicalCGaGeometricSpace
 
     /// <summary>
     /// Rotation by <paramref name="angle"/> in the plane of <paramref name="u"/> and <paramref name="v"/>, taking u
-    /// towards v. The pair is always Gram–Schmidt orthonormalised (previously only when off by more than 10⁻³, which
-    /// left angle errors of that order).
+    /// towards v. The pair is always Gram–Schmidt orthonormalised.
     /// </summary>
     public CanonicalSimilitude EuclideanRotationFromPlaneAngle(RealVector u, RealVector v, LinFloat64PolarAngle angle)
     {
@@ -1937,7 +1834,7 @@ public class CanonicalCGaGeometricSpace
 
     /// <summary>
     /// Screw motion in 3D: right-handed rotation about the axis plus translation by
-    /// <paramref name="translationDistance"/> along the axis direction. (The old translation pair moved by −distance.)
+    /// <paramref name="translationDistance"/> along the axis direction.
     /// </summary>
     public CanonicalSimilitude ScrewMotion3D(ILinFloat64Vector3D euclideanAxisPoint, ILinFloat64Vector3D axisDirection, LinFloat64PolarAngle rotationAngle, double translationDistance)
     {
@@ -2013,18 +1910,23 @@ public class CanonicalCGaGeometricSpace
 
     #region PGA (CGA_0 Subalgebra) Versors
 
+    /// <summary>The translation by a Euclidean vector.</summary>
     public CanonicalSimilitude PGaTranslation(RealVector pgaTranslationVector)
         => Translation(pgaTranslationVector);
 
+    /// <summary>The reflection in the hyperplane n·x = d.</summary>
     public CanonicalSimilitude PGaHyperPlaneReflection(RealVector euclideanNormal, double originDistance)
         => HyperPlaneReflection(euclideanNormal, originDistance);
 
+    /// <summary>The rotation of the plane around a point.</summary>
     public CanonicalSimilitude PGaEuclideanRotationAroundPoint2D(ILinFloat64Vector2D euclideanPoint, LinFloat64PolarAngle angle)
         => EuclideanRotationAroundPoint2D(euclideanPoint, angle);
 
+    /// <summary>The right-handed rotation around an axis in 3D.</summary>
     public CanonicalSimilitude PGaEuclideanRotationAroundAxis3D(ILinFloat64Vector3D euclideanPoint, ILinFloat64Vector3D axisDirection, LinFloat64PolarAngle angle)
         => EuclideanRotationAroundAxis3D(euclideanPoint, axisDirection, angle);
 
+    /// <summary>The right-handed rotation around an axis in 3D, followed by a translation along the axis.</summary>
     public CanonicalSimilitude PGaScrewMotion3D(ILinFloat64Vector3D euclideanAxisPoint, ILinFloat64Vector3D axisDirection, LinFloat64PolarAngle rotationAngle, double translationDistance)
         => ScrewMotion3D(euclideanAxisPoint, axisDirection, rotationAngle, translationDistance);
 
@@ -2066,6 +1968,7 @@ public class CanonicalCGaGeometricSpace
         return PGaTranslation(translation).Compose(rotation);
     }
 
+    /// <summary>The reflection in a point, x ↦ 2p − x.</summary>
     public CanonicalSimilitude PGaPointReflection(RealVector euclideanPoint)
         => PointReflection(euclideanPoint);
 
@@ -2112,7 +2015,7 @@ public class CanonicalCGaGeometricSpace
         if (tNorm <= Tolerances.Geometric)
             return HyperPlaneReflection(euclideanNormal, originDistance);
 
-        // Relative orthogonality test (the old test was absolute and scale dependent).
+        // Relative orthogonality test.
         if (Math.Abs(euclideanNormal.DotProduct(translationVector)) > Tolerances.Geometric * nNorm * tNorm)
             throw new ArgumentException("Translation vector must be orthogonal to the plane normal for a glide reflection.", nameof(translationVector));
 
@@ -2139,11 +2042,6 @@ public class CanonicalCGaGeometricSpace
     /// unit. Generic case: reflect in A, then in the bisector of A and B. Antiparallel case: half-turn about a line in
     /// the mid-plane.
     /// </summary>
-    /// <remarks>
-    /// Fixes: the reflections were applied in the wrong order (bisector first), which mapped A to R_A(B) instead of B;
-    /// normals were not normalised although the bisector formula assumes unit normals; and the antiparallel fallback
-    /// reflected in A instead of the mid-plane.
-    /// </remarks>
     public CanonicalSimilitude PGaMotorToAlignPlanes(RealVector normalA, double distA, RealVector normalB, double distB)
     {
         ArgumentNullException.ThrowIfNull(normalA);
@@ -2239,6 +2137,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanRotationFromAxisAngle3D(axis, angle);
     }
 
+    /// <summary>A rotation followed by a translation. It is the scaled rigid motion with scale 1.</summary>
     public CanonicalSimilitude PGaRigidBodyMotion(
         RealVector euclideanTranslationVector,
         EuclideanSubspace rotationPlaneBivector,
@@ -2549,13 +2448,19 @@ public class CanonicalCGaGeometricSpace
     // =====================================================================
 
     /// <summary>
-    /// X² = 0 test for tangents. Uses the library's own scale-invariant nullity test (numerical rank of the metric
-    /// Gram matrix QᵀMQ, whose entries are bounded by 1), instead of comparing the weighted X² with an absolute tolerance.
+    /// X² = 0 test that separates tangents from rounds. It is true if |ρ²| is zero within rounding for the size
+    /// N = 1 + |c|² of the blade: |ρ²| ≤ min(Zero·N², Geometric·N). The rank of the metric Gram matrix of X is not enough,
+    /// because its smallest eigenvalue is about ρ²/N², which is below the rank tolerance for a round far from the origin.
+    /// Call it only for a blade X with ∞⌋X ≠ 0, which has a centre.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool IsNullBlade(CanonicalSubspace cgaBlade)
-        => cgaBlade.IsNull();
+    private bool IsNullBlade(CanonicalSubspace cgaBlade)
+    {
+        var (center, squaredRadius) = DecodeRound(cgaBlade);
+        var size = 1.0 + center.DotProduct(center);
+        return !(Math.Abs(squaredRadius) > size * Math.Min(Tolerances.Zero * size, Tolerances.Geometric));
+    }
 
+    /// <summary>True for a direction.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsDirection(CanonicalSubspace cgaBlade)
     {
@@ -2563,6 +2468,7 @@ public class CanonicalCGaGeometricSpace
                IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for a flat.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsFlat(CanonicalSubspace cgaBlade)
     {
@@ -2570,6 +2476,7 @@ public class CanonicalCGaGeometricSpace
                IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for a tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsTangent(CanonicalSubspace cgaBlade)
     {
@@ -2578,6 +2485,7 @@ public class CanonicalCGaGeometricSpace
                IsNullBlade(cgaBlade);
     }
 
+    /// <summary>True for a point or hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsPointOrHyperSphere(CanonicalSubspace cgaBlade)
     {
@@ -2587,6 +2495,7 @@ public class CanonicalCGaGeometricSpace
                (k == MinkowskiSpaceBase.Dimensions - 1 && !IsEiWedgeZero(cgaBlade));
     }
 
+    /// <summary>True for a round.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsRound(CanonicalSubspace cgaBlade)
     {
@@ -2595,6 +2504,7 @@ public class CanonicalCGaGeometricSpace
                !IsNullBlade(cgaBlade);
     }
 
+    /// <summary>True for a round or tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsRoundOrTangent(CanonicalSubspace cgaBlade)
     {
@@ -2603,6 +2513,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>True for an OPNS direction.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsDirection(CanonicalSubspace cgaBlade)
     {
@@ -2610,6 +2521,7 @@ public class CanonicalCGaGeometricSpace
                IsEiContractionZero(cgaBlade);
     }
     
+    /// <summary>True for an OPNS hyperplane.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsHyperPlane(CanonicalSubspace cgaBlade)
     {
@@ -2618,6 +2530,7 @@ public class CanonicalCGaGeometricSpace
                !IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for an OPNS flat.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsFlat(CanonicalSubspace cgaBlade)
     {
@@ -2625,10 +2538,12 @@ public class CanonicalCGaGeometricSpace
                !IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for an OPNS tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsTangent(CanonicalSubspace cgaBlade)
         => IsTangent(cgaBlade);
 
+    /// <summary>True for an OPNS hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsHyperSphere(CanonicalSubspace cgaBlade)
     {
@@ -2636,6 +2551,7 @@ public class CanonicalCGaGeometricSpace
                IsRound(cgaBlade);
     }
 
+    /// <summary>True for an OPNS point or hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsPointOrHyperSphere(CanonicalSubspace cgaBlade)
     {
@@ -2644,10 +2560,12 @@ public class CanonicalCGaGeometricSpace
                !IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for an OPNS round.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsRound(CanonicalSubspace cgaBlade)
         => IsRound(cgaBlade);
 
+    /// <summary>True for an OPNS round or tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsOpnsRoundOrTangent(CanonicalSubspace cgaBlade)
     {
@@ -2656,6 +2574,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>True for an IPNS direction.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsDirection(CanonicalSubspace cgaBlade)
     {
@@ -2663,6 +2582,7 @@ public class CanonicalCGaGeometricSpace
                IsEiContractionZero(cgaBlade);
     }
     
+    /// <summary>True for an IPNS hyperplane.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsHyperPlane(CanonicalSubspace cgaBlade)
     {
@@ -2671,6 +2591,7 @@ public class CanonicalCGaGeometricSpace
                !IsEiWedgeZero(cgaBlade);
     }
 
+    /// <summary>True for an IPNS flat.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsFlat(CanonicalSubspace cgaBlade)
     {
@@ -2678,10 +2599,12 @@ public class CanonicalCGaGeometricSpace
                !IsEiWedgeZero(cgaBlade);
     }
 
+    /// <summary>True for an IPNS tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsTangent(CanonicalSubspace cgaBlade)
         => IsTangent(cgaBlade);
 
+    /// <summary>True for an IPNS hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsHyperSphere(CanonicalSubspace cgaBlade)
     {
@@ -2689,6 +2612,7 @@ public class CanonicalCGaGeometricSpace
                IsRound(cgaBlade);
     }
 
+    /// <summary>True for an IPNS point or hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsPointOrHyperSphere(CanonicalSubspace cgaBlade)
     {
@@ -2697,10 +2621,12 @@ public class CanonicalCGaGeometricSpace
                !IsEiContractionZero(cgaBlade);
     }
 
+    /// <summary>True for an IPNS round.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsRound(CanonicalSubspace cgaBlade)
         => IsRound(cgaBlade);
 
+    /// <summary>True for an IPNS round or tangent.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsIpnsRoundOrTangent(CanonicalSubspace cgaBlade)
     {
@@ -2709,6 +2635,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The kind of an OPNS blade.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CGaBladeKind GetOpnsBladeKind(CanonicalSubspace cgaBlade)
     {
@@ -2729,6 +2656,7 @@ public class CanonicalCGaGeometricSpace
             : CGaBladeKind.Round;
     }
 
+    /// <summary>The kind of an IPNS blade.</summary>
     public CGaBladeKind GetIpnsBladeKind(CanonicalSubspace cgaBlade)
     {
         var infinityWedgeZero = IsEiWedgeZero(cgaBlade);
@@ -2748,6 +2676,7 @@ public class CanonicalCGaGeometricSpace
             : CGaBladeKind.Round;
     }
 
+    /// <summary>The kind of a blade. The same test is valid for the OPNS and the IPNS form.</summary>
     public CGaBladeKind GetBladeKind(CanonicalSubspace cgaBlade)
     {
         var infinityWedgeZero = IsEiWedgeZero(cgaBlade);
@@ -2768,6 +2697,7 @@ public class CanonicalCGaGeometricSpace
     // Is Same Blade
     // =====================================================================
 
+    /// <summary>True when two OPNS directions have the same components up to the tolerance.</summary>
     public bool IsSameOpnsDirection(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeOpnsDirection(cgaBlade1);
@@ -2776,6 +2706,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two OPNS flats have the same components up to the tolerance.</summary>
     public bool IsSameOpnsFlat(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeOpnsFlat(cgaBlade1);
@@ -2784,6 +2715,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two OPNS tangents have the same components up to the tolerance.</summary>
     public bool IsSameOpnsTangent(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeOpnsTangent(cgaBlade1);
@@ -2792,6 +2724,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two OPNS rounds have the same components up to the tolerance.</summary>
     public bool IsSameOpnsRound(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeOpnsRound(cgaBlade1);
@@ -2800,6 +2733,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two OPNS blades have the same components up to the tolerance.</summary>
     public bool IsSameOpnsBlade(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeOpnsBlade(cgaBlade1);
@@ -2809,6 +2743,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>True when two IPNS directions have the same components up to the tolerance.</summary>
     public bool IsSameIpnsDirection(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeIpnsDirection(cgaBlade1);
@@ -2817,6 +2752,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two IPNS flats have the same components up to the tolerance.</summary>
     public bool IsSameIpnsFlat(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeIpnsFlat(cgaBlade1);
@@ -2825,6 +2761,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two IPNS tangents have the same components up to the tolerance.</summary>
     public bool IsSameIpnsTangent(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeIpnsTangent(cgaBlade1);
@@ -2833,6 +2770,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two IPNS rounds have the same components up to the tolerance.</summary>
     public bool IsSameIpnsRound(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeIpnsRound(cgaBlade1);
@@ -2841,6 +2779,7 @@ public class CanonicalCGaGeometricSpace
         return components1.IsSameAs(components2, normalizeAttitudes, tolerance);
     }
 
+    /// <summary>True when two IPNS blades have the same components up to the tolerance.</summary>
     public bool IsSameIpnsBlade(CanonicalSubspace cgaBlade1, CanonicalSubspace cgaBlade2, bool normalizeAttitudes = false, double tolerance = Float64Utils.DefaultTolerance)
     {
         var components1 = DecodeIpnsBlade(cgaBlade1);
@@ -2853,6 +2792,7 @@ public class CanonicalCGaGeometricSpace
     // BLADES (OPNS/IPNS)
     // =====================================================================
 
+    /// <summary>Decodes an OPNS direction into its components.</summary>
     public CanonicalCGaBladeComponents DecodeOpnsDirection(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -2868,6 +2808,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>Decodes a blade of the Euclidean algebra as a direction.</summary>
     public CanonicalCGaBladeComponents DecodeVGaDirection(CanonicalSubspace cgaBlade)
     {
         var vgaAttitude = GetCGaEuclideanPart(cgaBlade);
@@ -2877,6 +2818,10 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>
+    /// Decodes an OPNS hyperplane into its components. With a <paramref name="probePoint"/>, the centre is the point
+    /// of the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeOpnsHyperPlane(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -2884,6 +2829,10 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlane(cgaBlade.GaDual(), probePoint);
     }
 
+    /// <summary>
+    /// Decodes an OPNS flat into its components. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeOpnsFlat(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -2894,7 +2843,7 @@ public class CanonicalCGaGeometricSpace
         var k = cgaAttitude.Grade;
         if (k.IsOdd()) vgaAttitude.NegateWeightInPlace();
 
-        // ALGORITHMIC FIX: (q ⌋ X)/X is precisely the Metric Projection. Bypasses Subspace instantiation.
+        // (q ⌋ X)/X is the metric projection of q.
         var qVector = probePoint == null ? _cgaEoVector : probePoint.ToCGaPointVector();
         var v = cgaBlade.ProjectVector(qVector);
 
@@ -2906,6 +2855,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>Decodes an OPNS tangent into its components.</summary>
     public CanonicalCGaBladeComponents DecodeOpnsTangent(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -2913,17 +2863,14 @@ public class CanonicalCGaGeometricSpace
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
         var vgaAttitude = GetCGaEuclideanPart(b);
 
-        var cgaCenter =
-            cgaBlade.GaRcp(b.GaInverse()); // cgaBlade.AlgebraicInverseProjectionOf(_cgaEiNegVector);
-        
-        var centerWeight = cgaCenter.GetCGaVectorEoScalar();
-        var center = cgaCenter.ToVector().TrimEnd(2).Divide(centerWeight);
+        var center = DecodeRound(cgaBlade, isTangent: true).Center;
 
         return CanonicalCGaBladeComponents.TangentFromAttitude(
             this, vgaAttitude, center
         );
     }
 
+    /// <summary>Decodes an OPNS hypersphere into its components.</summary>
     public CanonicalCGaBladeComponents DecodeOpnsHyperSphere(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -2931,20 +2878,27 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphere(cgaBlade.GaDual());
     }
 
+    /// <summary>Decodes an OPNS round into its components.</summary>
     public CanonicalCGaBladeComponents DecodeOpnsRound(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
 
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
+        var (center, squaredRadius) = DecodeRound(cgaBlade, isIpns: false);
+
         return CanonicalCGaBladeComponents.RoundFromAttitude(
             this,
             GetCGaEuclideanPart(b),
-            DecodeRoundCenterCore(cgaBlade, b),
-            DecodeRoundSquaredRadiusCore(cgaBlade, b, isIpns: false)
+            center,
+            squaredRadius
         );
     }
 
+    /// <summary>
+    /// Decodes an OPNS blade into its components. With a <paramref name="probePoint"/>, the centre is the point of
+    /// the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeOpnsBlade(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -2958,6 +2912,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>Decodes an IPNS direction into its components.</summary>
     public CanonicalCGaBladeComponents DecodeIpnsDirection(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -2975,6 +2930,10 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>
+    /// Decodes an IPNS hyperplane into its components. With a <paramref name="probePoint"/>, the centre is the point
+    /// of the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeIpnsHyperPlane(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsIpnsHyperPlane(cgaBlade));
@@ -2988,6 +2947,10 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>
+    /// Decodes an IPNS flat into its components. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeIpnsFlat(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         if (cgaBlade.SubspaceDimensions == 1)
@@ -3009,6 +2972,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>Decodes an IPNS tangent into its components.</summary>
     public CanonicalCGaBladeComponents DecodeIpnsTangent(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3022,17 +2986,14 @@ public class CanonicalCGaGeometricSpace
             b.Times(sign * inversePseudoscalarWeight)
         );
 
-        var cgaCenter =
-            cgaBlade.GaRcp(b.GaInverse()); // cgaBlade.AlgebraicInverseProjectionOf(_cgaEiNegVector);
-
-        var centerWeight = cgaCenter.GetCGaVectorEoScalar();
-        var center = cgaCenter.ToVector().TrimEnd(2).Divide(centerWeight);
+        var center = DecodeRound(cgaBlade, isTangent: true).Center;
 
         return CanonicalCGaBladeComponents.TangentFromNormal(
             this, vgaNormal, center
         );
     }
 
+    /// <summary>Decodes an IPNS round into its components.</summary>
     public CanonicalCGaBladeComponents DecodeIpnsRound(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3046,14 +3007,20 @@ public class CanonicalCGaGeometricSpace
             b.Times(sign * inversePseudoscalarWeight)
         );
 
+        var (center, squaredRadius) = DecodeRound(cgaBlade, isIpns: true);
+
         return CanonicalCGaBladeComponents.RoundFromNormal(
             this,
             vgaNormal,
-            DecodeRoundCenterCore(cgaBlade, b),
-            DecodeRoundSquaredRadiusCore(cgaBlade, b, isIpns: true)
+            center,
+            squaredRadius
         );
     }
 
+    /// <summary>
+    /// Decodes an IPNS blade into its components. With a <paramref name="probePoint"/>, the centre is the point of
+    /// the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public CanonicalCGaBladeComponents DecodeIpnsBlade(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3070,6 +3037,7 @@ public class CanonicalCGaGeometricSpace
     // Blade CGA Embedded Attitudes
     // =====================================================================
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS direction.</summary>
     public CanonicalSubspace DecodeOpnsDirectionCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -3082,6 +3050,7 @@ public class CanonicalCGaGeometricSpace
         return cgaAttitude;
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS hyperplane.</summary>
     public CanonicalSubspace DecodeOpnsHyperPlaneCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3089,6 +3058,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlaneCGaAttitude(cgaBlade.GaDual());
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS flat.</summary>
     public CanonicalSubspace DecodeOpnsFlatCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -3103,6 +3073,7 @@ public class CanonicalCGaGeometricSpace
         return cgaAttitude;
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS tangent.</summary>
     public CanonicalSubspace DecodeOpnsTangentCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -3110,6 +3081,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsTangentVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS hypersphere.</summary>
     public CanonicalSubspace DecodeOpnsHyperSphereCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3117,6 +3089,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsHyperSphereVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS round.</summary>
     public CanonicalSubspace DecodeOpnsRoundCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
@@ -3124,6 +3097,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsRoundVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an OPNS blade.</summary>
     public CanonicalSubspace DecodeOpnsBladeCGaAttitude(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -3137,6 +3111,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS direction.</summary>
     public CanonicalSubspace DecodeIpnsDirectionCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -3144,6 +3119,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsDirectionVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS hyperplane.</summary>
     public CanonicalSubspace DecodeIpnsHyperPlaneCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsHyperPlane(cgaBlade));
@@ -3152,6 +3128,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(vgaAttitude);
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS flat.</summary>
     public CanonicalSubspace DecodeIpnsFlatCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -3159,6 +3136,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsFlatVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS tangent.</summary>
     public CanonicalSubspace DecodeIpnsTangentCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3188,6 +3166,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS hypersphere.</summary>
     public CanonicalSubspace DecodeIpnsHyperSphereCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -3196,6 +3175,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanPseudoscalar(-w);
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS round.</summary>
     public CanonicalSubspace DecodeIpnsRoundCGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3203,6 +3183,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsRoundVGaAttitude(cgaBlade));
     }
 
+    /// <summary>The attitude, as a conformal blade, of an IPNS blade.</summary>
     public CanonicalSubspace DecodeIpnsBladeCGaAttitude(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3219,6 +3200,7 @@ public class CanonicalCGaGeometricSpace
     // Blade VGA Embedded Attitudes
     // =====================================================================
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS direction.</summary>
     public EuclideanSubspace DecodeOpnsDirectionVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -3232,6 +3214,7 @@ public class CanonicalCGaGeometricSpace
         return vgaAttitude;
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS hyperplane.</summary>
     public EuclideanSubspace DecodeOpnsHyperPlaneVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3239,6 +3222,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlaneVGaAttitude(cgaBlade.GaDual());
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS flat.</summary>
     public EuclideanSubspace DecodeOpnsFlatVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -3252,6 +3236,7 @@ public class CanonicalCGaGeometricSpace
         return vgaAttitude;
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS tangent.</summary>
     public EuclideanSubspace DecodeOpnsTangentVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -3259,7 +3244,7 @@ public class CanonicalCGaGeometricSpace
         // Redirect n-1 dimensions to IPNS handling
         if (cgaBlade.SubspaceDimensions == MinkowskiSpaceBase.Dimensions - 1)
         {
-            // FIX: Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
+            // Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
             // GetHodgeDualData() ignores the Minkowski signature when treating e+ and e-,
             // corrupting the conformal representation of the point.
             var sVector = cgaBlade.GaUndual().ToVector();
@@ -3278,6 +3263,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS hypersphere.</summary>
     public EuclideanSubspace DecodeOpnsHyperSphereVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3287,6 +3273,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS round.</summary>
     public EuclideanSubspace DecodeOpnsRoundVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
@@ -3296,6 +3283,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an OPNS blade.</summary>
     public EuclideanSubspace DecodeOpnsBladeVGaAttitude(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -3309,6 +3297,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS direction.</summary>
     public EuclideanSubspace DecodeIpnsDirectionVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -3327,6 +3316,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsHyperPlaneVGaNormalCore(cgaBlade.ToVector()).GaUndual();
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS flat.</summary>
     public EuclideanSubspace DecodeIpnsFlatVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -3334,6 +3324,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsFlatVGaNormal(cgaBlade).GaUndual();
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS tangent.</summary>
     public EuclideanSubspace DecodeIpnsTangentVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3363,6 +3354,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS hypersphere.</summary>
     public EuclideanSubspace DecodeIpnsHyperSphereVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -3371,6 +3363,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSpaceBase.Pseudoscalar(-w);
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS round.</summary>
     public EuclideanSubspace DecodeIpnsRoundVGaAttitude(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3378,6 +3371,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsRoundVGaNormal(cgaBlade).GaUndual();
     }
 
+    /// <summary>The attitude, as a Euclidean blade, of an IPNS blade.</summary>
     public EuclideanSubspace DecodeIpnsBladeVGaAttitude(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3394,6 +3388,7 @@ public class CanonicalCGaGeometricSpace
     // Blade CGA Embedded Attitude Normals
     // =====================================================================
 
+    /// <summary>The normal, as a conformal blade, of an OPNS direction.</summary>
     public CanonicalSubspace DecodeOpnsDirectionCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -3401,6 +3396,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsDirectionVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS hyperplane.</summary>
     public CanonicalSubspace DecodeOpnsHyperPlaneCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3408,6 +3404,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsHyperPlaneVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS flat.</summary>
     public CanonicalSubspace DecodeOpnsFlatCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -3415,6 +3412,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsFlatVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS tangent.</summary>
     public CanonicalSubspace DecodeOpnsTangentCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -3422,7 +3420,7 @@ public class CanonicalCGaGeometricSpace
         // Redirect n-1 dimensions to IPNS handling
         if (cgaBlade.SubspaceDimensions == MinkowskiSpaceBase.Dimensions - 1)
         {
-            // FIX: Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
+            // Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
             // GetHodgeDualData() ignores the Minkowski signature when treating e+ and e-,
             // corrupting the conformal representation of the point.
             var sVector = cgaBlade.GaUndual().ToVector();
@@ -3444,6 +3442,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS hypersphere.</summary>
     public CanonicalSubspace DecodeOpnsHyperSphereCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3451,6 +3450,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsHyperSphereVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS round.</summary>
     public CanonicalSubspace DecodeOpnsRoundCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
@@ -3458,6 +3458,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeOpnsRoundVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an OPNS blade.</summary>
     public CanonicalSubspace DecodeOpnsBladeCGaNormal(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -3471,6 +3472,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The normal, as a conformal blade, of an IPNS direction.</summary>
     public CanonicalSubspace DecodeIpnsDirectionCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -3484,6 +3486,7 @@ public class CanonicalCGaGeometricSpace
         return cgaNormal;
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS hyperplane.</summary>
     public CanonicalSubspace DecodeIpnsHyperPlaneCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsHyperPlane(cgaBlade));
@@ -3491,6 +3494,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsHyperPlaneVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS flat.</summary>
     public CanonicalSubspace DecodeIpnsFlatCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -3498,6 +3502,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsFlatVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS tangent.</summary>
     public CanonicalSubspace DecodeIpnsTangentCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3527,6 +3532,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS hypersphere.</summary>
     public CanonicalSubspace DecodeIpnsHyperSphereCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -3535,6 +3541,7 @@ public class CanonicalCGaGeometricSpace
         return MinkowskiSpaceBase.Scalar(-w);
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS round.</summary>
     public CanonicalSubspace DecodeIpnsRoundCGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3542,6 +3549,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSubspace(DecodeIpnsRoundVGaNormal(cgaBlade));
     }
 
+    /// <summary>The normal, as a conformal blade, of an IPNS blade.</summary>
     public CanonicalSubspace DecodeIpnsBladeCGaNormal(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3558,6 +3566,7 @@ public class CanonicalCGaGeometricSpace
     // Blade VGA Embedded Attitude Normals
     // =====================================================================
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS direction.</summary>
     public EuclideanSubspace DecodeOpnsDirectionVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -3565,6 +3574,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeOpnsDirectionVGaAttitude(cgaBlade).GaDual();
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS hyperplane.</summary>
     public EuclideanSubspace DecodeOpnsHyperPlaneVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3572,6 +3582,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlaneVGaNormal(cgaBlade.GaDual());
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS flat.</summary>
     public EuclideanSubspace DecodeOpnsFlatVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -3579,6 +3590,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeOpnsFlatVGaAttitude(cgaBlade).GaDual();
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS tangent.</summary>
     public EuclideanSubspace DecodeOpnsTangentVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -3586,7 +3598,7 @@ public class CanonicalCGaGeometricSpace
         // Redirect n-1 dimensions to IPNS handling
         if (cgaBlade.SubspaceDimensions == MinkowskiSpaceBase.Dimensions - 1)
         {
-            // FIX: Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
+            // Use the metric-aware GaUndual() instead of the Euclidean Hodge Dual.
             // GetHodgeDualData() ignores the Minkowski signature when treating e+ and e-,
             // corrupting the conformal representation of the point.
             var sVector = cgaBlade.GaUndual().ToVector();
@@ -3605,6 +3617,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS hypersphere.</summary>
     public EuclideanSubspace DecodeOpnsHyperSphereVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3612,6 +3625,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphereVGaNormal(cgaBlade.GaDual());
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS round.</summary>
     public EuclideanSubspace DecodeOpnsRoundVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
@@ -3619,6 +3633,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeOpnsRoundVGaAttitude(cgaBlade).GaDual();
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an OPNS blade.</summary>
     public EuclideanSubspace DecodeOpnsBladeVGaNormal(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -3632,6 +3647,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS direction.</summary>
     public EuclideanSubspace DecodeIpnsDirectionVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -3657,6 +3673,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsHyperPlaneVGaNormalCore(cgaBlade.ToVector());
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS flat.</summary>
     public EuclideanSubspace DecodeIpnsFlatVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -3672,6 +3689,7 @@ public class CanonicalCGaGeometricSpace
         return vgaNormal;
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS tangent.</summary>
     public EuclideanSubspace DecodeIpnsTangentVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3701,6 +3719,7 @@ public class CanonicalCGaGeometricSpace
         }
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS hypersphere.</summary>
     public EuclideanSubspace DecodeIpnsHyperSphereVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -3709,6 +3728,7 @@ public class CanonicalCGaGeometricSpace
         return EuclideanSpaceBase.Scalar(-w);
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS round.</summary>
     public EuclideanSubspace DecodeIpnsRoundVGaNormal(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3723,6 +3743,7 @@ public class CanonicalCGaGeometricSpace
         );
     }
 
+    /// <summary>The normal, as a Euclidean blade, of an IPNS blade.</summary>
     public EuclideanSubspace DecodeIpnsBladeVGaNormal(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3739,6 +3760,7 @@ public class CanonicalCGaGeometricSpace
     // Blade Weights
     // =====================================================================
 
+    /// <summary>The weight of an OPNS direction.</summary>
     public double DecodeOpnsDirectionWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsDirection(cgaBlade));
@@ -3746,6 +3768,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEoNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an OPNS hyperplane.</summary>
     public double DecodeOpnsHyperPlaneWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3753,6 +3776,7 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlaneWeight(cgaBlade.GaDual());
     }
 
+    /// <summary>The weight of an OPNS flat.</summary>
     public double DecodeOpnsFlatWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -3763,6 +3787,7 @@ public class CanonicalCGaGeometricSpace
             .Magnitude();
     }
 
+    /// <summary>The weight of an OPNS tangent.</summary>
     public double DecodeOpnsTangentWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
@@ -3770,6 +3795,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an OPNS hypersphere.</summary>
     public double DecodeOpnsHyperSphereWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3777,6 +3803,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an OPNS round.</summary>
     public double DecodeOpnsRoundWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
@@ -3784,6 +3811,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an OPNS blade.</summary>
     public double DecodeOpnsBladeWeight(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -3797,6 +3825,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The weight of an IPNS direction.</summary>
     public double DecodeIpnsDirectionWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsDirection(cgaBlade));
@@ -3804,6 +3833,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEoNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an IPNS hyperplane.</summary>
     public double DecodeIpnsHyperPlaneWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsHyperPlane(cgaBlade));
@@ -3827,6 +3857,7 @@ public class CanonicalCGaGeometricSpace
         return Math.Sqrt(nNormSq);
     }
 
+    /// <summary>The weight of an IPNS flat.</summary>
     public double DecodeIpnsFlatWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -3853,6 +3884,7 @@ public class CanonicalCGaGeometricSpace
         return GetCGaEuclideanPart(cgaBlade).Magnitude();
     }
 
+    /// <summary>The weight of an IPNS tangent.</summary>
     public double DecodeIpnsTangentWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
@@ -3860,6 +3892,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an IPNS hypersphere.</summary>
     public double DecodeIpnsHyperSphereWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -3868,6 +3901,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.GetCGaVectorEoScalar().Abs();
     }
 
+    /// <summary>The weight of an IPNS round.</summary>
     public double DecodeIpnsRoundWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -3875,6 +3909,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of an IPNS blade.</summary>
     public double DecodeIpnsBladeWeight(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -3888,6 +3923,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The weight of a direction.</summary>
     public double DecodeDirectionWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsDirection(cgaBlade));
@@ -3895,6 +3931,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEoNegVector).Magnitude();
     }
 
+    /// <summary>The weight of a flat.</summary>
     public double DecodeFlatWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsFlat(cgaBlade));
@@ -3911,6 +3948,7 @@ public class CanonicalCGaGeometricSpace
         throw new InvalidOperationException("The CGA blade is not a flat!");
     }
 
+    /// <summary>The weight of a tangent.</summary>
     public double DecodeTangentWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsTangent(cgaBlade));
@@ -3918,6 +3956,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of a round.</summary>
     public double DecodeRoundWeight(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsRound(cgaBlade));
@@ -3925,6 +3964,7 @@ public class CanonicalCGaGeometricSpace
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
 
+    /// <summary>The weight of a blade.</summary>
     public double DecodeBladeWeight(CanonicalSubspace cgaBlade)
     {
         var eiWedgeZero = IsEiWedgeZero(cgaBlade);
@@ -3953,6 +3993,10 @@ public class CanonicalCGaGeometricSpace
     // Blade Centers
     // =====================================================================
 
+    /// <summary>
+    /// The Euclidean centre of an OPNS hyperplane. With a <paramref name="probePoint"/>, the centre is the point of
+    /// the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeOpnsHyperPlaneCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsOpnsHyperPlane(cgaBlade));
@@ -3960,11 +4004,15 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperPlaneCenter(cgaBlade.GaDual(), probePoint);
     }
 
+    /// <summary>
+    /// The Euclidean centre of an OPNS flat. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeOpnsFlatCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
 
-        // ALGORITHMIC FIX: (q ⌋ X)/X is precisely the Metric Projection. 
+        // (q ⌋ X)/X is the metric projection of q. 
         // Bypasses GaOp, FactorOut, and ToVector completely. O(N K^2).
         var qVector = probePoint == null ? _cgaEoVector : probePoint.ToCGaPointVector();
         var v = cgaBlade.ProjectVector(qVector);
@@ -3972,19 +4020,15 @@ public class CanonicalCGaGeometricSpace
         return ExtractEuclideanPoint(v, w);
     }
 
+    /// <summary>The Euclidean centre of an OPNS tangent.</summary>
     public RealVector DecodeOpnsTangentCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsTangent(cgaBlade));
 
-        var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
-        var cgaCenter =
-            cgaBlade.GaRcp(b.GaInverse()); // cgaBlade.AlgebraicInverseProjectionOf(_cgaEiNegVector);
-
-        var centerWeight = cgaCenter.GetCGaVectorEoScalar();
-        
-        return cgaCenter.ToVector().TrimEnd(2).Divide(centerWeight);
+        return DecodeRound(cgaBlade, isTangent: true).Center;
     }
 
+    /// <summary>The Euclidean centre of an OPNS hypersphere.</summary>
     public RealVector DecodeOpnsHyperSphereCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -3992,13 +4036,18 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphereCenter(cgaBlade.GaDual());
     }
 
+    /// <summary>The Euclidean centre of an OPNS round.</summary>
     public RealVector DecodeOpnsRoundCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
 
-        return DecodeRoundCenterCore(cgaBlade, null);
+        return DecodeRound(cgaBlade).Center;
     }
 
+    /// <summary>
+    /// The Euclidean centre of an OPNS blade. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeOpnsBladeCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -4012,6 +4061,10 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>
+    /// The Euclidean centre of an IPNS hyperplane. With a <paramref name="probePoint"/>, the centre is the point of
+    /// the flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeIpnsHyperPlaneCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsIpnsHyperPlane(cgaBlade));
@@ -4019,6 +4072,10 @@ public class CanonicalCGaGeometricSpace
         return IpnsHyperPlaneCenterCore(cgaBlade.ToVector(), probePoint);
     }
 
+    /// <summary>
+    /// The Euclidean centre of an IPNS flat. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeIpnsFlatCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -4034,26 +4091,26 @@ public class CanonicalCGaGeometricSpace
         return ExtractEuclideanPoint(v, w);
     }
 
+    /// <summary>The Euclidean centre of an IPNS tangent.</summary>
     public RealVector DecodeIpnsTangentCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsTangent(cgaBlade));
 
-        var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
-        var cgaCenter =
-            cgaBlade.GaRcp(b.GaInverse()); // cgaBlade.AlgebraicInverseProjectionOf(_cgaEiNegVector);
-
-        var centerWeight = cgaCenter.GetCGaVectorEoScalar();
-
-        return cgaCenter.ToVector().TrimEnd(2).Divide(centerWeight);
+        return DecodeRound(cgaBlade, isTangent: true).Center;
     }
 
+    /// <summary>The Euclidean centre of an IPNS round.</summary>
     public RealVector DecodeIpnsRoundCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
 
-        return DecodeRoundCenterCore(cgaBlade, null);
+        return DecodeRound(cgaBlade).Center;
     }
 
+    /// <summary>
+    /// The Euclidean centre of an IPNS blade. With a <paramref name="probePoint"/>, the centre is the point of the
+    /// flat closest to it, otherwise the one closest to the origin.
+    /// </summary>
     public RealVector DecodeIpnsBladeCenter(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -4067,6 +4124,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The weight and the Euclidean centre of an OPNS hypersphere.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (double Weight, RealVector Center) DecodeOpnsHyperSphereWeightAndCenter(CanonicalSubspace cgaBlade)
     {
@@ -4075,6 +4133,10 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphereWeightAndCenter(cgaBlade.GaDual());
     }
 
+    /// <summary>
+    /// The Euclidean centre and the squared radius of an OPNS hypersphere. An imaginary sphere has a negative squared
+    /// radius.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (RealVector Center, double SquaredRadius) DecodeOpnsHyperSphereCenterAndSquaredRadius(CanonicalSubspace cgaBlade)
     {
@@ -4083,31 +4145,36 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphereCenterAndSquaredRadius(cgaBlade.GaDual());
     }
 
+    /// <summary>
+    /// The Euclidean centre and the squared radius of an OPNS round. An imaginary sphere has a negative squared
+    /// radius.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (RealVector Center, double SquaredRadius) DecodeOpnsRoundCenterAndSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
 
-        var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
-
-        return (DecodeRoundCenterCore(cgaBlade, b), DecodeRoundSquaredRadiusCore(cgaBlade, b, isIpns: false));
+        return DecodeRound(cgaBlade, isIpns: false);
     }
 
     
+    /// <summary>
+    /// The Euclidean centre and the squared radius of an IPNS round. An imaginary sphere has a negative squared
+    /// radius.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (RealVector Center, double SquaredRadius) DecodeIpnsRoundCenterAndSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
 
-        var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
-
-        return (DecodeRoundCenterCore(cgaBlade, b), DecodeRoundSquaredRadiusCore(cgaBlade, b, isIpns: true));
+        return DecodeRound(cgaBlade, isIpns: true);
     }
 
     // =====================================================================
     // Round Radius
     // =====================================================================
 
+    /// <summary>The squared radius of an OPNS hypersphere. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeOpnsHyperSphereSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsPointOrHyperSphere(cgaBlade));
@@ -4115,13 +4182,15 @@ public class CanonicalCGaGeometricSpace
         return DecodeIpnsHyperSphereSquaredRadius(cgaBlade.GaDual());
     }
 
+    /// <summary>The squared radius of an OPNS round. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeOpnsRoundSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsOpnsRound(cgaBlade));
 
-        return DecodeRoundSquaredRadiusCore(cgaBlade, cgaBlade.VectorLeftContraction(_cgaEiNegVector), isIpns: false);
+        return DecodeRound(cgaBlade, isIpns: false).SquaredRadius;
     }
 
+    /// <summary>The squared radius of an OPNS blade.</summary>
     public double DecodeOpnsBladeSquaredRadius(CanonicalSubspace cgaBlade)
     {
         return GetOpnsBladeKind(cgaBlade) switch
@@ -4135,13 +4204,15 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The squared radius of an IPNS round. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeIpnsRoundSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
 
-        return DecodeRoundSquaredRadiusCore(cgaBlade, cgaBlade.VectorLeftContraction(_cgaEiNegVector), isIpns: true);
+        return DecodeRound(cgaBlade, isIpns: true).SquaredRadius;
     }
 
+    /// <summary>The squared radius of an IPNS blade.</summary>
     public double DecodeIpnsBladeSquaredRadius(CanonicalSubspace cgaBlade)
     {
         return GetIpnsBladeKind(cgaBlade) switch
@@ -4158,6 +4229,7 @@ public class CanonicalCGaGeometricSpace
     // Distance Computations
     // =====================================================================
 
+    /// <summary>True when a Euclidean point lies on an OPNS flat, up to the tolerance.</summary>
     public bool OpnsFlatContainsPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         Debug.Assert(IsOpnsFlat(cgaBlade));
@@ -4166,6 +4238,7 @@ public class CanonicalCGaGeometricSpace
         return OpnsFlatDistanceToPoint(cgaBlade, point).IsNearZero(Tolerances.Geometric);
     }
     
+    /// <summary>True when a Euclidean point lies on an OPNS round, up to the tolerance.</summary>
     public bool OpnsRoundContainsPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         // Scale tolerance by the round's real radius to account for floating-point 
@@ -4177,6 +4250,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>True when a Euclidean point lies on an IPNS flat, up to the tolerance.</summary>
     public bool IpnsFlatContainsPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         Debug.Assert(IsIpnsFlat(cgaBlade));
@@ -4184,6 +4258,7 @@ public class CanonicalCGaGeometricSpace
         return IsPointMetricOrthogonalTo(cgaBlade, point);
     }
 
+    /// <summary>True when a Euclidean point lies on an IPNS round, up to the tolerance.</summary>
     public bool IpnsRoundContainsPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         Debug.Assert(IsIpnsRound(cgaBlade));
@@ -4192,6 +4267,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The Euclidean distance between a point and an OPNS flat.</summary>
     public double OpnsFlatDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         // DecodeOpnsFlatCenter with a probe point inherently computes the orthogonal projection
@@ -4200,6 +4276,7 @@ public class CanonicalCGaGeometricSpace
         return point.EuclideanDistance(projectedPoint);
     }
 
+    /// <summary>The Euclidean distance between a point and an OPNS tangent.</summary>
     public double OpnsTangentDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         var center = DecodeOpnsTangentCenter(cgaBlade);
@@ -4207,6 +4284,10 @@ public class CanonicalCGaGeometricSpace
         return point.EuclideanDistance(center);
     }
 
+    /// <summary>
+    /// The Euclidean distance between a point and an OPNS round. For an imaginary round, it is the distance to the
+    /// centre.
+    /// </summary>
     public double OpnsRoundDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         var (center, squaredRadius) = DecodeOpnsRoundCenterAndSquaredRadius(cgaBlade);
@@ -4248,6 +4329,7 @@ public class CanonicalCGaGeometricSpace
     }
 
 
+    /// <summary>The Euclidean distance between a point and an IPNS flat.</summary>
     public double IpnsFlatDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         // DecodeIpnsFlatCenter with a probe point inherently computes the orthogonal projection
@@ -4256,6 +4338,7 @@ public class CanonicalCGaGeometricSpace
         return point.EuclideanDistance(projectedPoint);
     }
 
+    /// <summary>The Euclidean distance between a point and an IPNS tangent.</summary>
     public double IpnsTangentDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         var center = DecodeIpnsTangentCenter(cgaBlade);
@@ -4263,6 +4346,10 @@ public class CanonicalCGaGeometricSpace
         return point.EuclideanDistance(center);
     }
 
+    /// <summary>
+    /// The Euclidean distance between a point and an IPNS round. For an imaginary round, it is the distance to the
+    /// centre.
+    /// </summary>
     public double IpnsRoundDistanceToPoint(CanonicalSubspace cgaBlade, RealVector point)
     {
         var (center, squaredRadius) = DecodeIpnsRoundCenterAndSquaredRadius(cgaBlade);
@@ -4310,22 +4397,26 @@ public class CanonicalCGaGeometricSpace
     // Supporting Simplex
     // =====================================================================
 
+    /// <summary>Points on an OPNS flat that are the vertices of a regular simplex.</summary>
     public RealVector[] DecodeOpnsFlatSimplexPoints(CanonicalSubspace cgaBlade)
     {
         return DecodeOpnsFlat(cgaBlade).GetSupportingSimplexPoints();
     }
 
+    /// <summary>Points on an OPNS round that are the vertices of a regular simplex.</summary>
     public RealVector[] DecodeOpnsRoundSimplexPoints(CanonicalSubspace cgaBlade)
     {
         return DecodeOpnsRound(cgaBlade).GetSupportingSimplexPoints();
     }
     
     
+    /// <summary>Points on an IPNS flat that are the vertices of a regular simplex.</summary>
     public RealVector[] DecodeIpnsFlatSimplexPoints(CanonicalSubspace cgaBlade)
     {
         return DecodeIpnsFlat(cgaBlade).GetSupportingSimplexPoints();
     }
 
+    /// <summary>Points on an IPNS round that are the vertices of a regular simplex.</summary>
     public RealVector[] DecodeIpnsRoundSimplexPoints(CanonicalSubspace cgaBlade)
     {
         return DecodeIpnsRound(cgaBlade).GetSupportingSimplexPoints();
@@ -4335,6 +4426,7 @@ public class CanonicalCGaGeometricSpace
     // Blade Conversion
     // =====================================================================
 
+    /// <summary>The OPNS flat with the attitude of an OPNS direction and the given centre.</summary>
     public CanonicalSubspace OpnsDirectionToFlat(CanonicalSubspace cgaBlade, RealVector center)
     {
         var components = DecodeOpnsDirection(cgaBlade);
@@ -4342,6 +4434,7 @@ public class CanonicalCGaGeometricSpace
         return OpnsFlat(center, components.GetVGaAttitude());
     }
     
+    /// <summary>The OPNS tangent with the attitude of an OPNS direction and the given centre.</summary>
     public CanonicalSubspace OpnsDirectionToTangent(CanonicalSubspace cgaBlade, RealVector center)
     {
         var components = DecodeOpnsDirection(cgaBlade);
@@ -4349,6 +4442,7 @@ public class CanonicalCGaGeometricSpace
         return OpnsTangent(center, components.GetVGaAttitude());
     }
 
+    /// <summary>The OPNS round with the attitude of an OPNS direction and the given centre and squared radius.</summary>
     public CanonicalSubspace OpnsDirectionToRound(CanonicalSubspace cgaBlade, RealVector center, double squaredRadius)
     {
         var components = DecodeOpnsDirection(cgaBlade);
@@ -4357,6 +4451,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The OPNS direction with the attitude of an OPNS flat.</summary>
     public CanonicalSubspace OpnsFlatToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeOpnsFlatVGaAttitude(cgaBlade);
@@ -4364,6 +4459,7 @@ public class CanonicalCGaGeometricSpace
         return OpnsDirection(attitude);
     }
 
+    /// <summary>The OPNS tangent with the attitude of an OPNS flat and its centre.</summary>
     public CanonicalSubspace OpnsFlatToTangent(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         var components = DecodeOpnsFlat(cgaBlade, probePoint);
@@ -4371,6 +4467,7 @@ public class CanonicalCGaGeometricSpace
         return components.GetOpnsTangentBlade();
     }
 
+    /// <summary>The OPNS round with the attitude of an OPNS flat and its centre, and the given squared radius.</summary>
     public CanonicalSubspace OpnsFlatToRound(CanonicalSubspace cgaBlade, double squaredRadius, RealVector? probePoint = null)
     {
         var components = DecodeOpnsFlat(cgaBlade, probePoint);
@@ -4379,6 +4476,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The OPNS direction with the attitude of an OPNS tangent.</summary>
     public CanonicalSubspace OpnsTangentToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeOpnsTangentVGaAttitude(cgaBlade);
@@ -4386,6 +4484,7 @@ public class CanonicalCGaGeometricSpace
         return OpnsDirection(attitude);
     }
 
+    /// <summary>The OPNS flat with the attitude of an OPNS tangent and its centre.</summary>
     public CanonicalSubspace OpnsTangentToFlat(CanonicalSubspace cgaBlade)
     {
         var components = DecodeOpnsTangent(cgaBlade);
@@ -4393,6 +4492,9 @@ public class CanonicalCGaGeometricSpace
         return components.GetOpnsFlatBlade();
     }
 
+    /// <summary>
+    /// The OPNS round with the attitude of an OPNS tangent and its centre, and the given squared radius.
+    /// </summary>
     public CanonicalSubspace OpnsTangentToRound(CanonicalSubspace cgaBlade, double squaredRadius)
     {
         var components = DecodeOpnsTangent(cgaBlade);
@@ -4401,6 +4503,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The OPNS direction with the attitude of an OPNS round.</summary>
     public CanonicalSubspace OpnsRoundToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeOpnsRoundVGaAttitude(cgaBlade);
@@ -4408,21 +4511,24 @@ public class CanonicalCGaGeometricSpace
         return OpnsDirection(attitude);
     }
 
+    /// <summary>The OPNS flat with the attitude of an OPNS round and its centre.</summary>
     public CanonicalSubspace OpnsRoundToFlat(CanonicalSubspace cgaBlade)
     {
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
-        return OpnsFlat(DecodeRoundCenterCore(cgaBlade, b), GetCGaEuclideanPart(b));
+        return OpnsFlat(DecodeRound(cgaBlade).Center, GetCGaEuclideanPart(b));
     }
 
+    /// <summary>The OPNS tangent with the attitude of an OPNS round and its centre.</summary>
     public CanonicalSubspace OpnsRoundToTangent(CanonicalSubspace cgaBlade)
     {
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
-        return OpnsTangent(DecodeRoundCenterCore(cgaBlade, b), GetCGaEuclideanPart(b));
+        return OpnsTangent(DecodeRound(cgaBlade).Center, GetCGaEuclideanPart(b));
     }
 
     
+    /// <summary>The IPNS flat with the attitude of an IPNS direction and the given centre.</summary>
     public CanonicalSubspace IpnsDirectionToFlat(CanonicalSubspace cgaBlade, RealVector center)
     {
         var components = DecodeIpnsDirection(cgaBlade);
@@ -4430,6 +4536,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsFlat(center, components.GetVGaAttitude());
     }
     
+    /// <summary>The IPNS tangent with the attitude of an IPNS direction and the given centre.</summary>
     public CanonicalSubspace IpnsDirectionToTangent(CanonicalSubspace cgaBlade, RealVector center)
     {
         var components = DecodeIpnsDirection(cgaBlade);
@@ -4437,6 +4544,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsTangent(center, components.GetVGaAttitude());
     }
 
+    /// <summary>The IPNS round with the attitude of an IPNS direction and the given centre and squared radius.</summary>
     public CanonicalSubspace IpnsDirectionToRound(CanonicalSubspace cgaBlade, RealVector center, double squaredRadius)
     {
         var components = DecodeIpnsDirection(cgaBlade);
@@ -4445,6 +4553,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The IPNS direction with the attitude of an IPNS flat.</summary>
     public CanonicalSubspace IpnsFlatToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeIpnsFlatVGaAttitude(cgaBlade);
@@ -4452,6 +4561,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsDirection(attitude);
     }
 
+    /// <summary>The IPNS tangent with the attitude of an IPNS flat and its centre.</summary>
     public CanonicalSubspace IpnsFlatToTangent(CanonicalSubspace cgaBlade, RealVector? probePoint = null)
     {
         var components = DecodeIpnsFlat(cgaBlade, probePoint);
@@ -4459,6 +4569,7 @@ public class CanonicalCGaGeometricSpace
         return components.GetIpnsTangentBlade();
     }
 
+    /// <summary>The IPNS round with the attitude of an IPNS flat and its centre, and the given squared radius.</summary>
     public CanonicalSubspace IpnsFlatToRound(CanonicalSubspace cgaBlade, double squaredRadius, RealVector? probePoint = null)
     {
         var components = DecodeIpnsFlat(cgaBlade, probePoint);
@@ -4467,6 +4578,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The IPNS direction with the attitude of an IPNS tangent.</summary>
     public CanonicalSubspace IpnsTangentToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeIpnsTangentVGaAttitude(cgaBlade);
@@ -4474,6 +4586,7 @@ public class CanonicalCGaGeometricSpace
         return IpnsDirection(attitude);
     }
 
+    /// <summary>The IPNS flat with the attitude of an IPNS tangent and its centre.</summary>
     public CanonicalSubspace IpnsTangentToFlat(CanonicalSubspace cgaBlade)
     {
         var components = DecodeIpnsTangent(cgaBlade);
@@ -4481,6 +4594,9 @@ public class CanonicalCGaGeometricSpace
         return components.GetIpnsFlatBlade();
     }
 
+    /// <summary>
+    /// The IPNS round with the attitude of an IPNS tangent and its centre, and the given squared radius.
+    /// </summary>
     public CanonicalSubspace IpnsTangentToRound(CanonicalSubspace cgaBlade, double squaredRadius)
     {
         var components = DecodeIpnsTangent(cgaBlade);
@@ -4489,6 +4605,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>The IPNS direction with the attitude of an IPNS round.</summary>
     public CanonicalSubspace IpnsRoundToDirection(CanonicalSubspace cgaBlade)
     {
         var attitude = DecodeIpnsRoundVGaAttitude(cgaBlade);
@@ -4496,24 +4613,27 @@ public class CanonicalCGaGeometricSpace
         return IpnsDirection(attitude);
     }
 
+    /// <summary>The IPNS flat with the attitude of an IPNS round and its centre.</summary>
     public CanonicalSubspace IpnsRoundToFlat(CanonicalSubspace cgaBlade)
     {
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
-        return IpnsFlat(DecodeRoundCenterCore(cgaBlade, b), IpnsRoundAttitudeFromContraction(b));
+        return IpnsFlat(DecodeRound(cgaBlade).Center, IpnsRoundAttitudeFromContraction(b));
     }
 
+    /// <summary>The IPNS tangent with the attitude of an IPNS round and its centre.</summary>
     public CanonicalSubspace IpnsRoundToTangent(CanonicalSubspace cgaBlade)
     {
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
-        return IpnsTangent(DecodeRoundCenterCore(cgaBlade, b), IpnsRoundAttitudeFromContraction(b));
+        return IpnsTangent(DecodeRound(cgaBlade).Center, IpnsRoundAttitudeFromContraction(b));
     }
 
     // =====================================================================
     // Normalize
     // =====================================================================
 
+    /// <summary>Divides an OPNS direction by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeOpnsDirection(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeOpnsDirectionWeight(cgaBlade);
@@ -4522,6 +4642,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
     
+    /// <summary>Divides an OPNS flat by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeOpnsFlat(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeOpnsFlatWeight(cgaBlade);
@@ -4530,6 +4651,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an OPNS tangent by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeOpnsTangent(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeOpnsTangentWeight(cgaBlade);
@@ -4538,6 +4660,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an OPNS round by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeOpnsRound(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeOpnsRoundWeight(cgaBlade);
@@ -4546,6 +4669,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an OPNS blade by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeOpnsBlade(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeOpnsBladeWeight(cgaBlade);
@@ -4555,6 +4679,7 @@ public class CanonicalCGaGeometricSpace
     }
     
     
+    /// <summary>Divides an IPNS direction by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeIpnsDirection(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeIpnsDirectionWeight(cgaBlade);
@@ -4563,6 +4688,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
     
+    /// <summary>Divides an IPNS flat by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeIpnsFlat(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeIpnsFlatWeight(cgaBlade);
@@ -4571,6 +4697,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an IPNS tangent by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeIpnsTangent(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeIpnsTangentWeight(cgaBlade);
@@ -4579,6 +4706,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an IPNS round by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeIpnsRound(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeIpnsRoundWeight(cgaBlade);
@@ -4587,6 +4715,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides an IPNS blade by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeIpnsBlade(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeIpnsBladeWeight(cgaBlade);
@@ -4596,6 +4725,7 @@ public class CanonicalCGaGeometricSpace
     }
 
     
+    /// <summary>Divides a direction by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeDirection(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeDirectionWeight(cgaBlade);
@@ -4604,6 +4734,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
     
+    /// <summary>Divides a flat by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeFlat(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeFlatWeight(cgaBlade);
@@ -4612,6 +4743,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides a tangent by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeTangent(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeTangentWeight(cgaBlade);
@@ -4620,6 +4752,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides a round by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeRound(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeRoundWeight(cgaBlade);
@@ -4628,6 +4761,7 @@ public class CanonicalCGaGeometricSpace
             : cgaBlade.Divide(weight);
     }
 
+    /// <summary>Divides a blade by its weight. A blade with zero weight is returned unchanged.</summary>
     public CanonicalSubspace NormalizeBlade(CanonicalSubspace cgaBlade)
     {
         var weight = DecodeBladeWeight(cgaBlade);
@@ -4729,8 +4863,8 @@ public class CanonicalCGaGeometricSpace
 
     /// <summary>
     /// Foot point of an IPNS hyperplane s = n + δe_∞ (plane n·x = δ): the point closest to the origin, or to
-    /// <paramref name="probePoint"/> when given, computed as q − ((n·q − δ)/|n|²)·n. Guards the |n| → 0 case that the old
-    /// probe path divided by.
+    /// <paramref name="probePoint"/> when given, computed as q − ((n·q − δ)/|n|²)·n. A normal with |n| → 0 is handled
+    /// separately.
     /// </summary>
     private DenseVector IpnsHyperPlaneCenterCore(RealVector sVector, RealVector? probePoint)
     {
@@ -4774,21 +4908,6 @@ public class CanonicalCGaGeometricSpace
     }
 
     /// <summary>
-    /// ρ² = ±(−1)^k·X² / (∞⌋X)²: + for OPNS (direct) rounds, − for IPNS (dual) rounds (Dorst et al., Table 14.1).
-    /// </summary>
-    private static double DecodeRoundSquaredRadiusCore(CanonicalSubspace cgaBlade, CanonicalSubspace b, bool isIpns)
-    {
-        var bSquared = b.Squared();
-        if (!(Math.Abs(bSquared) > 0.0) || !double.IsFinite(bSquared))
-            throw new InvalidOperationException("Degenerate round: ∞⌋X vanishes.");
-
-        var sign = cgaBlade.Grade.GradeInvolutionIsNegativeOfGrade() ? -1d : 1d;
-        if (isIpns) sign = -sign;
-
-        return sign * cgaBlade.Squared() / bSquared;
-    }
-
-    /// <summary>
     /// Attitude of an IPNS round from b = −∞⌋X (same convention as DecodeIpnsRound / DecodeIpnsRoundVGaNormal).
     /// </summary>
     private EuclideanSubspace IpnsRoundAttitudeFromContraction(CanonicalSubspace b)
@@ -4818,17 +4937,18 @@ public class CanonicalCGaGeometricSpace
     }
     
     // -----------------------------------------------------------------------------------------------------------------
-    //  NEW: relative threshold for the e_o coefficient of a homogeneous conformal vector
+    //  Relative threshold for the e_o coefficient of a homogeneous conformal vector
     // -----------------------------------------------------------------------------------------------------------------
 
     /// <summary>
     /// Relative threshold for treating the e_o coefficient w of a homogeneous conformal vector v as zero:
-    /// |w| ≤ 64·ε·‖v‖∞. It does not depend on the weight of v, unlike the previous absolute test |w| ≤ Zero,
-    /// which rejected validly encoded blades with small weights and accepted badly conditioned ones with large weights.
+    /// |w| ≤ 64·ε·‖v‖∞. It does not depend on the weight of v. An absolute test would reject valid blades with small
+    /// weights and accept badly conditioned ones with large weights.
     /// </summary>
     private const double OriginWeightRelativeTolerance = 64.0 * 2.220446049250313e-16;
 
-    /// <summary>NEW. True when the e_o coefficient <paramref name="w"/> of <paramref name="v"/> is significant relative to v.</summary>
+    /// <summary>True when the e_o coefficient <paramref name="w"/> of <paramref name="v"/> is significant relative to
+    /// v.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsOriginWeightSignificant(double w, RealVector v)
         => double.IsFinite(w) && Math.Abs(w) > OriginWeightRelativeTolerance * v.InfinityNorm();
@@ -4844,10 +4964,8 @@ public class CanonicalCGaGeometricSpace
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Fix: the weight was negated when the conformal dimension was even. The intent was to match the dual of the OPNS
-    /// sphere, but that dual is −(c + e_o + …) in every dimension, so the flip was wrong for odd Euclidean dimensions and
-    /// the orientation of the result depended on the dimension. The vector is now always the documented formula, which
-    /// follows the same convention as <see cref="IpnsHyperPlane"/> (π = n + δe_∞).
+    /// The vector has the same orientation in every dimension, which follows the same convention as <see
+    /// cref="IpnsHyperPlane"/> (π = n + δe_∞).
     /// </para>
     /// <para>
     /// In every dimension, IpnsHyperSphere(c, ρ², w) = −IpnsRound(c, I_E, ρ², w) = −(OpnsRound(c, I_E, ρ², w))*.
@@ -4883,8 +5001,7 @@ public class CanonicalCGaGeometricSpace
     /// applied first, then radius² = α.
     /// </summary>
     /// <remarks>
-    /// Fix: the columns were in the opposite order (radius² = α applied first), which produced the dilation by 1/α.
-    /// The pair is now written by <see cref="WriteDilationReflectionPair"/>, the same helper that the
+    /// The pair is written by <see cref="WriteDilationReflectionPair"/>, the same helper that the
     /// EuclideanSimilitude embedding and <see cref="ScaledRigidBodyMotion"/> use.
     /// </remarks>
     /// <param name="alpha">The uniform scale factor (positive and finite).</param>
@@ -4917,9 +5034,7 @@ public class CanonicalCGaGeometricSpace
     /// </summary>
     /// <remarks>
     /// The axis and angle are read directly from q (θ = 2·atan2(|v|, w), â = v/|v|), and the versor is the minimal pair
-    /// of reflections from <see cref="EuclideanRotation3D"/>. The old path built the 5×5 isometry matrix and factorised
-    /// it with Householder reflections, which costs more, can return more than two reflections, and fails the isometry
-    /// test for quaternions that are only approximately unit.
+    /// of reflections from <see cref="EuclideanRotation3D"/>.
     /// </remarks>
     public CanonicalSimilitude EuclideanRotationFromQuaternion3D(LinFloat64Quaternion quaternion)
     {
@@ -4966,7 +5081,7 @@ public class CanonicalCGaGeometricSpace
     /// <summary>
     /// True for an IPNS hyperplane (grade 1, ∞⌋X = 0, ∞∧X ≠ 0) or an OPNS hyperplane (grade N−1, ∞∧X = 0, ∞⌋X ≠ 0).
     /// </summary>
-    /// <remarks>Fix: directions passed the test (e.g. e_∞ itself), because only one of the two ∞-conditions was checked.</remarks>
+    /// <remarks>Directions such as e_∞ satisfy only one of the two ∞-conditions, so both are checked.</remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsHyperPlane(CanonicalSubspace cgaBlade)
     {
@@ -4987,13 +5102,12 @@ public class CanonicalCGaGeometricSpace
     // -----------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// NEW. Decodes σ = w·(c + e_o + β·e_∞): w = σ₋ − σ₊, c = σ_E / w, and ρ² = |c|² − 2β = |c|² − (σ₊ + σ₋)/w.
+    /// Decodes σ = w·(c + e_o + β·e_∞): w = σ₋ − σ₊, c = σ_E / w, and ρ² = |c|² − 2β = |c|² − (σ₊ + σ₋)/w.
     /// Returns false when w is not significant relative to σ (σ is a hyperplane or a direction).
     /// </summary>
     /// <remarks>
-    /// The old code computed ρ² = |c|² + v₊² − v₋², whose two squares are each ≈ β²; for a sphere at distance R from the
-    /// origin this loses about R⁴·ε (ρ² = 2 decoded as 0 at R = 10⁶). The sum form loses only about R²·ε, which is the
-    /// accuracy that the homogeneous representation itself allows.
+    /// For a sphere at distance R from the origin, this form loses about R²·ε, which is the accuracy that the homogeneous
+    /// representation allows. The equivalent form ρ² = |c|² + v₊² − v₋² has two squares of about β² and loses about R⁴·ε.
     /// </remarks>
     private bool TryDecodeIpnsHyperSphereCore(RealVector sVector, out double w, out DenseVector center, out double squaredRadius)
     {
@@ -5028,6 +5142,7 @@ public class CanonicalCGaGeometricSpace
         return true;
     }
 
+    /// <summary>Decodes an IPNS hypersphere into its components.</summary>
     public CanonicalCGaBladeComponents DecodeIpnsHyperSphere(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -5044,6 +5159,7 @@ public class CanonicalCGaGeometricSpace
             : CanonicalCGaBladeComponents.RoundFromAttitude(this, vgaAttitude, center, squaredRadius);
     }
 
+    /// <summary>The Euclidean centre of an IPNS hypersphere.</summary>
     public RealVector DecodeIpnsHyperSphereCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -5054,6 +5170,7 @@ public class CanonicalCGaGeometricSpace
         return center;
     }
 
+    /// <summary>The weight and the Euclidean centre of an IPNS hypersphere.</summary>
     public (double Weight, RealVector Center) DecodeIpnsHyperSphereWeightAndCenter(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -5064,6 +5181,10 @@ public class CanonicalCGaGeometricSpace
         return (Math.Abs(w), center);
     }
 
+    /// <summary>
+    /// The Euclidean centre and the squared radius of an IPNS hypersphere. An imaginary sphere has a negative squared
+    /// radius.
+    /// </summary>
     public (RealVector Center, double SquaredRadius) DecodeIpnsHyperSphereCenterAndSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -5074,6 +5195,7 @@ public class CanonicalCGaGeometricSpace
         return (center, squaredRadius);
     }
 
+    /// <summary>The squared radius of an IPNS hypersphere. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeIpnsHyperSphereSquaredRadius(CanonicalSubspace cgaBlade)
     {
         Debug.Assert(IsIpnsPointOrHyperSphere(cgaBlade));
@@ -5090,39 +5212,38 @@ public class CanonicalCGaGeometricSpace
     // -----------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Euclidean center of a round or tangent blade X (OPNS or IPNS), as X ⌊ b⁻¹ with b = −∞⌋X.
+    /// The centre and the squared radius of a round or tangent blade, both independent of the weight of the blade.
+    /// See <see cref="ConformalRoundUtils"/> for the method and its accuracy.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// For X = S ∧ T_c[E] (OPNS round, S = c + e_o + ½(|c|² + ρ²)e_∞), and likewise for IPNS rounds and for tangents, b is
-    /// ±T_c[E], and S·T_c[e] = 0, so X ⌊ b⁻¹ = ±S. Its e_o-normalised Euclidean part is the center, for every radius.
-    /// </para>
-    /// <para>
-    /// Fix: non-null rounds used the reflection of e_∞ in X, which inverts the metric Gram matrix of X. That matrix
-    /// becomes singular as ρ → 0 (condition number ≈ |P|²/ρ²), so small rounds lost accuracy (center error 10⁻⁵ at
-    /// ρ = 10⁻⁷, |c| ≈ 9), and the switch to the null branch depended on the IsNull() eigen-decomposition. X ⌊ b⁻¹ only
-    /// inverts b, whose metric Gram matrix is the Euclidean Gram matrix of E, so it is well conditioned for all radii,
-    /// and the eigen-decomposition is no longer needed.
-    /// </para>
-    /// </remarks>
-    /// <param name="cgaBlade">The round or tangent.</param>
-    /// <param name="b">−∞⌋X if already computed; otherwise null.</param>
-    private RealVector DecodeRoundCenterCore(CanonicalSubspace cgaBlade, CanonicalSubspace? b)
+    /// <param name="cgaBlade">The blade. It must have a finite centre, so it cannot be a flat or a direction.</param>
+    /// <param name="isIpns">True if the blade is a dual (IPNS) round. This changes only the sign of the squared radius.</param>
+    /// <param name="isTangent">True if the blade is known to be a tangent, whose squared radius is zero.</param>
+    private (RealVector Center, double SquaredRadius) DecodeRound(CanonicalSubspace cgaBlade, bool isIpns = false, bool isTangent = false)
     {
-        b ??= cgaBlade.VectorLeftContraction(_cgaEiNegVector);
+        var n = EuclideanSpaceBase.Dimensions;
+        var k = cgaBlade.SubspaceDimensions;
+        var basis = cgaBlade.BasisMatrix;
+        var euclidean = new DenseMatrix(n, k);
+        var weights = new double[k];
+        var infinities = new double[k];
 
-        var cgaCenter = cgaBlade.GaRcp(b.GaInverse());
-        if (cgaCenter.SubspaceDimensions != 1)
-            throw new InvalidOperationException("Degenerate round: X ⌊ (∞⌋X)⁻¹ is not a vector.");
+        for (var j = 0; j < k; j++)
+        {
+            for (var i = 0; i < n; i++) euclidean[i, j] = basis[i, j];
 
-        var v = cgaCenter.ToVector();
-        return ExtractEuclideanPoint(v, v[_eMinusIndex] - v[_ePlusIndex]);
+            // w·e_o + s·e_∞ = (s - w/2)·e₊ + (s + w/2)·e₋
+            weights[j] = basis[_eMinusIndex, j] - basis[_ePlusIndex, j];
+            infinities[j] = 0.5 * (basis[_eMinusIndex, j] + basis[_ePlusIndex, j]);
+        }
+
+        var (center, squaredRadius) = ConformalRoundUtils.Decode(euclidean, weights, infinities, isTangent);
+        return (center, isIpns ? -squaredRadius : squaredRadius);
     }
 
     /// <summary>
     /// Euclidean point x = v_E / w of a homogeneous conformal vector v with e_o coefficient w.
     /// </summary>
-    /// <remarks>Fix: the zero test was absolute (|w| ≤ Zero), so it depended on the weight of v. It is now relative to ‖v‖∞.</remarks>
+    /// <remarks>The zero test for w is relative to ‖v‖∞, so it does not depend on the weight of v.</remarks>
     private RealVector ExtractEuclideanPoint(RealVector v, double w)
     {
         if (!IsOriginWeightSignificant(w, v))
@@ -5152,10 +5273,8 @@ public class CanonicalCGaGeometricSpace
     /// Unit normal of a hyperplane given as an (n−1)-blade, or (when n ≠ 2) as a 1-blade holding the normal.
     /// </summary>
     /// <remarks>
-    /// Fix: the (n−1)-blade branch used <c>GetEuclideanOrientedHyperplaneNormal()</c> (the Hodge complement), which is
-    /// (−1)^(n−1)·n̂ for H = n̂.GaUndual(). In even dimensions it therefore returned −n̂, so CircleReflection and
-    /// CircularRotation used the plane −n̂·x = δ instead of n̂·x = δ. The normal is now H.GaDual(), the inverse of
-    /// GaUndual and the same convention as <see cref="CanonicalCGaBladeComponents.GetVGaNormal"/>.
+    /// The normal of an (n−1)-blade H is H.GaDual(), the inverse of GaUndual and the same convention as
+    /// <see cref="CanonicalCGaBladeComponents.GetVGaNormal"/>.
     /// </remarks>
     private double[] GetPlaneUnitNormal(EuclideanSubspace plane)
     {

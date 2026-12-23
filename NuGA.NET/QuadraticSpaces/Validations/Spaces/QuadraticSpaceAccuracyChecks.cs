@@ -1,5 +1,5 @@
 // =====================================================================================================
-//  NEW FILE — QuadraticSpaceAccuracyChecks.cs
+//  QuadraticSpaceAccuracyChecks.cs
 //
 //  Shared, representation-independent reference data and contract checks for the four quadratic-space
 //  accuracy evaluators (Euclidean, Canonical, Witt, Sylvester).
@@ -9,7 +9,7 @@
 //  every representation, a result that differs between representations of the same metric is a bug in
 //  one of them, not a difference between hand-written tests.
 //
-//  Covered here (previously untested in every evaluator):
+//  Covered here:
 //    * IsBivectorExp: identity component of O(p,q), negative-eigenvalue (no real log) maps, radical fixing.
 //    * SimilitudeFromIsometryMatrix: improper isometries, signed permutations, large rotations/boosts,
 //      reflection-count parity, and the "does not fix the radical" contract for degenerate metrics.
@@ -349,7 +349,7 @@ internal static class QuadraticSpaceAccuracyChecks
     /// I (yes); −I (yes iff no radical and p, q both even); exp(C·M) (yes, degenerate metrics included — it fixes the
     /// radical); one reflection (no, det −1); H(n₊)H(n₊′) and H(n₋)H(n₋′) (yes: a plane rotation of the identity
     /// component); H(n₊)H(n₋) (no: other component); the ± axis flip (no); −boost ⊕ −I for p, q ≥ 2 (no: no real
-    /// logarithm); radical scaling (no: does not fix the radical). The old evaluators never called IsBivectorExp.
+    /// logarithm); radical scaling (no: does not fix the radical).
     /// </summary>
     public static double ExpImageDecisionErrors(QuadraticSpaceBase space, ReferenceMetricContext reference, Random random)
     {
@@ -414,7 +414,6 @@ internal static class QuadraticSpaceAccuracyChecks
     /// 2 = exp of a large generator (‖L‖ ≈ 3: large angles / boosts); 3 = −I (non-degenerate) or reflections along
     /// every non-radical frame axis (degenerate); 4 = frame-axis reflections mixed with a random one.
     /// Error = ‖S − sR‖_F/(s·max(1, ‖R‖_F²)) + |ScalingFactor − s|/s + 1 if (−1)^count ≠ sign det R; 10 = exception.
-    /// The old evaluators only factorised small rotations, which exercise one branch of the algorithm.
     /// </summary>
     public static double IsometryFactorizationError<TSpace, TSubspace, TBivector, TSimilitude>(
         QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude> space,
@@ -839,7 +838,7 @@ internal static class QuadraticSpaceAccuracyChecks
     /// random k-blade (all C(n, k) index sets). The result must reproduce them:
     /// max_S |Weight′·det(B′[S, :]) − P_S| / max_S |P_S| (+1 if the grade is wrong; 10 = exception).
     /// This checks the pivot reconstruction, its sign logic, and that the weight absorbs the volume of the
-    /// non-orthonormal basis the reconstruction produces. The old test only passed an empty dictionary.
+    /// non-orthonormal basis the reconstruction produces.
     /// </summary>
     public static double BladeTermsError<TSpace, TSubspace, TBivector, TSimilitude>(
         QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude> space,
@@ -1108,9 +1107,9 @@ internal static class QuadraticSpaceAccuracyChecks
     /// <summary>
     /// Non-degenerate metrics, through the public dispatch (Euclidean / Cholesky / Newton): for A (n×k, k = min(n, 4)),
     /// B = exp(C·M)·A must be reconstructed by GetOptimalFrameRotationMatrix and ...ViaNewton (det &gt; 0), and
-    /// B′ = H·A with H an improper product of reflections by GetOptimalFrameIsometryMatrix and ...ViaNewton (the
-    /// isometry variants were never tested). Error = Σ (isometry error + ‖X·A − B‖_F/max(1, ‖B‖_F));
-    /// Improper = fraction of rotation results with det ≤ 0. 10 = exception.
+    /// B′ = H·A with H an improper product of reflections by GetOptimalFrameIsometryMatrix and ...ViaNewton. Error =
+    /// Σ (isometry error + ‖X·A − B‖_F/max(1, ‖B‖_F)); Improper = fraction of rotation results with det ≤ 0. 10 =
+    /// exception.
     /// </summary>
     public static (double Error, double Improper) OptimalFrameMapsError(QuadraticSpaceBase space, ReferenceMetricContext reference, Random random)
     {

@@ -70,8 +70,8 @@ public static class LinBasisVectorUtils
     /// <summary>
     /// Determines whether this object is valid basis bivector indices.
     /// </summary>
-    /// <param name="basisBivectorIndex1">The basis bivector index 1.</param>
-    /// <param name="basisBivectorIndex2">The basis bivector index 2.</param>
+    /// <param name="basisBivectorIndex1">The first basis bivector index.</param>
+    /// <param name="basisBivectorIndex2">The second basis bivector index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBasisBivectorIndices(int basisBivectorIndex1, int basisBivectorIndex2)
@@ -124,8 +124,8 @@ public static class LinBasisVectorUtils
     /// Determines whether this object is zero vector bivector op.
     /// </summary>
     /// <param name="basisVectorIndex">The basis vector index.</param>
-    /// <param name="basisBivectorIndex1">The basis bivector index 1.</param>
-    /// <param name="basisBivectorIndex2">The basis bivector index 2.</param>
+    /// <param name="basisBivectorIndex1">The first basis bivector index.</param>
+    /// <param name="basisBivectorIndex2">The second basis bivector index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsZeroVectorBivectorOp(int basisVectorIndex, int basisBivectorIndex1, int basisBivectorIndex2)
@@ -159,8 +159,8 @@ public static class LinBasisVectorUtils
     /// <summary>
     /// Determines whether this object is zero bivector vector op.
     /// </summary>
-    /// <param name="basisBivectorIndex1">The basis bivector index 1.</param>
-    /// <param name="basisBivectorIndex2">The basis bivector index 2.</param>
+    /// <param name="basisBivectorIndex1">The first basis bivector index.</param>
+    /// <param name="basisBivectorIndex2">The second basis bivector index.</param>
     /// <param name="basisVectorIndex">The basis vector index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -200,8 +200,8 @@ public static class LinBasisVectorUtils
     /// <summary>
     /// Determines whether this object is zero bivector blade op.
     /// </summary>
-    /// <param name="basisBivectorIndex1">The basis bivector index 1.</param>
-    /// <param name="basisBivectorIndex2">The basis bivector index 2.</param>
+    /// <param name="basisBivectorIndex1">The first basis bivector index.</param>
+    /// <param name="basisBivectorIndex2">The second basis bivector index.</param>
     /// <param name="basisBladeIndexSet">The basis blade index set.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -237,8 +237,8 @@ public static class LinBasisVectorUtils
     /// Determines whether this object is zero blade bivector op.
     /// </summary>
     /// <param name="basisBladeIndexSet">The basis blade index set.</param>
-    /// <param name="basisBivectorIndex1">The basis bivector index 1.</param>
-    /// <param name="basisBivectorIndex2">The basis bivector index 2.</param>
+    /// <param name="basisBivectorIndex1">The first basis bivector index.</param>
+    /// <param name="basisBivectorIndex2">The second basis bivector index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsZeroBladeBivectorOp(IndexSet basisBladeIndexSet, int basisBivectorIndex1, int basisBivectorIndex2)
@@ -546,8 +546,7 @@ public static class LinBasisVectorUtils
             return basisBladeIndexSet.First() > basisVectorIndex;
 
         return basisBladeIndexSet
-            .TakeWhile(index1 => index1 > basisVectorIndex)
-            .Aggregate(false, (current, _) => !current);
+            .Aggregate(false, (current, index1) => current ^ (index1 > basisVectorIndex));
     }
 
     /// <summary>

@@ -94,10 +94,8 @@ public class CanonicalBivectorAccuracyEvaluator(
     // Shared helpers
     // ---------------------------------------------------------------------
 
-    // The old catalogue had one degenerate family (PSD, one radical) and an "indefinite" family that could
-    // draw all +1 or all −1. Large parts of the library were therefore never exercised: negative-definite
-    // metrics, signs interleaved as in Witt-ordered spaces, radicals at the front (PGA), several radicals,
-    // and — most importantly — degenerate metrics with an indefinite quotient, which select the indefinite
+    // The catalogue covers negative-definite metrics, signs interleaved as in Witt-ordered spaces, radicals at the
+    // front (PGA), several radicals, and degenerate metrics with an indefinite quotient, which select the indefinite
     // branches of FactorizeIsometryIntoReflections, IsIsometryInExpImage and LogOfRadicalFixingIsometry.
     private static List<(string name, CanonicalQuadraticSpace space)> GetSpaces(int minDim, int maxDim, int seed = 42)
     {

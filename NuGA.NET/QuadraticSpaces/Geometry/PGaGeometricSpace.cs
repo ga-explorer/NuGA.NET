@@ -13,8 +13,13 @@ namespace NuGA.NET.QuadraticSpaces.Geometry;
 using RealVector = Vector<double>;
 using RealMatrix = Matrix<double>;
 
+/// <summary>
+/// Projective geometric algebra: Euclidean points, lines, planes and rigid motions in a degenerate space with one
+/// more dimension.
+/// </summary>
 public class PGaGeometricSpace
 {
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static PGaGeometricSpace Create(int euclideanDimensions)
     {
         // Galilean space (PGA) adds exactly 1 degenerate dimension (e_0)
@@ -24,6 +29,7 @@ public class PGaGeometricSpace
         return new PGaGeometricSpace(galileanSpace, euclideanSpace);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static PGaGeometricSpace Create(EuclideanQuadraticSpace euclideanSpaceBase)
     {
         var galileanSpace = CanonicalQuadraticSpace.Galilean(euclideanSpaceBase.Dimensions + 1);
@@ -31,6 +37,7 @@ public class PGaGeometricSpace
         return new PGaGeometricSpace(galileanSpace, euclideanSpaceBase);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static PGaGeometricSpace Create(CanonicalQuadraticSpace galileanSpaceBase)
     {
         var euclideanSpace = EuclideanQuadraticSpace.Euclidean(galileanSpaceBase.Dimensions - 1);
@@ -38,16 +45,20 @@ public class PGaGeometricSpace
         return new PGaGeometricSpace(galileanSpaceBase, euclideanSpace);
     }
 
+    /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static PGaGeometricSpace Create(CanonicalQuadraticSpace galileanSpaceBase, EuclideanQuadraticSpace euclideanSpaceBase)
     {
         return new PGaGeometricSpace(galileanSpaceBase, euclideanSpaceBase);
     }
 
     
+    /// <summary>The degenerate space with one more dimension that holds the projective blades.</summary>
     public CanonicalQuadraticSpace GalileanSpaceBase { get; }
 
+    /// <summary>The Euclidean space that is embedded in this space.</summary>
     public EuclideanQuadraticSpace EuclideanSpaceBase { get; }
 
+    /// <summary>The numerical tolerances.</summary>
     public NumericalTolerances Tolerances
         => GalileanSpaceBase.Tolerances;
     
@@ -141,12 +152,15 @@ public class PGaGeometricSpace
         return GalileanSpaceBase.Subspace(matrix, weight, assumeOrthonormal: false);
     }
 
+    /// <summary>The point with the given Euclidean position.</summary>
     public CanonicalSubspace Point(LinFloat64Vector2D position, double weight = 1.0) =>
         Point(RealVector.Build.DenseOfArray([position.X, position.Y]), weight);
 
+    /// <summary>The point with the given Euclidean position.</summary>
     public CanonicalSubspace Point(LinFloat64Vector3D position, double weight = 1.0) =>
         Point(RealVector.Build.DenseOfArray([position.X, position.Y, position.Z]), weight);
 
+    /// <summary>The point with the given Euclidean position.</summary>
     public CanonicalSubspace Point(double[] position, double weight = 1.0) =>
         Point(RealVector.Build.DenseOfArray(position), weight);
 
@@ -181,6 +195,7 @@ public class PGaGeometricSpace
         return Flat(position, dirSubspace, weight);
     }
 
+    /// <summary>The line through a point with a given direction.</summary>
     public CanonicalSubspace Line(LinFloat64Vector3D position, LinFloat64Vector3D direction, double weight = 1.0) =>
         Line(
             RealVector.Build.DenseOfArray([position.X, position.Y, position.Z]),
@@ -324,12 +339,16 @@ public class PGaGeometricSpace
 
     // For workflows mapping points to 1-blades and planes to n-blades (Primal PGA).
     
+    /// <summary>The Hodge dual of a point.</summary>
     public CanonicalSubspace DualPoint(RealVector position, double weight = 1.0) => Point(position, weight).HodgeDual();
 
+    /// <summary>The Hodge dual of a hyperplane.</summary>
     public CanonicalSubspace DualHyperPlane(RealVector normal, double distance, double weight = 1.0) => HyperPlane(normal, distance, weight).HodgeDual();
 
+    /// <summary>The Hodge dual of a line.</summary>
     public CanonicalSubspace DualLine(RealVector position, RealVector direction, double weight = 1.0) => Line(position, direction, weight).HodgeDual();
 
+    /// <summary>The Hodge dual of a direction.</summary>
     public CanonicalSubspace DualDirection(RealVector direction, double weight = 1.0)
     {
         var dim = GalileanSpaceBase.Dimensions;
@@ -344,6 +363,7 @@ public class PGaGeometricSpace
         return GalileanSpaceBase.Vector(dirPlane.Column(0), weight);
     }
 
+    /// <summary>The Hodge dual of a flat.</summary>
     public CanonicalSubspace DualFlat(RealVector center, EuclideanSubspace attitude, double weight = 1.0) => Flat(center, attitude, weight).HodgeDual();
 
     #endregion
@@ -569,7 +589,7 @@ public class PGaGeometricSpace
         return new CanonicalSimilitude(GalileanSpaceBase, normalsMatrix, 1.0);
     }
 
-    // NEW helper: the right-handed frame (d, u, v) of an axis, as in the unchanged inline code of the two methods below.
+    // The right-handed frame (d, u, v) of an axis, used by the two methods below.
     private (LinFloat64Vector3D d, LinFloat64Vector3D u, LinFloat64Vector3D v) GetAxisFrame3D(ILinFloat64Vector3D axisDirection)
     {
         var axisNorm = axisDirection.L2Norm();
@@ -602,7 +622,7 @@ public class PGaGeometricSpace
         return (LinFloat64Vector3D.Create(d[0], d[1], d[2]), u, v);
     }
 
-    // NEW helper: writes the rotation pair at column offset `offset` (in values): column 0 = n2, column 1 = n1 (applied first).
+    // Writes the rotation pair at column offset `offset` (in values): column 0 = n2, column 1 = n1 (applied first).
     private static void WriteRotationPair3D(double[] span, int offset, int dim, ILinFloat64Vector3D point, LinFloat64Vector3D u, LinFloat64Vector3D v, double cosHalf, double sinHalf)
     {
         var n1 = u;

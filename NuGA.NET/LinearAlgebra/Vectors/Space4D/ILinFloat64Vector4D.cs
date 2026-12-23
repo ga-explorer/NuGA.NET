@@ -10,22 +10,22 @@ public interface ILinFloat64Vector4D :
     IQuad<double>
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     double X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     double Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     double Z { get; }
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     double W { get; }
 }

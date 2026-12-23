@@ -74,7 +74,7 @@ public sealed class SkewSymmetricTridiagonalMatrix :
     /// Creates a skew-symmetric tridiagonal matrix from super-diagonal elements
     /// </summary>
     /// <param name="superDiagonal">Super-diagonal elements (length n-1 for nxn matrix)</param>
-    /// <param name="clone"></param>
+    /// <param name="clone">True to copy the input.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static SkewSymmetricTridiagonalMatrix Create(MathNet.Numerics.LinearAlgebra.Vector<double> superDiagonal, bool clone = true)
     {
@@ -163,8 +163,8 @@ public sealed class SkewSymmetricTridiagonalMatrix :
     /// Generates a random skew-symmetric tridiagonal matrix
     /// </summary>
     /// <param name="size">Matrix dimension</param>
-    /// <param name="scalarCount"></param>
     /// <param name="random">Random number generator</param>
+    /// <param name="scalarCount">The number of nonzero entries.</param>
     /// <returns>Random skew-symmetric tridiagonal matrix</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static SkewSymmetricTridiagonalMatrix SparseRandom(int size, int scalarCount, Random? random = null)

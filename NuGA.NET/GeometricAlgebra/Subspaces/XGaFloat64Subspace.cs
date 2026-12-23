@@ -176,16 +176,9 @@ public sealed class XGaFloat64Subspace :
     /// <returns>The resulting subspace.</returns>
     public XGaFloat64Subspace VersorProduct(XGaFloat64Subspace subspace)
     {
-        var a = GetBlade();
-        var aInv = GetBladeInverse();
-        var x = subspace.GetBlade();
-
-        var subspaceBlade = subspace.GetBlade();
-
-        var blade = 
-            a.Gp(x).Gp(aInv).GetKVectorPart(subspaceBlade.Grade);
-
-        return new XGaFloat64Subspace(blade);
+        return new XGaFloat64Subspace(
+            VersorProduct(subspace.GetBlade())
+        );
     }
         
     /// <summary>
@@ -207,7 +200,17 @@ public sealed class XGaFloat64Subspace :
 
 
     /// <summary>
-    /// Determines whether this object contains.
+    /// Tests if a multivector vanishes, exactly or relative to a given magnitude.
+    /// </summary>
+    private static bool Vanishes(XGaFloat64Multivector mv, double scale, bool nearZeroFlag)
+    {
+        if (mv.IsZero) return true;
+
+        return nearZeroFlag && mv.EMagnitude() <= Float64Utils.DefaultTolerance * scale;
+    }
+
+    /// <summary>
+    /// Determines whether this object contains the given element.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="nearZeroFlag">If true, coefficients are compared with a tolerance instead of exactly.</param>
@@ -215,14 +218,16 @@ public sealed class XGaFloat64Subspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(XGaFloat64Vector vector, bool nearZeroFlag = false)
     {
-        var mv2 = vector.Op(GetBlade());
-
         return SubspaceDimension >= 1 &&
-               (mv2.IsZero || mv2.Scalars.All(s => s.IsZero(nearZeroFlag)));
+               Vanishes(
+                   vector.Op(GetBlade()),
+                   vector.EMagnitude() * GetBlade().EMagnitude(),
+                   nearZeroFlag
+               );
     }
 
     /// <summary>
-    /// Determines whether this object contains.
+    /// Determines whether this object contains the given element.
     /// </summary>
     /// <param name="mv">The multivector operand.</param>
     /// <param name="nearZeroFlag">If true, coefficients are compared with a tolerance instead of exactly.</param>
@@ -230,14 +235,12 @@ public sealed class XGaFloat64Subspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(XGaFloat64Bivector mv, bool nearZeroFlag = false)
     {
-        var mv2 = mv - Project(mv);
-
         return SubspaceDimension >= 2 &&
-               (mv2.IsZero || mv2.Scalars.All(s => s.IsZero(nearZeroFlag)));
+               Vanishes(mv - Project(mv), mv.EMagnitude(), nearZeroFlag);
     }
 
     /// <summary>
-    /// Determines whether this object contains.
+    /// Determines whether this object contains the given element.
     /// </summary>
     /// <param name="mv">The multivector operand.</param>
     /// <param name="nearZeroFlag">If true, coefficients are compared with a tolerance instead of exactly.</param>
@@ -245,14 +248,12 @@ public sealed class XGaFloat64Subspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(XGaFloat64KVector mv, bool nearZeroFlag = false)
     {
-        var mv2 = mv - Project(mv);
-
         return SubspaceDimension >= mv.Grade &&
-               (mv2.IsZero || mv2.Scalars.All(s => s.IsZero(nearZeroFlag)));
+               Vanishes(mv - Project(mv), mv.EMagnitude(), nearZeroFlag);
     }
 
     /// <summary>
-    /// Determines whether this object contains.
+    /// Determines whether this object contains the given element.
     /// </summary>
     /// <param name="mv">The multivector operand.</param>
     /// <param name="nearZeroFlag">If true, coefficients are compared with a tolerance instead of exactly.</param>

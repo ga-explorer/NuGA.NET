@@ -10,7 +10,7 @@ using Checks = NuGA.NET.QuadraticSpaces.Validations.Spaces.QuadraticSpaceAccurac
 namespace NuGA.NET.QuadraticSpaces.Validations.Bivectors;
 
 /// <summary>
-/// Empirical accuracy evaluator for <see cref="EuclideanQuadraticBivector"/> (and its base bivector
+/// Empirical accuracy evaluator for <see cref="EuclideanBivector"/> (and its base bivector
 /// operations) exposed via a <see cref="EuclideanQuadraticSpace"/>. Each check is run over a number
 /// of randomized trials and reported as a distribution of numerical error, mirroring the style of
 /// <c>EuclideanSpaceAccuracyEvaluator</c>.
@@ -69,7 +69,7 @@ public class EuclideanBivectorAccuracyEvaluator(int dimensions, int trials = 100
 
 
     // =================================================================================================
-    //  EuclideanBivector-specific API (never exercised by the old evaluator)
+    //  EuclideanBivector-specific API 
     // =================================================================================================
 
     private static double GuardedError(Func<double> check)

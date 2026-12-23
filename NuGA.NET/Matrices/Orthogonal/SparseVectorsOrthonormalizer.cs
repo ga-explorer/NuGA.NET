@@ -275,7 +275,7 @@ public static class SparseVectorsOrthonormalizer
     /// Uses Modified Gram-Schmidt with reorthogonalization for numerical stability.
     /// </summary>
     /// <param name="inputVectors">Collection of sparse input vectors</param>
-    /// <param name="configOptions"></param>
+    /// <param name="configOptions">The configuration.</param>
     /// <returns>Orthonormalization result containing the basis and metadata</returns>
     public static Result Orthonormalize(this IReadOnlyList<Vector<double>> inputVectors, Config configOptions)
     {

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using NuGA.NET.GeometricAlgebra.Multivectors;
+using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Scalars;
 
 namespace NuGA.NET.GeometricAlgebra.Spaces.Conformal;
@@ -77,7 +78,8 @@ public abstract class XGaFloat64ConformalIpnsVector :
     /// </summary>
     protected XGaFloat64Vector GetEuclideanPart()
     {
-        var composer = Processor.CreateVectorComposer();
+        // The indices are those of the Euclidean space, so its processor is needed
+        var composer = XGaFloat64Processor.Euclidean.CreateVectorComposer();
 
         foreach (var (id, scalar) in Vector.IdScalarPairs)
             if (id.FirstIndex >= 2)

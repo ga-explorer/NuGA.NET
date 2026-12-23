@@ -48,7 +48,7 @@ public sealed class LinFloat64VectorDirectionalScalingSequence :
     /// <summary>
     /// Creates a vector directional scaling sequence.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorDirectionalScalingSequence Create(int dimensions)
@@ -96,7 +96,7 @@ public sealed class LinFloat64VectorDirectionalScalingSequence :
     public int VSpaceDimensions { get; }
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => _mapList
@@ -208,7 +208,7 @@ public sealed class LinFloat64VectorDirectionalScalingSequence :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsIdentity()

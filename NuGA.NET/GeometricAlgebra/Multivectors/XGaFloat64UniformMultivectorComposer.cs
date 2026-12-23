@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Scalars;
@@ -485,19 +486,15 @@ public sealed partial class XGaFloat64UniformMultivectorComposer :
         if (scalar.IsZero())
             return this;
 
-        if (_idScalarDictionary.TryGetValue(basisBlade, out var scalar1))
-        {
-            var scalar2 = scalar1 + scalar;
+        // One dictionary lookup reads and updates the term
+        ref var termScalar = ref CollectionsMarshal.GetValueRefOrAddDefault(_idScalarDictionary, basisBlade, out _);
 
-            Debug.Assert(scalar2.IsValid());
+        termScalar += scalar;
 
-            if (scalar2.IsZero())
-                _idScalarDictionary.Remove(basisBlade);
-            else
-                _idScalarDictionary[basisBlade] = scalar2;
-        }
-        else
-            _idScalarDictionary.Add(basisBlade, scalar);
+        Debug.Assert(termScalar.IsValid());
+
+        if (termScalar.IsZero())
+            _idScalarDictionary.Remove(basisBlade);
 
         return this;
     }
@@ -1286,9 +1283,7 @@ public sealed partial class XGaFloat64UniformMultivectorComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public XGaFloat64UniformMultivectorComposer Divide(double scalarFactor)
     {
-        var s1 = 1d / scalarFactor;
-
-        return MapScalars(s => s * s1);
+        return MapScalars(s => s / scalarFactor);
     }
 
     /// <summary>

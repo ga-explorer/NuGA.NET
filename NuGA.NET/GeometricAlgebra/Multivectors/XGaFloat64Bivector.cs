@@ -128,9 +128,10 @@ public sealed partial class XGaFloat64Bivector :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<XGaFloat64Vector> GetVectorBasis()
     {
-        var closestVector = Processor.VectorTerm(0);
+        if (IsZero)
+            throw new InvalidOperationException("The zero bivector has no vector basis");
 
-        return GetVectorBasis(closestVector);
+        return GetVectorBasis(Processor.VectorTerm(0));
     }
 
     /// <summary>
@@ -147,19 +148,52 @@ public sealed partial class XGaFloat64Bivector :
     }
 
     /// <summary>
-    /// Gets the vector basis.
+    /// Factors this 2-blade B into a pair of vectors with e1 ^ e2 = B, where e1 is a unit
+    /// vector. The first vector is the normalized contraction of <paramref name="closestVector"/>
+    /// into B, if that is well conditioned, and is otherwise found from the basis vectors.
     /// </summary>
     /// <param name="closestVector">The closest vector.</param>
     /// <returns>The vector basis.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair<XGaFloat64Vector> GetVectorBasis(XGaFloat64Vector closestVector)
     {
-        var e1 = closestVector.Lcp(this).DivideByMagnitude();
-        var e2 = e1.Lcp(this);
+        if (IsZero)
+            throw new InvalidOperationException("The zero bivector has no vector basis");
 
-        Debug.Assert((e1.Op(e2) - this).IsNearZero());
+        const double threshold = 1e-3;
+        var magnitude = EMagnitude();
 
-        return new Pair<XGaFloat64Vector>(e1, e2);
+        // Try a basis orthogonal under the metric. It is only accepted when the
+        // contraction is far from zero and far from being a null vector
+        var e1 = closestVector.Lcp(this);
+        var e1Norm = e1.EMagnitude();
+
+        if (e1Norm > threshold * magnitude * closestVector.EMagnitude())
+        {
+            e1 = e1.Divide(e1Norm);
+
+            var signature = e1.SpSquared();
+
+            if (Math.Abs(signature) > threshold)
+            {
+                e1 = e1.Divide(Math.Sqrt(Math.Abs(signature)));
+
+                // e1 << (e1 ^ e2) = (e1 . e1) e2
+                return new Pair<XGaFloat64Vector>(
+                    e1,
+                    signature > 0 ? e1.Lcp(this) : e1.Lcp(this).Negative()
+                );
+            }
+        }
+
+        // The given vector is (nearly) orthogonal to this plane, or leads to a null
+        // vector: use the basis vector having the largest component in the plane. The
+        // Euclidean contraction gives e1 ^ e2 = B whatever the metric is
+        var (maxId, _) = IdScalarPairs.MaxBy(p => Math.Abs(p.Value));
+
+        e1 = Processor.VectorTerm(maxId.FirstIndex).ELcp(this).DivideByEMagnitude();
+
+        return new Pair<XGaFloat64Vector>(e1, e1.ELcp(this));
     }
 
 

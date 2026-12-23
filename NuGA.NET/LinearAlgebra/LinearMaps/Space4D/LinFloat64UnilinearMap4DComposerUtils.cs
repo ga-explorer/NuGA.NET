@@ -295,7 +295,7 @@ public static class LinFloat64UnilinearMap4DComposerUtils
         //var dimensions = scalingVector.Count;
 
         // An identity map
-        if (scalingFactor.IsNearOne())
+        if (scalingFactor == 1d)
             return LinFloat64IdentityLinearMap4D.Instance;
 
         // Find if the given scaling vector is parallel to a basis vector
@@ -303,7 +303,7 @@ public static class LinFloat64UnilinearMap4DComposerUtils
             scalingVector.TryVectorToAxis();
 
         // A hyper plane reflection
-        if (scalingFactor.IsNearMinusOne())
+        if (scalingFactor == -1d)
             return scalingVectorIsAxis
                 ? LinFloat64HyperPlaneAxisReflection4D.Create(scalingAxis.Index)
                 : LinFloat64HyperPlaneNormalReflection4D.Create(scalingVector);
@@ -406,6 +406,10 @@ public static class LinFloat64UnilinearMap4DComposerUtils
                 if (sourceAxis == targetAxis)
                     return LinFloat64IdentityLinearMap4D.Instance;
 
+                // Opposite axes: a half turn in any plane containing the source axis
+                if (sourceAxis.Index == targetAxis.Index)
+                    return LinFloat64VectorToVectorRotation4D.Create(sourceVector, targetVector);
+
                 return new LinFloat64AxisToAxisRotation4D(
                     sourceAxis.Index,
                     sourceAxis.IsNegative,
@@ -430,15 +434,6 @@ public static class LinFloat64UnilinearMap4DComposerUtils
                 );
             }
         }
-
-        if (sourceVector.IsNearOrthogonalTo(targetVector))
-            return new LinFloat64OrthogonalVectorToVectorRotation4D(
-                sourceVector,
-                targetVector
-            );
-
-        if (sourceVector.IsNearParallelTo(targetVector))
-            return LinFloat64IdentityLinearMap4D.Instance;
 
         return LinFloat64VectorToVectorRotation4D.Create(
             sourceVector,

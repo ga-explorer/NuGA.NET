@@ -5,7 +5,6 @@ namespace NuGA.NET.Structures.Tuples;
 /// <summary>
 /// This structure represents an immutable pair of items of the same type
 /// </summary>
-/// <typeparam name="T"></typeparam>
 public sealed record Pair<T> : 
     IPair<T>
 {
@@ -24,7 +23,6 @@ public sealed record Pair<T> :
     /// <summary>
     /// This structure represents an immutable pair of items of the same type
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pair(T item1, T item2)
     {

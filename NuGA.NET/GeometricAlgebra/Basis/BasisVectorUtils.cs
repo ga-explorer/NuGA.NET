@@ -83,7 +83,7 @@ public static class BasisVectorUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ulong BasisVectorIdToIndex(this IndexSet basisVectorId)
     {
-        return basisVectorId.IsUInt64Set
+        return basisVectorId.IsUnitSet
             ? (ulong) basisVectorId.FirstIndex
             : throw new InvalidOperationException();
     }
@@ -96,7 +96,7 @@ public static class BasisVectorUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsBasisVectorId(this IndexSet basisVectorId)
     {
-        return basisVectorId.IsUInt64Set;
+        return basisVectorId.IsUnitSet;
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public static class BasisVectorUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBasisVectorId(this IndexSet basisVectorId)
     {
-        return basisVectorId.IsUInt64Set;
+        return basisVectorId.IsUnitSet;
     }
         
     /// <summary>
@@ -119,7 +119,7 @@ public static class BasisVectorUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBasisVectorId(this IndexSet basisVectorId, uint vSpaceDimensions)
     {
-        return basisVectorId.IsUInt64Set &&
+        return basisVectorId.IsUnitSet &&
                basisVectorId.FirstIndex < vSpaceDimensions;
     }
         

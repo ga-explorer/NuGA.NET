@@ -668,7 +668,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override double ESp(XGaFloat64Scalar kv2)
         {
-            return TryGetScalarValue(out var s1) || kv2.IsZero
+            return !TryGetScalarValue(out var s1) || kv2.IsZero
                 ? Processor.ScalarZero
                 : Processor.Scalar(s1 * kv2.ScalarValue);
         }
@@ -762,7 +762,7 @@ namespace NuGA.NET.GeometricAlgebra.Multivectors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override double Sp(XGaFloat64Scalar kv2)
         {
-            return TryGetScalarValue(out var s1) || kv2.IsZero
+            return !TryGetScalarValue(out var s1) || kv2.IsZero
                 ? Processor.ScalarZero
                 : Processor.Scalar(s1 * kv2.ScalarValue);
         }

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.LinearAlgebra.LinearMaps;
 using NuGA.NET.Scalars;
 
 namespace NuGA.NET.Matrices.MatrixFunctions;
@@ -11,15 +12,15 @@ using RealMatrix = Matrix<double>;
 
 /// <summary>
 /// Real-valued matrix functions of a square real matrix M, computed from the real Schur decomposition
-/// M = Qï뾽Tï뾽Qᵀ with Q orthogonal and T upper quasi-triangular (elementary 1ï뾽1 and 2ï뾽2 blocks).
-/// Contains: √M, Mï뾽, Mᵏ for integer k, e^M, log(M), general f(M) by Parlett's block recurrence, and
+/// M = Q·T·Qᵀ with Q orthogonal and T upper quasi-triangular (elementary 1×1 and 2×2 blocks).
+/// Contains: √M, M², Mᵏ for integer k, e^M, log(M), general f(M) by Parlett's block recurrence, and
 /// structure-specialised variants (diagonal, symmetric, skew-symmetric, orthogonal, metric-skew-symmetric),
-/// plus heuristic validation helpers and the Frï뾽chet derivative of exp at a skew-symmetric matrix.
+/// plus heuristic validation helpers and the Fréchet derivative of exp at a skew-symmetric matrix.
 /// </summary>
 public static class RealSchurMatrixFunctions
 {
     /// <summary>
-    /// Function f restricted to a diagonal block (1ï뾽1 or 2ï뾽2) of the quasi-triangular Schur factor T; returns f(block).
+    /// Function f restricted to a diagonal block (1×1 or 2×2) of the quasi-triangular Schur factor T; returns f(block).
     /// </summary>
     /// <param name="block">Square diagonal block of T (size 1 or 2).</param>
     /// <param name="config">Schur configuration supplying tolerances.</param>
@@ -28,7 +29,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Principal real square root √M (X with Xï뾽 = M and Re ϯ뾽(X) ≥ 0) using the tolerance-only configuration shortcut.
+    /// Principal real square root √M (X with X² = M and Re λ(X) ≥ 0) using the tolerance-only configuration shortcut.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="tolerance">Tolerance for the symmetry test and for the Schur reduction.</param>
@@ -41,11 +42,11 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Mï뾽 using the tolerance-only configuration shortcut.
+    /// M² using the tolerance-only configuration shortcut.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="tolerance">Unused by the square; kept for a uniform call signature.</param>
-    /// <returns>Mï뾽M.</returns>
+    /// <returns>M·M.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RealMatrix SquareOfMatrix(this RealMatrix M, double tolerance)
     {
@@ -66,24 +67,24 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// Diagonal-block delegate computing the square of a 1ï뾽1 or 2ï뾽2 block in closed form; larger blocks use the
+    /// Diagonal-block delegate computing the square of a 1×1 or 2×2 block in closed form; larger blocks use the
     /// library product.
     /// </summary>
     /// <param name="block">Square diagonal block.</param>
     /// <param name="config">Unused.</param>
-    /// <returns>blockï뾽.</returns>
+    /// <returns>block².</returns>
     private static RealMatrix ComputeDiagonalBlockSquare(RealMatrix block, RealSchurReduction.Config config)
     {
         int size = block.RowCount;
 
-        // 1ï뾽1 block: (a)ï뾽 = aï뾽
+        // 1×1 block: (a)² = a²
         if (size == 1)
         {
             double val = block[0, 0];
             return DenseMatrix.OfArray(new[,] { { val * val } });
         }
 
-        // 2ï뾽2 block [[a, b], [c, d]]: entries of the product written out explicitly
+        // 2×2 block [[a, b], [c, d]]: entries of the product written out explicitly
         if (size == 2)
         {
             double a = block[0, 0], b = block[0, 1];
@@ -99,13 +100,13 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// Diagonal-block delegate computing blockᵏ for a 1ï뾽1 or 2ï뾽2 block in closed form; larger blocks fall back
-    /// to binary powering. For a 2ï뾽2 block with ϯ뾽 = (a + d)/2 and discriminant (a − d)ï뾽 + 4bc the eigenvalues are
-    /// ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽 (real, ϯ뾽 = ï뾽√disc) or ϯ뾽 ï뾽 iϯ뾽 (complex, ϯ뾽 = ï뾽√(−disc)); since a 2ï뾽2 function is
-    /// f(B) = c⃯뾽ï뾽I + c⃯뾽ï뾽(B − ϯ뾽I), only c⃯뾽 and c⃯뾽 are needed:
-    /// real distinct eigenvalues: c⃯뾽 = ϯ뾽⃯뾽ⁿ − c⃯뾽ϯ뾽⃯뾽, c⃯뾽 = (ϯ뾽⃯뾽ⁿ − ϯ뾽⃯뾽ⁿ)/(ϯ뾽⃯뾽 − ϯ뾽⃯뾽);
-    /// repeated eigenvalue ϯ뾽: c⃯뾽 = ϯ뾽ⁿ, c⃯뾽 = nï뾽ϯ뾽ⁿ⁻ï뾽;
-    /// complex eigenvalues with polar form ϯ뾽 = rï뾽e^(iϯ뾽): c⃯뾽 = rⁿï뾽cos(nϯ뾽), c⃯뾽 = rⁿï뾽sin(nϯ뾽)/ϯ뾽.
+    /// Diagonal-block delegate computing blockᵏ for a 1×1 or 2×2 block in closed form; larger blocks fall back
+    /// to binary powering. For a 2×2 block with α = (a + d)/2 and discriminant (a − d)² + 4bc the eigenvalues are
+    /// λ₁,₂ = α ± δ (real, δ = ½√disc) or α ± iβ (complex, β = ½√(−disc)); since a 2×2 function is
+    /// f(B) = c₀·I + c₁·(B − αI), only c₀ and c₁ are needed:
+    /// real distinct eigenvalues: c₀ = λ₁ⁿ − c₁λ₁, c₁ = (λ₁ⁿ − λ₂ⁿ)/(λ₁ − λ₂);
+    /// repeated eigenvalue α: c₀ = αⁿ, c₁ = n·αⁿ⁻¹;
+    /// complex eigenvalues with polar form λ = r·e^(iθ): c₀ = rⁿ·cos(nθ), c₁ = rⁿ·sin(nθ)/β.
     /// </summary>
     /// <param name="block">Square diagonal block.</param>
     /// <param name="power">Integer exponent k.</param>
@@ -116,12 +117,12 @@ public static class RealSchurMatrixFunctions
     {
         int size = block.RowCount;
 
-        // 1ï뾽1 block: (a)ⁿ = aⁿ; a negative power needs a ≠ 0
+        // 1×1 block: (a)ⁿ = aⁿ; a negative power needs a ≠ 0
         if (size == 1)
         {
             double val = block[0, 0];
 
-            // compares |a| against config.Tolerance: a zero eigenvalue makes M⁻ï뾽 non-existent
+            // compares |a| against config.Tolerance: a zero eigenvalue makes M⁻¹ non-existent
             if (power < 0 && Math.Abs(val) < config.Tolerance)
                 throw new ArgumentException(
                     "Matrix is singular; cannot compute negative power of a block with zero eigenvalue.");
@@ -136,25 +137,25 @@ public static class RealSchurMatrixFunctions
             double alpha = 0.5 * (a + d);
             double disc = (a - d) * (a - d) + 4.0 * b * c;
 
-            // Complex eigenvalue pair ϯ뾽 ï뾽 iϯ뾽: polar form ϯ뾽 = rï뾽e^(iϯ뾽), r = √(ϯ뾽ï뾽 + ϯ뾽ï뾽), ϯ뾽 = atan2(ϯ뾽, ϯ뾽)
+            // Complex eigenvalue pair α ± iβ: polar form λ = r·e^(iθ), r = √(α² + β²), θ = atan2(β, α)
             if (disc < 0)
             {
                 double beta = 0.5 * Math.Sqrt(-disc);
                 double r = Math.Sqrt(alpha * alpha + beta * beta);
                 double theta = Math.Atan2(beta, alpha);
 
-                // de Moivre: ϯ뾽ⁿ = rⁿï뾽e^(inϯ뾽)
+                // de Moivre: λⁿ = rⁿ·e^(inθ)
                 double rn = Math.Pow(r, power);
                 double cosNTheta = Math.Cos(power * theta);
                 double sinNTheta = Math.Sin(power * theta);
 
                 double c0 = rn * cosNTheta;
-                // c⃯뾽 = rⁿï뾽sin(nϯ뾽)/ϯ뾽; as ϯ뾽 ⇯뾽 0 (double real eigenvalue ϯ뾽) use the limit nï뾽ϯ뾽ⁿ⁻ï뾽 (0 for n = 0)
+                // c₁ = rⁿ·sin(nθ)/β; as β → 0 (double real eigenvalue α) use the limit n·αⁿ⁻¹ (0 for n = 0)
                 double c1 = beta > 1e-14
                     ? (rn * sinNTheta) / beta
                     : (power != 0 ? power * Math.Pow(alpha, power - 1) : 0.0);
 
-                // Bⁿ = c⃯뾽ï뾽I + c⃯뾽ï뾽(B − ϯ뾽I)
+                // Bⁿ = c₀·I + c₁·(B − αI)
                 return DenseMatrix.OfArray(new[,] {
                     { c0 + c1 * (a - alpha), c1 * b },
                     { c1 * c,                c0 + c1 * (d - alpha) }
@@ -162,7 +163,7 @@ public static class RealSchurMatrixFunctions
             }
             else
             {
-                // Real eigenvalues ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽
+                // Real eigenvalues λ₁,₂ = α ± δ
                 double delta = 0.5 * Math.Sqrt(disc);
                 double l1 = alpha + delta;
                 double l2 = alpha - delta;
@@ -175,7 +176,7 @@ public static class RealSchurMatrixFunctions
                             "Matrix is singular; cannot compute negative power of a block with zero eigenvalue.");
                 }
 
-                // ϯ뾽 ≈ 0: repeated eigenvalue ϯ뾽⃯뾽 ⇯뾽 Bⁿ = ϯ뾽⃯뾽ⁿï뾽I + nï뾽ϯ뾽⃯뾽ⁿ⁻ï뾽ï뾽(B − ϯ뾽⃯뾽I) (first-order divided difference)
+                // δ ≈ 0: repeated eigenvalue λ₁ ⇒ Bⁿ = λ₁ⁿ·I + n·λ₁ⁿ⁻¹·(B − λ₁I) (first-order divided difference)
                 if (delta < 1e-14)
                 {
                     double ln = Math.Pow(l1, power);
@@ -188,14 +189,14 @@ public static class RealSchurMatrixFunctions
                 }
                 else
                 {
-                    // divided difference c⃯뾽 = (ϯ뾽⃯뾽ⁿ − ϯ뾽⃯뾽ⁿ)/(ϯ뾽⃯뾽 − ϯ뾽⃯뾽) with ϯ뾽⃯뾽 − ϯ뾽⃯뾽 = 2ϯ뾽, then c⃯뾽 = ϯ뾽⃯뾽ⁿ − c⃯뾽ϯ뾽⃯뾽
+                    // divided difference c₁ = (λ₁ⁿ − λ₂ⁿ)/(λ₁ − λ₂) with λ₁ − λ₂ = 2δ, then c₀ = λ₁ⁿ − c₁λ₁
                     double l1n = Math.Pow(l1, power);
                     double l2n = Math.Pow(l2, power);
 
                     double c1 = (l1n - l2n) / (l1 - l2);
                     double c0 = l1n - c1 * l1;
 
-                    // Bⁿ = c⃯뾽ï뾽I + c⃯뾽ï뾽B
+                    // Bⁿ = c₀·I + c₁·B
                     return DenseMatrix.OfArray(new[,] {
                         { c0 + c1 * a, c1 * b },
                         { c1 * c,      c0 + c1 * d }
@@ -209,10 +210,10 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// Mᵏ by binary (repeated-squaring) powering: ⌊log⃯뾽|k|⌋ squarings and popcount(|k|) − 1 further products.
+    /// Mᵏ by binary (repeated-squaring) powering: ⌊log₂|k|⌋ squarings and popcount(|k|) − 1 further products.
     /// Negative exponents invert M once (LU) and power the inverse.
     /// </summary>
-    /// <param name="matrix">Square real matrix.</param>
+    /// <param name="M">Square real matrix.</param>
     /// <param name="power">Integer exponent k.</param>
     /// <returns>M raised to the power <paramref name="power"/>.</returns>
     private static RealMatrix ComputeIntegerPowerBySquaring(RealMatrix M, int power)
@@ -223,14 +224,14 @@ public static class RealSchurMatrixFunctions
         if (power == 1)
             return M.Clone();
 
-        // M⁻ᵏ = (M⁻ï뾽)ᵏ
+        // M⁻ᵏ = (M⁻¹)ᵏ
         if (power < 0)
         {
             var M_inv = M.Inverse();
             return ComputeIntegerPowerBySquaring(M_inv, -power);
         }
 
-        // invariant: result ï뾽 baseMatrixᵖ = Mᵏ throughout the loop
+        // invariant: result · baseMatrixᵖ = Mᵏ throughout the loop
         var result = DenseMatrix.CreateIdentity(M.RowCount);
         var baseMatrix = M.Clone();
         int p = power;
@@ -265,7 +266,7 @@ public static class RealSchurMatrixFunctions
     /// <summary>
     /// e^M for a (numerically) diagonal M: exp applied to each diagonal entry.
     /// </summary>
-    /// <param name="matrix">Diagonal matrix (asserted in debug builds).</param>
+    /// <param name="M">Diagonal matrix (asserted in debug builds).</param>
     /// <param name="tolerance">Tolerance of the diagonal test.</param>
     /// <returns>diag(e^(Mᵢᵢ)).</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -275,9 +276,9 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// e^M for a (numerically) symmetric M via the eigendecomposition M = Vï뾽ϯ뾽ï뾽Vᵀ: e^M = Vï뾽e^ϯ뾽ï뾽Vᵀ.
+    /// e^M for a (numerically) symmetric M via the eigendecomposition M = V·Λ·Vᵀ: e^M = V·e^Λ·Vᵀ.
     /// </summary>
-    /// <param name="matrix">Symmetric matrix.</param>
+    /// <param name="M">Symmetric matrix.</param>
     /// <param name="tolerance">Tolerance of the symmetry assertion.</param>
     /// <returns>The matrix exponential e^M.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -289,12 +290,12 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// e^A of a skew-symmetric A (the result is orthogonal). Sizes 1, 2 and 3 use closed forms; larger sizes
-    /// use the real Schur form A = Qï뾽Tï뾽Qᵀ, where T of a skew-symmetric matrix is block diagonal with 2ï뾽2
-    /// rotation-generator blocks, so e^A = Qï뾽e^Tï뾽Qᵀ is assembled by rotating the column pairs of Q.
-    /// If the Schur reduction fails the general Padï뾽 exponential is used.
+    /// use the real Schur form A = Q·T·Qᵀ, where T of a skew-symmetric matrix is block diagonal with 2×2
+    /// rotation-generator blocks, so e^A = Q·e^T·Qᵀ is assembled by rotating the column pairs of Q.
+    /// If the Schur reduction fails the general Padé exponential is used.
     /// </summary>
     /// <param name="matrix">Skew-symmetric matrix (symmetrized in place on a copy).</param>
-    /// <param name="tolerance">Tolerance forwarded to the size-specific routines and the Padï뾽 fallback.</param>
+    /// <param name="tolerance">Tolerance forwarded to the size-specific routines and the Padé fallback.</param>
     /// <returns>The orthogonal matrix e^A.</returns>
     /// <exception cref="ArgumentNullException">matrix is null.</exception>
     /// <exception cref="ArgumentException">matrix contains NaN or infinity.</exception>
@@ -320,7 +321,7 @@ public static class RealSchurMatrixFunctions
         if (!double.IsFinite(scale))
             throw new ArgumentException("Matrix contains NaN or infinity.", nameof(matrix));
 
-        // A = 0 ⇯뾽 e^A = I
+        // A = 0 ⇒ e^A = I
         if (scale == 0.0)
             return DenseMatrix.CreateIdentity(n);
 
@@ -331,9 +332,9 @@ public static class RealSchurMatrixFunctions
         var q = schurResult.SchurVectors;
         var t = schurResult.QuasiTriangularMatrix;
 
-        // 2ï뾽2 blocks are recognised when |t[i+1, i]| exceeds a scale-relative round-off threshold
+        // 2×2 blocks are recognised when |t[i+1, i]| exceeds a scale-relative round-off threshold
         var blockTolerance = 64.0 * MachineEpsilon * scale;
-        // qExpT starts as Q and receives Qï뾽e^T column pair by column pair
+        // qExpT starts as Q and receives Q·e^T column pair by column pair
         var qExpT = DenseMatrix.OfMatrix(q);
 
         var i = 0;
@@ -341,13 +342,13 @@ public static class RealSchurMatrixFunctions
         {
             if (i + 1 < n && Math.Abs(t[i + 1, i]) > blockTolerance)
             {
-                // skew 2ï뾽2 block [[0, ϯ뾽], [−ϯ뾽, 0]] (ϯ뾽 = ï뾽(t⃯뾽⃯뾽 − t⃯뾽⃯뾽) averages round-off); its exponential is
-                // the rotation R(ϯ뾽) = [[cos ϯ뾽, sin ϯ뾽], [−sin ϯ뾽, cos ϯ뾽]]
+                // skew 2×2 block [[0, ω], [−ω, 0]] (ω = ½(t₁₂ − t₂₁) averages round-off); its exponential is
+                // the rotation R(ω) = [[cos ω, sin ω], [−sin ω, cos ω]]
                 var omega = 0.5 * (t[i, i + 1] - t[i + 1, i]);
                 var cosA = Math.Cos(omega);
                 var sinA = Math.Sin(omega);
 
-                // columns (q⃯뾽, q⃯뾽) of Qï뾽R(ϯ뾽): q⃯뾽 ⇯뾽 q⃯뾽ï뾽cos ϯ뾽 − q⃯뾽ï뾽sin ϯ뾽, q⃯뾽 ⇯뾽 q⃯뾽ï뾽sin ϯ뾽 + q⃯뾽ï뾽cos ϯ뾽
+                // columns (q₁, q₂) of Q·R(ω): q₁ ← q₁·cos ω − q₂·sin ω, q₂ ← q₁·sin ω + q₂·cos ω
                 for (var r = 0; r < n; r++)
                 {
                     var q1 = q[r, i];
@@ -361,21 +362,21 @@ public static class RealSchurMatrixFunctions
             }
             else
             {
-                // 1ï뾽1 block of a skew matrix is 0: e^0 = 1, column copied unchanged
+                // 1×1 block of a skew matrix is 0: e^0 = 1, column copied unchanged
                 i++;
             }
         }
 
-        // (Qï뾽e^T)ï뾽Qᵀ = e^A
+        // (Q·e^T)·Qᵀ = e^A
         return qExpT.TransposeAndMultiply(q);
     }
 
     /// <summary>
-    /// e^A of a 1ï뾽1 skew-symmetric matrix: A = [0] so e^A = [1].
+    /// e^A of a 1×1 skew-symmetric matrix: A = [0] so e^A = [1].
     /// </summary>
-    /// <param name="matrix">1ï뾽1 skew-symmetric matrix (asserted in debug builds).</param>
+    /// <param name="matrix">1×1 skew-symmetric matrix (asserted in debug builds).</param>
     /// <param name="tolerance">Tolerance of the debug assertion.</param>
-    /// <returns>The 1ï뾽1 identity.</returns>
+    /// <returns>The 1×1 identity.</returns>
     public static RealMatrix ExpOfSkewSymmetric1X1(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
         Debug.Assert(matrix.IsSquareOfSize(1) && matrix.IsSkewSymmetric(tolerance));
@@ -384,9 +385,9 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// e^A of the 2ï뾽2 skew-symmetric matrix A = [[0, a], [−a, 0]]: e^A = [[cos a, sin a], [−sin a, cos a]].
+    /// e^A of the 2×2 skew-symmetric matrix A = [[0, a], [−a, 0]]: e^A = [[cos a, sin a], [−sin a, cos a]].
     /// </summary>
-    /// <param name="matrix">2ï뾽2 skew-symmetric matrix (asserted in debug builds).</param>
+    /// <param name="matrix">2×2 skew-symmetric matrix (asserted in debug builds).</param>
     /// <param name="tolerance">Tolerance of the debug assertion.</param>
     /// <returns>The plane rotation by the angle −a.</returns>
     public static RealMatrix ExpOfSkewSymmetric2X2(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
@@ -404,12 +405,12 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// e^A of a 3ï뾽3 skew-symmetric matrix by Rodrigues' formula: with the axis vector w = (w⃯뾽, w⃯뾽, w⃯뾽) defined by
-    /// A = [[0, −w⃯뾽, w⃯뾽], [w⃯뾽, 0, −w⃯뾽], [−w⃯뾽, w⃯뾽, 0]], ϯ뾽 = ‖w‖ and ŵ = w/ϯ뾽,
-    /// e^A = cos ϯ뾽ï뾽I + (1 − cos ϯ뾽)ï뾽ŵï뾽ŵᵀ + sin ϯ뾽ï뾽[ŵ]ï뾽. For ϯ뾽 &lt; tolerance the first-order expansion I + A is used.
+    /// e^A of a 3×3 skew-symmetric matrix by Rodrigues' formula: with the axis vector w = (w₁, w₂, w₃) defined by
+    /// A = [[0, −w₃, w₂], [w₃, 0, −w₁], [−w₂, w₁, 0]], θ = ‖w‖ and ŵ = w/θ,
+    /// e^A = cos θ·I + (1 − cos θ)·ŵ·ŵᵀ + sin θ·[ŵ]×. For θ &lt; tolerance the first-order expansion I + A is used.
     /// </summary>
-    /// <param name="matrix">3ï뾽3 skew-symmetric matrix (asserted in debug builds).</param>
-    /// <param name="tolerance">Threshold below which ϯ뾽 is treated as zero.</param>
+    /// <param name="matrix">3×3 skew-symmetric matrix (asserted in debug builds).</param>
+    /// <param name="tolerance">Threshold below which θ is treated as zero.</param>
     /// <returns>The rotation matrix e^A.</returns>
     public static RealMatrix ExpOfSkewSymmetric3X3(this RealMatrix matrix, double tolerance = Float64Utils.DefaultTolerance)
     {
@@ -420,10 +421,10 @@ public static class RealSchurMatrixFunctions
         var w2 = matrix[0, 2];
         var w3 = matrix[1, 0];
 
-        // ϯ뾽 = ‖w‖ is the rotation angle
+        // θ = ‖w‖ is the rotation angle
         var theta = Math.Sqrt(w1 * w1 + w2 * w2 + w3 * w3);
 
-        // small angle: cos ϯ뾽 ≈ 1, sin ϯ뾽 ≈ ϯ뾽, so e^A ≈ I + A to first order
+        // small angle: cos θ ≈ 1, sin θ ≈ θ, so e^A ≈ I + A to first order
         if (theta < tolerance)
             return RealMatrix.Build.DenseIdentity(3) + matrix;
 
@@ -431,14 +432,14 @@ public static class RealSchurMatrixFunctions
         var sinTheta = Math.Sin(theta);
         var oneMinusCos = 1.0 - cosTheta;
 
-        // normalise the axis: ŵ = w/ϯ뾽
+        // normalise the axis: ŵ = w/θ
         w1 /= theta;
         w2 /= theta;
         w3 /= theta;
 
         var result = RealMatrix.Build.Dense(3, 3);
 
-        // entry (i, j): cos ϯ뾽ï뾽ϯ뾽ᵢⱼ + (1 − cos ϯ뾽)ï뾽ŵᵢŵⱼ + sin ϯ뾽ï뾽[ŵ]ï뾽ᵢⱼ
+        // entry (i, j): cos θ·δᵢⱼ + (1 − cos θ)·ŵᵢŵⱼ + sin θ·[ŵ]×ᵢⱼ
         result[0, 0] = cosTheta + oneMinusCos * w1 * w1;
         result[0, 1] = oneMinusCos * w1 * w2 - sinTheta * w3;
         result[0, 2] = oneMinusCos * w1 * w3 + sinTheta * w2;
@@ -457,10 +458,10 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// e^L of a G-skew-symmetric matrix L (LᵀG + GL = 0) for the diagonal metric G = diag(mᵢ), using the
-    /// frame |T|ï뾽Lï뾽|T|⁻ï뾽 with |T| = diag(√|mᵢ|) (entries with |mᵢ| ≤ tolerance are scaled by 1 instead).
+    /// frame |T|·L·|T|⁻¹ with |T| = diag(√|mᵢ|) (entries with |mᵢ| ≤ tolerance are scaled by 1 instead).
     /// For a definite metric the transformed matrix is genuinely skew-symmetric, so when
     /// <paramref name="assumePositiveDefinite"/> is set it is symmetrized and the orthogonal exponential is used;
-    /// otherwise the general exponential is applied. The result is mapped back as |T|⁻ï뾽ï뾽e^(L̃)ï뾽|T|.
+    /// otherwise the general exponential is applied. The result is mapped back as |T|⁻¹·e^(L̃)·|T|.
     /// </summary>
     /// <param name="matrix">G-skew-symmetric matrix L.</param>
     /// <param name="metricDiagonal">Diagonal entries mᵢ of the metric G.</param>
@@ -471,7 +472,7 @@ public static class RealSchurMatrixFunctions
     {
         int n = matrix.RowCount;
 
-        // |T| = diag(√|mᵢ|) and |T|⁻ï뾽 = diag(1/√|mᵢ|); a vanishing metric entry is left at scale 1
+        // |T| = diag(√|mᵢ|) and |T|⁻¹ = diag(1/√|mᵢ|); a vanishing metric entry is left at scale 1
         var absTValues = new double[n];
         var absTInvValues = new double[n];
 
@@ -494,7 +495,7 @@ public static class RealSchurMatrixFunctions
         var absT = RealMatrix.Build.Diagonal(n, n, absTValues);
         var absTInv = RealMatrix.Build.Diagonal(n, n, absTInvValues);
 
-        // normalised generator L̃ = |T|ï뾽Lï뾽|T|⁻ï뾽 (skew-symmetric when all metric signs agree)
+        // normalised generator L̃ = |T|·L·|T|⁻¹ (skew-symmetric when all metric signs agree)
         var L_normalized = absT * matrix * absTInv;
 
         RealMatrix expL_normalized;
@@ -510,7 +511,7 @@ public static class RealSchurMatrixFunctions
             expL_normalized = L_normalized.ExpOfMatrix(tolerance);
         }
 
-        // conjugate back: e^L = |T|⁻ï뾽ï뾽e^L̃ï뾽|T|
+        // conjugate back: e^L = |T|⁻¹·e^L̃·|T|
         var expL = absTInv * expL_normalized * absT;
 
         return expL;
@@ -518,8 +519,8 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// e^L of a G-skew-symmetric matrix L expressed in a basis V whose coordinates carry the diagonal metric G:
-    /// L̃ = Vᵀï뾽Lï뾽V is G-skew-symmetric in the diagonal coordinates, its exponential is computed by the diagonal-metric
-    /// overload, and the result is mapped back as Vï뾽e^L̃ï뾽Vᵀ.
+    /// L̃ = Vᵀ·L·V is G-skew-symmetric in the diagonal coordinates, its exponential is computed by the diagonal-metric
+    /// overload, and the result is mapped back as V·e^L̃·Vᵀ.
     /// </summary>
     /// <param name="matrix">G-skew-symmetric matrix L in the ambient basis.</param>
     /// <param name="metricDiagonal">Diagonal entries mᵢ of the metric in the V-coordinates.</param>
@@ -534,20 +535,20 @@ public static class RealSchurMatrixFunctions
         bool assumePositiveDefinite = false,
         double tolerance = Float64Utils.DefaultTolerance)
     {
-        // L̃ = Vᵀï뾽Lï뾽V
+        // L̃ = Vᵀ·L·V
         var lTilde = V.TransposeThisAndMultiply(matrix * V);
 
         var expLTilde =
             lTilde.ExpOfMetricSkewSymmetric(metricDiagonal, assumePositiveDefinite, tolerance);
 
-        // Vï뾽e^L̃ï뾽Vᵀ
+        // V·e^L̃·Vᵀ
         return (V * expLTilde).TransposeAndMultiply(V);
     }
 
     /// <summary>
     /// e^L of a matrix that is skew-symmetric with respect to a Witt (hyperbolic-split) metric of signature
     /// (p, q) = (<paramref name="positiveDimensions"/>, <paramref name="negativeDimensions"/>): the first
-    /// 2ï뾽min(p, q) indices form null pairs (2k, 2k + 1) and the remaining |p − q| indices carry the definite tail.
+    /// 2·min(p, q) indices form null pairs (2k, 2k + 1) and the remaining |p − q| indices carry the definite tail.
     /// A definite metric (p = 0 or q = 0) simply uses the orthogonal exponential of the skew-symmetrized input;
     /// otherwise the Witt-skew part is enforced in place on a copy and the general exponential is applied.
     /// </summary>
@@ -593,7 +594,7 @@ public static class RealSchurMatrixFunctions
             return sanitized.ExpOfSkewSymmetric(tolerance);
         }
 
-        // 1ï뾽1 matrix: e^A = [1]
+        // 1×1 matrix: e^A = [1]
         if (dim == 1)
             return RealMatrix.Build.DenseIdentity(1);
 
@@ -607,13 +608,13 @@ public static class RealSchurMatrixFunctions
     /// <summary>
     /// Replaces M in place by its projection onto the matrices that are skew-symmetric with respect to a Witt
     /// metric with <paramref name="nullPairCount"/> null pairs occupying the indices 0 … 2r − 1 (partner index
-    /// i ⋯뾽 1) and a definite tail with sign <paramref name="tailSign"/>. With ϯ뾽(i) = i ⋯뾽 1 for i &lt; 2r and
-    /// ϯ뾽(i) = i otherwise, and factor = 1 when i, j are both inside or both outside the null-pair region and
-    /// factor = tailSign otherwise, the enforced relation is M[ϯ뾽(j), ϯ뾽(i)] = −factorï뾽M[i, j], realised as
-    /// M[i, j] ⇯뾽 ï뾽(M[i, j] − factorï뾽M[ϯ뾽(j), ϯ뾽(i)]) with the partner entry set to −factorï뾽(that value);
-    /// the two off-diagonal entries of each null-pair diagonal 2ï뾽2 block are set to zero.
+    /// i ⊕ 1) and a definite tail with sign <paramref name="tailSign"/>. With π(i) = i ⊕ 1 for i &lt; 2r and
+    /// π(i) = i otherwise, and factor = 1 when i, j are both inside or both outside the null-pair region and
+    /// factor = tailSign otherwise, the enforced relation is M[π(j), π(i)] = −factor·M[i, j], realised as
+    /// M[i, j] ← ½(M[i, j] − factor·M[π(j), π(i)]) with the partner entry set to −factor·(that value);
+    /// the two off-diagonal entries of each null-pair diagonal 2×2 block are set to zero.
     /// </summary>
-    /// <param name="matrix">Square matrix to modify (must have at least 2ï뾽nullPairCount rows).</param>
+    /// <param name="matrix">Square matrix to modify (must have at least 2·nullPairCount rows).</param>
     /// <param name="nullPairCount">Number r of null pairs at the leading indices.</param>
     /// <param name="tailSign">Sign (+1 or −1) of the definite part of the metric.</param>
     public static void EnforceWittMetricSkewSymmetryInPlace(this RealMatrix matrix, int nullPairCount, double tailSign)
@@ -626,7 +627,7 @@ public static class RealSchurMatrixFunctions
         {
             var values = dense.Values;
 
-            // each four-element orbit {(i,j), (j,i), (ϯ뾽(i),ϯ뾽(j)), (ϯ뾽(j),ϯ뾽(i))} is visited once
+            // each four-element orbit {(i,j), (j,i), (π(i),π(j)), (π(j),π(i))} is visited once
             for (var i = 0; i < dim; i++)
             {
                 var iInNull = i < twoR;
@@ -640,7 +641,7 @@ public static class RealSchurMatrixFunctions
                     // skip the already-processed half of each orbit
                     if (i > jPrime || (i == jPrime && j > iPrime)) continue;
 
-                    // mirrored pair (i, ϯ뾽(i)): the coupling inside a null pair is forced to zero
+                    // mirrored pair (i, π(i)): the coupling inside a null pair is forced to zero
                     if (i == jPrime && j == iPrime)
                     {
                         values[j * dim + i] = 0.0;
@@ -650,7 +651,7 @@ public static class RealSchurMatrixFunctions
                     // factor = tailSign when exactly one index lies in the null-pair region
                     var factor = (iInNull == jInNull) ? 1.0 : tailSign;
 
-                    // values[cï뾽dim + r] = M[r, c]: average M[i, j] with −factorï뾽M[ϯ뾽(j), ϯ뾽(i)]
+                    // values[c·dim + r] = M[r, c]: average M[i, j] with −factor·M[π(j), π(i)]
                     var avg = 0.5 * (values[j * dim + i] - factor * values[iPrime * dim + jPrime]);
                     values[j * dim + i]              =  avg;
                     values[iPrime * dim + jPrime]    = -factor * avg;
@@ -679,9 +680,9 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// Block-level fallback for exp or log on a matrix close to the identity (or any matrix for exp).
-    /// exp: [13/13] Padï뾽 approximant with numerator coefficients b⃯뾽 … b⃯뾽⃯뾽 in Horner form over Mï뾽, M⁴, M⁶,
-    /// r(M) = (V − U)⁻ï뾽(V + U) with U the odd part and V the even part.
-    /// log: Mercator series log(M) = ϯ뾽 (i from 1 to 60) (−1)ⁱ⁺ï뾽ï뾽Xⁱ/i with X = M − I, stopping when the
+    /// exp: [13/13] Padé approximant with numerator coefficients b₀ … b₁₃ in Horner form over M², M⁴, M⁶,
+    /// r(M) = (V − U)⁻¹(V + U) with U the odd part and V the even part.
+    /// log: Mercator series log(M) = Σ (i from 1 to 60) (−1)ⁱ⁺¹·Xⁱ/i with X = M − I, stopping when the
     /// ∞-norm of a term drops below config.PadeTolerance (converges only for ‖X‖ &lt; 1).
     /// </summary>
     /// <param name="M">Square matrix.</param>
@@ -695,7 +696,7 @@ public static class RealSchurMatrixFunctions
 
         if (isExp)
         {
-            // [13/13] Padï뾽 numerator coefficients b⃯뾽 … b⃯뾽⃯뾽, normalised to b⃯뾽 = 1
+            // [13/13] Padé numerator coefficients b₀ … b₁₃, normalised to b₀ = 1
             double[] c =
             [
                 1.0, 0.5, 0.12, 0.0183333333333333, 0.0019927536231884, 1.63043478260869E-04,
@@ -707,11 +708,11 @@ public static class RealSchurMatrixFunctions
             var M4 = M2 * M2;
             var M6 = M4 * M2;
 
-            // U = odd part = Mï뾽ϯ뾽 b⃯뾽⃯뾽⃯뾽⃯뾽ï뾽Mï뾽ᵏ, V = even part = ϯ뾽 b⃯뾽⃯뾽ï뾽Mï뾽ᵏ (Horner grouping by M⁶)
+            // U = odd part = M·Σ b₂ₖ₊₁·M²ᵏ, V = even part = Σ b₂ₖ·M²ᵏ (Horner grouping by M⁶)
             var U = M * (M6 * (c[13]*M6 + c[11]*M4 + c[9]*M2) + c[7]*M6 + c[5]*M4 + c[3]*M2 + c[1]*I);
             var V = M6 * (c[12]*M6 + c[10]*M4 + c[8]*M2) + c[6]*M6 + c[4]*M4 + c[2]*M2 + c[0]*I;
 
-            // numerator P = V + U, denominator Q = V − U; solves Qï뾽X = P for X = Q⁻ï뾽P
+            // numerator P = V + U, denominator Q = V − U; solves Q·X = P for X = Q⁻¹P
             var P = V + U;
             var Q = V - U;
 
@@ -724,10 +725,10 @@ public static class RealSchurMatrixFunctions
         var currentTerm = X.Clone();
         double sign = -1.0;
 
-        // term i is (−1)ⁱ⁺ï뾽ï뾽Xⁱ/i; stop when ‖term‖∞ &lt; config.PadeTolerance
+        // term i is (−1)ⁱ⁺¹·Xⁱ/i; stop when ‖term‖∞ &lt; config.PadeTolerance
         for (int i = 2; i <= 60; i++)
         {
-            // currentTerm ⇯뾽 Xⁱ (invariant at the top of the loop: currentTerm = Xⁱ⁻ï뾽)
+            // currentTerm ← Xⁱ (invariant at the top of the loop: currentTerm = Xⁱ⁻¹)
             currentTerm *= X;
             var term = currentTerm * (sign / i);
             if (term.InfinityNorm() < config.PadeTolerance) break;
@@ -741,8 +742,8 @@ public static class RealSchurMatrixFunctions
     /// <summary>
     /// Truncated Taylor series fallback for exp or log, at most 30 terms, stopping when the ∞-norm of the next
     /// term is below config.PadeTolerance.
-    /// exp: e^M = ϯ뾽 Mᵏ/k! with the term updated as term ⇯뾽 termï뾽M/k.
-    /// log: log(M) = ϯ뾽 (−1)ⁱ⁺ï뾽ï뾽Xⁱ/i with X = M − I (converges only for ‖X‖ &lt; 1).
+    /// exp: e^M = Σ Mᵏ/k! with the term updated as term ← term·M/k.
+    /// log: log(M) = Σ (−1)ⁱ⁺¹·Xⁱ/i with X = M − I (converges only for ‖X‖ &lt; 1).
     /// </summary>
     /// <param name="M">Square matrix.</param>
     /// <param name="isExp">True for e^M, false for log(M).</param>
@@ -753,7 +754,7 @@ public static class RealSchurMatrixFunctions
         int n = M.RowCount;
         var I = DenseMatrix.CreateIdentity(n);
 
-        // e^M: term⃯뾽 = Mᵏ/k! obtained from term⃯뾽⃯뾽⃯뾽 = Mᵏ⁻ï뾽/(k−1)! by term⃯뾽⃯뾽⃯뾽ï뾽M/k
+        // e^M: termₖ = Mᵏ/k! obtained from termₖ₋₁ = Mᵏ⁻¹/(k−1)! by termₖ₋₁·M/k
         if (isExp)
         {
             var term = I.Clone();
@@ -773,7 +774,7 @@ public static class RealSchurMatrixFunctions
             var logM = X.Clone();
             var currentTerm = X.Clone();
             double sign = -1.0;
-            // invariant: currentTerm = Xⁱ⁻ï뾽 at the top of iteration i; term = (−1)ⁱ⁺ï뾽ï뾽Xⁱ/i
+            // invariant: currentTerm = Xⁱ⁻¹ at the top of iteration i; term = (−1)ⁱ⁺¹·Xⁱ/i
             for (int i = 2; i <= 30; i++)
             {
                 currentTerm *= X;
@@ -813,11 +814,11 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// Real logarithm L (e^L = M) of a strictly orthogonal M, i.e. the skew-symmetric generator of the rotation.
-    /// Sizes 1 and 2 use the closed forms L = [0] and L = ϯ뾽ï뾽[[0, −1], [1, 0]] with ϯ뾽 = atan2(s, c),
-    /// c = ï뾽(m⃯뾽⃯뾽 + m⃯뾽⃯뾽), s = ï뾽(m⃯뾽⃯뾽 − m⃯뾽⃯뾽); size 3 uses <see cref="LogOfRotation3D"/>; larger sizes use the real
-    /// Schur form: each 2ï뾽2 block gives a rotation angle ϯ뾽 and each −1 eigenvalue is recorded, −1 eigenvalues must
-    /// come in pairs which are coupled by ï뾽ϯ뾽 so that the result is real. The result is symmetrized to exact
-    /// skew-symmetry. If the Schur reduction fails the general logarithm (then skew-symmetrized) is used.
+    /// Sizes 1 and 2 use the closed forms L = [0] and L = θ·[[0, −1], [1, 0]] with θ = atan2(s, c),
+    /// c = ½(m₀₀ + m₁₁), s = ½(m₁₀ − m₀₁); size 3 uses <see cref="LogOfRotation3D"/>. Larger sizes use the series
+    /// asinh((M − Mᵀ)/2) for a small rotation, and otherwise the invariant planes (uₖ, vₖ) with angles θₖ of
+    /// <see cref="OrthogonalMatrixDecomposition"/>, L = Σₖ θₖ·(vₖuₖᵀ − uₖvₖᵀ). Two eigenvalues −1 form a plane with
+    /// θ = π. The result is exactly skew-symmetric.
     /// </summary>
     /// <param name="M">Orthogonal matrix.</param>
     /// <param name="config">Schur configuration; null selects the default.</param>
@@ -836,7 +837,7 @@ public static class RealSchurMatrixFunctions
         if (n == 0)
             return DenseMatrix.Create(0, 0, 0.0);
 
-        // orthogonality is measured as ‖Mï뾽Mᵀ − I‖∞ and compared against max(config.Tolerance, 64ï뾽ϯ뾽ï뾽n)
+        // orthogonality is measured as ‖M·Mᵀ − I‖∞ and compared against max(config.Tolerance, 64·ε·n)
         var orthogonalityError = (M.TransposeThisAndMultiply(M) - DenseMatrix.CreateIdentity(n)).InfinityNorm();
         var orthogonalityTolerance = Math.Max(config.Tolerance, 64.0 * MachineEpsilon * n);
 
@@ -844,7 +845,7 @@ public static class RealSchurMatrixFunctions
         if (!(orthogonalityError <= orthogonalityTolerance))
             throw new ArgumentException("Matrix must be strictly orthogonal to cleanly compute its logarithm.");
 
-        // 1ï뾽1: M = [ï뾽1]; only +1 has a real logarithm
+        // 1×1: M = [±1]; only +1 has a real logarithm
         if (n == 1)
         {
             if (M[0, 0] < 0)
@@ -853,7 +854,7 @@ public static class RealSchurMatrixFunctions
             return DenseMatrix.Create(1, 1, 0.0);
         }
 
-        // 2ï뾽2: rotation by ϯ뾽 with cos ϯ뾽 = c, sin ϯ뾽 = s; det &lt; 0 is a reflection
+        // 2×2: rotation by θ with cos θ = c, sin θ = s; det &lt; 0 is a reflection
         if (n == 2)
         {
             var c = 0.5 * (M[0, 0] + M[1, 1]);
@@ -864,7 +865,7 @@ public static class RealSchurMatrixFunctions
 
             var theta = Math.Atan2(s, c);
 
-            // log R(ϯ뾽) = ϯ뾽ï뾽[[0, −1], [1, 0]]
+            // log R(θ) = θ·[[0, −1], [1, 0]]
             return DenseMatrix.OfArray(new[,] {
                 { 0.0, -theta },
                 { theta, 0.0 }
@@ -874,77 +875,66 @@ public static class RealSchurMatrixFunctions
         if (n == 3)
             return LogOfRotation3D(M);
 
-        var schur = M.RealSchur(MachineEpsilon);
-        if (!schur.Success)
-        {
-            // general logarithm of M; a rotation has a unique real logarithm, which must be skew-symmetric
-            var fallback = M.LogOfMatrix(config);
-            fallback.EnforceSkewSymmetryInPlace();
-            return fallback;
-        }
-
-        var q = schur.SchurVectors;
-        var t = schur.QuasiTriangularMatrix;
-
-        // 2ï뾽2 blocks of an orthogonal quasi-triangular matrix are rotations: t = [[c, s], [−s, c]] with
-        // c = ï뾽(tᵢᵢ + tᵢ⃯뾽⃯뾽,ᵢ⃯뾽⃯뾽), s = ï뾽(tᵢ,ᵢ⃯뾽⃯뾽 − tᵢ⃯뾽⃯뾽,ᵢ), angle ϯ뾽 = atan2(s, c)
-        var blockTolerance = 64.0 * MachineEpsilon;
-        var logT = new DenseMatrix(n, n);
-        var minusOnes = new List<int>();
-
-        var i = 0;
-        while (i < n)
-        {
-            if (i + 1 < n && Math.Abs(t[i + 1, i]) > blockTolerance)
-            {
-                var c = 0.5 * (t[i, i] + t[i + 1, i + 1]);
-                var s = 0.5 * (t[i, i + 1] - t[i + 1, i]);
-                var theta = Math.Atan2(s, c);
-
-                // block B = [[c, s], [−s, c]] = exp(ϯ뾽ï뾽[[0, 1], [−1, 0]]), hence log B = ϯ뾽ï뾽[[0, 1], [−1, 0]]
-                logT[i, i + 1] = theta;
-                logT[i + 1, i] = -theta;
-                i += 2;
-            }
-            else
-            {
-                // 1ï뾽1 block is ï뾽1; a −1 eigenvalue needs a partner to admit a real logarithm
-                if (t[i, i] < 0.0)
-                    minusOnes.Add(i);
-
-                i++;
-            }
-        }
-
-        // an odd number of −1 eigenvalues means det = −1
-        if (minusOnes.Count % 2 != 0)
+        if (M.Determinant() < 0.0)
             throw new ArgumentException("Real logarithm does not exist for orthogonal matrix with det = -1.");
 
-        // each pair of −1 eigenvalues (a, b) is coupled by log of −I⃯뾽 = ϯ뾽ï뾽[[0, 1], [−1, 0]]
-        for (var p = 0; p < minusOnes.Count; p += 2)
+        // Small rotations: the skew part S = (M - M^T)/2 = sinh(L) has a small relative error, so L = asinh(S).
+        if (TryLogOfSmallIsometry(0.5 * (M - M.Transpose()), M) is { } smallLog)
         {
-            var a = minusOnes[p];
-            var b = minusOnes[p + 1];
-            logT[a, b] = Math.PI;
-            logT[b, a] = -Math.PI;
+            smallLog.EnforceSkewSymmetryInPlace();
+            return smallLog;
         }
 
-        // L = Qï뾽logTï뾽Qᵀ, then forced exactly skew-symmetric
-        var logM = q * logT.TransposeAndMultiply(q);
-        logM.EnforceSkewSymmetryInPlace();
+        // General rotations: the invariant planes with their angles. The angle and the plane keep their accuracy near
+        // 0 and near PI, where the eigenvalues of M are close to multiple.
+        var decomposition = OrthogonalMatrixDecomposition.Create(M);
+        if (decomposition.ReflectionNormal is not null)
+            throw new ArgumentException("Real logarithm does not exist for orthogonal matrix with det = -1.");
 
-        return logM;
+        return decomposition.GetLogarithm(n);
     }
 
     /// <summary>
-    /// Real logarithm of a 3ï뾽3 rotation matrix R = e^(ϯ뾽ï뾽[k]ï뾽) (unit axis k, angle ϯ뾽), i.e. the skew-symmetric
-    /// matrix ϯ뾽ï뾽[k]ï뾽. The axis-angle pair is obtained from w = (m⃯뾽⃯뾽 − m⃯뾽⃯뾽, m⃯뾽⃯뾽 − m⃯뾽⃯뾽, m⃯뾽⃯뾽 − m⃯뾽⃯뾽) = 2ï뾽sin ϯ뾽ï뾽k
-    /// and ϯ뾽 = atan2(‖w‖, trace(R) − 1) = atan2(2ï뾽sin ϯ뾽, 2ï뾽cos ϯ뾽). For ϯ뾽 &lt; 1e-4 the factor ϯ뾽/(2ï뾽sin ϯ뾽) is taken
-    /// from its series ï뾽 + ϯ뾽ï뾽/12 + 7ϯ뾽⁴/720; for ϯ뾽 ≤ ϯ뾽/2 as ϯ뾽/‖w‖; for larger ϯ뾽 the axis is recovered from the
-    /// symmetric part (R − cos ϯ뾽ï뾽I)/(1 − cos ϯ뾽) = kï뾽kᵀ (largest diagonal entry, then the off-diagonals) and its
+    /// The logarithm L of an isometry M = exp(L) that is close to the identity, or null if it is not close. For an
+    /// isometry the metric-skew part S = (M - M⁻¹)/2 equals sinh(L), so L = asinh(S) = S - S³/6 + 3·S⁵/40 - ⋯. A
+    /// logarithm of M itself has an error relative to the norm of M, and this series one relative to the norm of L.
+    /// </summary>
+    /// <param name="skewPart">The matrix S. It must be computed by subtracting entries of M, without products.</param>
+    /// <param name="isometry">The isometry M.</param>
+    private static RealMatrix? TryLogOfSmallIsometry(RealMatrix skewPart, RealMatrix isometry)
+    {
+        // With norms up to 1/16 the first omitted term is below 2e-18 of the result.
+        const double limit = 0.0625;
+        if (!(skewPart.FrobeniusNorm() <= limit)) return null;
+
+        // sin(L) is also small for angles near PI, so the symmetric part must be close to the identity too.
+        if (!((isometry - skewPart - DenseMatrix.CreateIdentity(isometry.RowCount)).FrobeniusNorm() <= limit)) return null;
+
+        // Coefficients cₘ of S^(2m+1) in asinh(S), with cₘ = -cₘ₋₁·(2m-1)²/(2m·(2m+1)), summed by Horner's rule.
+        var square = skewPart * skewPart;
+        const int terms = 7;
+        var coefficients = new double[terms];
+        coefficients[0] = 1.0;
+        for (var m = 1; m < terms; m++)
+            coefficients[m] = -coefficients[m - 1] * (2 * m - 1) * (2 * m - 1) / (2.0 * m * (2 * m + 1));
+
+        RealMatrix correction = new DenseMatrix(isometry.RowCount, isometry.RowCount);
+        for (var m = terms - 1; m >= 1; m--)
+            correction = square * (correction + DenseMatrix.CreateDiagonal(square.RowCount, square.RowCount, coefficients[m]));
+
+        // L = S + S·(c₁S² + c₂S⁴ + ⋯)
+        return skewPart + skewPart * correction;
+    }
+
+    /// <summary>
+    /// Real logarithm of a 3×3 rotation matrix R = e^(θ·[k]×) (unit axis k, angle θ), i.e. the skew-symmetric
+    /// matrix θ·[k]×. The axis-angle pair is obtained from w = (m₂₁ − m₁₂, m₀₂ − m₂₀, m₁₀ − m₀₁) = 2·sin θ·k
+    /// and θ = atan2(‖w‖, trace(R) − 1) = atan2(2·sin θ, 2·cos θ). For θ &lt; 1e-4 the factor θ/(2·sin θ) is taken
+    /// from its series ½ + θ²/12 + 7θ⁴/720; for θ ≤ π/2 as θ/‖w‖; for larger θ the axis is recovered from the
+    /// symmetric part (R − cos θ·I)/(1 − cos θ) = k·kᵀ (largest diagonal entry, then the off-diagonals) and its
     /// sign is fixed against w.
     /// </summary>
-    /// <param name="M">3ï뾽3 orthogonal matrix with det = +1.</param>
+    /// <param name="M">3×3 orthogonal matrix with det = +1.</param>
     /// <returns>The skew-symmetric matrix log(R).</returns>
     /// <exception cref="ArgumentException">det(M) &lt; 0.</exception>
     public static RealMatrix LogOfRotation3D(this RealMatrix M)
@@ -963,32 +953,32 @@ public static class RealSchurMatrixFunctions
         if (det < 0)
             throw new ArgumentException("Real logarithm does not exist for orthogonal matrix with det = -1.");
 
-        // w = R − Rᵀ (axial vector): ‖w‖ = 2ï뾽sin ϯ뾽
+        // w = R − Rᵀ (axial vector): ‖w‖ = 2·sin θ
         var wx = m21 - m12;
         var wy = m02 - m20;
         var wz = m10 - m01;
 
         var r = Math.Sqrt(wx * wx + wy * wy + wz * wz);
-        // trace(R) − 1 = 2ï뾽cos ϯ뾽, so atan2 gives ϯ뾽 ∈ [0, ϯ뾽]
+        // trace(R) − 1 = 2·cos θ, so atan2 gives θ ∈ [0, π]
         var theta = Math.Atan2(r, m00 + m11 + m22 - 1.0);
 
         var L = DenseMatrix.Create(3, 3, 0.0);
         double kx, ky, kz;
 
-        // ϯ뾽 ≈ 0: ‖w‖ ≈ 0, use the series of ϯ뾽/(2ï뾽sin ϯ뾽) instead of ϯ뾽/‖w‖
+        // θ ≈ 0: ‖w‖ ≈ 0, use the series of θ/(2·sin θ) instead of θ/‖w‖
         if (theta < 1e-4)
         {
             var theta2 = theta * theta;
             var multiplier = 0.5 + theta2 / 12.0 + 7.0 * theta2 * theta2 / 720.0;
 
-            // L = (ϯ뾽/(2ï뾽sin ϯ뾽))ï뾽(R − Rᵀ): entries are −ϯ뾽ï뾽kz, ϯ뾽ï뾽ky, −ϯ뾽ï뾽kx above the diagonal
+            // L = (θ/(2·sin θ))·(R − Rᵀ): entries are −θ·kz, θ·ky, −θ·kx above the diagonal
             L[0, 1] = multiplier * (m01 - m10); L[1, 0] = -L[0, 1];
             L[0, 2] = multiplier * (m02 - m20); L[2, 0] = -L[0, 2];
             L[1, 2] = multiplier * (m12 - m21); L[2, 1] = -L[1, 2];
             return L;
         }
 
-        // ϯ뾽 ≤ ϯ뾽/2: sin ϯ뾽 is well conditioned, multiplier = ϯ뾽/(2ï뾽sin ϯ뾽) = ϯ뾽/‖w‖
+        // θ ≤ π/2: sin θ is well conditioned, multiplier = θ/(2·sin θ) = θ/‖w‖
         if (theta <= 0.5 * Math.PI)
         {
             var multiplier = theta / r;
@@ -999,7 +989,7 @@ public static class RealSchurMatrixFunctions
             return L;
         }
 
-        // ϯ뾽 &gt; ϯ뾽/2: sin ϯ뾽 is small, so recover k from the symmetric part kkᵀ = (R − cos ϯ뾽ï뾽I)/(1 − cos ϯ뾽)
+        // θ &gt; π/2: sin θ is small, so recover k from the symmetric part kkᵀ = (R − cos θ·I)/(1 − cos θ)
         var oneMinusCos = 1.0 - Math.Cos(theta);
         var b00 = (m00 - Math.Cos(theta)) / oneMinusCos;
         var b11 = (m11 - Math.Cos(theta)) / oneMinusCos;
@@ -1034,7 +1024,7 @@ public static class RealSchurMatrixFunctions
         ky /= kNorm;
         kz /= kNorm;
 
-        // the sign of k is undetermined from kkᵀ; fix it so that k agrees with w = 2ï뾽sin ϯ뾽ï뾽k
+        // the sign of k is undetermined from kkᵀ; fix it so that k agrees with w = 2·sin θ·k
         if (kx * wx + ky * wy + kz * wz < 0.0)
         {
             kx = -kx;
@@ -1042,7 +1032,7 @@ public static class RealSchurMatrixFunctions
             kz = -kz;
         }
 
-        // L = ϯ뾽ï뾽[k]ï뾽 = ϯ뾽ï뾽[[0, −kz, ky], [kz, 0, −kx], [−ky, kx, 0]]
+        // L = θ·[k]× = θ·[[0, −kz, ky], [kz, 0, −kx], [−ky, kx, 0]]
         L[0, 1] = -theta * kz; L[1, 0] = theta * kz;
         L[0, 2] = theta * ky; L[2, 0] = -theta * ky;
         L[1, 2] = -theta * kx; L[2, 1] = theta * kx;
@@ -1053,9 +1043,9 @@ public static class RealSchurMatrixFunctions
     /// <summary>
     /// Real logarithm of a G-orthogonal matrix Q (QᵀGQ = G) for the diagonal metric G = diag(mᵢ), using the same
     /// |T| = diag(√|mᵢ|) normalisation as <see cref="ExpOfMetricSkewSymmetric(RealMatrix, RealVector, bool, double)"/>:
-    /// Q̃ = |T|ï뾽Qï뾽|T|⁻ï뾽, log(Q̃) by <see cref="LogOfOrthogonal(RealMatrix, RealSchurReduction.Config?)"/> when
-    /// <paramref name="assumePositiveDefinite"/> is set (definite metric ⇯뾽 Q̃ orthogonal) or by the general
-    /// logarithm otherwise; then log(Q) = |T|⁻ï뾽ï뾽log(Q̃)ï뾽|T| and the result is projected onto the G-skew-symmetric
+    /// Q̃ = |T|·Q·|T|⁻¹, log(Q̃) by <see cref="LogOfOrthogonal(RealMatrix, RealSchurReduction.Config?)"/> when
+    /// <paramref name="assumePositiveDefinite"/> is set (definite metric ⇒ Q̃ orthogonal) or by the general
+    /// logarithm otherwise; then log(Q) = |T|⁻¹·log(Q̃)·|T| and the result is projected onto the G-skew-symmetric
     /// matrices.
     /// </summary>
     /// <param name="Q">G-orthogonal matrix.</param>
@@ -1067,7 +1057,7 @@ public static class RealSchurMatrixFunctions
     {
         int n = Q.RowCount;
 
-        // |T| = diag(√|mᵢ|) and |T|⁻ï뾽; entries with |mᵢ| ≤ tolerance are left at scale 1
+        // |T| = diag(√|mᵢ|) and |T|⁻¹; entries with |mᵢ| ≤ tolerance are left at scale 1
         var absTValues = new double[n];
         var absTInvValues = new double[n];
 
@@ -1090,7 +1080,7 @@ public static class RealSchurMatrixFunctions
         var absT = RealMatrix.Build.Diagonal(n, n, absTValues);
         var absTInv = RealMatrix.Build.Diagonal(n, n, absTInvValues);
 
-        // normalised matrix Q̃ = |T|ï뾽Qï뾽|T|⁻ï뾽
+        // normalised matrix Q̃ = |T|·Q·|T|⁻¹
         var Q_normalized = absT * Q * absTInv;
 
         RealMatrix logQ_normalized;
@@ -1100,13 +1090,21 @@ public static class RealSchurMatrixFunctions
             // definite metric: Q̃ is orthogonal up to round-off, use the rotation logarithm
             logQ_normalized = Q_normalized.LogOfOrthogonal(new RealSchurReduction.Config { Tolerance = tolerance });
         }
+        else if (TryLogOfSmallIsometry(MetricSkewPart(Q_normalized, metricDiagonal, tolerance), Q_normalized) is { } smallLog)
+        {
+            logQ_normalized = smallLog;
+        }
+        else if (TryLogOfPlaneIsometry(MetricSkewPart(Q_normalized, metricDiagonal, tolerance), Q_normalized) is { } planeLog)
+        {
+            logQ_normalized = planeLog;
+        }
         else
         {
             // indefinite metric: general real logarithm (principal branch)
             logQ_normalized = Q_normalized.LogOfMatrix(new RealSchurReduction.Config { Tolerance = tolerance });
         }
 
-        // conjugate back: log(Q) = |T|⁻ï뾽ï뾽log(Q̃)ï뾽|T|, then project onto the G-skew-symmetric subspace
+        // conjugate back: log(Q) = |T|⁻¹·log(Q̃)·|T|, then project onto the G-skew-symmetric subspace
         var logQ = absTInv * logQ_normalized * absT;
 
         logQ.EnforceMetricSkewSymmetryInPlace(metricDiagonal);
@@ -1115,9 +1113,54 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
+    /// The logarithm of an isometry of a space of dimension 2 or 3 with determinant 1, or null in all other cases. Such
+    /// an isometry moves only the vectors of one plane, so L³ = μ·L and S = (M - M⁻¹)/2 = sinh(L) is a multiple of L:
+    /// L = S·acosh(c)/√(c² - 1), where c = cosh(√μ) is half the trace of the map in the plane. The factor is a smooth
+    /// function of c, also at c = 1, where the plane is null or the map is the identity.
+    /// </summary>
+    /// <remarks>
+    /// The eigenvalues e^λ and e^(-λ) of a boost differ by the factor e^(2λ), which is the factor of the error of a
+    /// logarithm computed from the eigenvalues. S has the eigenvalues ±sinh(λ) and does not have this problem.
+    /// </remarks>
+    private static RealMatrix? TryLogOfPlaneIsometry(RealMatrix skewPart, RealMatrix isometry)
+    {
+        var n = isometry.RowCount;
+        if (n is not (2 or 3) || !double.IsFinite(skewPart.FrobeniusNorm())) return null;
+
+        // The plane is not defined by S near c = -1, a rotation by PI. Below -1 there is no real logarithm.
+        var c = 0.5 * (isometry.Trace() - (n - 2));
+        if (!(c > -0.9) || !(isometry.Determinant() > 0.0)) return null;
+
+        double factor;
+        if (c > 2.0)
+            factor = Math.Acosh(c) / Math.Sqrt((c - 1.0) * (c + 1.0));
+        else
+        {
+            // tanh²(λ/2) = (c - 1)/(c + 1), which is negative for a rotation.
+            var tangentSquared = (c - 1.0) / (c + 1.0);
+            var tangent = Math.Sqrt(Math.Abs(tangentSquared));
+            var ratio = tangent == 0.0 ? 1.0 : (tangentSquared > 0.0 ? Math.Atanh(tangent) : Math.Atan(tangent)) / tangent;
+            factor = 2.0 * ratio / (c + 1.0);
+        }
+
+        return skewPart * factor;
+    }
+
+    /// <summary>
+    /// The metric-skew part (Q - Q⁻¹)/2 of an isometry of the normalised metric E = diag(±1), where Q⁻¹ = E·Qᵀ·E. Each
+    /// entry is one difference or sum of two entries of Q. Entries for a zero of the metric make the part undefined,
+    /// and the result then holds NaN.
+    /// </summary>
+    private static RealMatrix MetricSkewPart(RealMatrix q, RealVector metricDiagonal, double tolerance)
+        => DenseMatrix.Create(q.RowCount, q.RowCount, (i, j) =>
+            Math.Abs(metricDiagonal[i]) > tolerance && Math.Abs(metricDiagonal[j]) > tolerance
+                ? 0.5 * (q[i, j] - Math.Sign(metricDiagonal[i]) * Math.Sign(metricDiagonal[j]) * q[j, i])
+                : double.NaN);
+
+    /// <summary>
     /// Real logarithm of a G-orthogonal matrix Q expressed in a basis V whose coordinates carry the diagonal
-    /// metric G: Q̃ = Vᵀï뾽Qï뾽V is handled by the diagonal-metric overload and the result is mapped back as
-    /// Vï뾽log(Q̃)ï뾽Vᵀ and projected onto the G-skew-symmetric matrices in the ambient basis.
+    /// metric G: Q̃ = Vᵀ·Q·V is handled by the diagonal-metric overload and the result is mapped back as
+    /// V·log(Q̃)·Vᵀ and projected onto the G-skew-symmetric matrices in the ambient basis.
     /// </summary>
     /// <param name="Q">G-orthogonal matrix in the ambient basis.</param>
     /// <param name="metricDiagonal">Diagonal entries mᵢ of the metric in the V-coordinates.</param>
@@ -1127,12 +1170,12 @@ public static class RealSchurMatrixFunctions
     /// <returns>The G-skew-symmetric matrix log(Q) in the ambient basis.</returns>
     public static RealMatrix LogOfMetricOrthogonal(this RealMatrix Q, RealVector metricDiagonal, RealMatrix V, bool assumePositiveDefinite = false, double tolerance = Float64Utils.DefaultTolerance)
     {
-        // Q̃ = Vᵀï뾽Qï뾽V
+        // Q̃ = Vᵀ·Q·V
         var qTilde = V.TransposeThisAndMultiply(Q * V);
 
         var logQTilde = qTilde.LogOfMetricOrthogonal(metricDiagonal, assumePositiveDefinite, tolerance);
 
-        // Vï뾽log(Q̃)ï뾽Vᵀ
+        // V·log(Q̃)·Vᵀ
         var logQ = (V * logQTilde).TransposeAndMultiply(V);
 
         // project onto the G-skew-symmetric matrices in the ambient basis
@@ -1163,7 +1206,7 @@ public static class RealSchurMatrixFunctions
     /// <param name="M">Diagonal matrix (asserted in debug builds within tolerance).</param>
     /// <param name="f">Scalar function to apply to the diagonal entries.</param>
     /// <param name="tolerance">Tolerance of the debug diagonal test.</param>
-    /// <returns>diag(f(M⃯뾽⃯뾽), …, f(M⃯뾽⃯뾽⃯뾽,⃯뾽⃯뾽⃯뾽)).</returns>
+    /// <returns>diag(f(M₀₀), …, f(Mₙ₋₁,ₙ₋₁)).</returns>
     public static RealMatrix MatrixFunctionOfDiagonal(this RealMatrix M, Func<double, double> f, double tolerance = Float64Utils.DefaultTolerance)
     {
         Debug.Assert(M.IsNearDiagonal(tolerance));
@@ -1181,9 +1224,9 @@ public static class RealSchurMatrixFunctions
     /// f(T) for an upper quasi-triangular T by Parlett's block recurrence over the blocks given by
     /// <paramref name="blockSizes"/> and <paramref name="blockStarts"/>. Diagonal blocks receive f from
     /// <paramref name="computeDiagBlock"/>; each off-diagonal block Fᵢⱼ (i &lt; j) is obtained from
-    /// Tᵢᵢï뾽Fᵢⱼ − Fᵢⱼï뾽Tⱼⱼ = Fᵢᵢï뾽Tᵢⱼ − Tᵢⱼï뾽Fⱼⱼ + ϯ뾽⃯뾽 (Fᵢ⃯뾽ï뾽T⃯뾽ⱼ − Tᵢ⃯뾽ï뾽F⃯뾽ⱼ), k strictly between i and j, a Sylvester
+    /// Tᵢᵢ·Fᵢⱼ − Fᵢⱼ·Tⱼⱼ = Fᵢᵢ·Tᵢⱼ − Tᵢⱼ·Fⱼⱼ + Σₖ (Fᵢₖ·Tₖⱼ − Tᵢₖ·Fₖⱼ), k strictly between i and j, a Sylvester
     /// equation solved by <see cref="RealSchurReduction.SolveSylvester"/>. Blocks are processed by superdiagonal
-    /// offset so that all Fᵢ⃯뾽 and F⃯뾽ⱼ on the right-hand side are already known.
+    /// offset so that all Fᵢₖ and Fₖⱼ on the right-hand side are already known.
     /// </summary>
     /// <param name="T">Upper quasi-triangular Schur factor.</param>
     /// <param name="blockSizes">Sizes of the diagonal blocks in order.</param>
@@ -1232,12 +1275,12 @@ public static class RealSchurMatrixFunctions
                 var view1 = tempMult1.SubMatrix(0, iSize, 0, jSize);
                 var view2 = tempMult2.SubMatrix(0, iSize, 0, jSize);
 
-                // RHS ⇯뾽 Fᵢᵢï뾽Tᵢⱼ − Tᵢⱼï뾽Fⱼⱼ
+                // RHS ← Fᵢᵢ·Tᵢⱼ − Tᵢⱼ·Fⱼⱼ
                 Fii.Multiply(Tij, view1);
                 Tij.Multiply(Fjj, view2);
                 view1.Subtract(view2, RHS);
 
-                // RHS ⇯뾽 RHS + ϯ뾽⃯뾽 (Fᵢ⃯뾽ï뾽T⃯뾽ⱼ − Tᵢ⃯뾽ï뾽F⃯뾽ⱼ) for i &lt; k &lt; j
+                // RHS ← RHS + Σₖ (Fᵢₖ·Tₖⱼ − Tᵢₖ·Fₖⱼ) for i &lt; k &lt; j
                 for (int k = i + 1; k < j; k++)
                 {
                     int kStart = blockStarts[k], kSize = blockSizes[k];
@@ -1252,7 +1295,7 @@ public static class RealSchurMatrixFunctions
                     RHS.Add(view1, RHS);
                 }
 
-                // solve Tᵢᵢï뾽Fᵢⱼ − Fᵢⱼï뾽Tⱼⱼ = RHS (the solver's convention is T⃯뾽⃯뾽ï뾽X − Xï뾽T⃯뾽⃯뾽 = C)
+                // solve Tᵢᵢ·Fᵢⱼ − Fᵢⱼ·Tⱼⱼ = RHS (the solver's convention is T₁₁·X − X·T₂₂ = C)
                 var Fij = RealSchurReduction.SolveSylvester(Tii, Tjj, RHS);
                 F.SetSubMatrix(iStart, iSize, jStart, jSize, Fij);
             }
@@ -1262,13 +1305,13 @@ public static class RealSchurMatrixFunctions
     }
 
     /// <summary>
-    /// Diagonal-block delegate computing log(B) of a 1ï뾽1 or 2ï뾽2 block. 1ï뾽1: log(a) for a &gt; 0.
-    /// 2ï뾽2 with complex eigenvalues ϯ뾽 ï뾽 iϯ뾽 (ϯ뾽 = (a + d)/2, ϯ뾽 = ï뾽√(−disc), disc = (a − d)ï뾽 + 4bc):
-    /// log B = ï뾽ï뾽log(det B)ï뾽I + (ϯ뾽/ϯ뾽)ï뾽(B − ϯ뾽I) with ϯ뾽 = atan2(ϯ뾽, ϯ뾽) (the ϯ뾽/ϯ뾽 factor degenerates to 1/|ϯ뾽| when ϯ뾽 ≈ 0).
-    /// 2ï뾽2 with real eigenvalues ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽: log B = f⃯뾽ï뾽I + f⃯뾽ï뾽(B − ϯ뾽I), f⃯뾽 = ï뾽(log ϯ뾽⃯뾽 + log ϯ뾽⃯뾽),
-    /// f⃯뾽 = (log ϯ뾽⃯뾽 − log ϯ뾽⃯뾽)/(2ϯ뾽); for ϯ뾽 ≈ 0: f⃯뾽 = log ϯ뾽, f⃯뾽 = 1/ϯ뾽. A repeated negative eigenvalue ϯ뾽⃯뾽 = ϯ뾽⃯뾽 = −r
-    /// without coupling is mapped to log rï뾽I + ϯ뾽ï뾽[[0, −1], [1, 0]]. Larger blocks use inverse scaling and squaring
-    /// with repeated Bjï뾽rck–Hammarling square roots until ‖X − I‖∞ ≤ 0.05 and then the Mercator series.
+    /// Diagonal-block delegate computing log(B) of a 1×1 or 2×2 block. 1×1: log(a) for a &gt; 0.
+    /// 2×2 with complex eigenvalues α ± iβ (α = (a + d)/2, β = ½√(−disc), disc = (a − d)² + 4bc):
+    /// log B = ½·log(det B)·I + (θ/β)·(B − αI) with θ = atan2(β, α) (the θ/β factor degenerates to 1/|α| when β ≈ 0).
+    /// 2×2 with real eigenvalues λ₁,₂ = α ± δ: log B = f₀·I + f₁·(B − αI), f₀ = ½(log λ₁ + log λ₂),
+    /// f₁ = (log λ₁ − log λ₂)/(2δ); for δ ≈ 0: f₀ = log α, f₁ = 1/α. A repeated negative eigenvalue λ₁ = λ₂ = −r
+    /// without coupling is mapped to log r·I + π·[[0, −1], [1, 0]]. Larger blocks use inverse scaling and squaring
+    /// with repeated Björck–Hammarling square roots until ‖X − I‖∞ ≤ 0.05 and then the Mercator series.
     /// </summary>
     /// <param name="block">Square diagonal block.</param>
     /// <param name="config">Supplies Tolerance (positivity test), MaxSquareRoots and PadeTolerance.</param>
@@ -1278,7 +1321,7 @@ public static class RealSchurMatrixFunctions
     {
         int size = block.RowCount;
 
-        // 1ï뾽1 block: needs a &gt; 0
+        // 1×1 block: needs a &gt; 0
         if (size == 1)
         {
             double val = block[0, 0];
@@ -1300,26 +1343,26 @@ public static class RealSchurMatrixFunctions
             double alpha = 0.5 * (a + d);
             double disc = (a - d) * (a - d) + 4.0 * b * c;
 
-            // complex eigenvalue pair ϯ뾽 ï뾽 iϯ뾽
+            // complex eigenvalue pair α ± iβ
             if (disc < 0)
             {
                 double beta = 0.5 * Math.Sqrt(-disc);
                 double det = a * d - b * c;
 
-                // det = |ϯ뾽|ï뾽 &lt; 0 cannot happen for a complex pair; a negative value flags an invalid block
+                // det = |λ|² &lt; 0 cannot happen for a complex pair; a negative value flags an invalid block
                 if (det < -1e-10)
                     throw new ArgumentException("Determinant is negative; real logarithm does not exist for this block.");
 
-                // ï뾽ï뾽log(det) = log|ϯ뾽|; the det is floored at 1e-15 to avoid log(0)
+                // ··log(det) = log|λ|; the det is floored at 1e-15 to avoid log(0)
                 double logNorm = 0.5 * Math.Log(Math.Max(det, 1e-15));
-                // ϯ뾽 = arg ϯ뾽 ∈ (0, ϯ뾽) since ϯ뾽 &gt; 0
+                // θ = arg λ ∈ (0, π) since β &gt; 0
                 double theta = Math.Atan2(beta, alpha);
 
-                // v = ϯ뾽/ϯ뾽 is the divided difference (log ϯ뾽⃯뾽 − log ϯ뾽⃯뾽)/(ϯ뾽⃯뾽 − ϯ뾽⃯뾽) = 2iϯ뾽/(2iϯ뾽); ϯ뾽 ≈ 0 ⇯뾽 limit 1/|ϯ뾽|
+                // v = θ/β is the divided difference (log λ₁ − log λ₂)/(λ₁ − λ₂) = 2iθ/(2iβ); β ≈ 0 ⇒ limit 1/|α|
                 double v = beta > 1e-14 ? theta / beta : 1.0 / Math.Max(Math.Abs(alpha), 1e-15);
                 double halfDiff = 0.5 * (a - d);
 
-                // log B = log|ϯ뾽|ï뾽I + vï뾽(B − ϯ뾽I)
+                // log B = log|λ|·I + v·(B − αI)
                 return DenseMatrix.OfArray(new[,] {
                     { logNorm + v * halfDiff, v * b },
                     { v * c, logNorm - v * halfDiff }
@@ -1327,12 +1370,12 @@ public static class RealSchurMatrixFunctions
             }
             else
             {
-                // real eigenvalues ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽
+                // real eigenvalues λ₁,₂ = α ± δ
                 double delta = 0.5 * Math.Sqrt(disc);
                 double l1 = alpha + delta;
                 double l2 = alpha - delta;
 
-                // both eigenvalues non-positive: a real logarithm exists only for ϯ뾽⃯뾽 = ϯ뾽⃯뾽 = −r with zero coupling
+                // both eigenvalues non-positive: a real logarithm exists only for λ₁ = λ₂ = −r with zero coupling
                 if (l1 <= config.Tolerance && l2 <= config.Tolerance)
                 {
                     if (Math.Abs(l1 - l2) > 1e-10)
@@ -1342,7 +1385,7 @@ public static class RealSchurMatrixFunctions
                     if (Math.Abs(b) > 1e-10 || Math.Abs(c) > 1e-10)
                         throw new ArgumentException("Matrix has a Jordan block for a negative eigenvalue; real logarithm does not exist.");
 
-                    // log(−r) = log r + iϯ뾽 on the pair: real 2ï뾽2 form log rï뾽I + ϯ뾽ï뾽[[0, −1], [1, 0]]
+                    // log(−r) = log r + iπ on the pair: real 2×2 form log r·I + π·[[0, −1], [1, 0]]
                     double r = -l1;
                     double logR = Math.Log(r);
                     return DenseMatrix.OfArray(new[,] {
@@ -1355,7 +1398,7 @@ public static class RealSchurMatrixFunctions
                 if (l1 <= config.Tolerance || l2 <= config.Tolerance)
                     throw new ArgumentException($"Matrix has non-positive real eigenvalues ({l1}, {l2}); real logarithm does not exist.");
 
-                // ϯ뾽 ≈ 0 (repeated positive eigenvalue ϯ뾽): log B = log ϯ뾽ï뾽I + (1/ϯ뾽)ï뾽(B − ϯ뾽I)
+                // δ ≈ 0 (repeated positive eigenvalue α): log B = log α·I + (1/α)·(B − αI)
                 if (delta < 1e-14)
                 {
                     double logAlpha = Math.Log(alpha);
@@ -1367,12 +1410,12 @@ public static class RealSchurMatrixFunctions
                 }
                 else
                 {
-                    // divided difference f⃯뾽 = (log ϯ뾽⃯뾽 − log ϯ뾽⃯뾽)/(ϯ뾽⃯뾽 − ϯ뾽⃯뾽), f⃯뾽 = ï뾽(log ϯ뾽⃯뾽 + log ϯ뾽⃯뾽)
+                    // divided difference f₁ = (log λ₁ − log λ₂)/(λ₁ − λ₂), f₀ = ½(log λ₁ + log λ₂)
                     double log1 = Math.Log(l1), log2 = Math.Log(l2);
                     double f0 = 0.5 * (log1 + log2);
                     double f1 = (log1 - log2) / (2.0 * delta);
 
-                    // log B = f⃯뾽ï뾽I + f⃯뾽ï뾽(B − ϯ뾽I)
+                    // log B = f₀·I + f₁·(B − αI)
                     double halfDiff = 0.5 * (a - d);
                     return DenseMatrix.OfArray(new[,] {
                         { f0 + f1 * halfDiff, f1 * b },
@@ -1382,7 +1425,7 @@ public static class RealSchurMatrixFunctions
             }
         }
 
-        // larger blocks: inverse scaling and squaring; X ⇯뾽 √X until ‖X − I‖∞ ≤ 0.05, at most config.MaxSquareRoots roots
+        // larger blocks: inverse scaling and squaring; X ← √X until ‖X − I‖∞ ≤ 0.05, at most config.MaxSquareRoots roots
         var currentBlock = block.Clone();
         var identity = DenseMatrix.CreateIdentity(size);
         int s = 0;
@@ -1393,18 +1436,18 @@ public static class RealSchurMatrixFunctions
             s++;
         }
 
-        // log B = 2^sï뾽log(X)
+        // log B = 2^s·log(X)
         var logScaled = FunctionPadeFallback(currentBlock, isExp: false, config);
         return logScaled * Math.Pow(2, s);
     }
 
     /// <summary>
-    /// Diagonal-block delegate computing e^B of a 1ï뾽1 or 2ï뾽2 block in closed form; larger blocks use
-    /// scaling and squaring with the [13/13] Padï뾽 kernel of <see cref="FunctionPadeFallback"/>.
-    /// 2ï뾽2 with complex eigenvalues ϯ뾽 ï뾽 iϯ뾽 (ϯ뾽 = (a + d)/2, ϯ뾽 = ï뾽√(−disc), disc = (a − d)ï뾽 + 4bc):
-    /// e^B = e^ϯ뾽ï뾽(cos ϯ뾽ï뾽I + (sin ϯ뾽/ϯ뾽)ï뾽(B − ϯ뾽I)), with sin ϯ뾽/ϯ뾽 ⇯뾽 1 as ϯ뾽 ⇯뾽 0.
-    /// 2ï뾽2 with real eigenvalues ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽: e^B = f⃯뾽ï뾽I + f⃯뾽ï뾽(B − ϯ뾽I), f⃯뾽 = ï뾽(e^ϯ뾽⃯뾽 + e^ϯ뾽⃯뾽),
-    /// f⃯뾽 = (e^ϯ뾽⃯뾽 − e^ϯ뾽⃯뾽)/(2ϯ뾽); for ϯ뾽 ≈ 0: e^B = e^ϯ뾽ï뾽(I + (B − ϯ뾽I)).
+    /// Diagonal-block delegate computing e^B of a 1×1 or 2×2 block in closed form; larger blocks use
+    /// scaling and squaring with the [13/13] Padé kernel of <see cref="FunctionPadeFallback"/>.
+    /// 2×2 with complex eigenvalues α ± iβ (α = (a + d)/2, β = ½√(−disc), disc = (a − d)² + 4bc):
+    /// e^B = e^α·(cos β·I + (sin β/β)·(B − αI)), with sin β/β → 1 as β → 0.
+    /// 2×2 with real eigenvalues λ₁,₂ = α ± δ: e^B = f₀·I + f₁·(B − αI), f₀ = ½(e^λ₁ + e^λ₂),
+    /// f₁ = (e^λ₁ − e^λ₂)/(2δ); for δ ≈ 0: e^B = e^α·(I + (B − αI)).
     /// </summary>
     /// <param name="block">Square diagonal block.</param>
     /// <param name="config">Supplies PadeTolerance for larger blocks.</param>
@@ -1413,7 +1456,7 @@ public static class RealSchurMatrixFunctions
     {
         int size = block.RowCount;
 
-        // 1ï뾽1 block: (e^a)
+        // 1×1 block: (e^a)
         if (size == 1)
         {
             return DenseMatrix.OfArray(new[,] { { Math.Exp(block[0, 0]) } });
@@ -1425,18 +1468,18 @@ public static class RealSchurMatrixFunctions
             double alpha = 0.5 * (a + d);
             double disc = (a - d) * (a - d) + 4.0 * b * c;
 
-            // complex pair ϯ뾽 ï뾽 iϯ뾽
+            // complex pair α ± iβ
             if (disc < 0)
             {
                 double beta = 0.5 * Math.Sqrt(-disc);
                 double expAlpha = Math.Exp(alpha);
                 double cosBeta = Math.Cos(beta);
 
-                // sin(ϯ뾽)/ϯ뾽 with the removable singularity at ϯ뾽 = 0 removed
+                // sin(β)/β with the removable singularity at β = 0 removed
                 double sinBetaDivBeta = beta > 1e-14 ? Math.Sin(beta) / beta : 1.0;
                 double halfDiff = 0.5 * (a - d);
 
-                // e^B = e^ϯ뾽ï뾽(cos ϯ뾽ï뾽I + (sin ϯ뾽/ϯ뾽)ï뾽(B − ϯ뾽I))
+                // e^B = e^α·(cos β·I + (sin β/β)·(B − αI))
                 double m00 = expAlpha * (cosBeta + sinBetaDivBeta * halfDiff);
                 double m01 = expAlpha * (sinBetaDivBeta * b);
                 double m10 = expAlpha * (sinBetaDivBeta * c);
@@ -1446,12 +1489,12 @@ public static class RealSchurMatrixFunctions
             }
             else
             {
-                // real eigenvalues ϯ뾽⃯뾽,⃯뾽 = ϯ뾽 ï뾽 ϯ뾽
+                // real eigenvalues λ₁,₂ = α ± δ
                 double delta = 0.5 * Math.Sqrt(disc);
                 double l1 = alpha + delta;
                 double l2 = alpha - delta;
 
-                // ϯ뾽 ≈ 0: repeated eigenvalue, (B − ϯ뾽I)ï뾽 = 0 so e^B = e^ϯ뾽ï뾽(I + (B − ϯ뾽I))
+                // δ ≈ 0: repeated eigenvalue, (B − αI)² = 0 so e^B = e^α·(I + (B − αI))
                 if (delta < 1e-14)
                 {
                     double expAlpha = Math.Exp(alpha);
@@ -1462,12 +1505,12 @@ public static class RealSchurMatrixFunctions
                 }
                 else
                 {
-                    // divided difference f⃯뾽 = (e^ϯ뾽⃯뾽 − e^ϯ뾽⃯뾽)/(2ϯ뾽), f⃯뾽 = ï뾽(e^ϯ뾽⃯뾽 + e^ϯ뾽⃯뾽)
+                    // divided difference f₁ = (e^λ₁ − e^λ₂)/(2δ), f₀ = ½(e^λ₁ + e^λ₂)
                     double exp1 = Math.Exp(l1), exp2 = Math.Exp(l2);
                     double f0 = 0.5 * (exp1 + exp2);
                     double f1 = (exp1 - exp2) / (2.0 * delta);
 
-                    // e^B = f⃯뾽ï뾽I + f⃯뾽ï뾽(B − ϯ뾽I)
+                    // e^B = f₀·I + f₁·(B − αI)
                     double halfDiff = 0.5 * (a - d);
                     return DenseMatrix.OfArray(new[,] {
                         { f0 + f1 * halfDiff, f1 * b },
@@ -1477,11 +1520,11 @@ public static class RealSchurMatrixFunctions
             }
         }
 
-        // larger blocks: choose s so that ‖B/2^s‖∞ ≤ 0.05, i.e. s = ⌈log⃯뾽(‖B‖∞/0.05)⌉
+        // larger blocks: choose s so that ‖B/2^s‖∞ ≤ 0.05, i.e. s = ⌈log₂(‖B‖∞/0.05)⌉
         double norm = block.InfinityNorm();
         int s = norm > 0.05 ? (int)Math.Max(0, Math.Ceiling(Math.Log(norm / 0.05, 2))) : 0;
 
-        // Padï뾽 exponential of the scaled block
+        // Padé exponential of the scaled block
         var scaledBlock = s > 0 ? block / Math.Pow(2, s) : block.Clone();
         var expScaled = FunctionPadeFallback(scaledBlock, isExp: true, config);
 
@@ -1495,17 +1538,17 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Real square root U (Uï뾽 = M) of an upper quasi-triangular M by the Bjï뾽rck–Hammarling recurrence on
-    /// submatrices. 2ï뾽2 diagonal blocks are detected by |M[j+1, j]| &gt; 1e-14; a negative 1ï뾽1 eigenvalue ϯ뾽 needs a
+    /// Real square root U (U² = M) of an upper quasi-triangular M by the Björck–Hammarling recurrence on
+    /// submatrices. 2×2 diagonal blocks are detected by |M[j+1, j]| &gt; 1e-14; a negative 1×1 eigenvalue λ needs a
     /// later equal (within 1e-10, absolute) unpaired negative eigenvalue, and the pair receives the root
-    /// √|ϯ뾽|ï뾽[[0, 1], [−1, 0]] spread over the two diagonal positions. 2ï뾽2 diagonal blocks use
-    /// U = (B + √det Bï뾽I)/t with t = √(trace B + 2ï뾽√det B). Off-diagonal blocks solve
-    /// Uᵢᵢï뾽X + Xï뾽Uⱼⱼ = Mᵢⱼ − ϯ뾽 Uᵢ⃯뾽ï뾽U⃯뾽ⱼ (passed as SolveSylvester(Uᵢᵢ, −Uⱼⱼ, ï뾽)); a block is skipped when its
+    /// √|λ|·[[0, 1], [−1, 0]] spread over the two diagonal positions. 2×2 diagonal blocks use
+    /// U = (B + √det B·I)/t with t = √(trace B + 2·√det B). Off-diagonal blocks solve
+    /// Uᵢᵢ·X + X·Uⱼⱼ = Mᵢⱼ − Σ Uᵢₖ·Uₖⱼ (passed as SolveSylvester(Uᵢᵢ, −Uⱼⱼ, ·)); a block is skipped when its
     /// right-hand side is below 1e-14.
     /// </summary>
     /// <param name="M">Upper quasi-triangular matrix.</param>
-    /// <returns>U with Uï뾽 = M.</returns>
-    /// <exception cref="ArgumentException">No real square root exists (unpaired negative eigenvalue, Jordan block at a negative eigenvalue, negative determinant 2ï뾽2 block).</exception>
+    /// <returns>U with U² = M.</returns>
+    /// <exception cref="ArgumentException">No real square root exists (unpaired negative eigenvalue, Jordan block at a negative eigenvalue, negative determinant 2×2 block).</exception>
     private static RealMatrix ComputeRealSquareRoot(RealMatrix M)
     {
         int n = M.RowCount;
@@ -1514,7 +1557,7 @@ public static class RealSchurMatrixFunctions
         var blockSizes = new List<int>();
         var blockStarts = new List<int>();
 
-        // marks 1ï뾽1 positions already consumed as the partner of a negative eigenvalue
+        // marks 1×1 positions already consumed as the partner of a negative eigenvalue
         bool[] paired = new bool[n];
 
         // stage 1: classify the diagonal blocks and fill the diagonal of U
@@ -1530,12 +1573,12 @@ public static class RealSchurMatrixFunctions
                 continue;
             }
 
-            // a 2ï뾽2 block is recognised by a non-negligible subdiagonal entry
+            // a 2×2 block is recognised by a non-negligible subdiagonal entry
             bool is2x2 = (j + 1 < n) && Math.Abs(M[j + 1, j]) > 1e-14;
 
             if (!is2x2)
             {
-                // negative 1ï뾽1 eigenvalue: search a later unpaired negative eigenvalue equal to it
+                // negative 1×1 eigenvalue: search a later unpaired negative eigenvalue equal to it
                 if (M[j, j] < 0)
                 {
                     int matchIndex = -1;
@@ -1564,7 +1607,7 @@ public static class RealSchurMatrixFunctions
                         if (matchIndex == j + 1 && Math.Abs(M[j, matchIndex]) > 1e-10)
                             throw new ArgumentException("Matrix has a Jordan block for a negative eigenvalue; real square root does not exist.");
 
-                        // pair (ϯ뾽, ϯ뾽), ϯ뾽 &lt; 0: root √|ϯ뾽|ï뾽[[0, 1], [−1, 0]] across the two positions
+                        // pair (λ, λ), λ &lt; 0: root √|λ|·[[0, 1], [−1, 0]] across the two positions
                         double val = Math.Sqrt(Math.Abs(M[j, j]));
 
                         U[j, j] = 0.0;
@@ -1582,7 +1625,7 @@ public static class RealSchurMatrixFunctions
                 }
                 else
                 {
-                    // non-negative eigenvalue: Uⱼⱼ = √ϯ뾽
+                    // non-negative eigenvalue: Uⱼⱼ = √λ
                     U[j, j] = Math.Sqrt(M[j, j]);
                     blockSizes.Add(1);
                     j += 1;
@@ -1590,7 +1633,7 @@ public static class RealSchurMatrixFunctions
             }
             else
             {
-                // 2ï뾽2 block [[a, b], [c, d]]: U = (B + sï뾽I)/t, s = √det B, t = √(trace B + 2s)
+                // 2×2 block [[a, b], [c, d]]: U = (B + s·I)/t, s = √det B, t = √(trace B + 2s)
                 double a = M[j, j], b = M[j, j + 1], c = M[j + 1, j], d = M[j + 1, j + 1];
                 double det = a * d - b * c;
 
@@ -1600,7 +1643,7 @@ public static class RealSchurMatrixFunctions
                 double trace = a + d;
                 double t_sq = trace + 2.0 * s;
 
-                // tï뾽 ≤ 0 would mean trace B &lt; −2√det B, i.e. negative real eigenvalues
+                // t² ≤ 0 would mean trace B &lt; −2√det B, i.e. negative real eigenvalues
                 if (t_sq <= 0) throw new ArgumentException("Invalid 2x2 block for real square root.");
 
                 double t = Math.Sqrt(t_sq);
@@ -1638,7 +1681,7 @@ public static class RealSchurMatrixFunctions
 
                 var view = tempWorkspace.SubMatrix(0, iSize, 0, kSize);
 
-                // RHS ⇯뾽 Mᵢ⃯뾽 − ϯ뾽⃯뾽 Uᵢ⃯뾽ï뾽U⃯뾽⃯뾽 for i &lt; m &lt; k
+                // RHS ← Mᵢₖ − Σₘ Uᵢₘ·Uₘₖ for i &lt; m &lt; k
                 for (int m_idx = i + 1; m_idx < k; m_idx++)
                 {
                     int mStart = blockStarts[m_idx], mSize = blockSizes[m_idx];
@@ -1666,7 +1709,7 @@ public static class RealSchurMatrixFunctions
 
                 if (isRhsZero) continue;
 
-                // Uᵢᵢï뾽X + Xï뾽U⃯뾽⃯뾽 = RHS is SolveSylvester's T⃯뾽⃯뾽ï뾽X − Xï뾽T⃯뾽⃯뾽 form with T⃯뾽⃯뾽 = −U⃯뾽⃯뾽
+                // Uᵢᵢ·X + X·Uₖₖ = RHS is SolveSylvester's T₁₁·X − X·T₂₂ form with T₂₂ = −Uₖₖ
                 var neg_U_kk = -U_kk;
                 var U_ik = RealSchurReduction.SolveSylvester(U_ii, neg_U_kk, RHS);
 
@@ -1679,7 +1722,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Machine epsilon of double precision (2⁻⁵ï뾽); the base unit for all round-off thresholds.
+    /// Machine epsilon of double precision (2⁻⁵²); the base unit for all round-off thresholds.
     /// </summary>
     private const double MachineEpsilon = 2.220446049250313e-16;
 
@@ -1692,12 +1735,12 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Real square root X of M (Xï뾽 = M): the principal root when M has no negative real eigenvalues, otherwise a
-    /// real non-principal root in which each equal (semisimple) pair of negative eigenvalues ϯ뾽 is sent to ï뾽i√|ϯ뾽|.
-    /// Symmetric input within tolerance whose eigenvalues are ≥ −toleranceï뾽max|ϯ뾽| uses the eigendecomposition
-    /// X = Vï뾽√ϯ뾽ï뾽Vᵀ (eigenvalues clamped at 0); all other input uses the real Schur form M = Qï뾽Tï뾽Qᵀ and the
-    /// Bjï뾽rck–Hammarling recurrence <see cref="ComputeRealSquareRoot(DenseMatrix, RealMatrix)"/> on T, giving
-    /// X = Qï뾽Uï뾽Qᵀ.
+    /// Real square root X of M (X² = M): the principal root when M has no negative real eigenvalues, otherwise a
+    /// real non-principal root in which each equal (semisimple) pair of negative eigenvalues λ is sent to ±i√|λ|.
+    /// Symmetric input within tolerance whose eigenvalues are ≥ −tolerance·max|λ| uses the eigendecomposition
+    /// X = V·√Λ·Vᵀ (eigenvalues clamped at 0); all other input uses the real Schur form M = Q·T·Qᵀ and the
+    /// Björck–Hammarling recurrence <see cref="ComputeRealSquareRoot(DenseMatrix, RealMatrix)"/> on T, giving
+    /// X = Q·U·Qᵀ.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="config">Schur configuration; null selects the default.</param>
@@ -1742,17 +1785,17 @@ public static class RealSchurMatrixFunctions
         // U = √T; a non-adjacent negative pair triggers orthogonal block exchanges in both t and q
         var u = ComputeRealSquareRoot(t, q);
 
-        // X = Qï뾽Uï뾽Qᵀ
+        // X = Q·U·Qᵀ
         return q * u.TransposeAndMultiply(q);
     }
 
 
     /// <summary>
-    /// Mï뾽 as a single matrix product; <paramref name="config"/> is not used.
+    /// M² as a single matrix product; <paramref name="config"/> is not used.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="config">Ignored.</param>
-    /// <returns>Mï뾽M.</returns>
+    /// <returns>M·M.</returns>
     /// <exception cref="ArgumentNullException">M is null.</exception>
     /// <exception cref="ArgumentException">M is not square.</exception>
     public static RealMatrix SquareOfMatrix(this RealMatrix M, RealSchurReduction.Config? config = null)
@@ -1785,7 +1828,7 @@ public static class RealSchurMatrixFunctions
         if (M.ColumnCount != n)
             throw new ArgumentException("Matrix must be square.", nameof(M));
 
-        // M⁰ = I and Mï뾽 = M need no multiplication
+        // M⁰ = I and M² = M need no multiplication
         if (power == 0)
             return DenseMatrix.CreateIdentity(n);
 
@@ -1803,10 +1846,10 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Heuristic sanity check of a candidate P ≈ Aᵏ. Tests, with relative = max(tolerance, 64ï뾽nï뾽ϯ뾽):
-    /// (1) shapes agree and P has no NaN/∞; (2) commutativity ‖Pï뾽A − Aï뾽P‖F ≤ 100ï뾽relativeï뾽‖A‖Fï뾽‖P‖F (+ ϯ뾽);
-    /// (3) for k = 2: ‖P − Aï뾽A‖F ≤ 100ï뾽relativeï뾽‖A‖Fï뾽; for k = −1: ‖Aï뾽P − I‖F ≤ 100ï뾽relativeï뾽max(1, ‖A‖Fï뾽‖P‖F)ï뾽√n;
-    /// (4) for k &gt; 0: sub-multiplicativity bound log‖P‖F ≤ kï뾽log‖A‖F + log 1000 (and A = 0 ⇯뾽 P must be 0).
+    /// Heuristic sanity check of a candidate P ≈ Aᵏ. Tests, with relative = max(tolerance, 64·n·ε):
+    /// (1) shapes agree and P has no NaN/∞; (2) commutativity ‖P·A − A·P‖F ≤ 100·relative·‖A‖F·‖P‖F (+ ε);
+    /// (3) for k = 2: ‖P − A·A‖F ≤ 100·relative·‖A‖F²; for k = −1: ‖A·P − I‖F ≤ 100·relative·max(1, ‖A‖F·‖P‖F)·√n;
+    /// (4) for k &gt; 0: sub-multiplicativity bound log‖P‖F ≤ k·log‖A‖F + log 1000 (and A = 0 ⇒ P must be 0).
     /// </summary>
     /// <param name="powerMatrix">Candidate power P.</param>
     /// <param name="originalMatrix">Base matrix A.</param>
@@ -1828,7 +1871,7 @@ public static class RealSchurMatrixFunctions
             if (!AllFinite(powerMatrix))
                 return false;
 
-            // tolerance floor of 64ï뾽nï뾽ϯ뾽 against round-off in the products
+            // tolerance floor of 64·n·ε against round-off in the products
             var relative = Math.Max(tolerance, 64.0 * n * MachineEpsilon);
             var aNorm = originalMatrix.FrobeniusNorm();
             var pNorm = powerMatrix.FrobeniusNorm();
@@ -1838,7 +1881,7 @@ public static class RealSchurMatrixFunctions
             if (commutatorError > 100.0 * relative * aNorm * pNorm + double.Epsilon)
                 return false;
 
-            // k = 2: direct comparison with Aï뾽A
+            // k = 2: direct comparison with A·A
             if (power == 2)
             {
                 var squareError = (powerMatrix - originalMatrix * originalMatrix).FrobeniusNorm();
@@ -1846,7 +1889,7 @@ public static class RealSchurMatrixFunctions
                     return false;
             }
 
-            // k = −1: Aï뾽P must be the identity; the bound includes a √n factor for the accumulated products
+            // k = −1: A·P must be the identity; the bound includes a √n factor for the accumulated products
             if (power == -1)
             {
                 var identityError = (originalMatrix * powerMatrix - DenseMatrix.CreateIdentity(n)).FrobeniusNorm();
@@ -1857,7 +1900,7 @@ public static class RealSchurMatrixFunctions
             // k > 0: ‖Aᵏ‖F ≤ ‖A‖Fᵏ in log space, with a factor-1000 slack
             if (power > 0 && pNorm > 0.0)
             {
-                // A = 0 with k > 0 ⇯뾽 Aᵏ = 0, so a non-zero P is wrong
+                // A = 0 with k > 0 ⇒ Aᵏ = 0, so a non-zero P is wrong
                 if (aNorm == 0.0)
                     return false;
 
@@ -1876,12 +1919,12 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// Mᵏ by binary powering with the exponent widened to long so that int.MinValue is handled. k &lt; 0 inverts M
-    /// once (LU) and powers the inverse; ⌊log⃯뾽|k|⌋ squarings and popcount(|k|) − 1 further products.
+    /// once (LU) and powers the inverse; ⌊log₂|k|⌋ squarings and popcount(|k|) − 1 further products.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="power">Integer exponent k.</param>
     /// <returns>M raised to the power <paramref name="power"/>.</returns>
-    /// <exception cref="ArgumentException">k &lt; 0 and M⁻ï뾽 is non-finite (numerically singular).</exception>
+    /// <exception cref="ArgumentException">k &lt; 0 and M⁻¹ is non-finite (numerically singular).</exception>
     private static RealMatrix ComputeIntegerPowerBySquaring(RealMatrix M, long power)
     {
         var n = M.RowCount;
@@ -1906,7 +1949,7 @@ public static class RealSchurMatrixFunctions
         // result is null until the first set bit of the exponent is seen (avoids one product with I)
         RealMatrix? result = null;
 
-        // invariant: result ï뾽 baseMatrixᵖ = Mᵏ
+        // invariant: result · baseMatrixᵖ = Mᵏ
         while (true)
         {
             if ((power & 1L) == 1L)
@@ -1926,7 +1969,7 @@ public static class RealSchurMatrixFunctions
     /// <summary>
     /// e^M. The structure tests are relative to max|Mᵢⱼ| with config.Tolerance: diagonal input exponentiates the
     /// diagonal entries, symmetric input uses the eigendecomposition, skew-symmetric input uses the orthogonal
-    /// Schur form; everything else uses Higham's scaling and squaring with variable-degree Padï뾽 approximants
+    /// Schur form; everything else uses Higham's scaling and squaring with variable-degree Padé approximants
     /// (<see cref="ExpViaPade(RealMatrix, RealSchurReduction.Config)"/>).
     /// </summary>
     /// <param name="M">Square real matrix.</param>
@@ -1961,7 +2004,7 @@ public static class RealSchurMatrixFunctions
             return result;
         }
 
-        // symmetric: Vï뾽e^ϯ뾽ï뾽Vᵀ
+        // symmetric: V·e^Λ·Vᵀ
         if (IsSymmetricWithin(M, tolerance))
             return M.MatrixFunctionOfSymmetric(Math.Exp, tolerance);
 
@@ -1969,15 +2012,15 @@ public static class RealSchurMatrixFunctions
         if (IsSkewSymmetricWithin(M, tolerance))
             return M.ExpOfSkewSymmetric(tolerance);
 
-        // general matrix: scaling and squaring with Padï뾽 approximants
+        // general matrix: scaling and squaring with Padé approximants
         return ExpViaPade(M, config);
     }
 
 
     /// <summary>
-    /// Reference e^A by scaling and squaring with a plain Taylor kernel: B = Aï뾽2⁻˯뾽 is chosen with
-    /// s = ⌈log⃯뾽(‖A‖⃯뾽/0.25)⌉ so that ‖B‖⃯뾽 ≤ 0.25, then e^B = ϯ뾽 Bᵏ/k! is accumulated term by term
-    /// (term⃯뾽 = term⃯뾽⃯뾽⃯뾽ï뾽B/k, at most 30 terms) until ‖term⃯뾽‖⃯뾽 ≤ ϯ뾽ï뾽‖partial sum‖⃯뾽, and s squarings undo the scaling.
+    /// Reference e^A by scaling and squaring with a plain Taylor kernel: B = A·2⁻ˢ is chosen with
+    /// s = ⌈log₂(‖A‖₁/0.25)⌉ so that ‖B‖₁ ≤ 0.25, then e^B = Σ Bᵏ/k! is accumulated term by term
+    /// (termₖ = termₖ₋₁·B/k, at most 30 terms) until ‖termₖ‖₁ ≤ ε·‖partial sum‖₁, and s squarings undo the scaling.
     /// Intended for cross-validation of <see cref="ExpViaPade(RealMatrix, RealSchurReduction.Config)"/>.
     /// </summary>
     /// <param name="a">Square real matrix.</param>
@@ -1994,7 +2037,7 @@ public static class RealSchurMatrixFunctions
         if (!double.IsFinite(norm))
             throw new ArgumentException("Matrix contains NaN or infinity.", nameof(a));
 
-        // ‖Aï뾽2⁻˯뾽‖⃯뾽 ≤ 0.25
+        // ‖A·2⁻ˢ‖₁ ≤ 0.25
         var s = norm > 0.25 ? (int)Math.Ceiling(Math.Log2(norm / 0.25)) : 0;
         var b = s == 0 ? a : a.Multiply(Math.ScaleB(1.0, -s));
 
@@ -2002,7 +2045,7 @@ public static class RealSchurMatrixFunctions
         RealMatrix result = DenseMatrix.CreateIdentity(n);
         RealMatrix term = DenseMatrix.CreateIdentity(n);
 
-        // Taylor series of e^B: term ⇯뾽 termï뾽B/k, result ⇯뾽 result + term; stop when the term is at round-off level
+        // Taylor series of e^B: term ← term·B/k, result ← result + term; stop when the term is at round-off level
         for (var k = 1; k <= 30; k++)
         {
             term = (term * b).Divide(k);
@@ -2021,10 +2064,10 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// e^M by Higham's scaling and squaring method (2005, Algorithm 2.3). If ‖M‖⃯뾽 ≤ ϯ뾽⃯뾽 the cheapest Padï뾽 degree
-    /// m ∈ {3, 5, 7, 9} with ‖M‖⃯뾽 ≤ ϯ뾽_m is used without scaling; otherwise the degree-13 approximant is applied to
-    /// Mï뾽2⁻˯뾽 with s = ⌈log⃯뾽(‖M‖⃯뾽/ϯ뾽⃯뾽⃯뾽)⌉ followed by s squarings. Each approximant is r_m(M) = (V − U)⁻ï뾽(V + U)
-    /// with U the odd part and V the even part of the [m/m] Padï뾽 numerator. <paramref name="config"/> is not used.
+    /// e^M by Higham's scaling and squaring method (2005, Algorithm 2.3). If ‖M‖₁ ≤ θ₉ the cheapest Padé degree
+    /// m ∈ {3, 5, 7, 9} with ‖M‖₁ ≤ θ_m is used without scaling; otherwise the degree-13 approximant is applied to
+    /// M·2⁻ˢ with s = ⌈log₂(‖M‖₁/θ₁₃)⌉ followed by s squarings. Each approximant is r_m(M) = (V − U)⁻¹(V + U)
+    /// with U the odd part and V the even part of the [m/m] Padé numerator. <paramref name="config"/> is not used.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
     /// <param name="config">Ignored.</param>
@@ -2055,14 +2098,14 @@ public static class RealSchurMatrixFunctions
             double[] b;
             int m;
 
-            // pick the smallest degree whose backward error bound ϯ뾽_m covers ‖M‖⃯뾽
+            // pick the smallest degree whose backward error bound θ_m covers ‖M‖₁
             if (norm <= Theta3) { b = PadeCoefficients3; m = 3; }
             else if (norm <= Theta5) { b = PadeCoefficients5; m = 5; }
             else if (norm <= Theta7) { b = PadeCoefficients7; m = 7; }
             else { b = PadeCoefficients9; m = 9; }
 
 
-            // even powers I, Mï뾽, M⁴, …, M^(m−1)
+            // even powers I, M², M⁴, …, M^(m−1)
             var powerCount = m / 2 + 1;
             var evenPowers = new DenseMatrix[powerCount];
             evenPowers[0] = identity;
@@ -2070,7 +2113,7 @@ public static class RealSchurMatrixFunctions
             for (var k = 2; k < powerCount; k++)
                 evenPowers[k] = (DenseMatrix)(evenPowers[k - 1] * evenPowers[1]);
 
-            // split the numerator coefficients b⃯뾽 … b_m into odd and even indices
+            // split the numerator coefficients b₀ … b_m into odd and even indices
             var oddCoefficients = new double[powerCount];
             var evenCoefficients = new double[powerCount];
             for (var k = 0; k < powerCount; k++)
@@ -2079,15 +2122,15 @@ public static class RealSchurMatrixFunctions
                 oddCoefficients[k] = b[2 * k + 1];
             }
 
-            // U = Mï뾽ϯ뾽 b⃯뾽⃯뾽⃯뾽⃯뾽ï뾽Mï뾽ᵏ (odd part), V = ϯ뾽 b⃯뾽⃯뾽ï뾽Mï뾽ᵏ (even part)
+            // U = M·Σ b₂ₖ₊₁·M²ᵏ (odd part), V = Σ b₂ₖ·M²ᵏ (even part)
             var u = a * LinearCombination(oddCoefficients, evenPowers, n);
             var v = LinearCombination(evenCoefficients, evenPowers, n);
 
-            // r_m = (V − U)⁻ï뾽(V + U): solve (V − U)ï뾽r = V + U
+            // r_m = (V − U)⁻¹(V + U): solve (V − U)·r = V + U
             return (v - u).Solve(v + u);
         }
 
-        // degree 13 with scaling: s so that ‖Mï뾽2⁻˯뾽‖⃯뾽 ≤ ϯ뾽⃯뾽⃯뾽
+        // degree 13 with scaling: s so that ‖M·2⁻ˢ‖₁ ≤ θ₁₃
         var s = Math.Max(0, (int)Math.Ceiling(Math.Log2(norm / Theta13)));
         var scaled = s > 0 ? (DenseMatrix)a.Multiply(Math.ScaleB(1.0, -s)) : a;
 
@@ -2097,18 +2140,18 @@ public static class RealSchurMatrixFunctions
         var a6 = (DenseMatrix)(a4 * a2);
         DenseMatrix[] basis = [identity, a2, a4, a6];
 
-        // U = Aï뾽(A⁶ï뾽(c⃯뾽⃯뾽A⁶ + c⃯뾽⃯뾽A⁴ + c⃯뾽Aï뾽) + c⃯뾽A⁶ + c⃯뾽A⁴ + c⃯뾽Aï뾽 + c⃯뾽I)
+        // U = A·(A⁶·(c₁₃A⁶ + c₁₁A⁴ + c₉A²) + c₇A⁶ + c₅A⁴ + c₃A² + c₁I)
         var u13 = scaled * (
             a6 * LinearCombination([0.0, c[9], c[11], c[13]], basis, n) +
             LinearCombination([c[1], c[3], c[5], c[7]], basis, n)
         );
 
-        // V = A⁶ï뾽(c⃯뾽⃯뾽A⁶ + c⃯뾽⃯뾽A⁴ + c⃯뾽Aï뾽) + c⃯뾽A⁶ + c⃯뾽A⁴ + c⃯뾽Aï뾽 + c⃯뾽I
+        // V = A⁶·(c₁₂A⁶ + c₁₀A⁴ + c₈A²) + c₆A⁶ + c₄A⁴ + c₂A² + c₀I
         var v13 =
             a6 * LinearCombination([0.0, c[8], c[10], c[12]], basis, n) +
             LinearCombination([c[0], c[2], c[4], c[6]], basis, n);
 
-        // r⃯뾽⃯뾽 = (V − U)⁻ï뾽(V + U)
+        // r₁₃ = (V − U)⁻¹(V + U)
         var r = (v13 - u13).Solve(v13 + u13);
 
         // undo the scaling by s squarings
@@ -2120,47 +2163,47 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// ϯ뾽⃯뾽: largest ‖A‖⃯뾽 for which the [3/3] Padï뾽 approximant of e^A has backward error at most the machine epsilon
+    /// θ₃: largest ‖A‖₁ for which the [3/3] Padé approximant of e^A has backward error at most the machine epsilon
     /// (Higham 2005, Table 2.3).
     /// </summary>
     private const double Theta3 = 1.495585217958292e-2;
     /// <summary>
-    /// ϯ뾽⃯뾽: largest ‖A‖⃯뾽 for which the [5/5] Padï뾽 approximant of e^A has backward error at most the machine epsilon
+    /// θ₅: largest ‖A‖₁ for which the [5/5] Padé approximant of e^A has backward error at most the machine epsilon
     /// (Higham 2005, Table 2.3).
     /// </summary>
     private const double Theta5 = 2.539398330063230e-1;
     /// <summary>
-    /// ϯ뾽⃯뾽: largest ‖A‖⃯뾽 for which the [7/7] Padï뾽 approximant of e^A has backward error at most the machine epsilon
+    /// θ₇: largest ‖A‖₁ for which the [7/7] Padé approximant of e^A has backward error at most the machine epsilon
     /// (Higham 2005, Table 2.3).
     /// </summary>
     private const double Theta7 = 9.504178996162932e-1;
     /// <summary>
-    /// ϯ뾽⃯뾽: largest ‖A‖⃯뾽 for which the [9/9] Padï뾽 approximant of e^A has backward error at most the machine epsilon
+    /// θ₉: largest ‖A‖₁ for which the [9/9] Padé approximant of e^A has backward error at most the machine epsilon
     /// (Higham 2005, Table 2.3); above it <see cref="ExpViaPade(RealMatrix, RealSchurReduction.Config)"/> switches to degree 13.
     /// </summary>
     private const double Theta9 = 2.097847961257068e0;
     /// <summary>
-    /// ϯ뾽⃯뾽⃯뾽: largest ‖A‖⃯뾽 for which the [13/13] Padï뾽 approximant of e^A has backward error at most the machine epsilon
+    /// θ₁₃: largest ‖A‖₁ for which the [13/13] Padé approximant of e^A has backward error at most the machine epsilon
     /// (Higham 2005, Table 2.3); the scaling in <see cref="ExpViaPade(RealMatrix, RealSchurReduction.Config)"/> targets this bound.
     /// </summary>
     private const double Theta13 = 5.371920351148152e0;
 
 
     /// <summary>
-    /// Integer-scaled numerator coefficients b⃯뾽 … b⃯뾽 of the [3/3] Padï뾽 approximant of e^A, where
-    /// b⃯뾽 ∝ (2m − k)!ï뾽m!/((2m)!ï뾽k!ï뾽(m − k)!) with m = 3 (common factor removed).
+    /// Integer-scaled numerator coefficients b₀ … b₃ of the [3/3] Padé approximant of e^A, where
+    /// bₖ ∝ (2m − k)!·m!/((2m)!·k!·(m − k)!) with m = 3 (common factor removed).
     /// </summary>
     private static readonly double[] PadeCoefficients3 = [120.0, 60.0, 12.0, 1.0];
     /// <summary>
-    /// Integer-scaled numerator coefficients b⃯뾽 … b⃯뾽 of the [5/5] Padï뾽 approximant of e^A (m = 5).
+    /// Integer-scaled numerator coefficients b₀ … b₅ of the [5/5] Padé approximant of e^A (m = 5).
     /// </summary>
     private static readonly double[] PadeCoefficients5 = [30240.0, 15120.0, 3360.0, 420.0, 30.0, 1.0];
     /// <summary>
-    /// Integer-scaled numerator coefficients b⃯뾽 … b⃯뾽 of the [7/7] Padï뾽 approximant of e^A (m = 7).
+    /// Integer-scaled numerator coefficients b₀ … b₇ of the [7/7] Padé approximant of e^A (m = 7).
     /// </summary>
     private static readonly double[] PadeCoefficients7 = [17297280.0, 8648640.0, 1995840.0, 277200.0, 25200.0, 1512.0, 56.0, 1.0];
     /// <summary>
-    /// Integer-scaled numerator coefficients b⃯뾽 … b⃯뾽 of the [9/9] Padï뾽 approximant of e^A (m = 9).
+    /// Integer-scaled numerator coefficients b₀ … b₉ of the [9/9] Padé approximant of e^A (m = 9).
     /// </summary>
     private static readonly double[] PadeCoefficients9 =
     [
@@ -2168,7 +2211,7 @@ public static class RealSchurMatrixFunctions
         2162160.0, 110880.0, 3960.0, 90.0, 1.0
     ];
     /// <summary>
-    /// Integer-scaled numerator coefficients b⃯뾽 … b⃯뾽⃯뾽 of the [13/13] Padï뾽 approximant of e^A (m = 13).
+    /// Integer-scaled numerator coefficients b₀ … b₁₃ of the [13/13] Padé approximant of e^A (m = 13).
     /// </summary>
     private static readonly double[] PadeCoefficients13 =
     [
@@ -2179,12 +2222,12 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// ϯ뾽⃯뾽 c⃯뾽ï뾽M⃯뾽 accumulated in one pass over the column-major storage, without temporaries; zero coefficients are skipped.
+    /// Σₖ cₖ·Mₖ accumulated in one pass over the column-major storage, without temporaries; zero coefficients are skipped.
     /// </summary>
-    /// <param name="coefficients">Scalars c⃯뾽 (same length as <paramref name="matrices"/>).</param>
-    /// <param name="matrices">nï뾽n dense matrices M⃯뾽.</param>
+    /// <param name="coefficients">Scalars cₖ (same length as <paramref name="matrices"/>).</param>
+    /// <param name="matrices">n×n dense matrices Mₖ.</param>
     /// <param name="n">Common dimension.</param>
-    /// <returns>The nï뾽n dense matrix ϯ뾽⃯뾽 c⃯뾽ï뾽M⃯뾽.</returns>
+    /// <returns>The n×n dense matrix Σₖ cₖ·Mₖ.</returns>
     private static DenseMatrix LinearCombination(double[] coefficients, DenseMatrix[] matrices, int n)
     {
         var result = new DenseMatrix(n, n);
@@ -2207,11 +2250,11 @@ public static class RealSchurMatrixFunctions
 
     /// <summary>
     /// Real logarithm L with e^L = M. Symmetric input within tolerance whose smallest eigenvalue exceeds
-    /// toleranceï뾽max|ϯ뾽| uses the eigendecomposition L = Vï뾽log(ϯ뾽)ï뾽Vᵀ. Otherwise M = Qï뾽Tï뾽Qᵀ is formed and
-    /// <see cref="QuasiTriangularLogarithm"/> applies inverse scaling and squaring to T (repeated Bjï뾽rck–Hammarling
-    /// square roots until ‖X − I‖⃯뾽 ≤ 0.25, then log X = 2ï뾽atanh((X + I)⁻ï뾽(X − I)) and log T = 2^sï뾽log X), giving
-    /// L = Qï뾽log Tï뾽Qᵀ. Without eigenvalues on the closed negative real axis this is the principal logarithm; an equal
-    /// (semisimple) pair of negative eigenvalues yields a real non-principal logarithm with imaginary parts ï뾽ϯ뾽 there.
+    /// tolerance·max|λ| uses the eigendecomposition L = V·log(Λ)·Vᵀ. Otherwise M = Q·T·Qᵀ is formed and
+    /// <see cref="QuasiTriangularLogarithm"/> applies inverse scaling and squaring to T (repeated Björck–Hammarling
+    /// square roots until ‖X − I‖₁ ≤ 0.25, then log X = 2·atanh((X + I)⁻¹(X − I)) and log T = 2^s·log X), giving
+    /// L = Q·log T·Qᵀ. Without eigenvalues on the closed negative real axis this is the principal logarithm; an equal
+    /// (semisimple) pair of negative eigenvalues yields a real non-principal logarithm with imaginary parts ±π there.
     /// If the Schur reduction fails, a Denman–Beavers-type inverse scaling and squaring on M itself is used.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
@@ -2258,17 +2301,17 @@ public static class RealSchurMatrixFunctions
         // log T
         var logT = QuasiTriangularLogarithm(t, q, config);
 
-        // L = Qï뾽log Tï뾽Qᵀ
+        // L = Q·log T·Qᵀ
         return q * logT.TransposeAndMultiply(q);
     }
 
 
     /// <summary>
     /// Real logarithm of an upper quasi-triangular T by inverse scaling and squaring. After rejecting a zero matrix
-    /// and a (relatively) zero 1ï뾽1 eigenvalue, X ⇯뾽 √X by <see cref="ComputeRealSquareRoot(DenseMatrix, RealMatrix)"/>
-    /// is iterated until ‖X − I‖⃯뾽 ≤ 0.25 (at most config.MaxSquareRoots, clamped to [1, 1000] times); then
-    /// log X = 2ï뾽atanh(Z) with Z = (X + I)⁻ï뾽(X − I) is evaluated by the odd series ϯ뾽 Zᵐ/m, m = 1, 3, …, 61,
-    /// (stop when ‖term‖⃯뾽 ≤ ϯ뾽ï뾽‖sum‖⃯뾽), and log T = 2^sï뾽log X is returned as 2^(s+1)ï뾽atanh(Z).
+    /// and a (relatively) zero 1×1 eigenvalue, X ← √X by <see cref="ComputeRealSquareRoot(DenseMatrix, RealMatrix)"/>
+    /// is iterated until ‖X − I‖₁ ≤ 0.25 (at most config.MaxSquareRoots, clamped to [1, 1000] times); then
+    /// log X = 2·atanh(Z) with Z = (X + I)⁻¹(X − I) is evaluated by the odd series Σ Zᵐ/m, m = 1, 3, …, 61,
+    /// (stop when ‖term‖₁ ≤ ε·‖sum‖₁), and log T = 2^s·log X is returned as 2^(s+1)·atanh(Z).
     /// The first square root may reorder the blocks of <paramref name="t"/> and <paramref name="q"/> in place
     /// (paired negative eigenvalues); both are updated consistently.
     /// </summary>
@@ -2288,7 +2331,7 @@ public static class RealSchurMatrixFunctions
         if (!(scale > 0.0))
             throw new ArgumentException("Matrix is zero; a real logarithm does not exist.");
 
-        // a zero 1ï뾽1 eigenvalue (relative to max|Tᵢⱼ|) must be rejected up front: the square roots would never approach I
+        // a zero 1×1 eigenvalue (relative to max|Tᵢⱼ|) must be rejected up front: the square roots would never approach I
         var singularThreshold = Math.Max(config.Tolerance, 64.0 * MachineEpsilon) * scale;
         var sizes = RealSchurReduction.GetElementaryBlockSizes(t);
         for (int b = 0, start = 0; b < sizes.Count; start += sizes[b], b++)
@@ -2300,7 +2343,7 @@ public static class RealSchurMatrixFunctions
 
         var maxSquareRoots = Math.Clamp(config.MaxSquareRoots, 1, 1000);
 
-        // inverse scaling: X ⇯뾽 √X until ‖X − I‖⃯뾽 ≤ 0.25 so that the atanh series converges fast
+        // inverse scaling: X ← √X until ‖X − I‖₁ ≤ 0.25 so that the atanh series converges fast
         var x = t;
         var squareRoots = 0;
         while (OneNormOfDifferenceFromIdentity(x) > 0.25)
@@ -2315,12 +2358,12 @@ public static class RealSchurMatrixFunctions
             squareRoots++;
         }
 
-        // Z = (X + I)⁻ï뾽(X − I); log X = 2ï뾽atanh(Z) = 2ï뾽(Z + Zï뾽/3 + Z⁵/5 + …)
+        // Z = (X + I)⁻¹(X − I); log X = 2·atanh(Z) = 2·(Z + Z²/3 + Z⁵/5 + …)
         var identity = DenseMatrix.CreateIdentity(n);
         var z = (x + identity).Solve(x - identity);
         var z2 = z * z;
 
-        // invariant at the top of iteration m: term = Z^(m−2), sum = ϯ뾽 Z˯뾽/j over odd j < m
+        // invariant at the top of iteration m: term = Z^(m−2), sum = Σ Zʲ/j over odd j < m
         var term = z;
         var sum = z.Clone();
 
@@ -2335,16 +2378,16 @@ public static class RealSchurMatrixFunctions
                 break;
         }
 
-        // log T = 2^sï뾽log X = 2^(s+1)ï뾽atanh(Z)
+        // log T = 2^s·log X = 2^(s+1)·atanh(Z)
         return sum.Multiply(Math.ScaleB(1.0, squareRoots + 1));
     }
 
 
     /// <summary>
-    /// Heuristic sanity check of a candidate E ≈ e^A. Tests, with relative = max(tolerance, 64ï뾽nï뾽ϯ뾽):
-    /// (1) shapes agree, no NaN/∞, E ≠ 0; (2) norm bounds in log space e^(−‖A‖F) ≤ ‖E‖F ≤ √nï뾽e^(‖A‖F), each with a
-    /// factor-1000 slack; (3) commutativity ‖Aï뾽E − Eï뾽A‖F ≤ 100ï뾽relativeï뾽‖A‖Fï뾽‖E‖F (+ ϯ뾽); (4) inverse identity
-    /// ‖Eï뾽e^(−A) − I‖F ≤ 100ï뾽relativeï뾽max(1, ‖E‖Fï뾽‖e^(−A)‖F), where e^(−A) is recomputed with
+    /// Heuristic sanity check of a candidate E ≈ e^A. Tests, with relative = max(tolerance, 64·n·ε):
+    /// (1) shapes agree, no NaN/∞, E ≠ 0; (2) norm bounds in log space e^(−‖A‖F) ≤ ‖E‖F ≤ √n·e^(‖A‖F), each with a
+    /// factor-1000 slack; (3) commutativity ‖A·E − E·A‖F ≤ 100·relative·‖A‖F·‖E‖F (+ ε); (4) inverse identity
+    /// ‖E·e^(−A) − I‖F ≤ 100·relative·max(1, ‖E‖F·‖e^(−A)‖F), where e^(−A) is recomputed with
     /// <see cref="ExpViaPade(RealMatrix, RealSchurReduction.Config)"/>.
     /// </summary>
     /// <param name="expMatrix">Candidate exponential E.</param>
@@ -2369,7 +2412,7 @@ public static class RealSchurMatrixFunctions
             if (!AllFinite(expMatrix) || !AllFinite(originalMatrix))
                 return false;
 
-            // tolerance floor of 64ï뾽nï뾽ϯ뾽 against round-off in the products
+            // tolerance floor of 64·n·ε against round-off in the products
             var relative = Math.Max(tolerance, 64.0 * n * MachineEpsilon);
             var aNorm = originalMatrix.FrobeniusNorm();
             var eNorm = expMatrix.FrobeniusNorm();
@@ -2378,7 +2421,7 @@ public static class RealSchurMatrixFunctions
             if (!(eNorm > 0.0))
                 return false;
 
-            // e^(−‖A‖F) ≤ ‖e^A‖⃯뾽 ≤ ‖E‖F ≤ √nï뾽e^(‖A‖F), compared in log space with a factor-1000 slack
+            // e^(−‖A‖F) ≤ ‖e^A‖₂ ≤ ‖E‖F ≤ √n·e^(‖A‖F), compared in log space with a factor-1000 slack
             var logSlack = Math.Log(1000.0);
             var logE = Math.Log(eNorm);
             if (logE > aNorm + 0.5 * Math.Log(n) + logSlack || logE < -aNorm - logSlack)
@@ -2389,7 +2432,7 @@ public static class RealSchurMatrixFunctions
             if (commutatorError > 100.0 * relative * aNorm * eNorm + double.Epsilon)
                 return false;
 
-            // Eï뾽e^(−A) must be I; rounding in the product scales with ‖E‖ï뾽‖e^(−A)‖, which is large for non-normal A
+            // E·e^(−A) must be I; rounding in the product scales with ‖E‖·‖e^(−A)‖, which is large for non-normal A
             var expNegative = ExpViaPade(-originalMatrix, new RealSchurReduction.Config { Tolerance = tolerance });
             var identityError = (expMatrix * expNegative - DenseMatrix.CreateIdentity(n)).FrobeniusNorm();
             var identityBound = 100.0 * relative * Math.Max(1.0, eNorm * expNegative.FrobeniusNorm());
@@ -2405,15 +2448,15 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// f(M) for a general scalar function f by the real Schur form M = Qï뾽Tï뾽Qᵀ and Parlett's block recurrence over
-    /// the elementary 1ï뾽1 / 2ï뾽2 blocks of T (<see cref="ComputeParlettRecurrence(RealMatrix, DiagonalBlockFunction, RealSchurReduction.Config)"/>):
+    /// f(M) for a general scalar function f by the real Schur form M = Q·T·Qᵀ and Parlett's block recurrence over
+    /// the elementary 1×1 / 2×2 blocks of T (<see cref="ComputeParlettRecurrence(RealMatrix, DiagonalBlockFunction, RealSchurReduction.Config)"/>):
     /// the delegate evaluates f on each diagonal block and the off-diagonal blocks follow from Sylvester equations, so
-    /// f(M) = Qï뾽f(T)ï뾽Qᵀ. The recurrence divides by eigenvalue differences and is therefore accurate only for
+    /// f(M) = Q·f(T)·Qᵀ. The recurrence divides by eigenvalue differences and is therefore accurate only for
     /// well-separated spectra; repeated eigenvalues are accepted when the coupling vanishes (e.g. normal matrices),
     /// otherwise an exception is thrown. Prefer the specialised exp / log / sqrt / power routines where available.
     /// </summary>
     /// <param name="M">Square real matrix.</param>
-    /// <param name="blockFunc">Function on a diagonal block; receives 1ï뾽1 or 2ï뾽2 blocks and must return a block of the same size.</param>
+    /// <param name="blockFunc">Function on a diagonal block; receives 1×1 or 2×2 blocks and must return a block of the same size.</param>
     /// <param name="config">Schur configuration; null selects the default.</param>
     /// <returns>The matrix f(M).</returns>
     /// <exception cref="ArgumentNullException">M or blockFunc is null.</exception>
@@ -2424,7 +2467,7 @@ public static class RealSchurMatrixFunctions
         ArgumentNullException.ThrowIfNull(blockFunc);
         config ??= new RealSchurReduction.Config();
 
-        // M = Qï뾽Tï뾽Qᵀ
+        // M = Q·T·Qᵀ
         var schur = M.RealSchur(config);
         if (!schur.Success)
             throw new InvalidOperationException("The real Schur decomposition did not converge.");
@@ -2432,14 +2475,14 @@ public static class RealSchurMatrixFunctions
         // f(T) block by block
         var fT = ComputeParlettRecurrence(schur.QuasiTriangularMatrix, blockFunc, config);
 
-        // f(M) = Qï뾽f(T)ï뾽Qᵀ
+        // f(M) = Q·f(T)·Qᵀ
         return schur.SchurVectors * fT.TransposeAndMultiply(schur.SchurVectors);
     }
 
 
     /// <summary>
-    /// f(M) = Vï뾽f(ϯ뾽)ï뾽Vᵀ for a (numerically) symmetric M = Vï뾽ϯ뾽ï뾽Vᵀ, evaluated by
-    /// <see cref="ComposeSymmetricFunction"/>: the eigenvector columns are scaled by f(ϯ뾽ⱼ) and multiplied by Vᵀ
+    /// f(M) = V·f(Λ)·Vᵀ for a (numerically) symmetric M = V·Λ·Vᵀ, evaluated by
+    /// <see cref="ComposeSymmetricFunction"/>: the eigenvector columns are scaled by f(λⱼ) and multiplied by Vᵀ
     /// in one product, and the result is symmetrised.
     /// </summary>
     /// <param name="M">Symmetric matrix (asserted in debug builds).</param>
@@ -2467,7 +2510,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// f(M) = (Vï뾽f(ϯ뾽))ï뾽Vᵀ from a symmetric eigendecomposition M = Vï뾽ϯ뾽ï뾽Vᵀ: column j of V is scaled by f(ϯ뾽ⱼ), the
+    /// f(M) = (V·f(Λ))·Vᵀ from a symmetric eigendecomposition M = V·Λ·Vᵀ: column j of V is scaled by f(λⱼ), the
     /// product with Vᵀ is formed once, and the strictly upper and lower triangles are averaged so the result is
     /// exactly symmetric.
     /// </summary>
@@ -2479,7 +2522,7 @@ public static class RealSchurMatrixFunctions
         var v = evd.EigenVectors;
         var n = v.RowCount;
 
-        // W = Vï뾽f(ϯ뾽): scale eigenvector column j by f(ϯ뾽ⱼ)
+        // W = V·f(Λ): scale eigenvector column j by f(λⱼ)
         var w = DenseMatrix.OfMatrix(v);
         var wValues = w.Values;
         for (var j = 0; j < n; j++)
@@ -2490,10 +2533,10 @@ public static class RealSchurMatrixFunctions
                 column[i] *= fj;
         }
 
-        // f(M) = Wï뾽Vᵀ
+        // f(M) = W·Vᵀ
         var result = DenseMatrix.OfMatrix(w.TransposeAndMultiply(v));
 
-        // symmetrise: M[i, j] ⇯뾽 M[j, i] ⇯뾽 ï뾽(M[i, j] + M[j, i]) for i > j (column-major index cï뾽n + r)
+        // symmetrise: M[i, j] ← M[j, i] ← ½(M[i, j] + M[j, i]) for i > j (column-major index c·n + r)
         var r = result.Values;
         for (var j = 0; j < n; j++)
         for (var i = j + 1; i < n; i++)
@@ -2512,7 +2555,7 @@ public static class RealSchurMatrixFunctions
     /// decide positive (semi-)definiteness relative to the spectral scale.
     /// </summary>
     /// <param name="evd">Symmetric eigendecomposition.</param>
-    /// <returns>(min ϯ뾽, max |ϯ뾽|).</returns>
+    /// <returns>(min λ, max |λ|).</returns>
     private static (double MinEigenValue, double MaxAbsEigenValue) EigenValueRange(MathNet.Numerics.LinearAlgebra.Factorization.Evd<double> evd)
     {
         // running extrema over the eigenvalues (real for a symmetric matrix)
@@ -2531,19 +2574,19 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Frï뾽chet derivative of the exponential at a skew-symmetric A in direction E:
-    /// L_exp(A, E) = ∫⃯뾽ï뾽 e^((1−s)A)ï뾽Eï뾽e^(sA) ds. With A = Qï뾽Tï뾽Qᵀ, T block diagonal with 2ï뾽2 blocks ϯ뾽ᵢï뾽J,
-    /// J = [[0, 1], [−1, 0]] (and 1ï뾽1 zero blocks), e^(sT) is block diagonal with the rotations R(sϯ뾽ᵢ) = e^(sϯ뾽ᵢJ).
-    /// For ữ뾽 = QᵀEQ, a 2ï뾽2 block X is split into X⃯뾽 = pï뾽I + rï뾽J (commuting with J) and X⃯뾽 = X − X⃯뾽 (anticommuting
-    /// with J), and with sinc(x) = sin(x)/x and ∫⃯뾽ï뾽 R(ϯ뾽 + sϯ뾽) ds = sinc(ϯ뾽/2)ï뾽R(ϯ뾽 + ϯ뾽/2) the blocks of L̃ are
-    /// 2ï뾽2/2ï뾽2: Y = X⃯뾽ï뾽sinc((ϯ뾽ⱼ − ϯ뾽ᵢ)/2)ï뾽R((ϯ뾽ᵢ + ϯ뾽ⱼ)/2) + X⃯뾽ï뾽sinc((ϯ뾽ᵢ + ϯ뾽ⱼ)/2)ï뾽R((ϯ뾽ⱼ − ϯ뾽ᵢ)/2);
-    /// 2ï뾽2/1ï뾽1: Y = sinc(ϯ뾽ᵢ/2)ï뾽R(ϯ뾽ᵢ/2)ï뾽X; 1ï뾽1/2ï뾽2: Y = Xï뾽sinc(ϯ뾽ⱼ/2)ï뾽R(ϯ뾽ⱼ/2); 1ï뾽1/1ï뾽1: Y = X.
-    /// The result is Qï뾽L̃ï뾽Qᵀ. If the Schur reduction fails, exp of the augmented [[A, E], [0, A]] is used instead.
+    /// Fréchet derivative of the exponential at a skew-symmetric A in direction E:
+    /// L_exp(A, E) = ∫₀¹ e^((1−s)A)·E·e^(sA) ds. With A = Q·T·Qᵀ, T block diagonal with 2×2 blocks ωᵢ·J,
+    /// J = [[0, 1], [−1, 0]] (and 1×1 zero blocks), e^(sT) is block diagonal with the rotations R(sωᵢ) = e^(sωᵢJ).
+    /// For Ẽ = QᵀEQ, a 2×2 block X is split into X₊ = p·I + r·J (commuting with J) and X₋ = X − X₊ (anticommuting
+    /// with J), and with sinc(x) = sin(x)/x and ∫₀¹ R(φ + sδ) ds = sinc(δ/2)·R(φ + δ/2) the blocks of L̃ are
+    /// 2×2/2×2: Y = X₊·sinc((ωⱼ − ωᵢ)/2)·R((ωᵢ + ωⱼ)/2) + X₋·sinc((ωᵢ + ωⱼ)/2)·R((ωⱼ − ωᵢ)/2);
+    /// 2×2/1×1: Y = sinc(ωᵢ/2)·R(ωᵢ/2)·X; 1×1/2×2: Y = X·sinc(ωⱼ/2)·R(ωⱼ/2); 1×1/1×1: Y = X.
+    /// The result is Q·L̃·Qᵀ. If the Schur reduction fails, exp of the augmented [[A, E], [0, A]] is used instead.
     /// </summary>
     /// <param name="matrix">Skew-symmetric matrix A (symmetrized on a copy).</param>
     /// <param name="direction">Direction matrix E of the same size.</param>
-    /// <param name="tolerance">Tolerance of the debug skew-symmetry assertion and of the Padï뾽 fallback.</param>
-    /// <returns>The Frï뾽chet derivative L_exp(A, E).</returns>
+    /// <param name="tolerance">Tolerance of the debug skew-symmetry assertion and of the Padé fallback.</param>
+    /// <returns>The Fréchet derivative L_exp(A, E).</returns>
     /// <exception cref="ArgumentNullException">matrix or direction is null.</exception>
     /// <exception cref="ArgumentException">Sizes mismatch or the input contains NaN or infinity.</exception>
     public static RealMatrix FrechetDerivativeExpOfSkewSymmetric(this RealMatrix matrix, RealMatrix direction, double tolerance = Float64Utils.DefaultTolerance)
@@ -2568,7 +2611,7 @@ public static class RealSchurMatrixFunctions
         if (!double.IsFinite(scale) || !AllFinite(direction))
             throw new ArgumentException("Input contains NaN or infinity.");
 
-        // A = 0 ⇯뾽 L_exp(0, E) = E
+        // A = 0 ⇒ L_exp(0, E) = E
         if (scale == 0.0)
             return DenseMatrix.OfMatrix(direction);
 
@@ -2587,7 +2630,7 @@ public static class RealSchurMatrixFunctions
         var q = schur.SchurVectors;
         var t = schur.QuasiTriangularMatrix;
 
-        // elementary blocks of the (block diagonal) Schur form and their rotation rates ϯ뾽ᵢ (0 for 1ï뾽1 blocks)
+        // elementary blocks of the (block diagonal) Schur form and their rotation rates ωᵢ (0 for 1×1 blocks)
         var blockTolerance = 64.0 * MachineEpsilon * scale;
         var starts = new List<int>(n);
         var sizes = new List<int>(n);
@@ -2599,7 +2642,7 @@ public static class RealSchurMatrixFunctions
             if (i + 1 < n && Math.Abs(t[i + 1, i]) > blockTolerance)
             {
                 sizes.Add(2);
-                // skew block [[0, ϯ뾽], [−ϯ뾽, 0]]: ϯ뾽 = ï뾽(t⃯뾽⃯뾽 − t⃯뾽⃯뾽) averages round-off
+                // skew block [[0, ω], [−ω, 0]]: ω = ½(t₁₂ − t₂₁) averages round-off
                 omegas.Add(0.5 * (t[i, i + 1] - t[i + 1, i]));
                 i += 2;
             }
@@ -2611,14 +2654,14 @@ public static class RealSchurMatrixFunctions
             }
         }
 
-        // ữ뾽 = Qᵀï뾽Eï뾽Q and L̃, both accessed through their column-major storage
+        // Ẽ = Qᵀ·E·Q and L̃, both accessed through their column-major storage
         var eTilde = DenseMatrix.OfMatrix(q.TransposeThisAndMultiply(direction * q));
         var ev = eTilde.Values;
 
         var l = new DenseMatrix(n, n);
         var lv = l.Values;
 
-        // every block pair (bi, bj) of ữ뾽 is transformed independently
+        // every block pair (bi, bj) of Ẽ is transformed independently
         for (var bj = 0; bj < starts.Count; bj++)
         {
             var j0 = starts[bj];
@@ -2631,12 +2674,12 @@ public static class RealSchurMatrixFunctions
                 var pSize = sizes[bi];
                 var wi = omegas[bi];
 
-                // 1ï뾽1 / 1ï뾽1: both blocks vanish in T, so Y = X
+                // 1×1 / 1×1: both blocks vanish in T, so Y = X
                 if (pSize == 1 && qSize == 1)
                 {
                     lv[j0 * n + i0] = ev[j0 * n + i0];
                 }
-                // 2ï뾽2 / 1ï뾽1: Y = sinc(ϯ뾽ᵢ/2)ï뾽R(ϯ뾽ᵢ/2)ï뾽X with X a 2ï뾽1 column
+                // 2×2 / 1×1: Y = sinc(ωᵢ/2)·R(ωᵢ/2)·X with X a 2×1 column
                 else if (pSize == 2 && qSize == 1)
                 {
                     WeightedRotation(0.5 * wi, Sinc(0.5 * wi), out var c, out var s);
@@ -2645,7 +2688,7 @@ public static class RealSchurMatrixFunctions
                     lv[j0 * n + i0] = c * x0 + s * x1;
                     lv[j0 * n + i0 + 1] = -s * x0 + c * x1;
                 }
-                // 1ï뾽1 / 2ï뾽2: Y = Xï뾽sinc(ϯ뾽ⱼ/2)ï뾽R(ϯ뾽ⱼ/2) with X a 1ï뾽2 row
+                // 1×1 / 2×2: Y = X·sinc(ωⱼ/2)·R(ωⱼ/2) with X a 1×2 row
                 else if (pSize == 1 && qSize == 2)
                 {
                     WeightedRotation(0.5 * wj, Sinc(0.5 * wj), out var c, out var s);
@@ -2654,7 +2697,7 @@ public static class RealSchurMatrixFunctions
                     lv[j0 * n + i0] = x0 * c - x1 * s;
                     lv[(j0 + 1) * n + i0] = x0 * s + x1 * c;
                 }
-                // 2ï뾽2 / 2ï뾽2
+                // 2×2 / 2×2
                 else
                 {
                     var x00 = ev[j0 * n + i0];
@@ -2662,7 +2705,7 @@ public static class RealSchurMatrixFunctions
                     var x01 = ev[(j0 + 1) * n + i0];
                     var x11 = ev[(j0 + 1) * n + i0 + 1];
 
-                    // X⃯뾽 = [[p, r], [−r, p]] commutes with J, X⃯뾽 = X − X⃯뾽 anticommutes with J
+                    // X₊ = [[p, r], [−r, p]] commutes with J, X₋ = X − X₊ anticommutes with J
                     var p = 0.5 * (x00 + x11);
                     var r = 0.5 * (x01 - x10);
                     var m00 = x00 - p;
@@ -2670,11 +2713,11 @@ public static class RealSchurMatrixFunctions
                     var m10 = x10 + r;
                     var m11 = x11 - p;
 
-                    // (cp, sp) = sinc((ϯ뾽ⱼ − ϯ뾽ᵢ)/2)ï뾽(cos, sin) of (ϯ뾽ᵢ + ϯ뾽ⱼ)/2; (cm, sm) = sinc((ϯ뾽ᵢ + ϯ뾽ⱼ)/2)ï뾽(cos, sin) of (ϯ뾽ⱼ − ϯ뾽ᵢ)/2
+                    // (cp, sp) = sinc((ωⱼ − ωᵢ)/2)·(cos, sin) of (ωᵢ + ωⱼ)/2; (cm, sm) = sinc((ωᵢ + ωⱼ)/2)·(cos, sin) of (ωⱼ − ωᵢ)/2
                     WeightedRotation(0.5 * (wi + wj), Sinc(0.5 * (wj - wi)), out var cp, out var sp);
                     WeightedRotation(0.5 * (wj - wi), Sinc(0.5 * (wi + wj)), out var cm, out var sm);
 
-                    // Y = X⃯뾽ï뾽[[cp, sp], [−sp, cp]] + X⃯뾽ï뾽[[cm, sm], [−sm, cm]]
+                    // Y = X₊·[[cp, sp], [−sp, cp]] + X₋·[[cm, sm], [−sm, cm]]
                     lv[j0 * n + i0] = p * cp - r * sp + m00 * cm - m01 * sm;
                     lv[(j0 + 1) * n + i0] = p * sp + r * cp + m00 * sm + m01 * cm;
                     lv[j0 * n + i0 + 1] = -r * cp - p * sp + m10 * cm - m11 * sm;
@@ -2683,28 +2726,24 @@ public static class RealSchurMatrixFunctions
             }
         }
 
-        // L = Qï뾽L̃ï뾽Qᵀ
+        // L = Q·L̃·Qᵀ
         return q * l.TransposeAndMultiply(q);
 
-        /// <summary>
-        /// Weighted rotation weightï뾽(cos angle, sin angle): the cos/sin pair of the integral ∫⃯뾽ï뾽 R(ϯ뾽 + sϯ뾽) ds
-        /// with angle ϯ뾽 + ϯ뾽/2 and weight sinc(ϯ뾽/2).
-        /// </summary>
-        /// <param name="angle">Rotation angle.</param>
-        /// <param name="weight">Scaling factor.</param>
-        /// <param name="c">weightï뾽cos(angle).</param>
-        /// <param name="s">weightï뾽sin(angle).</param>
+        // Weighted rotation weight·(cos angle, sin angle): the cos/sin pair of the integral ∫₀¹ R(φ + sδ) ds
+        // with angle φ + δ/2 and weight sinc(δ/2).
+        // angle: Rotation angle.
+        // weight: Scaling factor.
+        // c: weight·cos(angle).
+        // s: weight·sin(angle).
         static void WeightedRotation(double angle, double weight, out double c, out double s)
         {
             c = weight * Math.Cos(angle);
             s = weight * Math.Sin(angle);
         }
 
-        /// <summary>
-        /// sinc(x) = sin(x)/x with the removable singularity at 0 replaced by the series 1 − xï뾽/6 + x⁴/120 for |x| &lt; 1e-4.
-        /// </summary>
-        /// <param name="x">Argument x.</param>
-        /// <returns>sin(x)/x (exactly 1 at x = 0).</returns>
+        // sinc(x) = sin(x)/x with the removable singularity at 0 replaced by the series 1 − x²/6 + x⁴/120 for |x| &lt; 1e-4.
+        // x: Argument x.
+        // sin(x)/x (exactly 1 at x = 0).
         static double Sinc(double x)
         {
             var ax = Math.Abs(x);
@@ -2721,14 +2760,14 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// f(T) for an upper quasi-triangular T by Parlett's block recurrence over the elementary blocks (2ï뾽2 iff
+    /// f(T) for an upper quasi-triangular T by Parlett's block recurrence over the elementary blocks (2×2 iff
     /// T[i+1, i] is non-negligible). Stage 1 places f(Tᵦᵦ) from <paramref name="computeDiagBlock"/> on the diagonal.
     /// Stage 2 fills block column jb = 1, 2, … and within it rows ib = jb − 1 down to 0 (bottom-up), solving
-    /// Tᵢᵢï뾽Fᵢⱼ − Fᵢⱼï뾽Tⱼⱼ = ϯ뾽 F[i, m]ï뾽T[m, j] (m ∈ [i⃯뾽, j⃯뾽)) − ϯ뾽 T[i, m]ï뾽F[m, j] (m ∈ [i⃯뾽+p, j⃯뾽+q))
-    /// (which is FᵢᵢTᵢⱼ − TᵢⱼFⱼⱼ + ϯ뾽⃯뾽(Fᵢ⃯뾽T⃯뾽ⱼ − Tᵢ⃯뾽F⃯뾽ⱼ)) with the stack-allocated Kronecker solve
+    /// Tᵢᵢ·Fᵢⱼ − Fᵢⱼ·Tⱼⱼ = Σ F[i, m]·T[m, j] (m ∈ [i₀, j₀)) − Σ T[i, m]·F[m, j] (m ∈ [i₀+p, j₀+q))
+    /// (which is FᵢᵢTᵢⱼ − TᵢⱼFⱼⱼ + Σₖ(FᵢₖTₖⱼ − TᵢₖFₖⱼ)) with the stack-allocated Kronecker solve
     /// <see cref="SolveSmallSylvester(ReadOnlySpan{double}, int, ReadOnlySpan{double}, int, double, ReadOnlySpan{double}, Span{double})"/>.
     /// A singular system (repeated eigenvalues across blocks i and j) is tolerated only when the right-hand side
-    /// is negligible relative to 1e-10ï뾽max|F|ï뾽max|T|, in which case Fᵢⱼ = 0.
+    /// is negligible relative to 1e-10·max|F|·max|T|, in which case Fᵢⱼ = 0.
     /// </summary>
     /// <param name="T">Upper quasi-triangular Schur factor.</param>
     /// <param name="computeDiagBlock">Function on a diagonal block; must return a block of the same size.</param>
@@ -2738,7 +2777,7 @@ public static class RealSchurMatrixFunctions
     private static DenseMatrix ComputeParlettRecurrence(RealMatrix T, DiagonalBlockFunction computeDiagBlock, RealSchurReduction.Config config)
     {
         var n = T.RowCount;
-        // column-major storage: t[cï뾽n + r] = T[r, c]
+        // column-major storage: t[c·n + r] = T[r, c]
         var t = T is DenseMatrix denseT ? denseT.Values : T.ToColumnMajorArray();
 
         // elementary block structure
@@ -2774,10 +2813,10 @@ public static class RealSchurMatrixFunctions
                     fv[(s0 + c) * n + s0 + r] = fBlock[r, c];
         }
 
-        // a right-hand side below this level (relative to max|F|ï뾽max|T|) is treated as zero when the Sylvester system is singular
+        // a right-hand side below this level (relative to max|F|·max|T|) is treated as zero when the Sylvester system is singular
         var degenerateRhsTolerance = 1e-10 * Math.Max(MaxAbs(fv) * MaxAbs(t), double.Epsilon);
 
-        // stack buffers for blocks of size ≤ 2 (pï뾽q ≤ 4 entries)
+        // stack buffers for blocks of size ≤ 2 (p·q ≤ 4 entries)
         Span<double> rhs = stackalloc double[4];
         Span<double> x = stackalloc double[4];
         Span<double> tii = stackalloc double[4];
@@ -2798,7 +2837,7 @@ public static class RealSchurMatrixFunctions
                 var iEnd = i0 + p;
                 LoadBlock(t, n, i0, p, tii);
 
-                // right-hand side, column c of the block: ϯ뾽 F[row, m]ï뾽T[m, j⃯뾽+c] (m ∈ [i⃯뾽, j⃯뾽)) − ϯ뾽 T[row, m]ï뾽F[m, j⃯뾽+c] (m ∈ [iEnd, j⃯뾽+q))
+                // right-hand side, column c of the block: Σ F[row, m]·T[m, j₀+c] (m ∈ [i₀, j₀)) − Σ T[row, m]·F[m, j₀+c] (m ∈ [iEnd, j₀+q))
                 for (var c = 0; c < q; c++)
                 {
                     var col = (j0 + c) * n;
@@ -2808,11 +2847,11 @@ public static class RealSchurMatrixFunctions
                         var row = i0 + r;
                         var sum = 0.0;
 
-                        // first sum covers Fᵢᵢï뾽Tᵢⱼ (m in block i) and Fᵢ⃯뾽ï뾽T⃯뾽ⱼ (m between i and j)
+                        // first sum covers Fᵢᵢ·Tᵢⱼ (m in block i) and Fᵢₖ·Tₖⱼ (m between i and j)
                         for (var m = i0; m < j0; m++)
                             sum += fv[m * n + row] * t[col + m];
 
-                        // second sum covers Tᵢ⃯뾽ï뾽F⃯뾽ⱼ (m between i and j) and Tᵢⱼï뾽Fⱼⱼ (m in block j)
+                        // second sum covers Tᵢₖ·Fₖⱼ (m between i and j) and Tᵢⱼ·Fⱼⱼ (m in block j)
                         for (var m = iEnd; m < j0 + q; m++)
                             sum -= t[m * n + row] * fv[col + m];
 
@@ -2820,7 +2859,7 @@ public static class RealSchurMatrixFunctions
                     }
                 }
 
-                // Tᵢᵢï뾽X − Xï뾽Tⱼⱼ = rhs, i.e. Aï뾽X + ϯ뾽ï뾽Xï뾽B = C with ϯ뾽 = −1
+                // Tᵢᵢ·X − X·Tⱼⱼ = rhs, i.e. A·X + σ·X·B = C with σ = −1
                 if (!SolveSmallSylvester(tii, p, tjj, q, -1.0, rhs, x))
                 {
                     // singular: acceptable only with a negligible right-hand side (decoupled repeated eigenvalues)
@@ -2845,26 +2884,26 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Real square root U (Uï뾽 = T) of an upper quasi-triangular T by the Bjï뾽rck–Hammarling recurrence, written directly
+    /// Real square root U (U² = T) of an upper quasi-triangular T by the Björck–Hammarling recurrence, written directly
     /// on the column-major storage of T. If <paramref name="q"/> is given, T and q may be reordered in place.
-    /// Stage 0 (pairing): every negative 1ï뾽1 eigenvalue ϯ뾽 needs a later 1ï뾽1 eigenvalue ϯ뾽 equal to it within
-    /// <see cref="NegativePairTolerance"/>ï뾽|ϯ뾽|; the partner is bubbled to the adjacent position by orthogonal block
-    /// exchanges applied to T and q, and the pair becomes one 2ï뾽2 block (non-adjacent partners require q ≠ null).
+    /// Stage 0 (pairing): every negative 1×1 eigenvalue λ needs a later 1×1 eigenvalue μ equal to it within
+    /// <see cref="NegativePairTolerance"/>·|λ|; the partner is bubbled to the adjacent position by orthogonal block
+    /// exchanges applied to T and q, and the pair becomes one 2×2 block (non-adjacent partners require q ≠ null).
     /// The coupling T[j, j+1] between the pair must vanish, otherwise the block is a Jordan block at a negative
     /// eigenvalue and no real square root exists.
-    /// Stage 1 (diagonal blocks): √ϯ뾽 for ϯ뾽 ≥ 0 (0 for a slightly negative ϯ뾽 within round-off); for a negative pair
-    /// the block rï뾽[[0, 1], [−1, 0]] with r = √|ϯ뾽|, whose square is ϯ뾽ï뾽I; for a 2ï뾽2 block with eigenvalues ϯ뾽 ï뾽 iϯ뾽
-    /// (ϯ뾽 = (a + d)/2, disc = (a − d)ï뾽 + 4bc, ϯ뾽 = ï뾽√(−disc)) U = (B + |ϯ뾽|ï뾽I)/t with |ϯ뾽| = √(ϯ뾽ï뾽 + ϯ뾽ï뾽),
-    /// tï뾽 = 2(ϯ뾽 + |ϯ뾽|), evaluated as 2ϯ뾽ï뾽/(|ϯ뾽| − ϯ뾽) when ϯ뾽 &lt; 0 to avoid cancellation.
-    /// Stage 2 (off-diagonal blocks): Uᵢᵢï뾽X + Xï뾽Uⱼⱼ = Tᵢⱼ − ϯ뾽⃯뾽 Uᵢ⃯뾽ï뾽U⃯뾽ⱼ, block columns left to right and rows
+    /// Stage 1 (diagonal blocks): √λ for λ ≥ 0 (0 for a slightly negative λ within round-off); for a negative pair
+    /// the block r·[[0, 1], [−1, 0]] with r = √|λ|, whose square is λ·I; for a 2×2 block with eigenvalues α ± iβ
+    /// (α = (a + d)/2, disc = (a − d)² + 4bc, β = ½√(−disc)) U = (B + |λ|·I)/t with |λ| = √(α² + β²),
+    /// t² = 2(α + |λ|), evaluated as 2β²/(|λ| − α) when α &lt; 0 to avoid cancellation.
+    /// Stage 2 (off-diagonal blocks): Uᵢᵢ·X + X·Uⱼⱼ = Tᵢⱼ − Σₖ Uᵢₖ·Uₖⱼ, block columns left to right and rows
     /// bottom-up, solved by <see cref="SolveSmallSylvester(ReadOnlySpan{double}, int, ReadOnlySpan{double}, int, double, ReadOnlySpan{double}, Span{double})"/>;
-    /// a singular system (ϯ뾽ᵢ(Uᵢᵢ) + ϯ뾽ⱼ(Uⱼⱼ) = 0) is accepted only when the right-hand side is negligible relative to
-    /// <see cref="NegativePairTolerance"/>ï뾽max|T|.
+    /// a singular system (λᵢ(Uᵢᵢ) + λⱼ(Uⱼⱼ) = 0) is accepted only when the right-hand side is negligible relative to
+    /// <see cref="NegativePairTolerance"/>·max|T|.
     /// </summary>
     /// <param name="T">Dense upper quasi-triangular matrix; its storage is updated in place by block exchanges.</param>
     /// <param name="q">Schur vectors Q updated in place with the block exchanges, or null when no exchange can be needed.</param>
-    /// <returns>The dense matrix U with Uï뾽 = T.</returns>
-    /// <exception cref="ArgumentException">No real square root exists (unpaired negative eigenvalue, Jordan block at a negative eigenvalue, negative real eigenvalues inside a 2ï뾽2 block), or a reorder is needed but q is null.</exception>
+    /// <returns>The dense matrix U with U² = T.</returns>
+    /// <exception cref="ArgumentException">No real square root exists (unpaired negative eigenvalue, Jordan block at a negative eigenvalue, negative real eigenvalues inside a 2×2 block), or a reorder is needed but q is null.</exception>
     private static DenseMatrix ComputeRealSquareRoot(DenseMatrix T, RealMatrix? q)
     {
         var n = T.RowCount;
@@ -2887,12 +2926,12 @@ public static class RealSchurMatrixFunctions
             if (sizes[b] != 1)
                 continue;
 
-            // only 1ï뾽1 blocks can carry a negative real eigenvalue; a negative 2ï뾽2 block is handled in stage 1
+            // only 1×1 blocks can carry a negative real eigenvalue; a negative 2×2 block is handled in stage 1
             var lambda = t[start * n + start];
             if (lambda >= -negligible)
                 continue;
 
-            // search later 1ï뾽1 blocks for an equal negative eigenvalue ϯ뾽 (relative to |ϯ뾽|)
+            // search later 1×1 blocks for an equal negative eigenvalue μ (relative to |λ|)
             var match = -1;
             var matchStart = start + 1;
             for (var b2 = b + 1; b2 < sizes.Count; b2++)
@@ -2942,7 +2981,7 @@ public static class RealSchurMatrixFunctions
                 throw new ArgumentException(
                     $"Matrix has a Jordan block at the negative eigenvalue {lambda:G6}; no real square root or real logarithm exists.");
 
-            // merge the pair into a single 2ï뾽2 block flagged as a negative pair
+            // merge the pair into a single 2×2 block flagged as a negative pair
             sizes[b] = 2;
             sizes.RemoveAt(b + 1);
             isNegativePair[b] = true;
@@ -2966,18 +3005,18 @@ public static class RealSchurMatrixFunctions
             if (sizes[b] == 1)
             {
                 var lambda = t[s0 * n + s0];
-                // ϯ뾽 ∈ (−negligible, 0] is round-off on a zero eigenvalue: root 0
+                // λ ∈ (−negligible, 0] is round-off on a zero eigenvalue: root 0
                 u[s0 * n + s0] = lambda > 0.0 ? Math.Sqrt(lambda) : 0.0;
                 continue;
             }
 
-            // 2ï뾽2 block [[a, c], [bb, d]] read in column-major order (bb = B[1, 0], c = B[0, 1])
+            // 2×2 block [[a, c], [bb, d]] read in column-major order (bb = B[1, 0], c = B[0, 1])
             var a = t[s0 * n + s0];
             var bb = t[(s0 + 1) * n + s0];
             var c = t[s0 * n + s0 + 1];
             var d = t[(s0 + 1) * n + s0 + 1];
 
-            // negative pair (ϯ뾽, ϯ뾽): U = rï뾽[[0, 1], [−1, 0]] with r = √(−ï뾽(a + d)) = √|ϯ뾽|, since Jï뾽 = −I
+            // negative pair (λ, λ): U = r·[[0, 1], [−1, 0]] with r = √(−½(a + d)) = √|λ|, since J² = −I
             if (isNegativePair[b])
             {
                 var r = Math.Sqrt(-0.5 * (a + d));
@@ -2993,27 +3032,27 @@ public static class RealSchurMatrixFunctions
             if (disc < 0.0)
             {
                 var beta = 0.5 * Math.Sqrt(-disc);
-                // |ϯ뾽| = √(ϯ뾽ï뾽 + ϯ뾽ï뾽); tï뾽 = 2(ϯ뾽 + |ϯ뾽|) written as 2ϯ뾽ï뾽/(|ϯ뾽| − ϯ뾽) for ϯ뾽 < 0 to avoid cancellation
+                // |λ| = √(α² + β²); t² = 2(α + |λ|) written as 2β²/(|λ| − α) for α < 0 to avoid cancellation
                 root = double.Hypot(alpha, beta);
                 tSquared = alpha >= 0.0 ? 2.0 * (alpha + root) : 2.0 * beta * beta / (root - alpha);
             }
             else
             {
 
-                // real eigenvalues inside a 2ï뾽2 block (not produced by a standardised Schur form): need det ≥ 0 and trace ≥ 0
+                // real eigenvalues inside a 2×2 block (not produced by a standardised Schur form): need det ≥ 0 and trace ≥ 0
                 var det = a * d - bb * c;
                 if (det < 0.0 || alpha < 0.0)
-                    throw new ArgumentException("A 2ï뾽2 Schur block has negative real eigenvalues; no real square root exists.");
+                    throw new ArgumentException("A 2×2 Schur block has negative real eigenvalues; no real square root exists.");
 
                 root = Math.Sqrt(det);
                 tSquared = a + d + 2.0 * root;
             }
 
-            // tï뾽 ≤ 0 (or NaN): the block has no principal square root
+            // t² ≤ 0 (or NaN): the block has no principal square root
             if (!(tSquared > 0.0))
-                throw new ArgumentException("A 2ï뾽2 Schur block has no principal square root.");
+                throw new ArgumentException("A 2×2 Schur block has no principal square root.");
 
-            // U = (B + |ϯ뾽|ï뾽I)/t
+            // U = (B + |λ|·I)/t
             var invT = 1.0 / Math.Sqrt(tSquared);
             u[s0 * n + s0] = (a + root) * invT;
             u[(s0 + 1) * n + s0] = bb * invT;
@@ -3053,7 +3092,7 @@ public static class RealSchurMatrixFunctions
                     for (var r = 0; r < p; r++)
                     {
                         var row = i0 + r;
-                        // rhs[row, cc] = T[row, j⃯뾽+cc] − ϯ뾽⃯뾽 U[row, m]ï뾽U[m, j⃯뾽+cc] for i < m < j
+                        // rhs[row, cc] = T[row, j₀+cc] − Σₘ U[row, m]·U[m, j₀+cc] for i < m < j
                         var sum = t[col + row];
 
                         for (var m = iEnd; m < j0; m++)
@@ -3063,7 +3102,7 @@ public static class RealSchurMatrixFunctions
                     }
                 }
 
-                // Uᵢᵢï뾽X + Xï뾽Uⱼⱼ = rhs, i.e. Aï뾽X + ϯ뾽ï뾽Xï뾽B = C with ϯ뾽 = +1
+                // Uᵢᵢ·X + X·Uⱼⱼ = rhs, i.e. A·X + σ·X·B = C with σ = +1
                 if (!SolveSmallSylvester(uii, p, ujj, qSize, 1.0, rhs, x))
                 {
                     // singular: acceptable only with a negligible right-hand side
@@ -3086,27 +3125,27 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Solves the small Sylvester-type equation Aï뾽X + ϯ뾽ï뾽Xï뾽B = C for the pï뾽q matrix X with p, q ∈ {1, 2}. A (pï뾽p), B (qï뾽q),
-    /// C and X are column-major. The Kronecker form (I_q ⋯뾽 A + ϯ뾽ï뾽Bᵀ ⋯뾽 I_p)ï뾽vec(X) = vec(C) is assembled as an mï뾽m
-    /// matrix, m = pï뾽q ≤ 4, on the stack and solved by Gaussian elimination with partial pivoting. Returns false (X
-    /// untouched) when a pivot is at or below 16ï뾽ϯ뾽ï뾽max|coefficient|, i.e. when the system is singular to working precision.
+    /// Solves the small Sylvester-type equation A·X + σ·X·B = C for the p×q matrix X with p, q ∈ {1, 2}. A (p×p), B (q×q),
+    /// C and X are column-major. The Kronecker form (I_q ⊗ A + σ·Bᵀ ⊗ I_p)·vec(X) = vec(C) is assembled as an m×m
+    /// matrix, m = p·q ≤ 4, on the stack and solved by Gaussian elimination with partial pivoting. Returns false (X
+    /// untouched) when a pivot is at or below 16·ε·max|coefficient|, i.e. when the system is singular to working precision.
     /// </summary>
-    /// <param name="a">Column-major coefficients of A (pï뾽p).</param>
+    /// <param name="a">Column-major coefficients of A (p×p).</param>
     /// <param name="p">Row count of A and X (1 or 2).</param>
-    /// <param name="b">Column-major coefficients of B (qï뾽q).</param>
+    /// <param name="b">Column-major coefficients of B (q×q).</param>
     /// <param name="q">Column count of B and X (1 or 2).</param>
-    /// <param name="sigma">Sign factor ϯ뾽 multiplying Xï뾽B (+1 or −1).</param>
-    /// <param name="c">Column-major right-hand side C (pï뾽q).</param>
+    /// <param name="sigma">Sign factor σ multiplying X·B (+1 or −1).</param>
+    /// <param name="c">Column-major right-hand side C (p×q).</param>
     /// <param name="x">Receives the column-major solution X when true is returned.</param>
     /// <returns>True if the system was solved; false if it is singular to working precision.</returns>
     private static bool SolveSmallSylvester(ReadOnlySpan<double> a, int p, ReadOnlySpan<double> b, int q, double sigma, ReadOnlySpan<double> c, Span<double> x)
     {
         var m = p * q;
-        // k: row-major mï뾽m Kronecker matrix (at most 4ï뾽4), r: right-hand side vec(C)
+        // k: row-major m×m Kronecker matrix (at most 4×4), r: right-hand side vec(C)
         Span<double> k = stackalloc double[16];
         Span<double> r = stackalloc double[4];
 
-        // assemble K and r entry by entry: vec index e = i + jï뾽p corresponds to X[i, j]
+        // assemble K and r entry by entry: vec index e = i + j·p corresponds to X[i, j]
         var coefficientScale = 0.0;
         for (var j = 0; j < q; j++)
         for (var i = 0; i < p; i++)
@@ -3118,7 +3157,7 @@ public static class RealSchurMatrixFunctions
             for (var kk = 0; kk < p; kk++)
             {
                 var coefficient = 0.0;
-                // I_q ⋯뾽 A contributes A[i, kk] when l = j; ϯ뾽ï뾽Bᵀ ⋯뾽 I_p contributes ϯ뾽ï뾽B[l, j] when kk = i
+                // I_q ⊗ A contributes A[i, kk] when l = j; σ·Bᵀ ⊗ I_p contributes σ·B[l, j] when kk = i
                 if (l == j) coefficient += a[i + kk * p];
                 if (kk == i) coefficient += sigma * b[l + j * q];
 
@@ -3184,14 +3223,14 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Copies the sizeï뾽size diagonal block starting at index <paramref name="start"/> out of a column-major nï뾽n array into a
+    /// Copies the size×size diagonal block starting at index <paramref name="start"/> out of a column-major n×n array into a
     /// column-major stack buffer.
     /// </summary>
     /// <param name="values">Column-major storage of the full matrix.</param>
     /// <param name="n">Dimension of the full matrix.</param>
     /// <param name="start">Top-left index of the block.</param>
     /// <param name="size">Block size (1 or 2).</param>
-    /// <param name="block">Receives block[r + cï뾽size] = values[(start + c)ï뾽n + start + r].</param>
+    /// <param name="block">Receives block[r + c·size] = values[(start + c)·n + start + r].</param>
     private static void LoadBlock(double[] values, int n, int start, int size, Span<double> block)
     {
         for (var c = 0; c < size; c++)
@@ -3201,7 +3240,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// ‖X − I‖⃯뾽 (maximum absolute column sum) computed without forming X − I.
+    /// ‖X − I‖₁ (maximum absolute column sum) computed without forming X − I.
     /// </summary>
     /// <param name="x">Square dense matrix.</param>
     /// <returns>The 1-norm of x − I.</returns>
@@ -3282,7 +3321,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Tests whether the matrix is numerically diagonal: max|Mᵢⱼ| over i ≠ j ≤ toleranceï뾽max|Mᵢⱼ| (relative to the
+    /// Tests whether the matrix is numerically diagonal: max|Mᵢⱼ| over i ≠ j ≤ tolerance·max|Mᵢⱼ| (relative to the
     /// largest entry, hence independent of the scale of M).
     /// </summary>
     /// <param name="matrix">Square matrix.</param>
@@ -3303,7 +3342,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Tests whether the matrix is numerically symmetric: max|Mᵢⱼ − Mⱼᵢ| ≤ toleranceï뾽max|Mᵢⱼ|.
+    /// Tests whether the matrix is numerically symmetric: max|Mᵢⱼ − Mⱼᵢ| ≤ tolerance·max|Mᵢⱼ|.
     /// </summary>
     /// <param name="matrix">Square matrix.</param>
     /// <param name="tolerance">Relative threshold.</param>
@@ -3323,7 +3362,7 @@ public static class RealSchurMatrixFunctions
 
 
     /// <summary>
-    /// Tests whether the matrix is numerically skew-symmetric: max|Mᵢⱼ + Mⱼᵢ| ≤ toleranceï뾽max|Mᵢⱼ| (diagonal included,
+    /// Tests whether the matrix is numerically skew-symmetric: max|Mᵢⱼ + Mⱼᵢ| ≤ tolerance·max|Mᵢⱼ| (diagonal included,
     /// so the diagonal must vanish).
     /// </summary>
     /// <param name="matrix">Square matrix.</param>

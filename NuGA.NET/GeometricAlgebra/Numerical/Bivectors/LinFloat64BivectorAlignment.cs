@@ -76,8 +76,8 @@ public sealed class LinFloat64BivectorAlignment
             XGaFloat64VectorUtils.ToXGaVector((IEnumerable<double>)rg.GetFloat64Array1D(4), ga);
 
         // Define two simple bivectors
-        var b1 = u1.Op(v1).DivideByMagnitude().BivectorToMathNetVector(6);
-        var b2 = u2.Op(v2).DivideByMagnitude().BivectorToMathNetVector(6);
+        var b1 = ToVector(u1.Op(v1).DivideByMagnitude());
+        var b2 = ToVector(u2.Op(v2).DivideByMagnitude());
         
         // Compute geodesic rotation
         var result = ComputeGeodesicRotation(b1, b2);
@@ -90,6 +90,11 @@ public sealed class LinFloat64BivectorAlignment
         Console.WriteLine();
         Console.WriteLine("Composite Rotation R = R2*R1:");
         Console.WriteLine(result.CompositeRotor.ToString());
+    }
+
+    private static Vector<double> ToVector(XGaFloat64Bivector bv)
+    {
+        return CreateBivector(bv[0, 1], bv[0, 2], bv[0, 3], bv[1, 2], bv[1, 3], bv[2, 3]);
     }
 
     /// <summary>
@@ -142,124 +147,32 @@ public sealed class LinFloat64BivectorAlignment
     }
     
     /// <summary>
-    /// Compute geodesic double rotation
+    /// Computes the shortest rotation taking the direction of a bivector to the direction of
+    /// another one, as the product of two commuting simple rotations in orthogonal planes.
     /// </summary>
-    /// <param name="b1">The first b.</param>
-    /// <param name="b2">The second b.</param>
-    /// <returns>The geodesic rotation.</returns>
+    /// <param name="b1">The source bivector.</param>
+    /// <param name="b2">The target bivector.</param>
+    /// <returns>
+    /// The rotation matrices acting on column vectors. The composite matrix R satisfies
+    /// R M1 transpose(R) = M2, with M1 and M2 the matrices of the unit bivectors.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown if a bivector is zero, or if no rotation takes one bivector to the other. This never
+    /// happens for two simple bivectors.
+    /// </exception>
     public static Result ComputeGeodesicRotation(Vector<double> b1, Vector<double> b2)
     {
-        // Step 1: Normalize bivectors
-        b1 = NormalizeBivector(b1);
-        b2 = NormalizeBivector(b2);
-        
-        // Step 2: Convert to matrix form
-        var b1Matrix = BivectorToMatrix(b1);
-        var b2Matrix = BivectorToMatrix(b2);
-        
-        // Step 3: Compute the rotation bivector
-        // This represents the bivector that rotates B1 to B2
-        var rotationBivector = 
-            ComputeRotationBivector(b1Matrix, b2Matrix);
-        
-        Console.WriteLine("Rotation Bivector B:");
-        Console.WriteLine(rotationBivector.ToString());
+        var (plane1, angle1, plane2, angle2) =
+            BivectorAlignment4D.GetSimpleRotations(b1.ToArray(), b2.ToArray());
 
-        // Step 4: Decompose into two simple rotations
-        var (plane1, plane2, angle1, angle2) = 
-            DecomposeIntoSimpleRotations(rotationBivector);
-        
-        // Step 5: Create rotation matrices
-        var r1 = CreateSimpleRotation(plane1, angle1);
-        var r2 = CreateSimpleRotation(plane2, angle2);
-        
+        var r1 = DenseMatrix.OfArray(BivectorAlignment4D.ToRotationMatrix(plane1, angle1));
+        var r2 = DenseMatrix.OfArray(BivectorAlignment4D.ToRotationMatrix(plane2, angle2));
+
         return new Result
         {
             SimpleRotor1 = r1,
             SimpleRotor2 = r2,
             CompositeRotor = r2 * r1
         };
-    }
-    
-    private static Matrix<double> ComputeRotationBivector(Matrix<double> b1, Matrix<double> b2)
-    {
-        // Compute B2 * B1^(-1) where B1^(-1) = -B1 for unit bivectors
-        var b1Inv = -b1;
-        var rotBiv = b2 * b1Inv;
-        
-        // Extract the bivector part (antisymmetric part)
-        var result = DenseMatrix.Create(4, 4, 0.0);
-        for (var i = 0; i < 4; i++)
-        for (var j = i + 1; j < 4; j++)
-        {
-            result[i, j] = (rotBiv[i, j] - rotBiv[j, i]) / 2.0;
-            result[j, i] = -result[i, j];
-        }
-        
-        return result;
-    }
-    
-    private static (Matrix<double> plane1, Matrix<double> plane2, double angle1, double angle2) DecomposeIntoSimpleRotations(Matrix<double> bivector)
-    {
-        // Convert bivector matrix to 6D representation for eigendecomposition
-        var bv = XGaFloat64Processor.Euclidean.Bivector(
-            bivector[0, 1], 
-            bivector[0, 2], 
-            bivector[1, 2],
-            bivector[0, 3], 
-            bivector[1, 3], 
-            bivector[2, 3]
-        );
-        
-        // Create the 6x6 matrix for bivector multiplication
-        var commutator = 
-            bv.LeftECpBivectorMapMatrix(4);
-        
-        // Find eigenvalues and eigenvectors
-        var evd = commutator.ToComplex().Evd();
-        var eigenvalues = evd.EigenValues;
-        var eigenvectors = evd.EigenVectors;
-        
-        // Extract the two dominant eigenvectors corresponding to simple bivectors
-        var ev1 = eigenvectors.Column(0).Real();
-        var ev2 = eigenvectors.Column(1).Real();
-        
-        // Convert back to matrix form
-        var plane1 = BivectorToMatrix(DenseVector.OfArray(ev1.ToArray()));
-        var plane2 = BivectorToMatrix(DenseVector.OfArray(ev2.ToArray()));
-        
-        // Compute angles
-        var angle1 = Math.Sqrt(eigenvalues[0].Real);
-        var angle2 = Math.Sqrt(eigenvalues[1].Real);
-        
-        return (plane1, plane2, angle1, angle2);
-    }
-    
-    private static Matrix<double> CreateBivectorCommutatorMatrix()
-    {
-        // This creates the 6x6 matrix representing bivector commutation relations
-        // Implementation details for 4D bivector algebra structure constants
-        var matrix = DenseMatrix.Create(6, 6, 0.0);
-        
-        // Structure constants for Cl(4,0) bivector algebra
-        // [This would contain the full structure constant matrix]
-        // Simplified version - in practice, this requires the complete
-        // multiplication table for the 6 bivector basis elements
-        
-        return matrix;
-    }
-    
-    private static Matrix<double> CreateSimpleRotation(Matrix<double> plane, double angle)
-    {
-        // Create rotation matrix from bivector plane and angle
-        // R = exp(angle * plane)
-        
-        var e1234 = DenseMatrix.CreateIdentity(4);
-        var plane2 = plane * plane;
-        
-        // Use Rodriguez formula: exp(θB) = I + sin(θ)B + (1-cos(θ))B²/2
-        var result = e1234 + Math.Sin(angle) * plane + (1 - Math.Cos(angle)) * plane2 / 2.0;
-        
-        return result;
     }
 }

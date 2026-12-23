@@ -2,6 +2,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
+using NuGA.NET.Matrices;
 
 namespace NuGA.NET.QuadraticSpaces.Geometry
 {
@@ -72,15 +73,19 @@ namespace NuGA.NET.QuadraticSpaces.Geometry
         /// </summary>
         public EuclideanSubspace LinearSubspaceBase { get; }
 
+        /// <summary>The Euclidean space of the subspace.</summary>
         public EuclideanQuadraticSpace BaseSpaceBase
             => LinearSubspaceBase.BaseSpace;
 
+        /// <summary>The dimension of the Euclidean space.</summary>
         public int AmbientDimension 
             => Origin.Count;
         
+        /// <summary>The dimension of the subspace.</summary>
         public int SubspaceDimension 
             => LinearSubspaceBase.SubspaceDimensions;
 
+        /// <summary>Creates the subspace through <paramref name="origin"/> parallel to a linear subspace.</summary>
         public AffineSubspace(RealVector origin, EuclideanSubspace linearSubspaceBase)
         {
             if (origin.Count != linearSubspaceBase.SpaceDimensions)
@@ -175,9 +180,9 @@ namespace NuGA.NET.QuadraticSpaces.Geometry
 
             var rhs = other.Origin - Origin;
 
-            // PRODUCTION FIX: Safe Least Squares via SVD Pseudo-Inverse
+            // Least squares by the pseudo-inverse from the SVD.
             // MathNet's standard Solve() throws or explodes on ill-conditioned/singular rectangular matrices.
-            var svd = sysMatrix.Svd();
+            var svd = sysMatrix.SafeSvd();
 
             // Create pseudo-inverse manually to inject our strict rank tolerance
             var sInv = new DenseMatrix(sysMatrix.ColumnCount, sysMatrix.RowCount);
@@ -358,8 +363,7 @@ namespace NuGA.NET.QuadraticSpaces.Geometry
             if (rank >= AmbientDimension)
                 throw new InvalidOperationException("Cannot compute dual of a full-rank space (it is empty).");
 
-            // PRODUCTION FIX: Use the optimized $O(N^2 * k)$ in-place Householder reflection 
-            // already implemented in EuclideanQuadraticSubspace instead of allocating a full SVD.
+            // GaDual uses in-place Householder reflections in O(n²·k), which is cheaper than a full SVD.
             var dualLinear = LinearSubspaceBase.GaDual();
 
             // The Origin remains the same (The normal space passes through the same anchor)

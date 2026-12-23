@@ -158,7 +158,12 @@ public static class CGaGeometricSpaceValidations
                 var vgaE = EuclideanSpaceBase.RandomSubspace(k, RandomGenerator, -5, 5);
                 var cgaE = GeometricSpace.EuclideanSubspace(vgaE);
 
-                vgaE.ToGaText().Should().Be(cgaE.ToGaText());
+                // The scalar components agree to rounding. Their text differs if they round to different digits.
+                var expected = vgaE.GetGaBasisScalarDictionary();
+                var actual = cgaE.GetGaBasisScalarDictionary();
+                var tolerance = Tolerances.Equivalence * Math.Abs(vgaE.Weight);
+                foreach (var set in expected.Keys.Union(actual.Keys))
+                    actual.GetValueOrDefault(set).Should().BeApproximately(expected.GetValueOrDefault(set), tolerance);
 
                 //Console.WriteLine(vgaE.ToGaText());
                 //Console.WriteLine(cgaE.ToGaText());

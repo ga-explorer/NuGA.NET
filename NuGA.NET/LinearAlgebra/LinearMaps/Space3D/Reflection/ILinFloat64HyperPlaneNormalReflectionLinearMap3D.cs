@@ -15,7 +15,7 @@ public interface ILinFloat64HyperPlaneNormalReflectionLinearMap3D :
     LinFloat64Vector3D ReflectionNormal { get; }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection linear map inverse.
+    /// Gets the hyperplane normal reflection linear map inverse.
     /// </summary>
     /// <returns>The result.</returns>
     ILinFloat64HyperPlaneNormalReflectionLinearMap3D GetHyperPlaneNormalReflectionLinearMapInverse();

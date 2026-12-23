@@ -87,7 +87,7 @@ public class XGaFloat64StoredUnilinearMap :
     }
     
     /// <summary>
-    /// Determines whether this object contains key.
+    /// Determines whether this object contains the given key.
     /// </summary>
     /// <param name="key">The key.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
@@ -194,14 +194,19 @@ public class XGaFloat64StoredUnilinearMap :
             return mapArray;
 
         var minRowCount = 
-            _basisMapDictionary.Values.Max(v => v.VSpaceDimensions);
+            _basisMapDictionary
+                .Values
+                .SelectMany(v => v.Ids)
+                .Select(id => id.ToUInt64() + 1UL)
+                .DefaultIfEmpty(0UL)
+                .Max();
 
-        if (rowCount < minRowCount)
+        if ((ulong) rowCount < minRowCount)
             throw new InvalidOperationException();
 
         var maxId = _basisMapDictionary.Keys.Max();
 
-        var minColCount = maxId.ToUInt64();
+        var minColCount = maxId.ToUInt64() + 1UL;
 
         if ((ulong) colCount < minColCount)
             throw new InvalidOperationException();

@@ -14,7 +14,7 @@ public static class LinFloat64Vector3DComposerUtils
     /// <summary>
     /// Converts the given value to a linear vector 3-D composer.
     /// </summary>
-    /// <param name="mv">The mv.</param>
+    /// <param name="mv">The multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3DComposer ToLinVector3DComposer(this ITriplet<double> mv)
@@ -25,7 +25,7 @@ public static class LinFloat64Vector3DComposerUtils
     /// <summary>
     /// Negates the given value to linear vector 3-D composer.
     /// </summary>
-    /// <param name="mv">The mv.</param>
+    /// <param name="mv">The multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3DComposer NegativeToLinVector3DComposer(this ITriplet<double> mv)
@@ -36,7 +36,7 @@ public static class LinFloat64Vector3DComposerUtils
     /// <summary>
     /// Converts the given value to a linear vector 3-D composer.
     /// </summary>
-    /// <param name="mv">The mv.</param>
+    /// <param name="mv">The multivector.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -120,15 +120,11 @@ public static class LinFloat64Vector3DComposerUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64SphericalVector3D ToLinSphericalVector(this ITriplet<double> position)
     {
-        var r = Math.Sqrt(
-            position.Item1 * position.Item1 +
-            position.Item2 * position.Item2 +
-            position.Item3 * position.Item3
-        );
+        var r = Float64Utils.Hypot(position.Item1, position.Item2, position.Item3);
 
         return new LinFloat64SphericalVector3D(
             Math.Atan2(
-                Math.Sqrt(position.Item1 * position.Item1 + position.Item2 * position.Item2),
+                Float64Utils.Hypot(position.Item1, position.Item2),
                 position.Item3
             ).RadiansToPolarAngle(),
             LinFloat64PolarAngle.FromVector(position.Item1, position.Item2),
@@ -144,15 +140,11 @@ public static class LinFloat64Vector3DComposerUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64SphericalUnitVector3D ToLinSphericalUnitVector(this ITriplet<double> position)
     {
-        var r = Math.Sqrt(
-            position.Item1 * position.Item1 +
-            position.Item2 * position.Item2 +
-            position.Item3 * position.Item3
-        );
+        var r = Float64Utils.Hypot(position.Item1, position.Item2, position.Item3);
 
         return new LinFloat64SphericalUnitVector3D(
             Math.Atan2(
-                Math.Sqrt(position.Item1 * position.Item1 + position.Item2 * position.Item2),
+                Float64Utils.Hypot(position.Item1, position.Item2),
                 position.Item3
             ).RadiansToPolarAngle(),
             LinFloat64PolarAngle.FromVector(position.Item1, position.Item2)
@@ -204,8 +196,8 @@ public static class LinFloat64Vector3DComposerUtils
     {
         var r = vector.L2Norm();
 
-        var cosTheta = r / vector.Item3;
-        var sinTheta = Math.Sqrt(1 - cosTheta * cosTheta);
+        var cosTheta = vector.Item3 / r;
+        var sinTheta = Float64Utils.Hypot(vector.Item1, vector.Item2) / r;
 
         var (cosPhi, sinPhi) = 
             LinFloat64PolarAngle.FromVector(vector.Item1, vector.Item2);
@@ -247,7 +239,7 @@ public static class LinFloat64Vector3DComposerUtils
         var r = vector.L2Norm();
 
         var cosTheta = vector.Item3 / r;
-        var sinTheta = (1 - cosTheta * cosTheta).Sqrt();
+        var sinTheta = Float64Utils.Hypot(vector.Item1, vector.Item2) / r;
         
         var (cosPhi, sinPhi) = 
             LinFloat64PolarAngle.FromVector(vector.Item1, vector.Item2);

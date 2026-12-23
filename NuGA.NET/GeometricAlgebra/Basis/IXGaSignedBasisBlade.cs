@@ -115,7 +115,7 @@ public interface IXGaSignedBasisBlade :
     IntegerSign GradeInvolutionSign();
 
     /// <summary>
-    /// Computes the clifford conjugate sign.
+    /// Computes the Clifford conjugate sign.
     /// </summary>
     /// <returns>The resulting integer sign.</returns>
     IntegerSign CliffordConjugateSign();

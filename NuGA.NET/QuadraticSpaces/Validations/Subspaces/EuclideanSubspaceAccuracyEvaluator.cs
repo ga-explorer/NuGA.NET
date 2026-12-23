@@ -65,7 +65,7 @@ public class EuclideanSubspaceAccuracyEvaluator(int dimensions, int trials = 100
 
 
     // =================================================================================================
-    //  EuclideanSubspace-specific API (never exercised by the old evaluator)
+    //  EuclideanSubspace-specific API 
     // =================================================================================================
 
     private static readonly double[] ConstructedAngles = [1e-12, 1e-9, 1e-6, 1e-3, 0.1, 0.7, 1.3];
@@ -155,7 +155,7 @@ public class EuclideanSubspaceAccuracyEvaluator(int dimensions, int trials = 100
     /// <summary>
     /// GetMinPrincipalAngle / GetMaxPrincipalAngle on pairs with two rotated columns (angles θ₁, θ₂ from
     /// {1e-12, …, 1.3}, bases scrambled): min = 0 for k &gt; 2 (min(θ₁, θ₂) for k = 2), max = max(θ₁, θ₂).
-    /// Error relative with floor 1e-8 (the old acos(σ) version lost every angle below ≈ 1e-8).
+    /// Error relative with floor 1e-8.
     /// </summary>
     public void RunMinMaxPrincipalAngleBenchmark()
     {

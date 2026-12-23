@@ -19,13 +19,7 @@ public sealed class LinFloat64LineSubspace4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64LineSubspace4D CreateFromVector(LinFloat64Vector4D vector)
     {
-        var length =
-            LinFloat64Vector4DUtils.L2Norm(vector);
-
-        var unitVector =
-            length.IsNearOne() ? vector : vector / length;
-
-        return new LinFloat64LineSubspace4D(unitVector);
+        return new LinFloat64LineSubspace4D(vector.ToUnitLinVector4D());
     }
 
     /// <summary>
@@ -81,7 +75,7 @@ public sealed class LinFloat64LineSubspace4D :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -89,12 +83,15 @@ public sealed class LinFloat64LineSubspace4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NearContains(ILinFloat64Vector4D vector, double tolerance = 1E-12D)
     {
-        return vector.IsNearZero(tolerance) ||
-               vector.IsNearParallelToUnit(BasisVector, tolerance);
+        // The distance of the vector from the line, relative to its length
+        var v = vector.ToLinVector4D();
+        var rejection = v - v.VectorDot(BasisVector) * BasisVector;
+
+        return LinFloat64Vector4DUtils.L2Norm(rejection) <= tolerance * Math.Max(1d, LinFloat64Vector4DUtils.L2Norm(v));
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -112,6 +109,6 @@ public sealed class LinFloat64LineSubspace4D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return BasisVector.IsValid() && BasisVector.IsNearUnit();
     }
 }

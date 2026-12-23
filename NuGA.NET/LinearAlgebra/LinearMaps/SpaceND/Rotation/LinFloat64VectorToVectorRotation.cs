@@ -28,24 +28,18 @@ public sealed class LinFloat64VectorToVectorRotation :
     /// <summary>
     /// Creates a vector to vector rotation from spanning vectors.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorToVectorRotation CreateFromSpanningVectors(LinFloat64Vector spanningVector1, LinFloat64Vector spanningVector2, LinFloat64PolarAngle rotationAngle)
     {
-        Debug.Assert(
-            !spanningVector1.IsNearParallelTo(spanningVector2)
-        );
-
         var basisVector1 =
             spanningVector1.ToUnitLinVector();
 
-        var basisVector2 =
-            spanningVector2.IsNearOppositeToUnit(basisVector1)
-                ? basisVector1.GetUnitNormal()
-                : spanningVector2.RejectOnUnitVector(basisVector1).ToUnitLinVector();
+        var (basisVector2, _) =
+            GetRotationPlane(basisVector1, spanningVector2, true, basisVector1.GetUnitNormal);
 
         return new LinFloat64VectorToVectorRotation(
             basisVector1,
@@ -57,8 +51,8 @@ public sealed class LinFloat64VectorToVectorRotation :
     /// <summary>
     /// Creates a vector to vector rotation from orthogonal vectors.
     /// </summary>
-    /// <param name="spanningVector1">The spanning vector 1.</param>
-    /// <param name="spanningVector2">The spanning vector 2.</param>
+    /// <param name="spanningVector1">The first spanning vector.</param>
+    /// <param name="spanningVector2">The second spanning vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -77,8 +71,8 @@ public sealed class LinFloat64VectorToVectorRotation :
     /// <summary>
     /// Creates a vector to vector rotation from orthonormal vectors.
     /// </summary>
-    /// <param name="basisVector1">The basis vector 1.</param>
-    /// <param name="basisVector2">The basis vector 2.</param>
+    /// <param name="basisVector1">The first basis vector.</param>
+    /// <param name="basisVector2">The second basis vector.</param>
     /// <param name="rotationAngle">The rotation angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

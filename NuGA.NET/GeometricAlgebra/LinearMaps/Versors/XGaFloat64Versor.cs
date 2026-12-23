@@ -11,7 +11,7 @@ public class XGaFloat64Versor :
     XGaFloat64VersorBase
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="multivector">The multivector.</param>
     /// <returns>The resulting versor.</returns>
@@ -19,6 +19,22 @@ public class XGaFloat64Versor :
     internal static XGaFloat64Versor Create(XGaFloat64Multivector multivector)
     {
         return new XGaFloat64Versor(multivector);
+    }
+
+    /// <summary>
+    /// Creates a versor whose square VṼ is known. In an indefinite metric, computing VṼ from the coefficients of V
+    /// can cancel, while the product of the squares of its factors is accurate.
+    /// </summary>
+    /// <param name="multivector">The versor V.</param>
+    /// <param name="square">The scalar VṼ.</param>
+    /// <returns>The versor.</returns>
+    internal static XGaFloat64Versor Create(XGaFloat64Multivector multivector, double square)
+    {
+        return new XGaFloat64Versor(
+            multivector.GetMaxGrade(),
+            multivector,
+            multivector.Reverse().Divide(square)
+        );
     }
 
 
@@ -96,21 +112,23 @@ public class XGaFloat64Versor :
     public override XGaFloat64Vector OmMap(XGaFloat64Vector mv)
     {
         return IsEven 
-            ? Multivector.Gp(mv).Gp(MultivectorInverse).GetVectorPart() 
-            : Multivector.Gp(-mv).Gp(MultivectorInverse).GetVectorPart();
+            ? Multivector.Gp(mv).GpVectorPart(MultivectorInverse) 
+            : Multivector.Gp(-mv).GpVectorPart(MultivectorInverse);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Bivector OmMap(XGaFloat64Bivector mv)
     {
-        return Multivector.Gp(mv).Gp(MultivectorInverse).GetBivectorPart();
+        return Multivector.Gp(mv).GpBivectorPart(MultivectorInverse);
     }
 
     /// <inheritdoc />
     public override XGaFloat64HigherKVector OmMap(XGaFloat64HigherKVector kVector)
     {
-        throw new NotImplementedException();
+        var mv = IsEven ? kVector : kVector.GradeInvolution();
+
+        return Multivector.Gp(mv).GpHigherKVectorPart(MultivectorInverse, kVector.Grade);
     }
         
     /// <inheritdoc />

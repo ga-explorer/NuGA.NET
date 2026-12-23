@@ -176,8 +176,8 @@ public static class LinFloat64UnilinearMap3DUtils
     /// <summary>
     /// Gets the orthogonalizing rotation.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Rotation3D GetOrthogonalizingRotation(this LinFloat64Vector3D vector1, LinFloat64Vector3D vector2)
@@ -191,8 +191,8 @@ public static class LinFloat64UnilinearMap3DUtils
     /// <summary>
     /// Computes the orthogonalize frame using rotation.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<LinFloat64Vector3D> OrthogonalizeFrameUsingRotation(this LinFloat64Vector3D vector1, LinFloat64Vector3D vector2)

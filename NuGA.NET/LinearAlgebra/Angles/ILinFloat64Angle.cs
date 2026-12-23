@@ -32,17 +32,17 @@ public interface ILinFloat64Angle :
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Gets the sin value.
+    /// Gets the sine of the angle.
     /// </summary>
     double SinValue { get; }
 
     /// <summary>
-    /// Gets the cos value.
+    /// Gets the cosine of the angle.
     /// </summary>
     double CosValue { get; }
 
     /// <summary>
-    /// Gets the tan value.
+    /// Gets the tangent of the angle.
     /// </summary>
     double TanValue { get; }
 
@@ -61,73 +61,73 @@ public interface ILinFloat64Angle :
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Computes the cos.
+    /// Computes the cosine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Cos();
 
     /// <summary>
-    /// Computes the sin.
+    /// Computes the sine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Sin();
 
     /// <summary>
-    /// Computes the tan.
+    /// Computes the tangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Tan();
 
     /// <summary>
-    /// Computes the sec.
+    /// Computes the secant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Sec();
 
     /// <summary>
-    /// Computes the csc.
+    /// Computes the cosecant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Csc();
 
     /// <summary>
-    /// Computes the cot.
+    /// Computes the cotangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double Cot();
 
     /// <summary>
-    /// Computes the cos squared.
+    /// Computes the squared cosine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double CosSquared();
 
     /// <summary>
-    /// Computes the sin squared.
+    /// Computes the squared sine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double SinSquared();
 
     /// <summary>
-    /// Computes the tan squared.
+    /// Computes the squared tangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double TanSquared();
 
     /// <summary>
-    /// Computes the sec squared.
+    /// Computes the squared secant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double SecSquared();
 
     /// <summary>
-    /// Computes the csc squared.
+    /// Computes the squared cosecant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double CscSquared();
 
     /// <summary>
-    /// Computes the cot squared.
+    /// Computes the squared cotangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     double CotSquared();
@@ -205,49 +205,49 @@ public interface ILinFloat64Angle :
     bool IsZero(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is full.
+    /// Determines whether this angle is full.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsFull(double tolerance = Float64Utils.DefaultTolerance);
 
     /// <summary>
-    /// Determines whether this object is zero or full.
+    /// Determines whether this angle is zero or full.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsZeroOrFull(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is right.
+    /// Determines whether this angle is right.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsRight(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is straight.
+    /// Determines whether this angle is straight.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsStraight(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is acute.
+    /// Determines whether this angle is acute.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsAcute(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is obtuse.
+    /// Determines whether this angle is obtuse.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsObtuse(double tolerance = Float64Utils.DefaultTolerance);
     
     /// <summary>
-    /// Determines whether this object is reflex.
+    /// Determines whether this angle is reflex.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -286,28 +286,28 @@ public interface ILinFloat64Angle<out TAngle> :
     TAngle OppositeAngle();
 
     /// <summary>
-    /// Computes the radians add.
+    /// Adds to the angle in radians.
     /// </summary>
     /// <param name="radians">The radians.</param>
     /// <returns>The result.</returns>
     TAngle RadiansAdd(double radians);
 
     /// <summary>
-    /// Computes the radians subtract.
+    /// Subtracts from the angle in radians.
     /// </summary>
     /// <param name="radians">The radians.</param>
     /// <returns>The result.</returns>
     TAngle RadiansSubtract(double radians);
 
     /// <summary>
-    /// Computes the radians times.
+    /// Multiplies the angle in radians.
     /// </summary>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
     TAngle RadiansTimes(double scalingFactor);
 
     /// <summary>
-    /// Computes the radians divide.
+    /// Divides the angle in radians.
     /// </summary>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>

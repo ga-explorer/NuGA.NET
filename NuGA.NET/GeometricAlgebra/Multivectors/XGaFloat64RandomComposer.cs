@@ -134,7 +134,7 @@ public class XGaFloat64RandomComposer :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetGrade()
     {
-        return RandomGenerator.Next(GradeCount + 1);
+        return RandomGenerator.Next(GradeCount);
     }
 
     /// <summary>
@@ -547,7 +547,7 @@ public class XGaFloat64RandomComposer :
     {
         if (sparseVector)
         {
-            var termsCount = RandomGenerator.Next(1, VSpaceDimensions);
+            var termsCount = RandomGenerator.Next(1, VSpaceDimensions + 1);
 
             var indexScalarDictionary =
                 VSpaceDimensions
@@ -587,7 +587,7 @@ public class XGaFloat64RandomComposer :
     {
         if (sparseVector)
         {
-            var termsCount = RandomGenerator.Next(VSpaceDimensions);
+            var termsCount = RandomGenerator.Next(1, VSpaceDimensions + 1);
 
             var indexScalarDictionary =
                 VSpaceDimensions

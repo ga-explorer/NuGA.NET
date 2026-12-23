@@ -136,7 +136,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection inverse.
+    /// Gets the hyperplane normal reflection inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -146,7 +146,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection :
     }
 
     /// <summary>
-    /// Gets the hyper plane normal reflection linear map inverse.
+    /// Gets the hyperplane normal reflection linear map inverse.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

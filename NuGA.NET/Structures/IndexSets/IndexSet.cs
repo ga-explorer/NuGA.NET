@@ -11,7 +11,7 @@ namespace NuGA.NET.Structures.IndexSets
     /// <summary>
     ///   <para>
     ///     Represents an ordered set of distinct, non-negative integer indices that is
-    ///     used throughout the GeometricAlgebraFulcrumLib library to denote the basis
+    ///     used throughout the NuGA.NET library to denote the basis
     ///     blade <c>e_A = e_{a_0} ∧ e_{a_1} ∧ … ∧ e_{a_{k-1}}</c> in a geometric algebra.
     ///   </para>
     ///   <para>
@@ -1768,7 +1768,7 @@ namespace NuGA.NET.Structures.IndexSets
         ///   </para>
         ///   <para>
         ///     <b>UInt64 path.</b> Uses the bit-twiddling
-        ///     <see cref="BitPatternExtensions.GetSubBitPatternsOfSize"/> enumerator
+        ///     <see cref="UInt64BitUtils.GetSubBitPatternsOfSize"/> enumerator
         ///     based on Gosper's hack for fixed-Hamming-weight iteration.
         ///   </para>
         ///   <para>
@@ -2888,9 +2888,9 @@ namespace NuGA.NET.Structures.IndexSets
         ///     Computes the anti-commutator sign for the product of two blades.
         ///   </para>
         ///   <para>
-        ///     <b>Definition.</b> The anti-commutator is
-        ///     <c>(e_A e_B + e_B e_A)/2</c>. Its sign relative to <c>e_{A∪B}</c>
-        ///     (assuming <c>A ∩ B = ∅</c>) is <c>(-1)^(|A|·|B|)</c>.
+        ///     <b>Definition.</b> The two orders of the product are related by
+        ///     <c>e_A e_B = (-1)^(|A|·|B| − |A ∩ B|) e_B e_A</c> for every metric,
+        ///     because each shared index commutes with itself. This member returns that factor.
         ///   </para>
         ///   <para>
         ///     Returns <see cref="IntegerSign.Positive"/> if the blades commute;
@@ -2901,8 +2901,10 @@ namespace NuGA.NET.Structures.IndexSets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IntegerSign AntiCommutatorSign(IndexSet other)
         {
-            int gradeProduct = Count * other.Count;
-            return (gradeProduct & 1) == 0 ? IntegerSign.Positive : IntegerSign.Negative;
+            // e_A e_B = (-1)^(|A||B| - |A ∩ B|) e_B e_A
+            return ((Count * other.Count - IntersectCount(other)) & 1) == 0
+                ? IntegerSign.Positive
+                : IntegerSign.Negative;
         }
 
         /// <summary>
@@ -2912,16 +2914,15 @@ namespace NuGA.NET.Structures.IndexSets
         ///   </para>
         ///   <para>
         ///     <b>Definition.</b> The commutator vanishes (sign = 0) when
-        ///     <c>(-1)^(|A|·|B|) = +1</c>; otherwise it equals <c>±e_A e_B</c>.
+        ///     <c>(-1)^(|A|·|B| − |A ∩ B|) = +1</c>; otherwise it equals <c>e_A e_B</c>.
         ///   </para>
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IntegerSign CommutatorSign(IndexSet other)
         {
-            int gradeProduct = Count * other.Count;
-            if ((gradeProduct & 1) == 0)
-                return IntegerSign.Zero;
-            return EGpSign(other);
+            return AntiCommutatorSign(other) == IntegerSign.Positive
+                ? IntegerSign.Zero
+                : EGpSign(other);
         }
 
         /// <summary>
@@ -2930,12 +2931,14 @@ namespace NuGA.NET.Structures.IndexSets
         ///     in a space of dimension <paramref name="spaceDimension"/>.
         ///   </para>
         ///   <para>
-        ///     <b>Definition.</b> <c>A ∨ B = *((*A) ∧ (*B))</c> where <c>*X</c>
-        ///     is the Hodge dual within <c>[0, spaceDimension)</c>.
+        ///     <b>Definition.</b> <c>*(A ∨ B) = (*A) ∧ (*B)</c> where <c>*X</c> is the
+        ///     Hodge dual within <c>[0, spaceDimension)</c>, given by
+        ///     <see cref="HodgeDualWithSign"/>, so <c>X ∧ *X</c> is the pseudoscalar.
+        ///     The pseudoscalar is therefore the identity of this product.
         ///   </para>
         ///   <para>
-        ///     <b>Sign accounting.</b> Each dual contributes a factor
-        ///     <c>(-1)^(grade·(n−grade))</c>.
+        ///     <b>Sign accounting.</b> Each dual, and the inverse dual of the result,
+        ///     contributes the sign of its own permutation.
         ///   </para>
         /// </summary>
         /// <param name="other">The other blade index set.</param>
@@ -2946,26 +2949,18 @@ namespace NuGA.NET.Structures.IndexSets
             IndexSet other,
             int spaceDimension)
         {
-            // Dual: A* = complement of A in [0, spaceDimension).
-            var dualA = SetComplement(spaceDimension - 1);
-            var dualB = other.SetComplement(spaceDimension - 1);
+            var (signA, dualA) = HodgeDualWithSign(spaceDimension);
+            var (signB, dualB) = other.HodgeDualWithSign(spaceDimension);
 
-            var (opSign, opResult) = dualA.Op(dualB);
-            if (opSign == IntegerSign.Zero)
+            var (opSign, dualResult) = dualA.Op(dualB);
+            if (opSign.IsZero)
                 return (IntegerSign.Zero, EmptySet);
 
-            var result = opResult.SetComplement(spaceDimension - 1);
+            // The blade whose Hodge dual is ±dualResult, with the sign of that dual.
+            var result = dualResult.HodgeDual(spaceDimension);
+            var (signResult, _) = result.HodgeDualWithSign(spaceDimension);
 
-            // Additional sign from dual operations: (-1)^(grade·(n-grade)) for each dual.
-            int dualSignA = Count * (spaceDimension - Count);
-            int dualSignB = other.Count * (spaceDimension - other.Count);
-            int totalDualSign = dualSignA + dualSignB;
-
-            var finalSign = ((totalDualSign & 1) == 0)
-                ? opSign
-                : (opSign == IntegerSign.Positive ? IntegerSign.Negative : IntegerSign.Positive);
-
-            return (finalSign, result);
+            return (signA * signB * opSign * signResult, result);
         }
 
         /// <summary>

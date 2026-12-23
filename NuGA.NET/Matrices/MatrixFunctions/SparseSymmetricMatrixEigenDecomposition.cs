@@ -155,7 +155,7 @@ public sealed class SparseSymmetricMatrixEigenDecomposition
         /// </summary>
         public double GetDeterminant()
         {
-            return Eigenvalues.Select(v => v.Eigenvalue).GetProductViaLog();
+            return Eigenvalues.Select(v => v.Eigenvalue).GetScaledProduct();
         }
 
         /// <summary>

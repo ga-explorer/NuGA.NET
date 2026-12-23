@@ -215,10 +215,8 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public XGaFloat64PureScalingRotor IdentityScalingRotor(double scalingFactor)
         {
-            return XGaFloat64PureScalingRotor.Create(
-                scalingFactor,
-                BivectorZero
-            );
+            // The scaling factor of a scaling rotor R is R reverse(R)
+            return IdentityPureScalingRotor(scalingFactor);
         }
 
 
@@ -448,38 +446,12 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         /// <returns>The resulting pure scaling rotor.</returns>
         public XGaFloat64PureScalingRotor EuclideanParametricPureScalingRotor3D(ILinFloat64Vector3D sourceVector, ILinFloat64Vector3D targetVector, ILinFloat64Angle angleTheta)
         {
-            //var this = BasisBladeSet.CreateEuclidean(3);
-
-            // Compute inverse of 3D pseudo-scalar = -e123
-            var pseudoScalarInverse =
-                BasisBlade((IndexSet)7).ToKVector().EVersorInverse();
-
-            // Compute the smallest angle between source and target vectors
-            var cosAngle0 =
-                sourceVector.VectorDot(targetVector);
-
-            // Define a rotor S with angle theta in the plane orthogonal to targetVector - sourceVector
-            var rotorSBlade =
-                targetVector.VectorSubtract(sourceVector).ToXGaVector().EGp(pseudoScalarInverse).GetBivectorPart();
-
-            var rotorS =
-                rotorSBlade.ToEuclideanPureScalingRotor(angleTheta);
-
-            // Define parametric 2-blade of rotation
-            // The actual plane of rotation is made by rotating the plane containing
-            // sourceVector and targetVector by angle theta in the plane orthogonal to
-            // targetVector - sourceVector using rotor S
-            var rotorBlade =
-                rotorS.OmMap(targetVector.ToXGaVector().Op(sourceVector.ToXGaVector())).GetBivectorPart();
-
-            // Define parametric angle of rotation
-            var rotorAngle =
-                (1 + 2 * (cosAngle0 - 1) / (2 - angleTheta.Sin().Square() * (cosAngle0 + 1))).ArcCos().RadiansToPolarAngle();
-
-            // Math.Acos(1 + 2 * (cosAngle0 - 1) / (2 - Math.Pow(Math.Sin(angleTheta), 2) * (cosAngle0 + 1)));
-
-            // Return the final rotor taking v1 into v2
-            return rotorBlade.ToEuclideanPureScalingRotor(rotorAngle);
+            return sourceVector
+                .ToXGaVector(this)
+                .CreateParametricPureRotor3D(
+                    targetVector.ToXGaVector(this),
+                    angleTheta.ToPolarAngle()
+                ).CreatePureScalingRotor(1d);
         }
 
         /// <summary>
@@ -494,7 +466,7 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         public XGaFloat64PureScalingRotor EuclideanParametricPureScalingRotor3D(ILinFloat64Vector3D sourceVector, ILinFloat64Vector3D targetVector, ILinFloat64Angle angleTheta, bool assumeUnitVectors = false)
         {
             if (assumeUnitVectors)
-                EuclideanParametricPureScalingRotor3D(sourceVector, targetVector, angleTheta);
+                return EuclideanParametricPureScalingRotor3D(sourceVector, targetVector, angleTheta);
 
             var (sourceVectorUnit, sourceVectorLength) =
                 sourceVector.GetUnitL2NormTuple();
@@ -533,16 +505,10 @@ namespace NuGA.NET.GeometricAlgebra.Processors
         /// <returns>The resulting pure scaling rotor.</returns>
         public XGaFloat64PureScalingRotor EuclideanPureScalingRotor(int sourceBasisVectorIndex, XGaFloat64Vector targetVector, bool assumeUnitVector = false)
         {
-            var ek = BasisVector(sourceBasisVectorIndex).ToKVector();
-            var vk = targetVector.GetTermScalarByIndex(sourceBasisVectorIndex);
-            var vk1 = 1 + vk;
-
-            var scalarPart = (vk1 / 2).Sqrt();
-            var bivectorPart = (targetVector - vk * ek).Op(ek) / (2 * vk1).Sqrt();
-
-            return XGaFloat64PureScalingRotor.Create(
-                scalarPart + bivectorPart,
-                scalarPart - bivectorPart
+            return XGaFloat64RotorUtils.CreateEuclideanPureScalingRotor(
+                VectorTerm(sourceBasisVectorIndex),
+                targetVector,
+                assumeUnitVector ? 1d : targetVector.EMagnitude()
             );
         }
 

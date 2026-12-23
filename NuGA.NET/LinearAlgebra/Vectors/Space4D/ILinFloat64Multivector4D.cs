@@ -15,77 +15,77 @@ public interface ILinFloat64Multivector4D :
     Float64Scalar Scalar { get; }
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     Float64Scalar Scalar1 { get; }
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     Float64Scalar Scalar2 { get; }
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     Float64Scalar Scalar3 { get; }
 
     /// <summary>
-    /// Gets the scalar 4.
+    /// Gets the coefficient of the basis vector e4.
     /// </summary>
     Float64Scalar Scalar4 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     Float64Scalar Scalar12 { get; }
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     Float64Scalar Scalar13 { get; }
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     Float64Scalar Scalar23 { get; }
 
     /// <summary>
-    /// Gets the scalar 14.
+    /// Gets the coefficient of the basis blade e14.
     /// </summary>
     Float64Scalar Scalar14 { get; }
 
     /// <summary>
-    /// Gets the scalar 24.
+    /// Gets the coefficient of the basis blade e24.
     /// </summary>
     Float64Scalar Scalar24 { get; }
 
     /// <summary>
-    /// Gets the scalar 34.
+    /// Gets the coefficient of the basis blade e34.
     /// </summary>
     Float64Scalar Scalar34 { get; }
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     Float64Scalar Scalar123 { get; }
 
     /// <summary>
-    /// Gets the scalar 124.
+    /// Gets the coefficient of the basis blade e124.
     /// </summary>
     Float64Scalar Scalar124 { get; }
 
     /// <summary>
-    /// Gets the scalar 134.
+    /// Gets the coefficient of the basis blade e134.
     /// </summary>
     Float64Scalar Scalar134 { get; }
 
     /// <summary>
-    /// Gets the scalar 234.
+    /// Gets the coefficient of the basis blade e234.
     /// </summary>
     Float64Scalar Scalar234 { get; }
 
     /// <summary>
-    /// Gets the scalar 1234.
+    /// Gets the coefficient of the basis blade e1234.
     /// </summary>
     Float64Scalar Scalar1234 { get; }
 

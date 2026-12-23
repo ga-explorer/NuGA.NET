@@ -3,8 +3,7 @@
 All maps implement `ILinFloat64UnilinearMap` (N-D) or `ILinFloat64UnilinearMap3D/4D`, whose
 contract is: the matrix with columns `MapBasisVector(j)` is the map; `MapVector` multiplies by
 it; `SwapsHandedness` ⇔ det < 0; `IsReflection` ⇔ orthogonal; `GetInverseMap` inverts it.
-The contract is checked for every type by `LinFloat64LinearMapContractTests` (N-D) and
-`LinFloat64FixedDimensionMapContractTests` (3-D/4-D).
+The contract is checked by `NuGA.NET.Tests/LinearAlgebra/LinearMapTests.cs`.
 
 ## SpaceND
 
@@ -30,5 +29,4 @@ The contract is checked for every type by `LinFloat64LinearMapContractTests` (N-
 ## Space3D / Space4D
 
 The same families with fixed-size vectors. `LinFloat64MatrixLinearMap3D/4D.Create` wraps a
-`SquareMatrix3/4`. The 4-D maps compute determinants with `ComputeDeterminant()` because
-`Numerical.Matrices.SquareMatrix4.Determinant` has sign errors (see the audit report).
+`SquareMatrix3/4`.

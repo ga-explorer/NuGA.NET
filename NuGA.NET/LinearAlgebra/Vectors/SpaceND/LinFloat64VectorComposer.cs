@@ -686,8 +686,8 @@ public sealed class LinFloat64VectorComposer :
     /// Adds the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64VectorComposer AddTerm(int basisBlade, double scalar1, double scalar2)
@@ -749,8 +749,8 @@ public sealed class LinFloat64VectorComposer :
     /// Adds the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64VectorComposer AddTerm(LinBasisVector basisBlade, double scalar1, double scalar2)
@@ -862,8 +862,8 @@ public sealed class LinFloat64VectorComposer :
     /// Subtracts the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64VectorComposer SubtractTerm(int basisBlade, double scalar1, double scalar2)
@@ -922,8 +922,8 @@ public sealed class LinFloat64VectorComposer :
     /// Subtracts the term.
     /// </summary>
     /// <param name="basisBlade">The basis blade.</param>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64VectorComposer SubtractTerm(LinBasisVector basisBlade, double scalar1, double scalar2)
@@ -1270,7 +1270,7 @@ public sealed class LinFloat64VectorComposer :
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
@@ -1290,7 +1290,7 @@ public sealed class LinFloat64VectorComposer :
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>

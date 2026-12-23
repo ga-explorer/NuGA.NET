@@ -266,8 +266,8 @@ public static class MathNetNumericsUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RealVector Lerp(this double t, RealVector v1, RealVector v2)
@@ -934,8 +934,6 @@ public static class MathNetNumericsUtils
     /// <summary>
     /// Helper to ensure we don't trim more than we have, or try to create a 0x0 matrix.
     /// </summary>
-    /// <param name="trimCount"></param>
-    /// <param name="dimensionSize"></param>
     /// <exception cref="ArgumentOutOfRangeException"></exception>
     /// <exception cref="ArgumentException"></exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1647,8 +1645,6 @@ public static class MathNetNumericsUtils
     /// <summary>
     /// Standard efficient way to get parity from a MathNet Permutation
     /// </summary>
-    /// <param name="p"></param>
-    /// <returns></returns>
     public static int GetParity(this Permutation p)
     {
         var n = p.Dimension;

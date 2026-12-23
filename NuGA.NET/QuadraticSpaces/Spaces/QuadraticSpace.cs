@@ -32,6 +32,7 @@ using RealMatrix = Matrix<double>;
 /// <typeparam name="TBivector">The bivector type that this space produces.</typeparam>
 /// <typeparam name="TSimilitude">The similitude type that this space produces.</typeparam>
 /// <param name="tolerances">The numerical tolerances that the methods of this space use.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
 public abstract class QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>(
     int dimensions,
     NumericalTolerances tolerances
@@ -103,7 +104,7 @@ public abstract class QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>(
         for (var exponent = 1; ; exponent++)
         {
             // Singular values of the current power (descending) and the matching right singular vectors.
-            var svd = power.Svd(computeVectors: true);
+            var svd = power.SafeSvd(computeVectors: true);
             var s = svd.S;
 
             // Convergence: the smallest multiplicity singular values are negligible next to the largest one,
@@ -293,7 +294,7 @@ public abstract class QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>(
     private static RealMatrix SmallNullSpaceBasis(RealMatrix p, double threshold)
     {
         var m = p.ColumnCount;
-        var svd = p.Svd(computeVectors: true);
+        var svd = p.SafeSvd(computeVectors: true);
         var s = svd.S;
 
         // Singular values come in descending order, so the rank is the count of leading values above the threshold.

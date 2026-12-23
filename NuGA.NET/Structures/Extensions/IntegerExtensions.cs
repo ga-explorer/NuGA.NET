@@ -14,7 +14,7 @@ public static class IntegerExtensions
     /// get list of prime factors of Int64 Num in serial mode
     /// </summary>
     /// <param name="inputNum">Int64</param>
-    /// <returns>List<Int64></returns>
+    /// <returns>The prime factors.</returns>
     public static List<long> PrimeFactoringSerial(this long inputNum)
     {
         // list of Prime Factors to return
@@ -219,8 +219,6 @@ public static class IntegerExtensions
     /// <summary>
     /// Trivial trial by division factorization
     /// </summary>
-    /// <param name="x"></param>
-    /// <returns></returns>
     public static IEnumerable<int> GetFactorsTrivial(this int x, bool properOnly = false)
     {      
             
@@ -246,9 +244,6 @@ public static class IntegerExtensions
     /// https://en.wikipedia.org/wiki/Greatest_common_divisor
     /// https://stackoverflow.com/questions/18541832/c-sharp-find-the-greatest-common-divisor
     /// </summary>
-    /// <param name="a"></param>
-    /// <param name="b"></param>
-    /// <returns></returns>
     public static int Gcd(this int a, int b)
     {
         while (a != 0 && b != 0)
@@ -284,9 +279,6 @@ public static class IntegerExtensions
     /// Least Common Multiple
     /// https://en.wikipedia.org/wiki/Least_common_multiple
     /// </summary>
-    /// <param name="a"></param>
-    /// <param name="b"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Lcm(this int a, int b)
     {
@@ -332,8 +324,6 @@ public static class IntegerExtensions
     /// <summary>
     /// Finds the smallest power of 2 that is >= n
     /// </summary>
-    /// <param name="n"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Power2Ceiling(this int n)
     {
@@ -358,8 +348,6 @@ public static class IntegerExtensions
     /// <summary>
     /// Finds the smallest power of 2 that is >= n
     /// </summary>
-    /// <param name="n"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long Power2Ceiling(this long n)
     {
@@ -379,9 +367,6 @@ public static class IntegerExtensions
     /// exponentiation by squaring method
     /// https://en.wikipedia.org/wiki/Exponentiation_by_squaring
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="exp"></param>
-    /// <returns></returns>
     public static long IntegerPower(this int n, int exp)
     {
         if (exp < 0)
@@ -422,9 +407,6 @@ public static class IntegerExtensions
     /// exponentiation by squaring method
     /// https://en.wikipedia.org/wiki/Exponentiation_by_squaring
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="exp"></param>
-    /// <returns></returns>
     public static ulong Power(this uint n, int exp)
     {
         if (exp < 0)
@@ -462,9 +444,6 @@ public static class IntegerExtensions
     /// exponentiation by squaring method
     /// https://en.wikipedia.org/wiki/Exponentiation_by_squaring
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="exp"></param>
-    /// <returns></returns>
     public static long Power(this long n, int exp)
     {
         if (exp < 0)
@@ -505,9 +484,6 @@ public static class IntegerExtensions
     /// exponentiation by squaring method
     /// https://en.wikipedia.org/wiki/Exponentiation_by_squaring
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="exp"></param>
-    /// <returns></returns>
     public static ulong Power(this ulong n, int exp)
     {
         if (exp < 0)

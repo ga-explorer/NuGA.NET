@@ -664,7 +664,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
             a.EnforceSkewSymmetryInPlace();
             var v = a.Values;
 
-            var logAbs = 0.0;
+            var product = DeterminantData.One;
             var negative = false;
 
             // Eliminate two rows and columns per step. Each step pivots on the largest entry in row k.
@@ -693,10 +693,9 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
                     negative = !negative;
                 }
 
-                // Accumulate the pivot into the log-magnitude and track its sign.
+                // Accumulate the pivot into the product.
                 var pivot = v[(k + 1) * n + k];
-                logAbs += Math.Log(Math.Abs(pivot));
-                if (pivot < 0.0) negative = !negative;
+                product = product.Times(pivot);
 
                 if (k + 2 >= n)
                     continue;
@@ -718,7 +717,7 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
                 }
             }
 
-            return new DeterminantData(negative ? IntegerSign.Negative : IntegerSign.Positive, logAbs);
+            return negative ? product.Negative() : product;
 
             // Swaps rows p and q and the corresponding columns of a column-major square matrix in place.
             static void SwapRowsAndColumns(double[] values, int size, int p, int q)

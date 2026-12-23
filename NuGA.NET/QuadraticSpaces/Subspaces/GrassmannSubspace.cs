@@ -116,13 +116,67 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
 
     /// <summary>
     /// Orthonormalizes k ≤ n columns by Householder QR, A = QR. The sign of each diagonal entry of R is made
-    /// positive, and the weight is multiplied by the product of the diagonal entries. If R is rank deficient, the
-    /// columns are re-derived from the SVD of R.
+    /// positive, and the weight is multiplied by the product of the diagonal entries.
+    /// <para>
+    /// The columns are first scaled by powers of two to norms in [1, 2), which is exact. The diagonal entry rⱼⱼ is then
+    /// the sine of the angle between column j and the span of the columns before it, up to a factor 2, so the rank
+    /// test does not depend on the lengths of the vectors: column j is dependent if this sine is at most the Rank
+    /// tolerance. A column of norm at most the Zero tolerance counts as zero. If the columns are dependent, they are
+    /// re-derived from the SVD of R.
+    /// </para>
     /// </summary>
     /// <param name="a">The input basis, with n rows and k ≤ n columns.</param>
     /// <param name="weight">The weight to scale.</param>
     /// <param name="tolerances">The tolerances that define the rank threshold.</param>
     private static (RealMatrix Basis, double Weight) OrthonormalizeByQR(DenseMatrix a, double weight, NumericalTolerances tolerances)
+    {
+        var n = a.RowCount;
+        var k = a.ColumnCount;
+
+        var scaled = new DenseMatrix(n, k);
+        var fullRank = true;
+        var volume = DeterminantData.FromValue(weight);
+
+        for (var j = 0; j < k && fullRank; j++)
+        {
+            var column = a.Values.AsSpan(j * n, n);
+            var norm = QuadraticSpacesUtils.SafeNorm(column);
+            fullRank = norm > tolerances.Zero;
+            if (!fullRank) break;
+
+            // The exponent is clamped, so that the scale and its reciprocal are both normal numbers.
+            var exponent = Math.Clamp(Math.ILogB(norm), -1000, 1000);
+            var scale = Math.ScaleB(1.0, -exponent);
+            var target = scaled.Values.AsSpan(j * n, n);
+            for (var i = 0; i < n; i++) target[i] = column[i] * scale;
+
+            volume = volume.Times(Math.ScaleB(1.0, exponent));
+        }
+
+        if (fullRank)
+        {
+            var (q, r) = PositiveQR(scaled);
+            for (var j = 0; j < k && fullRank; j++)
+            {
+                var d = r[j, j];
+                fullRank = d > tolerances.Rank;
+                volume = volume.Times(d);
+            }
+
+            // Full rank: Q is the orthonormal basis, and the volume is the product of the diagonal of R.
+            if (fullRank)
+                return (q, volume.Value);
+        }
+
+        // Rank deficient: A = (Q·U_R)·Σ·V_Rᵀ, so the significant singular values give the volume.
+        var (q1, r1) = PositiveQR(a);
+        var svd = r1.SafeSvd(computeVectors: true);
+        return FromSvd(q1 * svd.U, svd.S, svd.VT, weight, tolerances, n);
+    }
+
+    /// <summary>The thin QR decomposition of a matrix, with the diagonal of R made non-negative.</summary>
+    /// <param name="a">A matrix with at least as many rows as columns.</param>
+    private static (DenseMatrix Q, DenseMatrix R) PositiveQR(RealMatrix a)
     {
         var n = a.RowCount;
         var k = a.ColumnCount;
@@ -133,38 +187,45 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         var qv = q.Values;
         var rv = r.Values;
 
-        // Make every diagonal entry of R non-negative by flipping the matching columns of Q and rows of R.
-        var maxDiag = 0.0;
         for (var j = 0; j < k; j++)
         {
-            if (rv[j * k + j] < 0.0)
-            {
-                for (var i = 0; i < n; i++) qv[j * n + i] = -qv[j * n + i];
-                for (var c = j; c < k; c++) rv[c * k + j] = -rv[c * k + j];
-            }
+            if (!(rv[j * k + j] < 0.0)) continue;
 
-            maxDiag = Math.Max(maxDiag, rv[j * k + j]);
+            for (var i = 0; i < n; i++) qv[j * n + i] = -qv[j * n + i];
+            for (var c = j; c < k; c++) rv[c * k + j] = -rv[c * k + j];
         }
 
-        // A diagonal entry is significant when it exceeds Rank·max(maxDiag, 1), so that rank deficiency is detected.
-        var threshold = Math.Max(maxDiag * tolerances.Rank, tolerances.Rank);
+        return (q, r);
+    }
 
-        var diagonal = new List<double>(k);
-        var fullRank = true;
+    /// <summary>
+    /// Orthonormalizes the image of an orthonormal basis under a linear map. The constructor cannot tell a short column
+    /// that is meant from one that is only the rounding error of a cancellation, so the caller states the difference: a
+    /// diagonal entry of R at most the floor means that the map has lost a dimension, and the result is then the zero
+    /// blade (no columns and weight zero).
+    /// </summary>
+    /// <param name="mappedBasis">The image of the basis, with n rows and k ≤ n columns.</param>
+    /// <param name="weight">The weight of the blade before the map.</param>
+    /// <param name="floor">
+    /// The largest length that counts as zero, or 0 if the map is known to be invertible. For a map that can cancel, use
+    /// the Rank tolerance times the norm of the map.
+    /// </param>
+    internal static (RealMatrix Basis, double Weight) OrthonormalizeImage(RealMatrix mappedBasis, double weight, double floor)
+    {
+        var k = mappedBasis.ColumnCount;
+        if (k == 0) return (mappedBasis, weight);
+
+        var (q, r) = PositiveQR(mappedBasis);
+        var volume = DeterminantData.FromValue(weight);
         for (var j = 0; j < k; j++)
         {
-            var d = rv[j * k + j];
-            if (!(d > threshold)) { fullRank = false; break; }
-            diagonal.Add(d);
+            if (!(r[j, j] > floor))
+                return (new DenseMatrix(mappedBasis.RowCount, 0), 0.0);
+
+            volume = volume.Times(r[j, j]);
         }
 
-        // Full rank: Q is the orthonormal basis, and the volume is the product of the diagonal of R.
-        if (fullRank)
-            return (q, weight * diagonal.GetProductViaLog());
-
-        // Rank deficient: A = (Q·U_R)·Σ·V_Rᵀ, so the significant singular values give the volume.
-        var svd = r.Svd(computeVectors: true);
-        return FromSvd(q * svd.U, svd.S, svd.VT, weight, tolerances, n);
+        return (q, volume.Value);
     }
 
     /// <summary>
@@ -176,7 +237,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     /// <param name="tolerances">The tolerances that define the rank threshold.</param>
     private static (RealMatrix Basis, double Weight) OrthonormalizeBySvd(DenseMatrix a, double weight, NumericalTolerances tolerances)
     {
-        var svd = a.Svd(computeVectors: true);
+        var svd = a.SafeSvd(computeVectors: true);
         return FromSvd(svd.U, svd.S, svd.VT, weight, tolerances, a.RowCount);
     }
 
@@ -207,27 +268,22 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         var basis = DenseMatrix.OfMatrix(u.SubMatrix(0, n, 0, rank));
         var orientationSign = vt.SubMatrix(0, rank, 0, rank).DeterminantSign(tolerances.Zero);
 
-        return (basis, weight * significant.GetProductViaLog() * orientationSign);
+        return (basis, weight * significant.GetScaledProduct() * orientationSign);
     }
 
     /// <summary>
-    /// Computes w₁·w₂·det as a double. The direct product is used when it is finite and non-zero. Otherwise the product
-    /// is computed through logarithms, which keeps the result finite whenever it is representable.
+    /// Computes w₁·w₂·det as a double. The factors are multiplied with a separate
+    /// exponent, so the result is finite whenever it is representable.
     /// </summary>
     /// <param name="w1">The first weight.</param>
     /// <param name="w2">The second weight.</param>
-    /// <param name="det">The determinant data, holding its sign and the logarithm of its magnitude.</param>
+    /// <param name="det">The determinant, stored as a mantissa and an exponent.</param>
     private static double WeightedDeterminant(double w1, double w2, DeterminantData det)
     {
         if (w1 == 0.0 || w2 == 0.0 || det.Sign.IsZero)
             return 0.0;
 
-        var direct = w1 * w2 * det.Value;
-        if (double.IsFinite(direct) && direct != 0.0)
-            return direct;
-
-        var totalSign = Math.Sign(w1) * Math.Sign(w2) * det.Sign;
-        return totalSign * Math.Exp(Math.Log(Math.Abs(w1)) + Math.Log(Math.Abs(w2)) + det.LogOfAbs);
+        return det.Times(w1).Times(w2).Value;
     }
 
     /// <summary>
@@ -238,7 +294,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     /// <param name="tolerances">The tolerances that define the threshold.</param>
     private static RealMatrix RobustInvert(RealMatrix matrix, NumericalTolerances tolerances)
     {
-        var svd = matrix.Svd();
+        var svd = matrix.SafeSvd();
         var maxS = svd.S.Count > 0 ? svd.S[0] : 0.0;
         var threshold = Math.Max(tolerances.Rank, matrix.RowCount * tolerances.Rank * maxS);
 
@@ -321,7 +377,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
             throw new ArgumentException("Point dimension must match the space dimensions.", nameof(points));
 
         // Singular value decomposition X = U Σ Vᵀ; the singular values are sorted in descending order.
-        var svd = dataMatrix.Svd(computeVectors: true);
+        var svd = dataMatrix.SafeSvd(computeVectors: true);
         var tolerances = quadraticSpaceBase.Tolerances;
         var maxS = svd.S.Count > 0 ? svd.S[0] : 0.0;
         var threshold = maxS * tolerances.Rank;
@@ -610,17 +666,26 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     }
 
     /// <summary>
-    /// The blade obtained by applying a linear map to the basis (the outermorphism image). The result has weight
-    /// <paramref name="weight"/> if the image keeps full rank; otherwise it is the zero blade. The constructor's rank
-    /// handling would otherwise return a lower-grade span with non-zero weight.
+    /// The blade obtained by applying a linear map to the basis (the outermorphism image). The volume of the image goes
+    /// into the weight. If the map loses a dimension, the result is the zero blade, and not a blade of lower grade.
     /// </summary>
-    /// <param name="mappedBasis">The image of the basis under the linear map.</param>
-    /// <param name="weight">The weight to assign to the image.</param>
-    private GrassmannSubspace FromLinearImage(RealMatrix mappedBasis, double weight)
+    /// <param name="mappedBasis">The image of the orthonormal basis under the linear map.</param>
+    /// <param name="weight">The weight of the blade before the map.</param>
+    /// <param name="mapNorm">
+    /// A norm of the map. Lengths up to the Rank tolerance times this norm count as rounding errors of a cancellation.
+    /// Pass 0 for a map that is known to be invertible: its image keeps the grade, however short it is.
+    /// </param>
+    private GrassmannSubspace FromLinearImage(RealMatrix mappedBasis, double weight, double mapNorm)
     {
-        var k = mappedBasis.ColumnCount;
-        var result = BaseGrassmannSpace.Subspace(mappedBasis, weight, assumeOrthonormal: false);
-        return result.SubspaceDimensions == k ? result : BaseGrassmannSpace.ScalarZero();
+        var (basis, imageWeight) = OrthonormalizeImage(mappedBasis, weight, Tolerances.Rank * mapNorm);
+
+        // The constructor keeps the span and returns an infinite weight if the volume overflows.
+        if (!double.IsFinite(imageWeight))
+            return BaseGrassmannSpace.Subspace(mappedBasis, weight, assumeOrthonormal: false);
+
+        return basis.ColumnCount == mappedBasis.ColumnCount
+            ? BaseGrassmannSpace.Subspace(basis, imageWeight, assumeOrthonormal: true)
+            : BaseGrassmannSpace.ScalarZero();
     }
 
     /// <summary>
@@ -930,12 +995,10 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     public bool IsIsoclinicTo(GrassmannSubspace other)
     {
         if (SubspaceDimensions != other.SubspaceDimensions) return false;
-        if (ReferenceEquals(this, other)) return true;
+        if (ReferenceEquals(this, other) || SubspaceDimensions == 0) return true;
 
         var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-        var svd = crossGram.Svd(computeVectors: false);
-
-        if (svd.S.Count == 0) return true;
+        var svd = crossGram.SafeSvd(computeVectors: false);
         var maxCos = svd.S[0];
         var minCos = svd.S[^1];
 
@@ -1583,7 +1646,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         if (grA == 0) return subspace.Times(Weight);
 
         // Singular values of the cross-Gram matrix give the cosines of the principal angles between A and B.
-        var svd = GetCrossGramMatrix(subspace).Svd(computeVectors: true);
+        var svd = GetCrossGramMatrix(subspace).SafeSvd(computeVectors: true);
         var threshold = Tolerances.Rank * Math.Max(svd.S[0], 1.0);
 
         // A must be fully contained: all grA singular values must be significant.
@@ -1593,8 +1656,8 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
 
         if (significant.Count < grA) return BaseGrassmannSpace.ScalarZero();
 
-        // The magnitude is the product of the significant singular values, computed through logarithms.
-        var magnitude = significant.GetProductViaLog();
+        // The magnitude is the product of the significant singular values. DeterminantData prevents overflow in between.
+        var magnitude = significant.GetScaledProduct();
         var compDim = grB - grA;
         var localBasis = new DenseMatrix(grB, compDim);
         for (var k = 0; k < compDim; k++)
@@ -1629,7 +1692,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         if (grB == 0) return Times(subspace.Weight);
 
         // Singular values of the cross-Gram matrix; all grB of them must be significant for B to lie in A.
-        var svd = GetCrossGramMatrix(subspace).Svd(computeVectors: true);
+        var svd = GetCrossGramMatrix(subspace).SafeSvd(computeVectors: true);
         var threshold = Tolerances.Rank * Math.Max(svd.S[0], 1.0);
 
         var significant = new List<double>(grB);
@@ -1639,7 +1702,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         if (significant.Count < grB) return BaseGrassmannSpace.ScalarZero();
 
         // The result is spanned by the columns of U that are not paired with B.
-        var magnitude = significant.GetProductViaLog();
+        var magnitude = significant.GetScaledProduct();
         var resultDim = grA - grB;
         var localBasis = new DenseMatrix(grA, resultDim);
         for (var k = 0; k < resultDim; k++)
@@ -1682,7 +1745,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         if (mapMatrix.RowCount != SpaceDimensions || mapMatrix.ColumnCount != SpaceDimensions)
             throw new ArgumentException("Map matrix must be square and match the space dimensions.", nameof(mapMatrix));
 
-        return FromLinearImage(mapMatrix * BasisMatrix, Weight);
+        return FromLinearImage(mapMatrix * BasisMatrix, Weight, mapMatrix.FrobeniusNorm());
     }
 
     /// <summary>
@@ -1729,7 +1792,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
             Array.Copy(oldValues, offset, newValues, offset, n - k);
         }
 
-        return FromLinearImage(newBasis, Weight);
+        return FromLinearImage(newBasis, Weight, 1.0);
     }
 
     /// <summary>
@@ -1753,7 +1816,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         for (var c = 0; c < m; c++)
             Array.Copy(oldValues, c * n, newValues, c * n, n - k);
 
-        return FromLinearImage(newBasis, Weight);
+        return FromLinearImage(newBasis, Weight, 1.0);
     }
 
     /// <summary>
@@ -1863,7 +1926,8 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     public GrassmannSubspace ProjectSubspace(GrassmannSubspace projectedSubspace)
     {
         ArgumentNullException.ThrowIfNull(projectedSubspace);
-        return FromLinearImage(ProjectColumnVectors(projectedSubspace.BasisMatrix), projectedSubspace.Weight);
+        var projected = ProjectColumnVectors(projectedSubspace.BasisMatrix);
+        return FromLinearImage(projected, projectedSubspace.Weight, Math.Max(1.0, projected.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -1876,7 +1940,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         ArgumentNullException.ThrowIfNull(rejectedSubspace);
 
         var rejected = rejectedSubspace.BasisMatrix - ProjectColumnVectors(rejectedSubspace.BasisMatrix);
-        return FromLinearImage(rejected, rejectedSubspace.Weight);
+        return FromLinearImage(rejected, rejectedSubspace.Weight, Math.Max(1.0, rejected.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -1965,7 +2029,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     public GrassmannSubspace ReflectSubspace(GrassmannSubspace reflectedSubspace)
     {
         ArgumentNullException.ThrowIfNull(reflectedSubspace);
-        return FromLinearImage(ReflectColumnVectors(reflectedSubspace.BasisMatrix), reflectedSubspace.Weight);
+        return FromLinearImage(ReflectColumnVectors(reflectedSubspace.BasisMatrix), reflectedSubspace.Weight, 0.0);
     }
 
     /// <summary>
@@ -2027,7 +2091,8 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
                 column[i] -= s * unit[i];
         }
 
-        return FromLinearImage(result, Weight);
+        // The reflection (factor 2) is invertible. The projection (factor 1) can lose a dimension.
+        return FromLinearImage(result, Weight, factor == 2.0 ? 0.0 : Math.Max(1.0, result.FrobeniusNorm()));
     }
 
     /// <summary>
@@ -2299,7 +2364,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
 
         // Singular values of QAᵀQB near 1 correspond to directions shared by both subspaces.
         var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-        var svd = crossGram.Svd();
+        var svd = crossGram.SafeSvd();
 
         var commonIndices = new List<int>();
         for (var i = 0; i < svd.S.Count; i++)
@@ -2404,8 +2469,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         }
 
         // If the columns are dependent, the rank drops and the wedge is zero.
-        var result = BaseGrassmannSpace.Subspace(combinedBasis, totalWeight, assumeOrthonormal: false);
-        return result.SubspaceDimensions != totalDim ? BaseGrassmannSpace.ScalarZero() : result;
+        return FromLinearImage(combinedBasis, totalWeight, 1.0);
     }
 
     /// <summary>
@@ -2624,7 +2688,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
             throw new InvalidOperationException("Cannot decompose vector: Subspaces intersect (not a Direct Sum).");
 
         var frame = BasisMatrix.Append(subspace2.BasisMatrix);
-        var svd = frame.Svd(computeVectors: true);
+        var svd = frame.SafeSvd(computeVectors: true);
         var s = svd.S;
 
         if (s.Count < m || !(s[m - 1] > Tolerances.Rank * Math.Max(1.0, s[0])))
@@ -2687,13 +2751,18 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
 
     /// <summary>
     /// Keeps only the basis vectors for which the predicate returns true. The result is the blade spanned by the
-    /// retained columns, with the same weight.
+    /// retained columns, with the same weight. If no column is retained, the result is the scalar equal to the weight.
     /// </summary>
     /// <param name="filter">A predicate applied to each basis column.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public GrassmannSubspace FilterBasisVectors(Func<RealVector, bool> filter)
     {
-        var basisMatrix = Matrix<double>.Build.DenseOfColumnVectors(BasisMatrix.EnumerateColumns().Where(filter));
+        ArgumentNullException.ThrowIfNull(filter);
+
+        var columns = BasisMatrix.EnumerateColumns().Where(filter).ToArray();
+        RealMatrix basisMatrix = columns.Length > 0
+            ? DenseMatrix.OfColumnVectors(columns)
+            : new DenseMatrix(SpaceDimensions, 0);
         return BaseGrassmannSpace.Subspace(basisMatrix, Weight, true);
     }
 
@@ -2867,16 +2936,15 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
     }
 
     /// <summary>
-    /// The volume overlap |det(QAᵀQB)| between two subspaces of equal dimension, computed through the logarithm of
-    /// the determinant. Returns 0 if the dimensions differ.
+    /// The volume overlap |det(QAᵀQB)| between two subspaces of equal dimension, computed without overflow or
+    /// underflow in between. Returns 0 if the dimensions differ.
     /// </summary>
     /// <param name="other">The other subspace.</param>
     public double GetVolumeOverlap(GrassmannSubspace other)
     {
         if (SubspaceDimensions != other.SubspaceDimensions) return 0.0;
         var crossGram = BasisMatrix.TransposeThisAndMultiply(other.BasisMatrix);
-        var logAbsDet = crossGram.GetSquareMatrixDeterminantData(Tolerances.Zero).LogOfAbs;
-        return Math.Exp(logAbsDet);
+        return crossGram.GetSquareMatrixDeterminantData(Tolerances.Zero).Abs().Value;
     }
 
     /// <summary>
@@ -2918,10 +2986,10 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         if (t <= Tolerances.Zero) return this;
         if (t >= 1.0 - Tolerances.Zero) return target;
 
-        // Interpolate the magnitudes geometrically: exp((1 − t)·log|wA| + t·log|wB|).
+        // Interpolate the magnitudes geometrically: |wA|^(1 − t)·|wB|^t.
         var magA = Math.Max(Tolerances.Zero, Math.Abs(Weight));
         var magB = Math.Max(Tolerances.Zero, Math.Abs(target.Weight));
-        var interpolatedMagnitude = Math.Exp((1.0 - t) * Math.Log(magA) + t * Math.Log(magB));
+        var interpolatedMagnitude = Math.Pow(magA, 1.0 - t) * Math.Pow(magB, t);
 
         // Scalars: only the magnitude and sign change.
         if (k == 0)
@@ -2934,7 +3002,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         }
 
         // SVD of QAᵀQB = U Σ Vᵀ gives the principal directions and angles. UA = QA·U and W = QB·V are aligned frames.
-        var svd = BasisMatrix.TransposeThisAndMultiply(target.BasisMatrix).Svd(computeVectors: true);
+        var svd = BasisMatrix.TransposeThisAndMultiply(target.BasisMatrix).SafeSvd(computeVectors: true);
         var u = svd.U;
         var s = svd.S;
         var v = svd.VT.Transpose();
@@ -3129,9 +3197,10 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         var augmented = DenseMatrix.Build.DenseOfColumnVectors(reducedA.EnumerateColumns().Concat([b]));
 
         // The right singular vector of the smallest singular value spans the null direction of [A·Q, b].
-        var svd = augmented.Svd();
-        var v = svd.VT.Transpose();
-        var lastCol = v.Column(v.ColumnCount - 1);
+        var svd = augmented.SafeSvd();
+        var lastCol = svd.VT.RowCount == augmented.ColumnCount
+            ? RefineSmallestSingularVector(augmented, svd.VT.Row(augmented.ColumnCount - 1))
+            : svd.VT.Row(svd.VT.RowCount - 1);
 
         var vz = lastCol.SubVector(0, SubspaceDimensions);
         var vLast = lastCol[lastCol.Count - 1];
@@ -3140,6 +3209,43 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
             throw new InvalidOperationException("Total least squares solution is degenerate: v_last ≈ 0.");
 
         return BasisMatrix * (-vz / vLast);
+    }
+
+    /// <summary>
+    /// One step of inverse iteration, v ← (AᵀA)⁻¹v, for the right singular vector of the smallest singular value. The
+    /// SVD finds this vector with an absolute error, which can hide its small components if the columns of A have very
+    /// different lengths. The triangular solves with A = QR keep those components. The vector is returned unchanged if
+    /// R is singular or if the step does not give a finite vector.
+    /// </summary>
+    /// <param name="a">The matrix A.</param>
+    /// <param name="v">The singular vector to refine.</param>
+    internal static RealVector RefineSmallestSingularVector(RealMatrix a, RealVector v)
+    {
+        var k = a.ColumnCount;
+        if (a.RowCount < k) return v;
+
+        var r = a.QR(QRMethod.Thin).R;
+        for (var i = 0; i < k; i++)
+            if (r[i, i] == 0.0) return v;
+
+        // Rᵀ·y = v by forward substitution, then R·x = y by back substitution.
+        var x = v.ToArray();
+        for (var i = 0; i < k; i++)
+        {
+            for (var j = 0; j < i; j++) x[i] -= r[j, i] * x[j];
+            x[i] /= r[i, i];
+        }
+
+        for (var i = k - 1; i >= 0; i--)
+        {
+            for (var j = i + 1; j < k; j++) x[i] -= r[i, j] * x[j];
+            x[i] /= r[i, i];
+        }
+
+        var norm = QuadraticSpacesUtils.SafeNorm(x);
+        return norm > 0.0 && double.IsFinite(norm)
+            ? DenseVector.OfEnumerable(x.Select(value => value / norm))
+            : v;
     }
 
     /// <summary>
@@ -3546,10 +3652,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         var k = SubspaceDimensions;
 
         // The coordinates are w·s·det(Q[S, :]) with |det(Q[S, :])| ≤ 1 for the orthonormal basis,
-        // so the drop threshold is relative to the blade's own scale |w·s|. The old absolute
-        // Tolerances.Zero floor silently deleted significant coordinates of small-|w| blades
-        // (at |w| ≈ 1e-10 every coordinate of grade ≥ 2 went below it), so a rebuilt
-        // Subspace(dictionary) lost the blade.
+        // so the drop threshold is relative to the blade's own scale |w·s|.
         var weightScale = Math.Abs(Weight * scalingFactor);
         var tol = Tolerances.Zero * weightScale;
 
@@ -3708,15 +3811,14 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
         return dict;
 
         // Determinant of a dim × dim column-major matrix by Gaussian elimination with partial pivoting. The
-        // result is returned as sign · exp(log|det|), so overflow becomes ±∞ and underflow becomes 0.
+        // pivots are multiplied with a separate exponent, so overflow becomes ±∞ and underflow becomes 0.
         // A pivot with magnitude below the tolerance means the determinant is zero.
         static double ComputeDeterminant(double[] m, int dim, double tolerance)
         {
             if (dim == 1) return m[0];
             if (dim == 2) return m[0] * m[3] - m[2] * m[1];
 
-            var logDet = 0.0;
-            var sign = 1.0;
+            var product = DeterminantData.One;
 
             for (var col = 0; col < dim; col++)
             {
@@ -3738,12 +3840,11 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
                         var i1 = col + c * dim; var i2 = pivotRow + c * dim;
                         (m[i1], m[i2]) = (m[i2], m[i1]);
                     }
-                    sign = -sign;
+                    product = product.Negative();
                 }
 
                 var pivot = m[col + col * dim];
-                logDet += Math.Log(Math.Abs(pivot));
-                if (pivot < 0) sign = -sign;
+                product = product.Times(pivot);
 
                 for (var row = col + 1; row < dim; row++)
                 {
@@ -3753,9 +3854,7 @@ public sealed class GrassmannSubspace : IReadOnlyList<RealVector>
                 }
             }
 
-            if (logDet > 709.78) return double.PositiveInfinity * sign;
-            if (logDet < -708.39) return 0.0;
-            return sign * Math.Exp(logDet);
+            return product.Value;
         }
     }
 }

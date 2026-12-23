@@ -46,32 +46,32 @@ public sealed class MutableComplexTuple3D : ILinComplexVector3D, IEnumerable<Com
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public Complex X => new Complex(RealX, ImagX);
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public Complex Y => new Complex(RealY, ImagY);
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public Complex Z => new Complex(RealZ, ImagZ);
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public Complex Item1 => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public Complex Item2 => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public Complex Item3 => Z;
 

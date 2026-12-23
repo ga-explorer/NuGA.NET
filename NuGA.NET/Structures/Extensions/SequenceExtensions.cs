@@ -4,11 +4,6 @@ namespace NuGA.NET.Structures.Extensions;
 
 public static class SequenceExtensions
 {
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="valueList"></param>
-    /// <returns></returns>
     public static (int MaxValueIndex, double MaxValue) GetMinValueIndex(this IEnumerable<double> valueList)
     {
         var maxValueIndex = -1;
@@ -28,12 +23,6 @@ public static class SequenceExtensions
 
         return (maxValueIndex, maxValue);
     }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="valueList"></param>
-    /// <returns></returns>
     public static (int MaxValueIndex, double MaxValue) GetMaxValueIndex(this IEnumerable<double> valueList)
     {
         var maxValueIndex = -1;
@@ -135,7 +124,7 @@ public static class SequenceExtensions
     /// </summary>
     /// <typeparam name="T">The type of elements in the sequence</typeparam>
     /// <param name="source">The sequence to get the first item from</param>
-    /// <param name="defaultValue"></param>
+    /// <param name="defaultValue">The value for a missing item.</param>
     /// <returns>The first item in the sequence, or defaultValue if empty</returns>
     /// <exception cref="ArgumentNullException">Thrown when source is null</exception>
     public static T FirstItemOrDefault<T>(this IEnumerable<T> source, T defaultValue = default!)
@@ -158,7 +147,7 @@ public static class SequenceExtensions
     /// </summary>
     /// <typeparam name="T">The type of elements in the sequence</typeparam>
     /// <param name="source">The sequence to get the second item from</param>
-    /// <param name="defaultValue"></param>
+    /// <param name="defaultValue">The value for a missing item.</param>
     /// <returns>The second item in the sequence, or defaultValue if fewer than 2 items</returns>
     /// <exception cref="ArgumentNullException">Thrown when source is null</exception>
     public static T SecondItemOrDefault<T>(this IEnumerable<T> source, T defaultValue = default!)

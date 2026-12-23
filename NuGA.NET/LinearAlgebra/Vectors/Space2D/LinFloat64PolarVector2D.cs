@@ -28,25 +28,25 @@ public sealed class LinFloat64PolarVector2D :
     public double R { get; }
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
         => R * PolarAngle.CosValue;
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
         => R * PolarAngle.SinValue;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
@@ -117,7 +117,7 @@ public sealed class LinFloat64PolarVector2D :
     }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -309,7 +309,7 @@ public readonly record struct XGaBasisBlade :
     }
 
     /// <summary>
-    /// Computes the clifford conjugate sign.
+    /// Computes the Clifford conjugate sign.
     /// </summary>
     /// <returns>The resulting integer sign.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

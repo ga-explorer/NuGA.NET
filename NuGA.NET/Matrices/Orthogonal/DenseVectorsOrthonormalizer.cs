@@ -99,7 +99,7 @@ public static class DenseVectorsOrthonormalizer
 
     /// <summary>
     /// Computes multiple inner products simultaneously for better cache utilization.
-    /// Returns array of inner products [<vector, basis[0]>, <vector, basis[1]>, ...]
+    /// Returns array of inner products [⟨vector, basis[0]⟩, ⟨vector, basis[1]⟩, ...]
     /// </summary>
     private static double[] ComputeMultipleInnerProducts(Vector<double> vector, IReadOnlyList<Vector<double>> basis)
     {
@@ -114,7 +114,7 @@ public static class DenseVectorsOrthonormalizer
 
     /// <summary>
     /// Computes the maximum orthogonality error in the basis.
-    /// Returns max |<b_i, b_j>| for i ≠ j, and max ||b_i|² - 1|
+    /// Returns max |⟨b_i, b_j⟩| for i ≠ j, and max ||b_i|² - 1|
     /// </summary>
     private static double ComputeMaxOrthogonalityError(IReadOnlyList<Vector<double>> basis)
     {

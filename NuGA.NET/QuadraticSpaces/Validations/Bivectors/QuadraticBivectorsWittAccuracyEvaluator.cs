@@ -1349,10 +1349,10 @@ public class QuadraticBivectorsWittAccuracyEvaluator
     /// Pfaffian agreement: pf(Hᵀ·C·H) = det(H)·pf(C), so the transported Pfaffian carries the orientation det(H).
     /// The Pfaffian is compared as a scaled value pf/(‖C‖_F/√n)^(n/2), which lies in [−1, 1] because
     /// |pf(C)| ≤ (‖C‖_F/√n)^(n/2) (equality when all plane weights are equal). The deviation is therefore normwise
-    /// relative. The old check compared log|pf| and the sign separately. For a simple blade with n ≥ 4 the Pfaffian
-    /// is zero exactly, and the computed values are round-off: one coordinate system can return an exact zero
-    /// (log|pf| = −∞) while the other returns 1e-17 (log|pf| ≈ −39), which scored ∞, and two round-off values have
-    /// unrelated logarithms and signs. On the scaled value both are about 1e-16 and agree to round-off.
+    /// relative. For a simple blade with n ≥ 4 the Pfaffian is zero exactly, and the computed values are round-off:
+    /// one coordinate system can return an exact zero (log|pf| = −∞) while the other returns 1e-17 (log|pf| ≈ −39),
+    /// which scored ∞, and two round-off values have unrelated logarithms and signs. On the scaled value both are
+    /// about 1e-16 and agree to round-off.
     /// </summary>
     private static double PfaffianError(QuadraticBivectorBase w, QuadraticBivectorBase o, double orientation)
         => Guard("Pfaffian (scaled by (‖C‖/√n)^(n/2))", () =>

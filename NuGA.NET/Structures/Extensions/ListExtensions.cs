@@ -8,8 +8,6 @@ public static class ListExtensions
     /// <summary>
     /// Add an item to a list if item is not null
     /// </summary>
-    /// <param name="list"></param>
-    /// <param name="item"></param>
     public static void AddIfNotNull<T>(this IList<T> list, T item)
     {
         if (item is null) return;
@@ -20,8 +18,6 @@ public static class ListExtensions
     /// <summary>
     /// Add an item to a list if item is not already in the list
     /// </summary>
-    /// <param name="list"></param>
-    /// <param name="item"></param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddDistinct(this IList<int> list, int item)
     {
@@ -34,9 +30,6 @@ public static class ListExtensions
     /// Removes an item from a list by swapping it with the last element.
     /// Order of elements is not preserved; O(1).
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="list"></param>
-    /// <param name="item"></param>
     /// <returns>true if removed, false if not found</returns>
     public static bool RemoveBySwap<T>(this IList<T> list, T item)
     {
@@ -284,9 +277,6 @@ public static class ListExtensions
     /// <summary>
     /// Sort in-place the array and count the minimum number of swaps required to sort the array
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="inputArray"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int SortWithSwapCount<T>(this IList<T> inputArray)
         where T : IComparable<T>

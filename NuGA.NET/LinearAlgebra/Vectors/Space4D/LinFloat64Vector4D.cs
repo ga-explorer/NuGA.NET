@@ -58,7 +58,7 @@ public readonly record struct LinFloat64Vector4D :
 
 
         /// <summary>
-        /// Determines whether equals.
+        /// Determines whether this object equals the given one.
         /// </summary>
         /// <param name="a">The a.</param>
         /// <param name="b">The b.</param>
@@ -72,7 +72,7 @@ public readonly record struct LinFloat64Vector4D :
         /// <summary>
         /// Gets the hash code.
         /// </summary>
-        /// <param name="v">The v.</param>
+        /// <param name="v">The vector.</param>
         /// <returns>The result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetHashCode(LinFloat64Vector4D v)
@@ -119,49 +119,49 @@ public readonly record struct LinFloat64Vector4D :
         = Create(0, 0, 0, 0);
 
     /// <summary>
-    /// Gets the e 1.
+    /// Gets the basis vector e1.
     /// </summary>
     public static LinFloat64Vector4D E1 { get; }
         = Create(1, 0, 0, 0);
 
     /// <summary>
-    /// Gets the e 2.
+    /// Gets the basis vector e2.
     /// </summary>
     public static LinFloat64Vector4D E2 { get; }
         = Create(0, 1, 0, 0);
 
     /// <summary>
-    /// Gets the e 3.
+    /// Gets the basis vector e3.
     /// </summary>
     public static LinFloat64Vector4D E3 { get; }
         = Create(0, 0, 1, 0);
 
     /// <summary>
-    /// Gets the e 4.
+    /// Gets the basis vector e4.
     /// </summary>
     public static LinFloat64Vector4D E4 { get; }
         = Create(0, 0, 0, 1);
 
     /// <summary>
-    /// Gets the negative e 1.
+    /// Gets the negative basis vector e1.
     /// </summary>
     public static LinFloat64Vector4D NegativeE1 { get; }
         = Create(-1, 0, 0, 0);
 
     /// <summary>
-    /// Gets the negative e 2.
+    /// Gets the negative basis vector e2.
     /// </summary>
     public static LinFloat64Vector4D NegativeE2 { get; }
         = Create(0, -1, 0, 0);
 
     /// <summary>
-    /// Gets the negative e 3.
+    /// Gets the negative basis vector e3.
     /// </summary>
     public static LinFloat64Vector4D NegativeE3 { get; }
         = Create(0, 0, -1, 0);
 
     /// <summary>
-    /// Gets the negative e 4.
+    /// Gets the negative basis vector e4.
     /// </summary>
     public static LinFloat64Vector4D NegativeE4 { get; }
         = Create(0, 0, 0, -1);
@@ -206,10 +206,10 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
-    /// <param name="w">The w.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
+    /// <param name="w">The w component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Create(double x, double y, double z, double w)
@@ -220,10 +220,10 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
-    /// <param name="w">The w.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
+    /// <param name="w">The w component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Create(int x, int y, int z, int w)
@@ -234,7 +234,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -246,7 +246,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Create(IQuad<double> v)
@@ -257,9 +257,9 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D affine vector.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D CreateAffineVector(double x, double y, double z)
@@ -270,9 +270,9 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Creates a vector 4-D affine point.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D CreateAffinePoint(double x, double y, double z)
@@ -294,7 +294,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Implements the <c>LinFloat64Vector4D</c> operator.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static implicit operator LinFloat64Vector4D((double, double, double, double) v)
@@ -306,7 +306,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator -(LinFloat64Vector4D v1)
@@ -317,8 +317,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator +(LinFloat64Vector4D v1, ILinFloat64Vector4D v2)
@@ -329,8 +329,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator +(ILinFloat64Vector4D v1, LinFloat64Vector4D v2)
@@ -341,8 +341,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator +(LinFloat64Vector4D v1, LinFloat64Vector4D v2)
@@ -353,8 +353,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator -(LinFloat64Vector4D v1, ILinFloat64Vector4D v2)
@@ -365,8 +365,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator -(ILinFloat64Vector4D v1, LinFloat64Vector4D v2)
@@ -377,8 +377,8 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator -(LinFloat64Vector4D v1, LinFloat64Vector4D v2)
@@ -389,7 +389,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -402,7 +402,7 @@ public readonly record struct LinFloat64Vector4D :
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
     /// <param name="s">The s.</param>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator *(double s, LinFloat64Vector4D v1)
@@ -413,7 +413,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Divides the first operand by the second.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="s">The s.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -427,22 +427,22 @@ public readonly record struct LinFloat64Vector4D :
 
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y { get; }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z { get; }
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     public double W { get; }
 
@@ -453,25 +453,25 @@ public readonly record struct LinFloat64Vector4D :
         => 4;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;
 
     /// <summary>
-    /// Gets the item 4.
+    /// Gets the fourth item.
     /// </summary>
     public double Item4
         => W;
@@ -483,91 +483,91 @@ public readonly record struct LinFloat64Vector4D :
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 1.
+    /// Gets the coefficient of the basis vector e1.
     /// </summary>
     public Float64Scalar Scalar1 
         => X;
 
     /// <summary>
-    /// Gets the scalar 2.
+    /// Gets the coefficient of the basis vector e2.
     /// </summary>
     public Float64Scalar Scalar2 
         => Y;
 
     /// <summary>
-    /// Gets the scalar 3.
+    /// Gets the coefficient of the basis vector e3.
     /// </summary>
     public Float64Scalar Scalar3 
         => Z;
 
     /// <summary>
-    /// Gets the scalar 4.
+    /// Gets the coefficient of the basis vector e4.
     /// </summary>
     public Float64Scalar Scalar4
         => W;
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public Float64Scalar Scalar12
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 13.
+    /// Gets the coefficient of the basis blade e13.
     /// </summary>
     public Float64Scalar Scalar13
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 23.
+    /// Gets the coefficient of the basis blade e23.
     /// </summary>
     public Float64Scalar Scalar23
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 14.
+    /// Gets the coefficient of the basis blade e14.
     /// </summary>
     public Float64Scalar Scalar14
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 24.
+    /// Gets the coefficient of the basis blade e24.
     /// </summary>
     public Float64Scalar Scalar24
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 34.
+    /// Gets the coefficient of the basis blade e34.
     /// </summary>
     public Float64Scalar Scalar34
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 123.
+    /// Gets the coefficient of the basis blade e123.
     /// </summary>
     public Float64Scalar Scalar123
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 124.
+    /// Gets the coefficient of the basis blade e124.
     /// </summary>
     public Float64Scalar Scalar124
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 134.
+    /// Gets the coefficient of the basis blade e134.
     /// </summary>
     public Float64Scalar Scalar134
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 234.
+    /// Gets the coefficient of the basis blade e234.
     /// </summary>
     public Float64Scalar Scalar234
         => Float64Scalar.Zero;
 
     /// <summary>
-    /// Gets the scalar 1234.
+    /// Gets the coefficient of the basis blade e1234.
     /// </summary>
     public Float64Scalar Scalar1234
         => Float64Scalar.Zero;
@@ -605,12 +605,12 @@ public readonly record struct LinFloat64Vector4D :
     }
 
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="z">The z.</param>
-    /// <param name="w">The w.</param>
+    /// <param name="x">The x component.</param>
+    /// <param name="y">The y component.</param>
+    /// <param name="z">The z component.</param>
+    /// <param name="w">The w component.</param>
     public void Deconstruct(out double x, out double y, out double z, out double w)
     {
         x = X;
@@ -664,7 +664,7 @@ public readonly record struct LinFloat64Vector4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double L2Norm()
     {
-        return (X.Square() + Y.Square() + Z.Square() + W.Square()).Sqrt();
+        return Float64Utils.Hypot(X, Y, Z, W);
     }
 
     /// <summary>
@@ -733,7 +733,7 @@ public readonly record struct LinFloat64Vector4D :
     /// <summary>
     /// Computes the outer product.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DenseMatrix OuterProduct(LinFloat64Vector4D v)

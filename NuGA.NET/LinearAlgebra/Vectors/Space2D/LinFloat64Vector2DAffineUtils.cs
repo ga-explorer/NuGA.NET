@@ -40,8 +40,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Computes the determinant.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar Determinant(this LinFloat64Vector2D v1, LinFloat64Vector2D v2)
@@ -52,8 +52,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceToPoint(this LinFloat64Vector2D v1, LinFloat64Vector2D v2)
@@ -61,14 +61,14 @@ public static class LinFloat64Vector2DAffineUtils
         var vX = v2.Item1 - v1.Item1;
         var vY = v2.Item2 - v1.Item2;
 
-        return Math.Sqrt(vX * vX + vY * vY);
+        return Float64Utils.Hypot(vX, vY);
     }
 
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceSquaredToPoint(this LinFloat64Vector2D v1, LinFloat64Vector2D v2)
@@ -82,7 +82,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="v2X">The v 2 x.</param>
     /// <param name="v2Y">The v 2 y.</param>
     /// <returns>The result.</returns>
@@ -98,7 +98,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="v2X">The v 2 x.</param>
     /// <param name="v2Y">The v 2 y.</param>
     /// <returns>The result.</returns>
@@ -108,7 +108,7 @@ public static class LinFloat64Vector2DAffineUtils
         var vX = v2X - v1.Item1;
         var vY = v2Y - v1.Item2;
 
-        return Math.Sqrt(vX * vX + vY * vY);
+        return Float64Utils.Hypot(vX, vY);
     }
 
     /// <summary>
@@ -193,8 +193,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D GetDirectionTo(this LinFloat64Vector2D p1, LinFloat64Vector2D p2)
@@ -208,7 +208,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p1">The first point.</param>
     /// <param name="p2X">The p 2 x.</param>
     /// <param name="p2Y">The p 2 y.</param>
     /// <returns>The result.</returns>
@@ -224,7 +224,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p2">The second point.</param>
     /// <param name="p1X">The p 1 x.</param>
     /// <param name="p1Y">The p 1 y.</param>
     /// <returns>The result.</returns>
@@ -240,15 +240,15 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the unit direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D GetUnitDirectionTo(this LinFloat64Vector2D p1, LinFloat64Vector2D p2)
     {
         var dx = p2.Item1 - p1.Item1;
         var dy = p2.Item2 - p1.Item2;
-        var dInv = (dx * dx + dy * dy).Sqrt().Inverse();
+        var dInv = Float64Utils.Hypot(dx, dy).Inverse();
 
         return LinFloat64Vector2D.Create(dx * dInv, dy * dInv);
     }
@@ -256,15 +256,15 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the unit direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D GetUnitDirectionFrom(this LinFloat64Vector2D p2, LinFloat64Vector2D p1)
     {
         var dx = p2.Item1 - p1.Item1;
         var dy = p2.Item2 - p1.Item2;
-        var dInv = 1 / Math.Sqrt(dx * dx + dy * dy);
+        var dInv = 1 / Float64Utils.Hypot(dx, dy);
 
         return LinFloat64Vector2D.Create(dx * dInv, dy * dInv);
     }
@@ -273,7 +273,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D GetPointInDirection(this LinFloat64Vector2D p, LinFloat64Vector2D v)
@@ -288,7 +288,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -326,8 +326,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D GetDirectionFrom(this LinFloat64Vector2D p2, LinFloat64Vector2D p1)
@@ -342,8 +342,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D Lerp(this double t, LinFloat64Vector2D v1, LinFloat64Vector2D v2)
@@ -360,8 +360,8 @@ public static class LinFloat64Vector2DAffineUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="tList">The t list.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<LinFloat64Vector2D> Lerp(this IEnumerable<double> tList, LinFloat64Vector2D v1, LinFloat64Vector2D v2)
@@ -370,7 +370,7 @@ public static class LinFloat64Vector2DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationX">The translation x.</param>
@@ -386,7 +386,7 @@ public static class LinFloat64Vector2DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationVector">The translation vector.</param>
@@ -461,7 +461,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Rotates the given value to unit vector.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
+    /// <param name="vector1">The first vector.</param>
     /// <param name="unitVector">The unit vector.</param>
     /// <param name="angle">The angle.</param>
     /// <returns>The result.</returns>
@@ -475,15 +475,23 @@ public static class LinFloat64Vector2DAffineUtils
         // Create a unit normal to u in the u-v rotational plane
         var v1Dot2 = unitVector.VectorDot(vector1);
 
-        var v1 = v1Dot2.Abs().IsNearOne()
-            ? vector1.GetNormal()
-            : unitVector.VectorSubtract(vector1.VectorTimes(v1Dot2));
+        // The difference (or sum) of the vectors keeps the digits that identify the plane of
+        // nearly parallel (or opposite) vectors
+        var v1 = v1Dot2 >= 0d
+            ? unitVector.VectorSubtract(vector1)
+            : unitVector.VectorAdd(vector1);
+
+        v1 = v1.VectorSubtract(vector1.VectorTimes(v1.VectorDot(vector1)));
+
+        // Any plane can be used for parallel or opposite vectors
+        if (v1.L2Norm() == 0d)
+            v1 = vector1.GetNormal();
 
         var v1Length = LinFloat64Vector2DUtils.L2Norm(v1);
 
         Debug.Assert(
             v1.VectorDot(vector1).IsNearZero() &&
-            !v1Length.IsNearZero()
+            v1Length > 0d
         );
 
         // Compute a rotated version of v in the u-v rotational plane by the given angle
@@ -493,7 +501,7 @@ public static class LinFloat64Vector2DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose normal is the reflection vector: x - 2(x·n)n/(n·n).
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -514,20 +522,20 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Computes the analyze on vectors.
     /// </summary>
-    /// <param name="v">The v.</param>
-    /// <param name="u1">The u 1.</param>
-    /// <param name="u2">The u 2.</param>
+    /// <param name="v">The vector.</param>
+    /// <param name="u1">The first u.</param>
+    /// <param name="u2">The second u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D AnalyzeOnVectors(this LinFloat64Vector2D v, LinFloat64Vector2D u1, LinFloat64Vector2D u2)
     {
         var s1 =
             (v.Item1 * u1.Item1 + v.Item2 * u1.Item2) /
-            (u1.Item1 * u1.Item1 + u1.Item2 * u1.Item2).Sqrt();
+            Float64Utils.Hypot(u1.Item1, u1.Item2);
 
         var s2 =
             (v.Item1 * u2.Item1 + v.Item2 * u2.Item2) /
-            (u2.Item1 * u2.Item1 + u2.Item2 * u2.Item2).Sqrt();
+            Float64Utils.Hypot(u2.Item1, u2.Item2);
 
         return LinFloat64Vector2D.Create(s1, s2);
     }
@@ -535,7 +543,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Projects the given value on vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -551,7 +559,7 @@ public static class LinFloat64Vector2DAffineUtils
     /// <summary>
     /// Projects the given value on unit vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -656,7 +664,7 @@ public static class LinFloat64Vector2DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on unit vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose unit normal is the reflection vector: x - 2(x·n)n.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -742,23 +750,29 @@ public static class LinFloat64Vector2DAffineUtils
     /// <returns>The result.</returns>
     public static LinFloat64Vector2D GetCircumcenter(this LinFloat64Vector2D a, LinFloat64Vector2D b, LinFloat64Vector2D c)
     {
-        // Using perpendicular bisector intersection
-        var d = 2 * (a.Item1 * (b.Item2 - c.Item2) + b.Item1 * (c.Item2 - a.Item2) + c.Item1 * (a.Item2 - b.Item2));
-        
-        if (d.IsNearZero(1e-18))
+        // Use coordinates relative to the first point, because the squared distances of points
+        // far from the origin would cancel
+        var bx = b.Item1 - a.Item1;
+        var by = b.Item2 - a.Item2;
+        var cx = c.Item1 - a.Item1;
+        var cy = c.Item2 - a.Item2;
+
+        var d = 2 * (bx * cy - by * cx);
+
+        var b2 = bx * bx + by * by;
+        var c2 = cx * cx + cy * cy;
+
+        // The three points are on a line if the area is within the round-off error
+        if (Math.Abs(d) <= 4 * Float64Utils.MachineEpsilon * Math.Sqrt(b2 * c2))
             return LinFloat64Vector2D.Create(
                 double.PositiveInfinity, 
                 double.PositiveInfinity
             );
-        
-        var a2 = a.Item1 * a.Item1 + a.Item2 * a.Item2;
-        var b2 = b.Item1 * b.Item1 + b.Item2 * b.Item2;
-        var c2 = c.Item1 * c.Item1 + c.Item2 * c.Item2;
-        
-        var ux = (a2 * (b.Item2 - c.Item2) + b2 * (c.Item2 - a.Item2) + c2 * (a.Item2 - b.Item2)) / d;
-        var uy = (a2 * (c.Item1 - b.Item1) + b2 * (a.Item1 - c.Item1) + c2 * (b.Item1 - a.Item1)) / d;
-        
-        return LinFloat64Vector2D.Create(ux, uy);
+
+        return LinFloat64Vector2D.Create(
+            a.Item1 + (cy * b2 - by * c2) / d,
+            a.Item2 + (bx * c2 - cx * b2) / d
+        );
     }
 
 }

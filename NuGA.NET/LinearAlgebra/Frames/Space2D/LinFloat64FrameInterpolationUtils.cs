@@ -13,8 +13,8 @@ namespace NuGA.NET.LinearAlgebra.Frames.Space2D
         /// interpolated counter-clockwise
         /// </summary>
         /// <param name="t">The t.</param>
-        /// <param name="u1">The u 1.</param>
-        /// <param name="u2">The u 2.</param>
+        /// <param name="u1">The first u.</param>
+        /// <param name="u2">The second u.</param>
         /// <returns>The result.</returns>
         public static LinFloat64Vector2D InterpolateCcw(this double t, LinFloat64Vector2D u1, LinFloat64Vector2D u2)
         {

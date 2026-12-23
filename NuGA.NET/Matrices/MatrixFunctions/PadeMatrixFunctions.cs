@@ -242,7 +242,7 @@ namespace NuGA.NET.Matrices.MatrixFunctions
             }
 
             // Minimum-norm least-squares solution of H·q = −a; SVD keeps the solve stable for an ill-conditioned Hankel matrix.
-            var qVec = A.Svd().Solve(b);
+            var qVec = A.SafeSvd().Solve(b);
 
             // Q(x) = 1 + q₁·x + … + qₘ·xᵐ.
             var Q = new double[m + 1];

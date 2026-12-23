@@ -21,7 +21,7 @@ public class XGaFloat64VectorFrame :
     IXGaFloat64VectorFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="frameSpecs">The frame specs.</param>
     /// <param name="vectorList">The vector list.</param>
@@ -161,27 +161,11 @@ public class XGaFloat64VectorFrame :
                 ? this
                 : GetUnitNormFrame();
 
-        var orthogonalVector = _vectorList[0];
-        var vectorStoragesList = new List<XGaFloat64Vector>
-        {
-            orthogonalVector.Divide(orthogonalVector.Magnitude())
-        };
+        // Each vector is replaced by its rejection from the span of the previous ones
+        var vectorStoragesList = _vectorList.ApplyGramSchmidt(true);
 
-        XGaFloat64KVector mv1 = orthogonalVector;
-
-        for (var i = 1; i < _vectorList.Count; i++)
-        {
-            var mv2 = mv1.Op(_vectorList[i]);
-
-            orthogonalVector =
-                mv1.Reverse().Gp(mv2).GetVectorPart();
-
-            vectorStoragesList.Add(
-                orthogonalVector.Divide(orthogonalVector.Magnitude())
-            );
-
-            mv1 = mv2;
-        }
+        if (vectorStoragesList.Count != _vectorList.Count)
+            throw new InvalidOperationException("The frame vectors are not linearly independent");
 
         var frameSpecs = new XGaFloat64VectorFrameSpecs()
         {
@@ -207,25 +191,11 @@ public class XGaFloat64VectorFrame :
         if (FrameSpecs.Orthogonal == true)
             return this;
 
-        var orthogonalVector = _vectorList[0];
-        var vectorStoragesList = new List<XGaFloat64Vector>
-        {
-            orthogonalVector
-        };
+        // Each vector is replaced by its rejection from the span of the previous ones
+        var vectorStoragesList = _vectorList.ApplyGramSchmidt(false);
 
-        XGaFloat64KVector mv1 = orthogonalVector;
-
-        for (var i = 1; i < _vectorList.Count; i++)
-        {
-            var mv2 = mv1.Op(_vectorList[i]);
-
-            orthogonalVector =
-                mv1.Reverse().Gp(mv2).GetVectorPart();
-
-            vectorStoragesList.Add(orthogonalVector);
-
-            mv1 = mv2;
-        }
+        if (vectorStoragesList.Count != _vectorList.Count)
+            throw new InvalidOperationException("The frame vectors are not linearly independent");
 
         var frameSpecs = new XGaFloat64VectorFrameSpecs()
         {
@@ -327,13 +297,12 @@ public class XGaFloat64VectorFrame :
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
     public bool HasSameHandedness(XGaFloat64VectorFrame targetFrame)
     {
-        var ps1 = GetSubspace();
-        var ps2 = targetFrame.GetSubspace();
-        var s = ps1.GetBlade() - ps2.GetBlade();
+        // The blades of two frames of the same subspace are proportional, and the
+        // frames have the same handedness if the ratio is positive
+        var blade1 = GetSubspace().GetBlade().DivideByEMagnitude();
+        var blade2 = targetFrame.GetSubspace().GetBlade().DivideByEMagnitude();
 
-        //var s = GetPseudoScalar() - targetFrame.GetPseudoScalar();
-
-        return s.IsZero;
+        return (blade1 - blade2).IsNearZero();
     }
 
     /// <summary>
@@ -347,24 +316,9 @@ public class XGaFloat64VectorFrame :
         Debug.Assert(IsOrthonormal() && targetFrame.IsOrthonormal());
         Debug.Assert(HasSameHandedness(targetFrame));
 
-        var sourceFrame = new XGaFloat64Vector[Count];
-
-        for (var i = 0; i < Count; i++)
-            sourceFrame[i] = _vectorList[i];
-
-        for (var i = 0; i < Count - 1; i++)
-        {
-            var rotor =
-                XGaFloat64Rotor.CreateEuclideanPureRotor(
-                    sourceFrame[i],
-                    targetFrame[i]
-                );
-
-            yield return rotor;
-
-            for (var j = i + 1; j < Count; j++)
-                sourceFrame[j] = rotor.OmMap(sourceFrame[j]);
-        }
+        return XGaFloat64RotorUtils
+            .GetEuclideanFrameRotors(_vectorList, targetFrame, Enumerable.Range(0, Count - 1))
+            .Select(rotor => XGaFloat64Rotor.Create(rotor.Multivector));
     }
 
     /// <summary>
@@ -378,33 +332,10 @@ public class XGaFloat64VectorFrame :
         Debug.Assert(targetFrame.Count == Count);
         Debug.Assert(IsOrthonormal() && targetFrame.IsOrthonormal());
         Debug.Assert(HasSameHandedness(targetFrame));
-        //Debug.Assert(GeoPoTNumUtils.ValidateIndexPermutationList(basisRotationOrderList));
 
-        var sourceFrame = new XGaFloat64Vector[Count];
-
-        for (var i = 0; i < Count; i++)
-            sourceFrame[i] = _vectorList[i];
-
-        for (var i = 0; i < Count - 1; i++)
-        {
-            var vectorIndex = basisRotationOrderList[i];
-
-            var rotor =
-                XGaFloat64Rotor.CreateEuclideanPureRotor(
-                    sourceFrame[vectorIndex],
-                    targetFrame[vectorIndex]
-                );
-
-            yield return rotor;
-
-            for (var j = i + 1; j < Count; j++)
-            {
-                var vectorIndex1 = basisRotationOrderList[j];
-
-                sourceFrame[vectorIndex1] =
-                    rotor.OmMap(sourceFrame[vectorIndex1]);
-            }
-        }
+        return XGaFloat64RotorUtils
+            .GetEuclideanFrameRotors(_vectorList, targetFrame, basisRotationOrderList.Take(Count - 1))
+            .Select(rotor => XGaFloat64Rotor.Create(rotor.Multivector));
     }
 
     /// <summary>
@@ -421,7 +352,7 @@ public class XGaFloat64VectorFrame :
             var v1 = this[i];
             var v2 = targetFrame[i];
 
-            yield return (v1.ESp(v2) / (v1.ESpSquared() * v2.ESpSquared()).Sqrt()).ArcCos();
+            yield return v1.GetEuclideanAngle(v2).RadiansValue;
         }
     }
 
@@ -584,7 +515,7 @@ public class XGaFloat64VectorFrame :
 
             for (var j = i + 1; j < Count; j++)
             {
-                var ip = v1.GetEuclideanAngle(this[j]).RadiansValue;
+                var ip = v1.GetEuclideanAngle(this[j]).DegreesValue;
 
                 ipm[i, j] = ip;
                 ipm[j, i] = ip;

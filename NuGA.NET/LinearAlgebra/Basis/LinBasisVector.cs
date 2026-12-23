@@ -52,7 +52,7 @@ public sealed record LinBasisVector
 
 
         /// <summary>
-        /// Determines whether equals.
+        /// Determines whether this object equals the given one.
         /// </summary>
         /// <param name="x">The x.</param>
         /// <param name="y">The y.</param>
@@ -218,7 +218,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
+    /// <param name="b1">The first b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinBasisVector operator +(LinBasisVector b1)
@@ -229,7 +229,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
+    /// <param name="b1">The first b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinBasisVector operator -(LinBasisVector b1)
@@ -240,8 +240,8 @@ public sealed record LinBasisVector
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="b1">The b 1.</param>
-    /// <param name="s2">The s 2.</param>
+    /// <param name="b1">The first b.</param>
+    /// <param name="s2">The second scalar.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinBasisVector operator *(LinBasisVector b1, IntegerSign s2)
@@ -252,8 +252,8 @@ public sealed record LinBasisVector
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="s1">The s 1.</param>
-    /// <param name="b2">The b 2.</param>
+    /// <param name="s1">The first scalar.</param>
+    /// <param name="b2">The second b.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinBasisVector operator *(IntegerSign s1, LinBasisVector b2)
@@ -323,7 +323,7 @@ public sealed record LinBasisVector
     }
     
     /// <summary>
-    /// Performs deconstruct.
+    /// Splits this object into its components.
     /// </summary>
     /// <param name="basisBladeIndex">The basis blade index.</param>
     /// <param name="sign">The sign.</param>
@@ -464,7 +464,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar GetAngleCos(LinBasisVector v2)
@@ -475,7 +475,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Find the angle between this vector and another
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar GetAngleCos(ITriplet<double> v2)
@@ -527,7 +527,7 @@ public sealed record LinBasisVector
     }
 
     /// <summary>
-    /// Determines whether equals.
+    /// Determines whether this object equals the given one.
     /// </summary>
     /// <param name="other">The other.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -772,16 +772,7 @@ public sealed record LinBasisVector
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector GetUnitNormalVector()
     {
-        var rotatedVector = ToLinVector();
-
-        if (rotatedVector.IsNearVectorBasis(0))
-            return 1.ToLinVector();
-
-        // For smoother motions, find the quaternion q that
-        // rotates e1 to vector, then use q to rotate e2
-        return LinFloat64AxisToVectorRotation
-            .CreateFromRotatedVector(0.ToLinBasisVector(), rotatedVector)
-            .MapBasisVector(1);
+        return ToLinVector().GetUnitNormal();
     }
 
     /// <summary>
@@ -815,31 +806,9 @@ public sealed record LinBasisVector
     /// <returns>The result.</returns>
     public Tuple<LinFloat64Vector3D, ILinFloat64Angle> VectorToVectorRotationAxisAngle(ILinFloat64Vector3D dstVector)
     {
-        Debug.Assert(
-            dstVector.IsNearUnitVector()
-        );
+        var (axis, angle) = ToLinVector3D().VectorToVectorRotationAxisAngle(dstVector);
 
-        var angleCos = VectorESp(dstVector);
-
-        // The case where the two vectors are almost the same
-        if (angleCos.IsNearOne())
-            return new Tuple<LinFloat64Vector3D, ILinFloat64Angle>(
-                GetUnitNormal(3).ToLinVector3D(),
-                LinFloat64PolarAngle.Angle0
-            );
-
-        // The case where the two vectors are almost opposite
-        if (angleCos.IsNearNegativeOne())
-            return new Tuple<LinFloat64Vector3D, ILinFloat64Angle>(
-                GetUnitNormal(3).ToLinVector3D(),
-                LinFloat64PolarAngle.Angle180
-            );
-
-        // The general case
-        return new Tuple<LinFloat64Vector3D, ILinFloat64Angle>(
-            VectorUnitCross(dstVector),
-            angleCos.CosToPolarAngle()
-        );
+        return new Tuple<LinFloat64Vector3D, ILinFloat64Angle>(axis, angle);
     }
 
     /// <summary>
@@ -926,37 +895,7 @@ public sealed record LinBasisVector
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Quaternion VectorToVectorRotationQuaternion(ILinFloat64Vector3D dstVector, double tolerance = Float64Utils.DefaultTolerance)
     {
-        var angleCos = GetAngleCos(dstVector);
-
-        if (angleCos.IsNearOne(tolerance))
-            return LinFloat64Quaternion.Identity;
-
-        if (angleCos.IsNearMinusOne(tolerance))
-            // Opposite vectors: a half turn about any axis normal to this vector
-            // (was Angle0, i.e. the identity, which left the vector unrotated)
-            return LinFloat64Quaternion.CreateFromAxisAngle(
-                GetUnitNormal3D(),
-                LinFloat64PolarAngle.Angle180
-            );
-
-        return LinFloat64Quaternion.CreateFromAxisAngle(
-            VectorUnitCross(dstVector),
-            angleCos.CosToPolarAngle()
-        );
-
-        //var (u, a) =
-        //    axis.CreateAxisToVectorRotationAxisAngle(unitVector);
-
-        //return u.CreateQuaternion(a);
-
-        ////This gives a correct quaternion but not the simplest one (the one with the smallest angle)
-        ////var (nearestAxis, q2) =
-        ////    unitVector.CreateNearestAxisToVectorRotationQuaternion();
-
-        ////var q1 =
-        ////    axis.CreateAxisToAxisRotationQuaternion(nearestAxis);
-
-        ////return Tuple4D.ConcatenateText(q1, q2);
+        return ToLinVector3D().VectorToVectorRotationQuaternion(dstVector);
     }
 
     /// <summary>
@@ -1009,7 +948,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Creates a basis vector directional scaling.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1163,7 +1102,7 @@ public sealed record LinBasisVector
     }
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1176,7 +1115,7 @@ public sealed record LinBasisVector
     }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1189,7 +1128,7 @@ public sealed record LinBasisVector
     }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1202,7 +1141,7 @@ public sealed record LinBasisVector
     }
 
     /// <summary>
-    /// Gets the w.
+    /// Gets the w component.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1360,7 +1299,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Float64Scalar VectorESp(ITriplet<double> v2)
@@ -1380,7 +1319,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// The Euclidean cross product between the given vectors
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D VectorCross(ITriplet<double> v2)
@@ -1400,7 +1339,7 @@ public sealed record LinBasisVector
     /// <summary>
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// </summary>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector3D VectorUnitCross(ITriplet<double> v2)

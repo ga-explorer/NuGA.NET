@@ -94,24 +94,41 @@ public sealed class XGaFloat64VectorListOrthonormalizer
 
     
     /// <summary>
+    /// Subtracts from a vector its projections on the vectors of an orthonormal basis.
+    /// The square of a unit vector is -1 for some of the vectors of indefinite metrics.
+    /// </summary>
+    private XGaFloat64Vector SubtractProjections(XGaFloat64Vector vector, IList<XGaFloat64Vector> basis, out double maxProjection)
+    {
+        maxProjection = 0d;
+
+        foreach (var basisVector in basis)
+        {
+            // Compute projection coefficient: <v, b_i> / <b_i, b_i>
+            var projection =
+                InnerProduct(vector, basisVector) / InnerProduct(basisVector, basisVector);
+
+            maxProjection = Math.Max(maxProjection, Math.Abs(projection));
+
+            vector -= basisVector.Times(projection);
+        }
+
+        return vector;
+    }
+
+    /// <summary>
     /// Orthogonalizes a vector against an existing orthonormal basis using sparse operations.
     /// Implements the core of Modified Gram-Schmidt algorithm.
     /// </summary>
     private (bool isLinearlyIndependent, XGaFloat64Vector orthoVector) OrthogonalizeVector(XGaFloat64Vector vector, IList<XGaFloat64Vector> basis)
     {
-        foreach (var basisVector in basis)
-        {
-            // Compute projection coefficient: <v, b_i>
-            var projectionCoeff = InnerProduct(vector, basisVector);
+        var inputNorm = vector.EMagnitude();
 
-            // Subtract projection: v = v - <v, b_i> * b_i
-            if (Math.Abs(projectionCoeff) > ZeroTolerance) 
-                vector -= basisVector.Times(projectionCoeff);
-        }
+        vector = SubtractProjections(vector, basis, out _);
 
-        // Check if the vector is still linearly independent
-        var isLinearlyIndependent = Norm(vector) > LinearIndependenceTolerance;
-        
+        // Check if the vector is still linearly independent, relative to its initial size
+        var isLinearlyIndependent =
+            vector.EMagnitude() > LinearIndependenceTolerance * inputNorm;
+
         return (isLinearlyIndependent, vector);
     }
 
@@ -124,16 +141,7 @@ public sealed class XGaFloat64VectorListOrthonormalizer
     {
         for (var iteration = 0; iteration < MaxReorthogonalizations; iteration++)
         {
-            var maxProjection = 0.0;
-
-            foreach (var basisVector in basis)
-            {
-                var projection = InnerProduct(vector, basisVector);
-                maxProjection = Math.Max(maxProjection, Math.Abs(projection));
-
-                if (Math.Abs(projection) > ZeroTolerance)
-                    vector -= basisVector.Times(projection);
-            }
+            vector = SubtractProjections(vector, basis, out var maxProjection);
 
             // If projections are small enough, we're done
             if (maxProjection < OrthogonalityTolerance)
@@ -172,9 +180,8 @@ public sealed class XGaFloat64VectorListOrthonormalizer
             {
                 var vector = inputVectors[i];
 
-                // Skip zero or near-zero vectors
-                if (Norm(vector).IsNearZero(ZeroTolerance))
-                    continue;
+                // Skip zero vectors
+                if (vector.EMagnitude() <= ZeroTolerance) continue;
 
                 // Orthogonalize against existing basis vectors
                 (var isLinearlyIndependent, vector) = 
@@ -183,27 +190,19 @@ public sealed class XGaFloat64VectorListOrthonormalizer
                 if (!isLinearlyIndependent) continue;
 
                 // Normalize the vector
-                var norm = Norm(vector);
-
-                // Vector became zero during orthogonalization
-                if (norm <= LinearIndependenceTolerance) continue;
-
-                vector /= norm;
+                vector = vector.DivideByEMagnitude();
 
                 // Optional reorthogonalization for numerical stability
                 if (ReorthogonalizationEnabled)
-                {
-                    vector = 
-                        ReorthogonalizeVector(vector, orthonormalBasis);
+                    vector = ReorthogonalizeVector(vector, orthonormalBasis);
 
-                    // Renormalize after reorthogonalization
-                    norm = Norm(vector);
+                // A null vector of an indefinite metric cannot be normalized
+                var norm = Norm(vector);
 
-                    // Vector became zero during reorthogonalization
-                    if (norm <= ZeroTolerance) continue; 
+                if (norm * norm <= LinearIndependenceTolerance * vector.EMagnitudeSquared())
+                    throw new InvalidOperationException("A null vector was found under the given metric");
 
-                    vector /= norm;
-                }
+                vector /= norm;
 
                 orthonormalBasis.Add(vector);
                 basisIndices.Add(i);

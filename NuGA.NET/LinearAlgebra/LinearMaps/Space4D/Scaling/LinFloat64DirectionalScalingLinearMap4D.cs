@@ -18,7 +18,7 @@ public abstract class LinFloat64DirectionalScalingLinearMap4D :
         => 4;
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => ScalingFactor < 0;
@@ -41,7 +41,7 @@ public abstract class LinFloat64DirectionalScalingLinearMap4D :
     public abstract bool IsValid();
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

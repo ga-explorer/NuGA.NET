@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 
 // ReSharper disable InconsistentNaming
 
@@ -81,22 +82,19 @@ namespace NuGA.NET.Matrices
         // ------------------------------------------------------------------
         public static Matrix4x4 AffineRotation3D(Vector3 srcUnitVector, Vector3 dstUnitVector)
         {
-            // Use the built-in method if the vectors are parallel or anti-parallel
-            float dot = Vector3.Dot(srcUnitVector, dstUnitVector);
-            if (dot > 0.9999f) // same direction
-                return Matrix4x4.Identity;
+            // Evaluated in double precision, then rounded once. Matrix4x4 multiplies row vectors,
+            // so its entries are those of the transposed column-vector matrix.
+            var m = SquareMatrix3.CreateVectorToVectorRotationMatrix3D(
+                LinFloat64Vector3D.Create(srcUnitVector.X, srcUnitVector.Y, srcUnitVector.Z),
+                LinFloat64Vector3D.Create(dstUnitVector.X, dstUnitVector.Y, dstUnitVector.Z)
+            );
 
-            if (dot < -0.9999f) // opposite direction – rotate 180° around any perpendicular axis
-            {
-                Vector3 axis = Vector3.Normalize(MathF.Abs(srcUnitVector.X) < 0.9f
-                    ? Vector3.Cross(srcUnitVector, Vector3.UnitX)
-                    : Vector3.Cross(srcUnitVector, Vector3.UnitY));
-                return Matrix4x4.CreateFromAxisAngle(axis, MathF.PI);
-            }
-
-            Vector3 axisRotation = Vector3.Normalize(Vector3.Cross(srcUnitVector, dstUnitVector));
-            float angle = MathF.Acos(dot);
-            return Matrix4x4.CreateFromAxisAngle(axisRotation, angle);
+            return new Matrix4x4(
+                (float)m.Scalar00, (float)m.Scalar10, (float)m.Scalar20, 0f,
+                (float)m.Scalar01, (float)m.Scalar11, (float)m.Scalar21, 0f,
+                (float)m.Scalar02, (float)m.Scalar12, (float)m.Scalar22, 0f,
+                0f, 0f, 0f, 1f
+            );
         }
 
         // ------------------------------------------------------------------

@@ -30,7 +30,7 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="map1">The map 1.</param>
+    /// <param name="map1">The first map.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator -(LinFloat64UnilinearMap map1)
@@ -47,8 +47,8 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="map1">The map 1.</param>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="map1">The first map.</param>
+    /// <param name="map2">The second map.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator +(LinFloat64UnilinearMap map1, LinFloat64UnilinearMap map2)
@@ -62,8 +62,8 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="map1">The map 1.</param>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="map1">The first map.</param>
+    /// <param name="map2">The second map.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator -(LinFloat64UnilinearMap map1, LinFloat64UnilinearMap map2)
@@ -77,8 +77,8 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="scalar1">The scalar 1.</param>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="scalar1">The first scalar.</param>
+    /// <param name="map2">The second map.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator *(double scalar1, LinFloat64UnilinearMap map2)
@@ -95,8 +95,8 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="map1">The map 1.</param>
-    /// <param name="scalar2">The scalar 2.</param>
+    /// <param name="map1">The first map.</param>
+    /// <param name="scalar2">The second scalar.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator *(LinFloat64UnilinearMap map1, double scalar2)
@@ -113,8 +113,8 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Multiplies the operands (scalar scaling or product, depending on the operand types).
     /// </summary>
-    /// <param name="map1">The map 1.</param>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="map1">The first map.</param>
+    /// <param name="map2">The second map.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64UnilinearMap operator *(LinFloat64UnilinearMap map1, LinFloat64UnilinearMap map2)
@@ -470,7 +470,7 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Determines whether contains column vector.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool ContainsColumnVector(int index2)
@@ -481,7 +481,7 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Tries to get column vector; returns whether it succeeded.
     /// </summary>
-    /// <param name="index2">The index 2.</param>
+    /// <param name="index2">The second index.</param>
     /// <param name="vector">The vector.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -576,7 +576,7 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Maps the value.
     /// </summary>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="map2">The second map.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64UnilinearMap Map(LinFloat64UnilinearMap map2)
@@ -881,7 +881,7 @@ public class LinFloat64UnilinearMap :
     /// <summary>
     /// Computes the combine columns.
     /// </summary>
-    /// <param name="map2">The map 2.</param>
+    /// <param name="map2">The second map.</param>
     /// <param name="scalingFunc">The scaling func.</param>
     /// <param name="reducingFunc">The reducing func.</param>
     /// <returns>The result.</returns>
@@ -1060,7 +1060,7 @@ public class LinFloat64UnilinearMap :
     }
 
     /// <summary>
-    /// Computes the cos.
+    /// Computes the cosine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1070,7 +1070,7 @@ public class LinFloat64UnilinearMap :
     }
 
     /// <summary>
-    /// Computes the sin.
+    /// Computes the sine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1080,7 +1080,7 @@ public class LinFloat64UnilinearMap :
     }
 
     /// <summary>
-    /// Computes the tan.
+    /// Computes the tangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

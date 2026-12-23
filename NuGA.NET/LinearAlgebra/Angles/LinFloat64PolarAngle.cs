@@ -31,87 +31,87 @@ public readonly record struct LinFloat64PolarAngle :
     // -------------------------------------------------------------------------
     
     /// <summary>
-    /// Gets the angle 0.
+    /// Gets the angle of 0 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle0 { get; } = FromCosSin(1, 0);
     
     /// <summary>
-    /// Gets the angle 30.
+    /// Gets the angle of 30 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle30 { get; } = FromCosSin(Cos30, Sin30);
     
     /// <summary>
-    /// Gets the angle 45.
+    /// Gets the angle of 45 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle45 { get; } = FromCosSin(Cos45, Sin45);
     
     /// <summary>
-    /// Gets the angle 60.
+    /// Gets the angle of 60 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle60 { get; } = FromCosSin(Cos60, Sin60);
     
     /// <summary>
-    /// Gets the angle 90.
+    /// Gets the angle of 90 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle90 { get; } = FromCosSin(0, 1);
     
     /// <summary>
-    /// Gets the angle 120.
+    /// Gets the angle of 120 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle120 { get; } = FromCosSin(-Cos60, Sin60);
     
     /// <summary>
-    /// Gets the angle 135.
+    /// Gets the angle of 135 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle135 { get; } = FromCosSin(-Cos45, Sin45);
     
     /// <summary>
-    /// Gets the angle 150.
+    /// Gets the angle of 150 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle150 { get; } = FromCosSin(-Cos30, Sin30);
     
     /// <summary>
-    /// Gets the angle 180.
+    /// Gets the angle of 180 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle180 { get; } = FromCosSin(-1, 0);
     
     /// <summary>
-    /// Gets the angle 210.
+    /// Gets the angle of 210 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle210 { get; } = FromCosSin(-Cos30, -Sin30);
     
     /// <summary>
-    /// Gets the angle 225.
+    /// Gets the angle of 225 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle225 { get; } = FromCosSin(-Cos45, -Sin45);
     
     /// <summary>
-    /// Gets the angle 240.
+    /// Gets the angle of 240 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle240 { get; } = FromCosSin(-Cos60, -Sin60);
     
     /// <summary>
-    /// Gets the angle 270.
+    /// Gets the angle of 270 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle270 { get; } = FromCosSin(0, -1);
     
     /// <summary>
-    /// Gets the angle 300.
+    /// Gets the angle of 300 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle300 { get; } = FromCosSin(Cos60, -Sin60);
     
     /// <summary>
-    /// Gets the angle 315.
+    /// Gets the angle of 315 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle315 { get; } = FromCosSin(Cos45, -Sin45);
     
     /// <summary>
-    /// Gets the angle 330.
+    /// Gets the angle of 330 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle330 { get; } = FromCosSin(Cos30, -Sin30);
     
     /// <summary>
-    /// Gets the angle 360.
+    /// Gets the angle of 360 degrees.
     /// </summary>
     public static LinFloat64PolarAngle Angle360 => Angle0;
 
@@ -120,7 +120,7 @@ public readonly record struct LinFloat64PolarAngle :
     // -------------------------------------------------------------------------
     
     /// <summary>
-    /// Computes the from degrees.
+    /// Creates an angle from its value in degrees.
     /// </summary>
     /// <param name="angleInDegrees">The angle in degrees.</param>
     /// <returns>The result.</returns>
@@ -131,7 +131,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from degrees.
+    /// Creates an angle from its value in degrees.
     /// </summary>
     /// <param name="angleInDegrees">The angle in degrees.</param>
     /// <returns>The result.</returns>
@@ -142,7 +142,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from degrees.
+    /// Creates an angle from its value in degrees.
     /// </summary>
     /// <param name="angleInDegrees">The angle in degrees.</param>
     /// <returns>The result.</returns>
@@ -153,7 +153,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from radians.
+    /// Creates an angle from its value in radians.
     /// </summary>
     /// <param name="angleInRadians">The angle in radians.</param>
     /// <returns>The result.</returns>
@@ -164,7 +164,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from radians.
+    /// Creates an angle from its value in radians.
     /// </summary>
     /// <param name="angleInRadians">The angle in radians.</param>
     /// <returns>The result.</returns>
@@ -175,7 +175,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from cos sin.
+    /// Creates an angle from its cosine and sine.
     /// </summary>
     /// <param name="angleCos">The angle cos.</param>
     /// <param name="angleSin">The angle sin.</param>
@@ -187,7 +187,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from cos.
+    /// Creates an angle from its cosine.
     /// </summary>
     /// <param name="angleCos">The angle cos.</param>
     /// <returns>The result.</returns>
@@ -199,7 +199,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from cos.
+    /// Creates an angle from its cosine.
     /// </summary>
     /// <param name="angleCos">The angle cos.</param>
     /// <returns>The result.</returns>
@@ -210,7 +210,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from sin.
+    /// Creates an angle from its sine.
     /// </summary>
     /// <param name="angleSin">The angle sin.</param>
     /// <returns>The result.</returns>
@@ -222,7 +222,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from sin.
+    /// Creates an angle from its sine.
     /// </summary>
     /// <param name="angleSin">The angle sin.</param>
     /// <returns>The result.</returns>
@@ -233,7 +233,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from tan.
+    /// Creates an angle from its tangent.
     /// </summary>
     /// <param name="angleTan">The angle tan.</param>
     /// <returns>The result.</returns>
@@ -245,7 +245,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from tan.
+    /// Creates an angle from its tangent.
     /// </summary>
     /// <param name="angleTan">The angle tan.</param>
     /// <returns>The result.</returns>
@@ -256,7 +256,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from tan squared.
+    /// Creates an angle from its squared tangent.
     /// </summary>
     /// <param name="angleTanSquared">The angle tan squared.</param>
     /// <returns>The result.</returns>
@@ -268,7 +268,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from tan squared.
+    /// Creates an angle from its squared tangent.
     /// </summary>
     /// <param name="angleTanSquared">The angle tan squared.</param>
     /// <returns>The result.</returns>
@@ -279,7 +279,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the half angle from cos sin.
+    /// Computes the half angle from the cosine and the sine of the angle.
     /// </summary>
     /// <param name="doubleAngleCos">The double angle cos.</param>
     /// <param name="doubleAngleSin">The double angle sin.</param>
@@ -311,7 +311,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the half angle from cos.
+    /// Computes the half angle from the cosine of the angle.
     /// </summary>
     /// <param name="doubleAngleCos">The double angle cos.</param>
     /// <returns>The result.</returns>
@@ -323,7 +323,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the half angle from cos.
+    /// Computes the half angle from the cosine of the angle.
     /// </summary>
     /// <param name="doubleAngleCos">The double angle cos.</param>
     /// <returns>The result.</returns>
@@ -334,7 +334,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the half angle from sin.
+    /// Computes the half angle from the sine of the angle.
     /// </summary>
     /// <param name="doubleAngleSin">The double angle sin.</param>
     /// <returns>The result.</returns>
@@ -346,7 +346,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the half angle from sin.
+    /// Computes the half angle from the sine of the angle.
     /// </summary>
     /// <param name="doubleAngleSin">The double angle sin.</param>
     /// <returns>The result.</returns>
@@ -357,7 +357,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from cos sin.
+    /// Computes the double angle from the cosine and the sine of the angle.
     /// </summary>
     /// <param name="halfAngleCos">The half angle cos.</param>
     /// <param name="halfAngleSin">The half angle sin.</param>
@@ -373,7 +373,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from cos.
+    /// Computes the double angle from the cosine of the angle.
     /// </summary>
     /// <param name="halfAngleCos">The half angle cos.</param>
     /// <returns>The result.</returns>
@@ -385,7 +385,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from cos.
+    /// Computes the double angle from the cosine of the angle.
     /// </summary>
     /// <param name="halfAngleCos">The half angle cos.</param>
     /// <returns>The result.</returns>
@@ -396,7 +396,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from sin.
+    /// Computes the double angle from the sine of the angle.
     /// </summary>
     /// <param name="halfAngleSin">The half angle sin.</param>
     /// <returns>The result.</returns>
@@ -408,7 +408,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from sin.
+    /// Computes the double angle from the sine of the angle.
     /// </summary>
     /// <param name="halfAngleSin">The half angle sin.</param>
     /// <returns>The result.</returns>
@@ -419,7 +419,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from tan.
+    /// Computes the double angle from the tangent of the angle.
     /// </summary>
     /// <param name="halfAngleTan">The half angle tan.</param>
     /// <returns>The result.</returns>
@@ -431,7 +431,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the double angle from tan.
+    /// Computes the double angle from the tangent of the angle.
     /// </summary>
     /// <param name="halfAngleTan">The half angle tan.</param>
     /// <returns>The result.</returns>
@@ -442,7 +442,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the triple angle from cos sin.
+    /// Computes the triple angle from the cosine and the sine of the angle.
     /// </summary>
     /// <param name="thirdAngleCos">The third angle cos.</param>
     /// <param name="thirdAngleSin">The third angle sin.</param>
@@ -458,7 +458,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the triple angle from cos.
+    /// Computes the triple angle from the cosine of the angle.
     /// </summary>
     /// <param name="thirdAngleCos">The third angle cos.</param>
     /// <returns>The result.</returns>
@@ -470,7 +470,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the triple angle from cos.
+    /// Computes the triple angle from the cosine of the angle.
     /// </summary>
     /// <param name="thirdAngleCos">The third angle cos.</param>
     /// <returns>The result.</returns>
@@ -481,7 +481,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the triple angle from sin.
+    /// Computes the triple angle from the sine of the angle.
     /// </summary>
     /// <param name="thirdAngleSin">The third angle sin.</param>
     /// <returns>The result.</returns>
@@ -493,7 +493,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the triple angle from sin.
+    /// Computes the triple angle from the sine of the angle.
     /// </summary>
     /// <param name="thirdAngleSin">The third angle sin.</param>
     /// <returns>The result.</returns>
@@ -504,7 +504,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
     /// <param name="x">The x.</param>
     /// <param name="y">The y.</param>
@@ -518,7 +518,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
     /// <param name="x">The x.</param>
     /// <param name="y">The y.</param>
@@ -530,7 +530,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
     /// <param name="x">The x.</param>
     /// <param name="y">The y.</param>
@@ -542,7 +542,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from vector.
+    /// Creates the object from the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <returns>The result.</returns>
@@ -553,10 +553,10 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from unit vectors.
+    /// Creates the object from the given unit vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle FromUnitVectors(IPair<double> v1, IPair<double> v2)
@@ -570,27 +570,27 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the from unit vectors.
+    /// Creates the object from the given unit vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle FromUnitVectors(ITriplet<double> v1, ITriplet<double> v2)
     {
-        return FromCos(v1.VectorDot(v2).Clamp(-1d, 1d));
+        return v1.GetAngle(v2);
     }
 
     /// <summary>
-    /// Computes the from unit vectors.
+    /// Creates the object from the given unit vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle FromUnitVectors(IQuad<double> v1, IQuad<double> v2)
     {
-        return FromCos(v1.VectorDot(v2).Clamp(-1d, 1d));
+        return v1.GetAngle(v2);
     }
 
 
@@ -601,7 +601,7 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
+    /// <param name="a1">The first a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1)
@@ -613,8 +613,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(double a1, LinFloat64PolarAngle a2)
@@ -633,8 +633,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(IFloat64Scalar a1, LinFloat64PolarAngle a2)
@@ -645,8 +645,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64PolarAngle a1, double a2)
@@ -664,8 +664,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64PolarAngle a1, IFloat64Scalar a2)
@@ -676,8 +676,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64PolarAngle a1, ILinFloat64Angle a2)
@@ -695,8 +695,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(ILinFloat64Angle a1, LinFloat64PolarAngle a2)
@@ -707,8 +707,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64PolarAngle a1, LinFloat64PolarAngle a2)
@@ -726,8 +726,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64PolarAngle a1, LinFloat64DirectedAngle a2)
@@ -738,8 +738,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Adds the operands (unary: returns the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator +(LinFloat64DirectedAngle a1, LinFloat64PolarAngle a2)
@@ -751,8 +751,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(double a1, LinFloat64PolarAngle a2)
@@ -770,8 +770,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(IFloat64Scalar a1, LinFloat64PolarAngle a2)
@@ -782,8 +782,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1, double a2)
@@ -801,8 +801,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1, IFloat64Scalar a2)
@@ -813,8 +813,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1, ILinFloat64Angle a2)
@@ -832,8 +832,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(ILinFloat64Angle a1, LinFloat64PolarAngle a2)
@@ -851,8 +851,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1, LinFloat64PolarAngle a2)
@@ -870,8 +870,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64PolarAngle a1, LinFloat64DirectedAngle a2)
@@ -882,8 +882,8 @@ public readonly record struct LinFloat64PolarAngle :
     /// <summary>
     /// Subtracts the second operand from the first (unary: negates the operand).
     /// </summary>
-    /// <param name="a1">The a 1.</param>
-    /// <param name="a2">The a 2.</param>
+    /// <param name="a1">The first a.</param>
+    /// <param name="a2">The second a.</param>
     /// <returns>The result of the operation.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PolarAngle operator -(LinFloat64DirectedAngle a1, LinFloat64PolarAngle a2)
@@ -897,17 +897,17 @@ public readonly record struct LinFloat64PolarAngle :
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Gets the cos value.
+    /// Gets the cosine of the angle.
     /// </summary>
     public double CosValue { get; }
 
     /// <summary>
-    /// Gets the sin value.
+    /// Gets the sine of the angle.
     /// </summary>
     public double SinValue { get; }
 
     /// <summary>
-    /// Gets the tan value.
+    /// Gets the tangent of the angle.
     /// </summary>
     public double TanValue => SinValue / CosValue;
 
@@ -962,22 +962,22 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1 => CosValue;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2 => SinValue;
 
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X => CosValue;
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y => SinValue;
 
@@ -1046,11 +1046,11 @@ public readonly record struct LinFloat64PolarAngle :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsZero(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return CosValue.IsNearOne(tolerance);
+        return IsZeroOrFull(tolerance);
     }
 
     /// <summary>
-    /// Determines whether this object is full.
+    /// Determines whether this angle is full.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -1061,18 +1061,19 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Determines whether this object is zero or full.
+    /// Determines whether this angle is zero or full.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsZeroOrFull(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return CosValue.IsNearOne(tolerance);
+        // Near this angle the sine changes with the angle, while the cosine is stationary
+        return CosValue > 0d && Math.Abs(SinValue) <= tolerance;
     }
 
     /// <summary>
-    /// Determines whether this object is right.
+    /// Determines whether this angle is right.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -1083,18 +1084,18 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Determines whether this object is straight.
+    /// Determines whether this angle is straight.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsStraight(double tolerance = Float64Utils.DefaultTolerance)
     {
-        return CosValue.IsNearMinusOne(tolerance);
+        return CosValue < 0d && Math.Abs(SinValue) <= tolerance;
     }
 
     /// <summary>
-    /// Determines whether this object is acute.
+    /// Determines whether this angle is acute.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -1105,7 +1106,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Determines whether this object is obtuse.
+    /// Determines whether this angle is obtuse.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -1116,7 +1117,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Determines whether this object is reflex.
+    /// Determines whether this angle is reflex.
     /// </summary>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
@@ -1127,7 +1128,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1212,9 +1213,9 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the radians add.
+    /// Adds to the angle in radians.
     /// </summary>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle RadiansAdd(double angle2)
@@ -1228,9 +1229,9 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the radians subtract.
+    /// Subtracts from the angle in radians.
     /// </summary>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PolarAngle RadiansSubtract(double angle2)
@@ -1244,7 +1245,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the radians times.
+    /// Multiplies the angle in radians.
     /// </summary>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -1261,7 +1262,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the radians divide.
+    /// Divides the angle in radians.
     /// </summary>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <returns>The result.</returns>
@@ -1282,7 +1283,7 @@ public readonly record struct LinFloat64PolarAngle :
     // -------------------------------------------------------------------------
     
     /// <summary>
-    /// Computes the compare to.
+    /// Compares this object with the given one.
     /// </summary>
     /// <param name="other">The other.</param>
     /// <returns>The result.</returns>
@@ -1300,7 +1301,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the compare to.
+    /// Compares this object with the given one.
     /// </summary>
     /// <param name="obj">The obj.</param>
     /// <returns>The result.</returns>
@@ -1313,7 +1314,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the compare to.
+    /// Compares this object with the given one.
     /// </summary>
     /// <param name="other">The other.</param>
     /// <returns>The result.</returns>
@@ -1330,7 +1331,7 @@ public readonly record struct LinFloat64PolarAngle :
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Computes the cos.
+    /// Computes the cosine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Cos()
@@ -1339,7 +1340,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the sin.
+    /// Computes the sine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Sin()
@@ -1348,7 +1349,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the tan.
+    /// Computes the tangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Tan()
@@ -1357,7 +1358,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the sec.
+    /// Computes the secant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Sec()
@@ -1366,7 +1367,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the csc.
+    /// Computes the cosecant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Csc()
@@ -1375,7 +1376,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the cot.
+    /// Computes the cotangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double Cot()
@@ -1384,7 +1385,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the cos squared.
+    /// Computes the squared cosine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double CosSquared()
@@ -1393,7 +1394,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the sin squared.
+    /// Computes the squared sine of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double SinSquared()
@@ -1402,7 +1403,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the tan squared.
+    /// Computes the squared tangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double TanSquared()
@@ -1411,7 +1412,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the sec squared.
+    /// Computes the squared secant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double SecSquared()
@@ -1420,7 +1421,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the csc squared.
+    /// Computes the squared cosecant of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double CscSquared()
@@ -1429,7 +1430,7 @@ public readonly record struct LinFloat64PolarAngle :
     }
 
     /// <summary>
-    /// Computes the cot squared.
+    /// Computes the squared cotangent of the angle.
     /// </summary>
     /// <returns>The result.</returns>
     public double CotSquared()

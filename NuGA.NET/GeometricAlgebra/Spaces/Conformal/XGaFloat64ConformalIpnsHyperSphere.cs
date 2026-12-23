@@ -103,10 +103,13 @@ public class XGaFloat64ConformalIpnsHyperSphere :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetRadiusSquared()
     {
-        // S . S = w^2 r^2 (negative for imaginary spheres)
+        // S . S = w^2 r^2 (negative for imaginary spheres). The squares of the coordinates on basis
+        // vectors 0 and 1 grow like |c|^4 and nearly cancel, so their difference is factored:
+        // S1^2 - S0^2 = -(S0 - S1)(S0 + S1) with S0 - S1 = w.
         var weight = Weight();
+        var euclideanPart = GetEuclideanPart();
 
-        return Vector.SpSquared() / (weight * weight);
+        return (euclideanPart.ESpSquared() / weight - (Vector[0] + Vector[1])) / weight;
     }
 
     /// <summary>
@@ -124,11 +127,11 @@ public class XGaFloat64ConformalIpnsHyperSphere :
     /// </summary>
     /// <returns>The OPNS hyper sphere.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public XGaFloat64ConformalIpnsHyperSphere ToOpnsHyperSphere()
+    public XGaFloat64ConformalOpnsHyperSphere ToOpnsHyperSphere()
     {
-        return new XGaFloat64ConformalIpnsHyperSphere(
+        return new XGaFloat64ConformalOpnsHyperSphere(
             Space,
-            Vector.UnDual(Space.VSpaceDimensions).GetVectorPart()
+            Vector.UnDual(Space.VSpaceDimensions)
         );
     }
         

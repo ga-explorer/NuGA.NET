@@ -125,7 +125,7 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
     /// Creates a vector to vector rotation sequence 4-D random.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64VectorToVectorRotationSequence4D CreateRandom(Random random, int dimensions, int count)
@@ -150,7 +150,7 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
     /// Creates a vector to vector rotation sequence 4-D random orthogonal.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64VectorToVectorRotationSequence4D CreateRandomOrthogonal(Random random, int dimensions, int count)
@@ -280,7 +280,7 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
 
         var r2 =
             rotation as LinFloat64VectorToVectorRotation4D
-            ?? LinFloat64VectorToVectorRotation4D.Create(rotation.SourceVector, rotation.TargetVector);
+            ?? LinFloat64VectorToVectorRotation4D.CreateFromPlane(rotation.SourceVector, rotation.PlaneUnitNormal, rotation.AngleCos, rotation.AngleSin);
 
         _mapList.Add(r2);
 
@@ -317,7 +317,7 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
 
         var r2 =
             rotation as LinFloat64VectorToVectorRotation4D
-            ?? LinFloat64VectorToVectorRotation4D.Create(rotation.SourceVector, rotation.TargetVector);
+            ?? LinFloat64VectorToVectorRotation4D.CreateFromPlane(rotation.SourceVector, rotation.PlaneUnitNormal, rotation.AngleCos, rotation.AngleSin);
 
         _mapList.Insert(0, r2);
 
@@ -356,7 +356,7 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
 
         var r2 =
             rotation as LinFloat64VectorToVectorRotation4D
-            ?? LinFloat64VectorToVectorRotation4D.Create(rotation.SourceVector, rotation.TargetVector);
+            ?? LinFloat64VectorToVectorRotation4D.CreateFromPlane(rotation.SourceVector, rotation.PlaneUnitNormal, rotation.AngleCos, rotation.AngleSin);
 
         _mapList.Insert(index, r2);
 
@@ -479,21 +479,17 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
         foreach (var rotation in _mapList)
         {
             var u = rotation.SourceVector;
-            var t = rotation.TargetOrthogonalVector;
-            var v = rotation.TargetVector;
+            var n = rotation.PlaneUnitNormal;
+            var c = rotation.AngleCos - 1d;
+            var s = rotation.AngleSin;
 
-            //var r = vector.ESp(TargetOrthogonalVector);
-            //var s = vector.ESp(SourceVector);
-
-            //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
-
-            var r = vector.VectorDot(t);
-            var s = vector.VectorDot(u);
-            var rsPlus = r + s;
-            var rsMinus = r - s;
+            var a = vector.VectorDot(u);
+            var b = vector.VectorDot(n);
+            var uScalar = c * a - s * b;
+            var nScalar = c * b + s * a;
 
             for (var i = 0; i < VSpaceDimensions; i++)
-                vector[i] -= rsPlus * u[i] + rsMinus * v[i];
+                vector[i] += uScalar * u[i] + nScalar * n[i];
         }
 
         return vector;
@@ -507,70 +503,19 @@ public sealed class LinFloat64VectorToVectorRotationSequence4D :
             basisIndex >= 0
         );
 
-        if (_mapList.Count == 0)
-            return LinFloat64Vector4D.BasisVectors[basisIndex];
-
-        var composer = LinFloat64Vector4DComposer
-            .Create()
-            .SetTerm(basisIndex, 1d);
-
-        foreach (var rotation in _mapList)
-        {
-            var u = rotation.SourceVector;
-            var t = rotation.TargetOrthogonalVector;
-            var v = rotation.TargetVector;
-
-            //var r = vector.ESp(TargetOrthogonalVector);
-            //var s = vector.ESp(SourceVector);
-
-            //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
-
-            var r = composer.VectorDot(t);
-            var s = composer.VectorDot(u);
-            var rsPlus = r + s;
-            var rsMinus = r - s;
-
-            composer
-                .AddVector(u, -rsPlus)
-                .AddVector(v, -rsMinus);
-        }
-
-        return composer.GetVector();
+        return MapVector(LinFloat64Vector4D.BasisVectors[basisIndex]);
     }
 
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override LinFloat64Vector4D MapVector(ILinFloat64Vector4D vector)
     {
-        if (_mapList.Count == 0)
-            return vector.ToLinVector4D();
-
-        var composer = LinFloat64Vector4DComposer
-            .Create()
-            .SetVector(vector);
+        var result = vector.ToLinVector4D();
 
         foreach (var rotation in _mapList)
-        {
-            var u = rotation.SourceVector;
-            var t = rotation.TargetOrthogonalVector;
-            var v = rotation.TargetVector;
+            result = rotation.MapVector(result);
 
-            //var r = vector.ESp(TargetOrthogonalVector);
-            //var s = vector.ESp(SourceVector);
-
-            //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
-
-            var r = composer.VectorDot(t);
-            var s = composer.VectorDot(u);
-            var rsPlus = r + s;
-            var rsMinus = r - s;
-
-            composer
-                .AddVector(u, -rsPlus)
-                .AddVector(v, -rsMinus);
-        }
-
-        return composer.GetVector();
+        return result;
     }
 
 

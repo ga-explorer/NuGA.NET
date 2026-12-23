@@ -13,7 +13,7 @@ namespace NuGA.NET.Structures.IndexSets
     ///     adapter layer between ordinary CLR collections (arrays, spans,
     ///     enumerables, tuple-like interfaces) and the bit-packed
     ///     <see cref="IndexSet"/> representation used throughout the
-    ///     GeometricAlgebraFulcrumLib library.
+    ///     NuGA.NET library.
     ///   </para>
     ///   <para>
     ///     <b>Categories of functionality.</b>
@@ -331,7 +331,7 @@ namespace NuGA.NET.Structures.IndexSets
         ///   </para>
         ///   <list type="number">
         ///     <item>Enumerate the set bits via
-        ///           <see cref="BitPatternExtensions.GetSetBitPositions"/>
+        ///           <see cref="UInt64BitUtils.GetSetBitPositions"/>
         ///           (which uses <see cref="System.Numerics.BitOperations.TrailingZeroCount"/>
         ///           for <c>O(1)</c> per-bit extraction).</item>
         ///     <item>Materialise the resulting positions into an

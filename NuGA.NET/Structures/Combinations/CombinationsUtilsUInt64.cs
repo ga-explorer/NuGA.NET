@@ -140,9 +140,6 @@ public static class CombinationsUtilsUInt64
     /// Compute the binomial coefficient C(n, k) where n is the set size and k is the subset size
     /// https://www.developertyrone.com/blog/generating-the-mth-lexicographical-element-of-a-mathematical-combination/
     /// </summary>
-    /// <param name="setSize"></param>
-    /// <param name="subsetSize"></param>
-    /// <returns></returns>
     public static ulong ComputeBinomialCoefficient(this int setSize, int subsetSize)
     {
         if (setSize < 0)
@@ -184,8 +181,6 @@ public static class CombinationsUtilsUInt64
     /// Compute the binomial coefficient C(n, 2) where n is the set size using the simple relation:
     /// C(n, 2) = n * (n - 1) / 2
     /// </summary>
-    /// <param name="setSize"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ulong ComputeTake2BinomialCoefficient(int setSize)
     {

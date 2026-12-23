@@ -15,7 +15,7 @@ public sealed class LinFloat64AxisDirectionalScaling :
     /// <summary>
     /// Creates an axis directional scaling.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="scalingFactor">The scaling factor.</param>
     /// <param name="scalingBasisIndex">The scaling basis index.</param>
     /// <returns>The result.</returns>
@@ -33,7 +33,7 @@ public sealed class LinFloat64AxisDirectionalScaling :
     /// Creates an axis directional scaling.
     /// </summary>
     /// <param name="scalingFactor">The scaling factor.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="scalingAxis">The scaling axis.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -65,7 +65,7 @@ public sealed class LinFloat64AxisDirectionalScaling :
     /// Initializes a new instance of the <see cref="LinFloat64AxisDirectionalScaling"/> type.
     /// </summary>
     /// <param name="factor">The factor.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="basisIndex">The basis index.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64AxisDirectionalScaling(double factor, int dimensions, int basisIndex)
@@ -97,14 +97,9 @@ public sealed class LinFloat64AxisDirectionalScaling :
             basisIndex >= 0
         );
 
-        var composer = LinFloat64VectorComposer.Create();
-
-        composer.SetTerm(basisIndex, 1d);
-
-        if (basisIndex == ScalingAxis.Index)
-            composer.AddTerm(basisIndex, ScalingFactor - 1d);
-
-        return composer.GetLinVector();
+        return LinFloat64VectorComposer.Create()
+            .SetTerm(basisIndex, basisIndex == ScalingAxis.Index ? ScalingFactor : 1d)
+            .GetLinVector();
     }
 
     /// <inheritdoc />
@@ -113,9 +108,9 @@ public sealed class LinFloat64AxisDirectionalScaling :
     {
         return LinFloat64VectorComposer.Create()
             .SetVector(vector)
-            .AddTerm(
+            .SetTerm(
                 ScalingAxis.Index,
-                (ScalingFactor - 1d) * vector[ScalingAxis.Index]
+                ScalingFactor * vector[ScalingAxis.Index]
             ).GetLinVector();
     }
 

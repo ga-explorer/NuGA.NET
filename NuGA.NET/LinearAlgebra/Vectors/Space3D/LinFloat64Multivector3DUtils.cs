@@ -17,8 +17,8 @@ public static class LinFloat64Multivector3DUtils
     /// <summary>
     /// Computes the vector op.
     /// </summary>
-    /// <param name="mv1">The mv 1.</param>
-    /// <param name="mv2">The mv 2.</param>
+    /// <param name="mv1">The first multivector.</param>
+    /// <param name="mv2">The second multivector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Bivector3D VectorOp(this ITriplet<double> mv1, ITriplet<double> mv2)

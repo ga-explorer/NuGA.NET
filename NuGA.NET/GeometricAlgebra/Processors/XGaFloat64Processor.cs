@@ -30,7 +30,7 @@ public partial class XGaFloat64Processor :
 
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="negativeCount">The number of basis vectors with signature -1.</param>
     /// <param name="zeroCount">The number of basis vectors with signature 0.</param>
@@ -48,7 +48,7 @@ public partial class XGaFloat64Processor :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <returns>The resulting processor.</returns>

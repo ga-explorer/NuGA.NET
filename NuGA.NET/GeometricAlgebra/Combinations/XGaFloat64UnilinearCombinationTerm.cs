@@ -11,7 +11,7 @@ namespace NuGA.NET.GeometricAlgebra.Combinations;
 public sealed class XGaFloat64UnilinearCombinationTerm
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="inputBasisBlade">The input basis blade.</param>
     /// <param name="outputBasisBlade">The output basis blade.</param>
@@ -27,7 +27,7 @@ public sealed class XGaFloat64UnilinearCombinationTerm
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="inputScalar">The input scalar.</param>
     /// <param name="inputBasisBlade">The input basis blade.</param>
@@ -44,7 +44,7 @@ public sealed class XGaFloat64UnilinearCombinationTerm
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="inputScalar">The input scalar.</param>
     /// <param name="metric">The metric of the geometric algebra.</param>

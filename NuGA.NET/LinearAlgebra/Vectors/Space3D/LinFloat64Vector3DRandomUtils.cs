@@ -98,8 +98,8 @@ public static class LinFloat64Vector3DRandomUtils
     /// Gets the linear combination.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D GetLinearCombination(this Random random, ITriplet<double> vector1, ITriplet<double> vector2)

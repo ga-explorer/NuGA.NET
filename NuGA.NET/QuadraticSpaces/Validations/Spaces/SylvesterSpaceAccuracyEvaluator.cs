@@ -65,14 +65,12 @@ public class SylvesterSpaceAccuracyEvaluator(
     private double MetricNorm => Math.Max(TestSpace.MetricNorm, double.Epsilon);
 
 
-    // ---- NEW ----------------------------------------------------------------------------------------
 
     /// <summary>F = Q·diag(1/√|λ|) from the intended eigendecomposition (never from the library).</summary>
     private ReferenceMetricContext Reference
         => field ??= ReferenceMetricContext.FromEigenFrame(ReferenceMetric, TestSpace.Frame, TestSpace.Eigenvalues.ToArray());
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     public void RunFullBenchmark()
     {
         Console.WriteLine($"--- Accuracy Benchmark: SylvesterQuadraticSpace [{SpaceName}] (dim={Dimensions}, signature=({TestSpace.PositiveCount},{TestSpace.NegativeCount},{TestSpace.NullCount})) over {Trials} trials ---");
@@ -324,8 +322,7 @@ public class SylvesterSpaceAccuracyEvaluator(
 
     /// <summary>
     /// MetricMatrixInverse against the intended Moore–Penrose pseudo-inverse Q·diag(1/λ or 0)·Qᵀ, plus the
-    /// four Penrose conditions, all relative (the old canonical test was absolute; ‖M⁺‖ = 1/min|λ| reaches
-    /// 30 for the ill-conditioned spaces).
+    /// four Penrose conditions, all relative.
     /// </summary>
     public void RunMetricMatrixInverseBenchmark()
     {
@@ -1125,7 +1122,7 @@ public class SylvesterSpaceAccuracyEvaluator(
     }
 
 
-    // ---- NEW (shared checks) ------------------------------------------------------------------------
+    // ---- Shared checks ------------------------------------------------------------------------
     public void RunExpImageDecisionBenchmark()
     {
         var stats = new DataStatistics(Trials);
@@ -1392,10 +1389,9 @@ public class SylvesterSpaceAccuracyEvaluator(
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// SimilitudeFromBivectorIsometryGeneratorMatrix(L) = exp(L) for L = C·M_ref, every signature including degenerate
-    /// ones (the generator fixes the radical; the old version returned early for them). ‖L‖ ≈ 0.1.
+    /// ones (the generator fixes the radical). ‖L‖ ≈ 0.1.
     /// Error = ‖R − exp(L)‖_F/max(1,‖exp(L)‖_F) + isometry error + |ScalingFactor − 1|
     /// </summary>
     public void RunSimilitudeFromBivectorMatrixBenchmark()
@@ -1423,7 +1419,6 @@ public class SylvesterSpaceAccuracyEvaluator(
         PrintResults("Similitude From Bivector Isometry Generator Matrix (‖R - exp(L)‖, all signatures)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>SimilitudeFromIsometryMatrix(R) reproduces R = exp(C·M_ref) (relative), degenerate metrics included.</summary>
     public void RunSimilitudeFromIsometryMatrixBenchmark()
     {
@@ -1463,7 +1458,6 @@ public class SylvesterSpaceAccuracyEvaluator(
         }
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>SimilitudeFromSimilarityMatrix(s·R) recovers s and R (s² = tr(M⁺AᵀMA)/rank M holds for degenerate metrics).</summary>
     public void RunSimilitudeFromSimilarityMatrixBenchmark()
     {
@@ -1539,11 +1533,10 @@ public class SylvesterSpaceAccuracyEvaluator(
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// BivectorFromRotorMatrix(exp(C·M)) for every signature. Degenerate metrics: the generator does not encode the
     /// radical–radical part of C, so the expectation is C − P_Z·C·P_Z (P_Z the projector onto ker M). exp of the result
-    /// is evaluated with the reference (the old version used the library's exp on both sides).
+    /// is evaluated with the reference.
     /// Error = ‖exp(C'M) − R‖_F/‖R‖_F + ‖C' − (C − P_Z C P_Z)‖_F/‖C‖_F
     /// </summary>
     public void RunBivectorFromRotorMatrixRoundtripBenchmark()
@@ -1570,11 +1563,10 @@ public class SylvesterSpaceAccuracyEvaluator(
         PrintResults("Bivector From Rotor Matrix Roundtrip (relative, all signatures)", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// (a) SimilitudeFromBivectorCoefficientsMatrix(C) = exp(C·M) — never called by the old evaluator;
+    /// (a) SimilitudeFromBivectorCoefficientsMatrix(C) = exp(C·M);
     /// (b) BivectorFromRotorSimilitude of that similitude recovers C − P_Z·C·P_Z with exp(C'M) = exp(CM).
-    /// Every signature (the old version skipped degenerate metrics).
+    /// Every signature.
     /// </summary>
     public void RunBivectorFromRotorSimilitudeBenchmark()
     {
@@ -1882,7 +1874,6 @@ public class SylvesterSpaceAccuracyEvaluator(
         PrintResults("Subspace From Rows/Columns/Enumerable", stats);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>Empty dictionary, plus exact Plücker coordinates of random k-blades for k = 0…n.</summary>
     public void RunSubspaceFromDictionaryBenchmark()
     {
@@ -2451,13 +2442,11 @@ public class SylvesterSpaceAccuracyEvaluator(
         return err;
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// The library's RandomSimilitude(rng, k, s) for k ∈ [1, rank M]: SᵀMS = s²M (relative to
     /// s²·max(1,‖R‖_F²)·‖M‖₂), the requested count and scale; an exception scores 10. A degenerate metric has
     /// at most rank(M) mutually orthogonal non-null normals, so k = rank(M) + 1 must be rejected with
-    /// ArgumentOutOfRangeException (separate line). The old test drew k up to n, which cannot be satisfied for
-    /// a degenerate metric.
+    /// ArgumentOutOfRangeException (separate line).
     /// </summary>
     public void RunRandomSimilitudeBenchmark()
     {
@@ -2503,13 +2492,10 @@ public class SylvesterSpaceAccuracyEvaluator(
         }
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// SimilitudeFromBivector(B = w·a∧b, s) equals s·exp(C·M), C = w(a bᵀ − b aᵀ), for every signature including
     /// degenerate ones. u and v are unit vectors and the weight is 2/‖M‖₂, so w ≤ 2/‖M‖₂ and the rotation
-    /// parameter h = ½·w·√|det G| ≤ 1 in every space. The old version passed raw random vectors, whose area
-    /// (and with it w) grew with their length, so in ±1 metrics hyperbolic planes reached h ≈ 10–20, where any
-    /// two-reflection representation is conditioned like cosh²h.
+    /// parameter h = ½·w·√|det G| ≤ 1 in every space.
     /// Error = ‖R − s·exp(CM)‖_F/(s·max(1,‖exp(CM)‖_F)) + |ScalingFactor − s|
     /// </summary>
     public void RunSimilitudeFromBivectorBenchmark()

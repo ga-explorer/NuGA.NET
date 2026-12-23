@@ -177,7 +177,7 @@ public static class LinFloat64VectorUtils
     /// Gets the linear vector.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     public static LinFloat64Vector GetLinVector(this Random random, int dimensions)
     {
@@ -193,7 +193,7 @@ public static class LinFloat64VectorUtils
     /// Gets the linear vector.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="minValue">The min value.</param>
     /// <param name="maxValue">The max value.</param>
     /// <returns>The result.</returns>
@@ -213,7 +213,7 @@ public static class LinFloat64VectorUtils
     /// refers only to the pattern of non-zero components.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     public static LinFloat64Vector GetSparseLinVector(this Random random, int dimensions)
     {
@@ -235,7 +235,7 @@ public static class LinFloat64VectorUtils
     /// refers only to the pattern of non-zero components.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64Vector GetSparseLinVector(this Random random, int dimensions, int count)
@@ -259,7 +259,7 @@ public static class LinFloat64VectorUtils
     /// refers only to the pattern of non-zero components.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="minValue">The min value.</param>
     /// <param name="maxValue">The max value.</param>
     /// <returns>The result.</returns>
@@ -426,8 +426,8 @@ public static class LinFloat64VectorUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector Lerp(this double t, LinFloat64Vector v1, LinFloat64Vector v2)

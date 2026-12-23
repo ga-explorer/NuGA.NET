@@ -12,7 +12,7 @@ public class XGaFloat64ConformalSpace :
     XGaFloat64Space
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vSpaceDimensions">The dimension of the base vector space.</param>
     /// <returns>The resulting conformal space.</returns>
@@ -113,7 +113,7 @@ public class XGaFloat64ConformalSpace :
     /// <returns>The IPNS point.</returns>
     public XGaFloat64ConformalIpnsPoint CreateIpnsPoint(XGaFloat64Vector positionVector)
     {
-        if (positionVector.Ids.Max(k => k.LastIndex) > VSpaceDimensions - 2)
+        if (positionVector.VSpaceDimensions > VSpaceDimensions - 2)
             throw new InvalidOperationException();
             
         var processor = Processor;
@@ -151,7 +151,7 @@ public class XGaFloat64ConformalSpace :
     /// <returns>The IPNS hyper sphere.</returns>
     public XGaFloat64ConformalIpnsHyperSphere CreateIpnsHyperSphere(XGaFloat64Vector centerPoint, double radiusSquared)
     {
-        if (centerPoint.Ids.Max(k => k.LastIndex) > VSpaceDimensions - 2)
+        if (centerPoint.VSpaceDimensions > VSpaceDimensions - 2)
             throw new InvalidOperationException();
             
         var processor = Processor;
@@ -189,7 +189,7 @@ public class XGaFloat64ConformalSpace :
     /// <returns>The IPNS hyper plane.</returns>
     public XGaFloat64ConformalIpnsHyperPlane CreateIpnsHyperPlane(XGaFloat64Vector normal, double delta)
     {
-        if (normal.Ids.Max(k => k.LastIndex) > VSpaceDimensions - 2)
+        if (normal.VSpaceDimensions > VSpaceDimensions - 2)
             throw new InvalidOperationException();
             
         var processor = Processor;
@@ -219,6 +219,51 @@ public class XGaFloat64ConformalSpace :
 
 
     /// <summary>
+    /// Computes the outer product P0 ^ P1 ^ ... of the null vectors of some points as
+    /// P0 ^ (P1 - P0) ^ (P2 - P0) ^ .... The two are equal, but in the second form each difference
+    /// is d + m inf with d = p - p0 and m = d . (p + p0) / 2, which has no cancellation. Points that
+    /// are close to each other compared with their distance from the origin keep their accuracy.
+    /// </summary>
+    /// <param name="points">The Euclidean points.</param>
+    /// <returns>The outer product of the null vectors.</returns>
+    private XGaFloat64KVector OpOfPoints(IReadOnlyList<XGaFloat64Vector> points)
+    {
+        XGaFloat64KVector result = CreateIpnsPoint(points[0]).Vector;
+
+        foreach (var (d, m) in GetPointDifferences(points))
+            result = result.Op(EncodeEuclideanBlade(d) + InfinityBasisVector.Times(m)).GetKVectorPart(result.Grade + 1);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the outer product P0 ^ P1 ^ ... ^ inf of the null vectors of some points. The
+    /// infinity parts of the points vanish in it, so they are left out instead of being cancelled.
+    /// </summary>
+    /// <param name="points">The Euclidean points.</param>
+    /// <returns>The outer product of the null vectors and the infinity vector.</returns>
+    private XGaFloat64KVector OpOfPointsAndInfinity(IReadOnlyList<XGaFloat64Vector> points)
+    {
+        var point = OriginBasisVector + EncodeEuclideanBlade(points[0]).GetVectorPart();
+        XGaFloat64KVector result = point;
+
+        foreach (var (d, _) in GetPointDifferences(points))
+            result = result.Op(EncodeEuclideanBlade(d));
+
+        return result.Op(InfinityBasisVector);
+    }
+
+    private static IEnumerable<(XGaFloat64Vector Difference, double InfinityPart)> GetPointDifferences(IReadOnlyList<XGaFloat64Vector> points)
+    {
+        for (var i = 1; i < points.Count; i++)
+        {
+            var d = points[i] - points[0];
+
+            yield return (d, 0.5d * d.ESp(points[i] + points[0]));
+        }
+    }
+
+    /// <summary>
     /// Creates the OPNS round.
     /// </summary>
     /// <param name="points">The points.</param>
@@ -229,9 +274,7 @@ public class XGaFloat64ConformalSpace :
             throw new InvalidOperationException();
 
         var kVector = 
-            points
-                .Select(p => CreateIpnsPoint(p).Vector)
-                .Op(Processor);
+            OpOfPoints(points);
 
         return new XGaFloat64ConformalOpnsRound(this, kVector);
     }
@@ -247,10 +290,7 @@ public class XGaFloat64ConformalSpace :
             throw new InvalidOperationException();
 
         var kVector = 
-            points
-                .Select(p => CreateIpnsPoint(p).Vector)
-                .Op(Processor)
-                .Op(InfinityBasisVector);
+            OpOfPoints(points);
 
         return new XGaFloat64ConformalOpnsHyperSphere(this, kVector);
     }
@@ -266,12 +306,23 @@ public class XGaFloat64ConformalSpace :
             throw new InvalidOperationException();
 
         var kVector = 
-            points
-                .Select(p => CreateIpnsPoint(p).Vector)
-                .Op(Processor)
-                .Op(InfinityBasisVector);
+            OpOfPointsAndInfinity(points);
 
         return new XGaFloat64ConformalOpnsFlat(this, kVector);
+    }
+
+    /// <summary>
+    /// Embeds a blade of the Euclidean space, with basis vectors at indices 0, 1, ..., in the
+    /// conformal space, where these basis vectors are stored at indices 2, 3, ...
+    /// </summary>
+    private XGaFloat64KVector EncodeEuclideanBlade(XGaFloat64KVector blade)
+    {
+        var composer = Processor.CreateKVectorComposer(blade.Grade);
+
+        foreach (var (id, scalar) in blade.IdScalarPairs)
+            composer.SetTerm(id.ShiftIndices(2), scalar);
+
+        return composer.GetKVector();
     }
 
     /// <summary>
@@ -289,8 +340,9 @@ public class XGaFloat64ConformalSpace :
             throw new InvalidOperationException();
 
         var kVector = 
-            positionVector
-                .Op(directionBlade)
+            CreateIpnsPoint(positionVector)
+                .Vector
+                .Op(EncodeEuclideanBlade(directionBlade))
                 .Op(InfinityBasisVector);
 
         return new XGaFloat64ConformalOpnsFlat(this, kVector);
@@ -306,7 +358,7 @@ public class XGaFloat64ConformalSpace :
         if (directionBlade.VSpaceDimensions > VSpaceDimensions - 2)
             throw new InvalidOperationException();
 
-        var kVector = directionBlade.Op(InfinityBasisVector);
+        var kVector = EncodeEuclideanBlade(directionBlade).Op(InfinityBasisVector);
 
         return new XGaFloat64ConformalOpnsDirection(this, kVector);
     }
@@ -322,10 +374,7 @@ public class XGaFloat64ConformalSpace :
             throw new InvalidOperationException();
 
         var kVector = 
-            points
-                .Select(p => CreateIpnsPoint(p).Vector)
-                .Op(Processor)
-                .Op(InfinityBasisVector);
+            OpOfPointsAndInfinity(points);
 
         return new XGaFloat64ConformalOpnsHyperPlane(this, kVector);
     }

@@ -1540,7 +1540,7 @@ public class QuadraticSpacesEuclideanAccuracyEvaluator(int dimensions, int trial
 
 
     // ---------------------------------------------------------------------
-    // 17. Representation-specific members (NEW)
+    // 17. Representation-specific members
     // ---------------------------------------------------------------------
 
     /// <summary>

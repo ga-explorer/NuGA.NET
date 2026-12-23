@@ -57,7 +57,7 @@ public readonly record struct LinFloat64NullSubspace3D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -69,7 +69,7 @@ public readonly record struct LinFloat64NullSubspace3D :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -86,7 +86,7 @@ public readonly record struct LinFloat64NullSubspace3D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return true;
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public readonly record struct LinFloat64NullSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorProjection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return LinFloat64Vector3D.Zero;
     }
 
     /// <summary>
@@ -106,7 +106,7 @@ public readonly record struct LinFloat64NullSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorRejection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return vector;
     }
 
 }

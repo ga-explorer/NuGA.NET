@@ -89,14 +89,9 @@ public sealed class LinFloat64AxisDirectionalScaling3D :
             basisIndex >= 0
         );
 
-        var composer = LinFloat64Vector3DComposer.Create();
-
-        composer.SetTerm(basisIndex, 1d);
-
-        if (basisIndex == ScalingAxis.Index)
-            composer.AddTerm(basisIndex, ScalingFactor - 1d);
-
-        return composer.GetVector();
+        return LinFloat64Vector3DComposer.Create()
+            .SetTerm(basisIndex, basisIndex == ScalingAxis.Index ? ScalingFactor : 1d)
+            .GetVector();
     }
 
     /// <inheritdoc />
@@ -105,9 +100,9 @@ public sealed class LinFloat64AxisDirectionalScaling3D :
     {
         return LinFloat64Vector3DComposer.Create()
             .SetVector(vector)
-            .AddTerm(
+            .SetTerm(
                 ScalingAxis.Index,
-                (ScalingFactor - 1d) * vector.GetItem(ScalingAxis.Index)
+                ScalingFactor * vector.GetItem(ScalingAxis.Index)
             ).GetVector();
     }
 

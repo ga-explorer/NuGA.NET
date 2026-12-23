@@ -140,7 +140,7 @@ public static class BasisBladeUtils
     {
         return id == 0UL 
             ? 1UL 
-            : (BitOperations.TrailingZeroCount(id) + 1).GetBinomialCoefficient(BitOperations.PopCount(id));
+            : (BitOperations.Log2(id) + 1).GetBinomialCoefficient(BitOperations.PopCount(id));
     }
 
     /// <summary>
@@ -458,7 +458,7 @@ public static class BasisBladeUtils
         var index = 0UL;
         var id = index.BasisBladeIndexToId(grade).ToUInt64();
 
-        while (id <= maxBasisBladeId)
+        while (id < maxBasisBladeId)
         {
             yield return index;
 
@@ -989,20 +989,12 @@ public static class BasisBladeUtils
     {
         return basisBladeId.SetIsSupersetOf(subId);
     }
-
-    /// <summary>
-    /// 
-    /// </summary>
     /// <param name="basisBladeId">The id (index set of basis vectors) of the basis blade.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static (IndexSet basisVectorId, IndexSet subBasisBladeId) SplitBySmallestBasisVectorId(this IndexSet basisBladeId)
     {
         return basisBladeId.SplitByFirstIndex();
     }
-
-    /// <summary>
-    /// 
-    /// </summary>
     /// <param name="basisBladeId">The id (index set of basis vectors) of the basis blade.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static (IndexSet basisVectorId, IndexSet subBasisBladeId) SplitByLargestBasisVectorId(this IndexSet basisBladeId)
@@ -1056,7 +1048,7 @@ public static class BasisBladeUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBasisBladeId(this IndexSet basisBladeId, int vSpaceDimensions)
     {
-        return basisBladeId.Count <= vSpaceDimensions;
+        return basisBladeId.IsEmptySet || basisBladeId.LastIndex < vSpaceDimensions;
     }
 
     /// <summary>
@@ -1068,7 +1060,7 @@ public static class BasisBladeUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsValidBasisBladeId(this IndexSet basisBladeId, uint vSpaceDimensions)
     {
-        return basisBladeId.Count < (int) vSpaceDimensions;
+        return basisBladeId.IsEmptySet || basisBladeId.LastIndex < (int) vSpaceDimensions;
     }
         
     /// <summary>

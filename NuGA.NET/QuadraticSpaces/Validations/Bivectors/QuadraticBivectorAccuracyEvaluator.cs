@@ -276,13 +276,13 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     // =================================================================================================
 
     /// <summary>
-    /// Construction and factories, which no old test checked:
-    /// stored coefficients are exactly skew (C_ji = −C_ij and C_ii = 0 bit for bit) and equal ½(C − Cᵀ) of an input
-    /// with a 1e-14 symmetric perturbation; the input is copied (mutating it afterwards changes nothing);
-    /// non-skew (1e-3), wrong-size and NaN inputs throw ArgumentException; BivectorFromOuterProduct = u vᵀ − v uᵀ;
-    /// BivectorFromSubspace = w(q₁q₂ᵀ − q₂q₁ᵀ) (grade ≠ 2 throws); BivectorFromSubspaceSum(DecomposeToBlades()) = C;
-    /// GetCanonicalSubspaces reconstructs C; EnumerateIndexed lists every C_ij (i &lt; j) once, also for ‖C‖ = 1e-14
-    /// (second line: its zero test is the absolute Tolerances.Zero); ScaleInPlace(NaN/∞) throws.
+    /// Construction and factories: stored coefficients are exactly skew (C_ji = −C_ij and C_ii = 0 bit for bit) and
+    /// equal ½(C − Cᵀ) of an input with a 1e-14 symmetric perturbation; the input is copied (mutating it afterwards
+    /// changes nothing); non-skew (1e-3), wrong-size and NaN inputs throw ArgumentException; BivectorFromOuterProduct
+    /// = u vᵀ − v uᵀ; BivectorFromSubspace = w(q₁q₂ᵀ − q₂q₁ᵀ) (grade ≠ 2 throws);
+    /// BivectorFromSubspaceSum(DecomposeToBlades()) = C; GetCanonicalSubspaces reconstructs C; EnumerateIndexed lists
+    /// every C_ij (i &lt; j) once, also for ‖C‖ = 1e-14 (second line: its zero test is the absolute Tolerances.Zero);
+    /// ScaleInPlace(NaN/∞) throws.
     /// </summary>
     public void RunStorageAndFactoriesReference()
     {
@@ -457,7 +457,6 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// EuclideanDistanceTo = GetDistanceTo = ‖C_A − C_B‖_F/√2, KillingForm = (n − 2)·tr(L_A L_B) (0 for n ≤ 2),
     /// all relative; for frame bivectors ⟨B, B⟩ = Σ w²JₐJ_b exactly in the reference (elliptic, hyperbolic and null
     /// planes). Normalize / NormalizeInPlace give |⟨N, N⟩| = 1 and leave a null bivector unchanged.
-    /// The old Euclidean/Witt tests compared NormSquared with InnerProduct(self) (the same routine).
     /// </summary>
     public void RunInnerProductReference()
     {
@@ -532,10 +531,9 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// The coefficient bracket must be the Lie bracket of the generators: L_[A,B] = L_A L_B − L_B L_A (relative to
-    /// ‖L_A‖‖L_B‖; the old tests checked skewness and antisymmetry, which any skew bilinear map satisfies); the buffer
-    /// overload equals Commutator; Jacobi (relative); AdjointAction = Commutator; and the adjoint action of the group,
-    /// MapUsing(exp(L_A))(B) = Σ ad_A^k(B)/k! (Hadamard lemma, ‖L_A‖ = 0.3), which ties MapUsing, the exponential and
-    /// the bracket together.
+    /// ‖L_A‖‖L_B‖); the buffer overload equals Commutator; Jacobi (relative); AdjointAction = Commutator; and the
+    /// adjoint action of the group, MapUsing(exp(L_A))(B) = Σ ad_A^k(B)/k! (Hadamard lemma, ‖L_A‖ = 0.3), which ties
+    /// MapUsing, the exponential and the bracket together.
     /// </summary>
     public void RunLieAlgebraReference()
     {
@@ -600,8 +598,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// BchCombinator is the 4th-order Baker–Campbell–Hausdorff series, so ‖exp(L_Z) − exp(L_X)exp(L_Y)‖ must fall as
     /// ε⁵: the observed order log₂(err(ε)/err(ε/2)) at ε = 0.04 must be ≥ 4.5 (a wrong 1/12 or 1/24 term gives 3 or 4).
-    /// Error = max(0, 4.5 − order) + commuting case BCH(A, 2A) = 3A (relative). The old test only had the commuting case,
-    /// where every bracket vanishes.
+    /// Error = max(0, 4.5 − order) + commuting case BCH(A, 2A) = 3A (relative).
     /// </summary>
     public void RunBchOrderReference()
     {
@@ -645,10 +642,10 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     // =================================================================================================
 
     /// <summary>
-    /// ExpAsMatrix against the reference exponential of L = C·M_ref for ‖L‖ ∈ {0.1, 1, 3, 10} (the old tests only checked
-    /// RᵀMR = M, which R = I also passes), relative to max(1, ‖exp‖_F); Exp().GetSimilarityMatrix() = ExpAsMatrix; the
-    /// result is an isometry (degenerate metrics included). Frame bivectors: ExpAsMatrix = the closed form F′·exp(DJ)·F′⁻¹
-    /// for rotation angles up to 20 rad and rapidities up to 3, and null (parabolic) planes. Non-degenerate, ‖L‖ = 0.1:
+    /// ExpAsMatrix against the reference exponential of L = C·M_ref for ‖L‖ ∈ {0.1, 1, 3, 10}, relative to max(1,
+    /// ‖exp‖_F); Exp().GetSimilarityMatrix() = ExpAsMatrix; the result is an isometry (degenerate metrics included).
+    /// Frame bivectors: ExpAsMatrix = the closed form F′·exp(DJ)·F′⁻¹ for rotation angles up to 20 rad and rapidities
+    /// up to 3, and null (parabolic) planes. Non-degenerate, ‖L‖ = 0.1:
     /// GetLogarithmMatrix = L (Canonical/Witt compared it with C, equal only for M = I) and BivectorFromRotorMatrix(exp B) = B.
     /// </summary>
     public void RunExponentialReference()
@@ -699,10 +696,10 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     }
 
     /// <summary>
-    /// ApplyExponential(t, v) against the reference exp(t·L)·v for ‖tL‖_∞ below and above the n/2 Taylor/Padé switch
-    /// (the old tests used ‖L‖ ≈ 0.5, i.e. the Taylor branch only), t ∈ {−0.7, 0.5, 1, 2}, including the documented
-    /// aliasing vector == result, t = 0 (copy) and ApplyExponentialViaTaylor (= t 1); ApplyExponentialViaKrylov with
-    /// m = n (exact Arnoldi) and v = 0. Relative to max(1, ‖exp(tL)‖_F)·‖v‖.
+    /// ApplyExponential(t, v) against the reference exp(t·L)·v for ‖tL‖_∞ below and above the n/2 Taylor/Padé switch,
+    /// t ∈ {−0.7, 0.5, 1, 2}, including the documented aliasing vector == result, t = 0 (copy) and
+    /// ApplyExponentialViaTaylor (= t 1); ApplyExponentialViaKrylov with m = n (exact Arnoldi) and v = 0. Relative to
+    /// max(1, ‖exp(tL)‖_F)·‖v‖.
     /// </summary>
     public void RunApplyExponentialReference()
     {
@@ -765,8 +762,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// Slerp(B, t) = log(R₀·(R₀⁻¹R₁)^t): for t = p/q ∈ {¼, ⅓, ½, ⅔, ¾}, (R₀⁻¹R_t)^q = (R₀⁻¹R₁)^p with R = exp of the
     /// reference generators (‖L‖ = 0.3; degenerate metrics use the BCH fallback, so ‖L‖ = 0.02 there); t ≤ 0 and t ≥ 1
-    /// return exact copies of the endpoints; a non-finite t throws ArgumentOutOfRangeException. The old Euclidean/Witt
-    /// tests only flagged a null midpoint.
+    /// return exact copies of the endpoints; a non-finite t throws ArgumentOutOfRangeException.
     /// </summary>
     public void RunSlerpReference()
     {
@@ -813,8 +809,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     }
 
     /// <summary>
-    /// GetCayleyTransformRotor = (I + L)⁻¹(I − L): (I + L)·R = I − L (relative) and R is an isometry, ‖L‖ ∈ [0.1, 2]
-    /// (the old test checked the isometry only).
+    /// GetCayleyTransformRotor = (I + L)⁻¹(I − L): (I + L)·R = I − L (relative) and R is an isometry, ‖L‖ ∈ [0.1, 2].
     /// </summary>
     public void RunCayleyReference()
     {
@@ -844,8 +839,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// Frame bivectors with exact values: for n even and n/2 planes, Pf(C) = det F′·sgn(σ)·Π w (σ the pairing
     /// permutation) — sign and value — and Determinant() = Pf² = det(F′)²Π w²; with fewer planes (or odd n) both are
-    /// zero. Random bivectors: Pf² = Determinant() (the old tests compared Pf² with MathNet's determinant only and never
-    /// the sign or the bivector's own Determinant(); the trace test checked a stored zero diagonal).
+    /// zero. Random bivectors: Pf² = Determinant().
     /// </summary>
     public void RunPfaffianDeterminantReference()
     {
@@ -908,8 +902,8 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// IsSimpleBlade on frame bivectors (non-orthonormal frame): one plane → true, two planes with weight ratio 1 or
-    /// 1e-3 → false (the old tests only had positive cases, so "always true" passed); QuadBladeNormSquared =
-    /// 2⟨B,B⟩² − tr(L⁴) = 4·Σ_(k&lt;l) s_k s_l, s_k = w_k²JₐJ_b (0 for one plane), relative to (Σ|s|)².
+    /// 1e-3 → false; QuadBladeNormSquared = 2⟨B,B⟩² − tr(L⁴) = 4·Σ_(k&lt;l) s_k s_l, s_k = w_k²JₐJ_b (0 for one
+    /// plane), relative to (Σ|s|)².
     /// </summary>
     public void RunSimpleBladeReference()
     {
@@ -963,8 +957,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// DecomposeToBlades / GetInvariantSubspaces / GetCommutingSubspaces:
-    /// (1) random bivectors in every metric: Σ wᵢ(q₁q₂ᵀ − q₂q₁ᵀ) = C (the old tests ran this for Euclidean or positive-
-    /// definite spaces only, never for the Krylov/spectral indefinite path or the Witt/Sylvester canonical mapping);
+    /// (1) random bivectors in every metric: Σ wᵢ(q₁q₂ᵀ − q₂q₁ᵀ) = C;
     /// (2) commuting frame bivectors (r planes of any type, scrambled by an isometry): reconstruction, every blade is
     /// L-invariant (‖(I − QQᵀ)LQ‖/‖L‖), blades pairwise commute ([L_i, L_j] = 0) and are M-orthogonal (tr(L_i L_j) = 0),
     /// at most n/2 blades. (3) a "screw" (rotation plane + commuting null plane u∧f, u = f_p + f_q, whose generator has
@@ -1089,7 +1082,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// ProjectVector on frame bivectors with r non-null planes (r = 1 uses the simple-blade path, r ≥ 2 the
     /// pseudo-inverse path): p = P v with the M-orthogonal support projector P = U·J_S·UᵀM (relative to ‖P‖‖v‖), and
-    /// P(p) = p. The old Euclidean/Witt tests checked proj + rej = v, which holds by definition of RejectionOfVector.
+    /// P(p) = p.
     /// SolveSupport(y = L²z): L·x = y and x ∈ range(L) (P x = x), relative to ‖y‖ and ‖x‖.
     /// </summary>
     public void RunProjectionAndSupportReference()
@@ -1143,8 +1136,8 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// MapUsing(S) = S·C·Sᵀ for any S (relative to ‖S‖²‖C‖); for an isometry S its generator is S·L·S⁻¹;
     /// (non-degenerate) MapUsing(similitude) = MapUsing(matrix) bit for bit, the buffer overload equals it and aliased buffers throw;
-    /// ReflectInHyperplane(n) = H·C·Hᵀ with H = I − 2n(Mn)ᵀ/⟨n,n⟩ and ReflectInSubspace(A) = R·C·Rᵀ with R = 2P_A − I
-    /// (both never tested), k = 0 and k = n returning C exactly.
+    /// ReflectInHyperplane(n) = H·C·Hᵀ with H = I − 2n(Mn)ᵀ/⟨n,n⟩ and ReflectInSubspace(A) = R·C·Rᵀ with R = 2P_A − I;
+    /// k = 0 and k = n returning C exactly.
     /// </summary>
     public void RunMapReference()
     {
@@ -1228,8 +1221,7 @@ internal sealed class QuadraticBivectorAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// ScaleInPlace and NormalizeInPlace on a bivector whose caches were filled (generator, NormSquared, ProjectVector,
     /// SolveSupport, ExpAsMatrix, DecomposeToBlades), every result must equal (bit for bit) that of a fresh bivector
     /// with the same coefficients. The start is a simple blade and the update makes it non-simple, so a stale
-    /// simplicity flag sends ProjectVector/SolveSupport down the wrong path. The old in-place tests mutated fresh
-    /// objects whose caches were empty. Error = number of differing results.
+    /// simplicity flag sends ProjectVector/SolveSupport down the wrong path. Error = number of differing results.
     /// </summary>
     public void RunInPlaceCacheInvalidation()
     {

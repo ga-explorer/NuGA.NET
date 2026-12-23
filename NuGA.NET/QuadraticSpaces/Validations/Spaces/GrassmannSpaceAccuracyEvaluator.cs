@@ -21,7 +21,6 @@ using RealVector = Vector<double>;
 
 public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, int seed = 42)
 {
-    // ---- NEW ----------------------------------------------------------------------------------------
 
     private GrassmannReferenceMetricContext Reference
         => field ??= GrassmannReferenceMetricContext.FromDiagonalSigns(Enumerable.Repeat(1.0, Dimensions).ToArray());
@@ -77,7 +76,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     public void RunFullBenchmark()
     {
         Console.WriteLine($"--- Accuracy Benchmark: GrassmannSpace (dim={Dimensions}) over {Trials} trials ---");
@@ -176,7 +174,7 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         RunBasisSubspaceParamsBenchmark();
         RunSimilitudeWithNormalsBenchmark();
 
-        // 18. Grassmann geometric API (previously untested)
+        // 18. Grassmann geometric API 
         RunRotationBenchmark();
         RunReflectionBenchmark();
         RunCompositeTransformsBenchmark();
@@ -191,7 +189,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     }
 
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>Empty dictionary, plus exact Plücker coordinates of random k-blades for k = 0…n (pivot reconstruction).</summary>
     public void RunSubspaceFromDictionaryBenchmark()
     {
@@ -208,12 +205,9 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Subspace From Blade Terms (Plücker coordinates reproduced, all grades)", statistics);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// (a) Large generators (angles beyond π): exp(log R) = R, the only statement that holds for any logarithm branch.
-    /// (b) Small generators: the principal logarithm must return the original coefficients — the old test checked (a)
-    ///     only, so a logarithm off by a 2π branch in one plane, or a transposed result whose exp happens to agree to
-    ///     within the display tolerance, passed.
+    /// (b) Small generators: the principal logarithm must return the original coefficients.
     /// </summary>
     public void RunBivectorFromRotorMatrixRoundtripBenchmark()
     {
@@ -236,7 +230,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Bivector From Rotor Matrix (principal log recovers C, relative)", principalStatistics);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
     /// IsSimilarityMap: 2·I with σ = 4 (σ was not checked), s·Q for a random improper orthogonal Q with σ = s², and
     /// rejection of a random matrix (never checked). Error = wrong decisions + |σ − σ_ref|/σ_ref
@@ -263,10 +256,9 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Similarity Map Detection (2·I, s·Q accepted with σ; random rejected)", statistics);
     }
 
-    // ---- REPLACE ------------------------------------------------------------------------------------
     /// <summary>
-    /// InversePseudoscalarWeight = ±1 by the reverse-sign of grade n (det I = 1, independent of the library's determinant
-    /// data, which the old test compared against).
+    /// InversePseudoscalarWeight = ±1 by the reverse-sign of grade n (det I = 1, independent of the library's
+    /// determinant data).
     /// </summary>
     public void RunInversePseudoscalarWeightBenchmark()
     {
@@ -277,7 +269,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     }
 
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// Rotation(plane, θ) rotates the plane's first basis vector toward the second by θ (its documented meaning under the
     /// corrected SimilitudeFromBivector convention) and fixes the orthogonal complement:
@@ -320,7 +311,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Rotation(plane, θ) (vs plane rotation; zero angle; grade contract)", statistics);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// Reflection(S) = 2·P_S − I for every grade k = 0…n (k = 0: −I as a product of n coordinate reflections, the
     /// documented fix; k = n: identity with no normals). Error = ‖R − R_ref‖_F/√n + |det R − (−1)^(n−k)| + |ScalingFactor − 1|
@@ -355,10 +345,9 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Reflection(subspace) = 2·P_S − I (all grades)", statistics);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// CompositeRotation / CompositeReflection apply factors[0] first: matrix = F_last ⋯ F_0 (ComposeAppliedInOrder).
-    /// One rotation angle is zero in a third of the trials (the old code threw from Array.Copy for that case).
+    /// One rotation angle is zero in a third of the trials.
     /// Contract: an empty list throws ArgumentException. Error = Σ ‖R − R_ref‖_F/√n (+ contract failures)
     /// </summary>
     public void RunCompositeTransformsBenchmark()
@@ -408,7 +397,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("Composite Rotation / Reflection (order F_last⋯F_0, zero angle, empty-list contract)", statistics);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// RandomSimilitudeWithLog(even count, s &gt; 0): a proper similitude (det &gt; 0) with S/s orthogonal, the requested
     /// number of normals and scale; odd counts and s ≤ 0 throw ArgumentException.
@@ -444,7 +432,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("RandomSimilitudeWithLog (proper, orthogonal, count, scale; contracts)", statistics);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// Point-set fitting with exactly known answers:
     /// SubspaceFromPoints — points in a k-dimensional linear subspace D: span recovered;
@@ -562,7 +549,6 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
         PrintResults("GetSubspaceSphere (circle and full sphere: center, radius, span)", sphereStatistics);
     }
 
-    // ---- NEW ----------------------------------------------------------------------------------------
     /// <summary>
     /// The central claim of QuadraticSpaceKernels and PlaneExponential: GrassmannSpace(n),
     /// CanonicalQuadraticSpace.Grassmann(n), SylvesterQuadraticSpace.Grassmann(n) and WittQuadraticSpace.Grassmann(n) have
@@ -663,7 +649,7 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     }
 
 
-    // ---- NEW (shared checks) ------------------------------------------------------------------------
+    // ---- Shared checks ------------------------------------------------------------------------
     public void RunExpImageDecisionBenchmark()
     {
         var statistics = new DataStatistics(Trials);
@@ -901,9 +887,8 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
             var biv = Space.RandomBivector(_random) * 0.1;
             var target = biv.ExpAsMatrix() * source;
 
-            var (alignedBasis, reflectionNormals) = Space.AlignBases(source, target);
+            var (alignedBasis, T) = Space.AlignBases(source, target);
 
-            var T = new GrassmannSimilitude(Space, reflectionNormals, 1.0).GetSimilarityMatrix();
             var targetNorm = target.FrobeniusNorm();
 
             var isometryErr = (T.TransposeThisAndMultiply((Matrix<double>)M) * T - M).FrobeniusNorm();
@@ -922,9 +907,9 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     // ---------------------------------------------------------------------
 
     /// <summary>
-    /// Verifies the IsIsometryMap predicate itself (the old version never called it): it must accept a
-    /// rotor exponential and a random (possibly improper) orthogonal matrix, and reject an orthogonal
-    /// matrix scaled by 1 + 10⁻³. Also checks the rotor's metric Gram matrix.
+    /// Verifies the IsIsometryMap predicate itself: it must accept a rotor exponential and a random (possibly
+    /// improper) orthogonal matrix, and reject an orthogonal matrix scaled by 1 + 10⁻³. Also checks the rotor's
+    /// metric Gram matrix.
     /// Error = ‖RᵀMR - M‖_F + number of wrong predicate decisions (0–3)
     /// </summary>
     public void RunIsometryMapBenchmark()
@@ -973,8 +958,7 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
 
     /// <summary>
     /// Verifies EstimateSimilarityScale and EstimateSimilarityScaleSquared on S = scale·Q, Q a random
-    /// orthogonal matrix. EstimateSimilarityScale returns s (not s²; see its BEHAVIOUR CHANGE note), the
-    /// squared variant returns s².
+    /// orthogonal matrix. EstimateSimilarityScale returns s (not s²), the squared variant returns s².
     /// Error = |est - scale|/scale + |estSq - scale²|/scale²
     /// </summary>
     public void RunEstimateSimilarityScaleBenchmark()
@@ -1243,8 +1227,7 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     }
 
     /// <summary>
-    /// Verifies GetInvariantEigenspaces (the old version called GetGeneralizedEigenspaces instead, so it
-    /// duplicated the next benchmark). Same checks as the generalized benchmark.
+    /// Verifies GetInvariantEigenspaces. Same checks as the generalized benchmark.
     /// Error = structural mismatches + relative invariance residuals
     /// </summary>
     public void RunInvariantEigenspacesBenchmark()
@@ -1301,8 +1284,7 @@ public class GrassmannSpaceAccuracyEvaluator(int dimensions, int trials = 1000, 
     // ---------------------------------------------------------------------
 
     /// <summary>
-    /// Verifies the bivector construction helpers produce the right coefficient matrices (the old null
-    /// checks could not fail: constructors never return null):
+    /// Verifies the bivector construction helpers produce the right coefficient matrices:
     /// ZeroBivector = 0, BivectorFromOuterProduct(u, v) = u vᵀ − v uᵀ,
     /// BivectorFromSubspace(B) = w(a bᵀ − b aᵀ), BivectorFromSubspaceSum([B, B]) = 2·BivectorFromSubspace(B),
     /// plus the 2D/3D constructors' grades. Error = Σ Frobenius deviations + structural mismatches

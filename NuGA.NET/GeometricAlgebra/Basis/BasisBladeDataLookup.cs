@@ -43,28 +43,12 @@ public static class BasisBladeDataLookup
 
     static BasisBladeDataLookup()
     {
-        Console.WriteLine($"Initializing GA lookup tables (max. of {MaxVSpaceDimension} dimensions) ..");
-        var t1 = DateTime.Now;
-        
-        var dataSize = 0L;
-
         BasisBladeDataArray = new BasisBladeData[MaxGaSpaceDimension];
         BasisBladeDataGradedArray = new BasisBladeData[MaxVSpaceDimension + 1][];
-
-        dataSize = BasisBladeDataArray.SizeInBytes();
 
         GenerateBasisBladeData();
             
         GenerateVectorKVectorOpIndexLookupTables();
-
-        dataSize += BasisBladeDataGradedArray.SizeInBytes();
-
-        dataSize += VectorKVectorOpIndexLookupTables.SizeInBytes();
-
-        var t2 = DateTime.Now;
-        Console.WriteLine($"GA lookup tables finished in: {(t2 - t1).TotalSeconds:G} seconds");
-        Console.WriteLine($"GA lookup tables size: {dataSize:N0} bytes");
-        Console.WriteLine();
     }
         
 
@@ -203,7 +187,7 @@ public static class BasisBladeDataLookup
     {
         return id < (ulong) BasisBladeDataArray.Length
             ? BasisBladeDataArray[id].GradeInvolutionIsPositive
-            : ((uint) BitOperations.PopCount(id)).GradeInvolutionIsNegativeOfGrade();
+            : !((uint) BitOperations.PopCount(id)).GradeInvolutionIsNegativeOfGrade();
     }
 
     /// <summary>
@@ -242,7 +226,7 @@ public static class BasisBladeDataLookup
     {
         return id < (ulong) BasisBladeDataArray.Length
             ? BasisBladeDataArray[id].ReverseIsPositive
-            : ((uint) BitOperations.PopCount(id)).ReverseIsNegativeOfGrade();
+            : !((uint) BitOperations.PopCount(id)).ReverseIsNegativeOfGrade();
     }
 
     /// <summary>
@@ -272,7 +256,7 @@ public static class BasisBladeDataLookup
     }
         
     /// <summary>
-    /// Computes the clifford conjugate is positive.
+    /// Computes the Clifford conjugate is positive.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
@@ -281,11 +265,11 @@ public static class BasisBladeDataLookup
     {
         return id < (ulong) BasisBladeDataArray.Length
             ? BasisBladeDataArray[id].CliffordConjugateIsPositive
-            : ((uint) BitOperations.PopCount(id)).CliffordConjugateIsNegativeOfGrade();
+            : !((uint) BitOperations.PopCount(id)).CliffordConjugateIsNegativeOfGrade();
     }
 
     /// <summary>
-    /// Computes the clifford conjugate is negative.
+    /// Computes the Clifford conjugate is negative.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns><c>true</c> if the condition holds; otherwise, <c>false</c>.</returns>
@@ -298,7 +282,7 @@ public static class BasisBladeDataLookup
     }
         
     /// <summary>
-    /// Computes the clifford conjugate sign.
+    /// Computes the Clifford conjugate sign.
     /// </summary>
     /// <param name="id">The id (index set of basis vectors) of the basis blade.</param>
     /// <returns>The resulting integer sign.</returns>
@@ -361,7 +345,7 @@ public static class BasisBladeDataLookup
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ulong BasisBladeId(uint grade, ulong index)
     {
-        if (grade > BasisBladeDataGradedArray.Length) 
+        if (grade >= BasisBladeDataGradedArray.Length) 
             return index.IndexToCombinadicPattern((int) grade);
             
         var table = 

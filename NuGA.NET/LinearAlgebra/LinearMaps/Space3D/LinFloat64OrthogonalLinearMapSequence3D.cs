@@ -38,49 +38,21 @@ public sealed class LinFloat64OrthogonalLinearMapSequence3D :
     /// <returns>The result.</returns>
     public static LinFloat64OrthogonalLinearMapSequence3D CreateFromMatrix(SquareMatrix3 matrix)
     {
-        Debug.Assert(
-            matrix.Determinant.Abs().IsNearOne()
-        );
-
         var rotationSequence = LinFloat64RotationComposer3D.Create();
         var reflectionSequence = LinFloat64HyperPlaneNormalReflectionSequence3D.Create();
 
-        var subspaceList =
-            matrix.GetSimpleEigenSubspaces();
+        var decomposition =
+            OrthogonalMatrixDecomposition.Create(matrix);
 
-        foreach (var subspace in subspaceList)
-        {
-            if (subspace.SubspaceDimensions == 2)
-            {
-                var angle = subspace.EigenValue.GetPhaseAsPolarAngle();
+        foreach (var plane in decomposition.Planes)
+            rotationSequence.AppendRotation(
+                plane.U.ToLinVector3D(),
+                plane.V.ToLinVector3D(),
+                LinFloat64PolarAngle.FromVector(plane.Cos, plane.Sin)
+            );
 
-                if (angle.IsZero())
-                    continue;
-
-                var planeSubspace =
-                    (LinFloat64PlaneSubspace3D)subspace.Subspace;
-
-                var sourceVector = planeSubspace.BasisVector1;
-                var targetVector = planeSubspace.BasisVector2;
-
-                rotationSequence.AppendRotation(sourceVector, targetVector, angle);
-            }
-            else if (subspace.SubspaceDimensions == 1)
-            {
-                var scalingFactor =
-                    subspace.EigenValue.Real;
-
-                var scalingVector =
-                    ((LinFloat64LineSubspace3D)subspace.Subspace).BasisVector;
-
-                if (scalingFactor.IsNearMinusOne())
-                    reflectionSequence.AppendMap(scalingVector);
-                else
-                    throw new InvalidOperationException();
-            }
-            else
-                throw new InvalidOperationException();
-        }
+        if (decomposition.ReflectionNormal is not null)
+            reflectionSequence.AppendMap(decomposition.ReflectionNormal.ToLinVector3D());
 
         return new LinFloat64OrthogonalLinearMapSequence3D(
             rotationSequence,
@@ -144,7 +116,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence3D :
         => RotationSequence.VSpaceDimensions;
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => ReflectionSequence.Count.IsOdd();
@@ -218,7 +190,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence3D :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

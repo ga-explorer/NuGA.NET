@@ -94,9 +94,9 @@ public class XGaFloat64ConformalOpnsFlat :
     /// </summary>
     /// <returns>The IPNS flat.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public XGaFloat64ConformalOpnsFlat ToIpnsFlat()
+    public XGaFloat64ConformalIpnsFlat ToIpnsFlat()
     {
-        return new XGaFloat64ConformalOpnsFlat(
+        return new XGaFloat64ConformalIpnsFlat(
             Space,
             Blade.Dual(Space.VSpaceDimensions)
         );

@@ -792,7 +792,9 @@ public static class CanonicalCGaValidations
         var normal = RandomGenerator.GetMathNetRealVector(euclideanDim, 1);
         var point = GetRandomPoint(euclideanDim);
 
-        var planeBlade = space.MinkowskiSpaceBase.Vector(normal);
+        // The plane through the origin with this normal, as a vector of the conformal space of dimension n + 2
+        var planeNormal = Vector<double>.Build.Dense(euclideanDim + 2, i => i < euclideanDim ? normal[i] : 0.0);
+        var planeBlade = space.MinkowskiSpaceBase.Vector(planeNormal);
         var cgaPoint = space.Point(point);
 
         var rejected = planeBlade.RejectVector(cgaPoint.ToVector());
@@ -1499,7 +1501,7 @@ public static class CanonicalCGaValidations
         var mapped = cgaPoint.ToVector().Clone();
         motor.MapVector(cgaPoint.ToVector(), mapped);
 
-        // FIX: Normalize the mapped conformal point to extract its true Euclidean coordinates
+        // Normalize the mapped conformal point to extract its true Euclidean coordinates
         var dim = space.MinkowskiSpaceBase.Dimensions;
         var eoScalar = mapped[dim - 1] - mapped[dim - 2]; // e_o = 0.5 e_- - 0.5 e_+
         var mappedEuclidean = mapped.SubVector(0, 3) / eoScalar;
@@ -1608,7 +1610,7 @@ public static class CanonicalCGaValidations
     }
 
     // =====================================================================
-    // NEW: PGA VARIANT VALIDATIONS
+    // PGA VARIANT VALIDATIONS
     // =====================================================================
 
     /// <summary>
@@ -1806,7 +1808,7 @@ public static class CanonicalCGaValidations
         var mapped = cgaPoint.ToVector().Clone();
         motor.MapVector(cgaPoint.ToVector(), mapped);
         
-        // FIX: Normalize the mapped conformal point
+        // Normalize the mapped conformal point
         var dim = space.MinkowskiSpaceBase.Dimensions;
         var eoScalar = mapped[dim - 1] - mapped[dim - 2];
         var mappedEuclidean = mapped.SubVector(0, 3) / eoScalar;

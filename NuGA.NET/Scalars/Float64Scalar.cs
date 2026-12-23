@@ -2283,11 +2283,6 @@ public readonly struct Float64Scalar :
     /// <summary>
     /// Go from start to finish then to start again following a cos shape
     /// </summary>
-    /// <param name="finish"></param>
-    /// <param name="sampleCount"></param>
-    /// <param name="cycleCount"></param>
-    /// <param name="isPeriodicRange"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<Float64Scalar> GetCosRange(double finish, int sampleCount, int cycleCount = 1, bool isPeriodicRange = false)
     {

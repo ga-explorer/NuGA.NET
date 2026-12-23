@@ -68,10 +68,6 @@ public sealed class SparseSymmetricMatrix :
     /// <summary>
     /// Create a random sparse symmetric matrix from a given set of real eigenvalues.
     /// </summary>
-    /// <param name="eigenvalues"></param>
-    /// <param name="minTerms"></param>
-    /// <param name="zeroTolerance"></param>
-    /// <returns></returns>
     public static SparseSymmetricMatrix RandomFromEigenvalues(IEnumerable<double> eigenvalues, int minTerms, double zeroTolerance = Float64Utils.DefaultTolerance)
     {
         var realEigenvalues = eigenvalues.ToArray();

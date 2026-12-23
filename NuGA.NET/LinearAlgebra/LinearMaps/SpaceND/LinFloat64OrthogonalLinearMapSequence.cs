@@ -4,6 +4,7 @@ using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Composers;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
+using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 using NuGA.NET.LinearAlgebra.SubSpaces.SpaceND;
 using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
@@ -22,7 +23,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
     /// <summary>
     /// Creates an orthogonal linear map sequence.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64OrthogonalLinearMapSequence Create(int dimensions)
@@ -46,62 +47,24 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
         if (matrix.RowCount != matrix.ColumnCount)
             throw new InvalidOperationException();
 
-        Debug.Assert(
-            matrix.Determinant().Abs().IsNearOne()
-        );
 
-        var dimensions = matrix.RowCount;
-        var rotationSequence = LinFloat64PlanarRotationSequence.Create(dimensions);
-        var reflectionSequence = LinFloat64HyperPlaneNormalReflectionSequence.Create(dimensions);
+        var rotationSequence = LinFloat64PlanarRotationSequence.Create(matrix.RowCount);
+        var reflectionSequence = LinFloat64HyperPlaneNormalReflectionSequence.Create(matrix.RowCount);
 
-        var subspaceList =
-            matrix.GetSimpleEigenSubspaces();
+        var decomposition =
+            OrthogonalMatrixDecomposition.Create(matrix);
 
-        foreach (var subspace in subspaceList)
-        {
-            if (subspace.SubspaceDimensions == 2)
-            {
-                var planeSubspace =
-                    (LinFloat64PlaneSubspace)subspace.Subspace;
+        foreach (var plane in decomposition.Planes)
+            rotationSequence.AppendMap(
+                LinFloat64VectorToVectorRotation.CreateFromOrthonormalVectors(
+                    plane.U.ToLinVector(),
+                    plane.V.ToLinVector(),
+                    LinFloat64PolarAngle.FromVector(plane.Cos, plane.Sin)
+                )
+            );
 
-                // The phase of the eigenvalue alone does not fix the rotation sense: the
-                // eigen-solver may return either member of the conjugate pair (λ or λ̄), and the
-                // plane basis taken from its eigenvector flips orientation accordingly. Measure
-                // the angle directly from the matrix in an orthonormalized plane basis (u, v):
-                // cos θ = u·Mu, sin θ = v·Mu. This is convention-free and exact for orthogonal M.
-                var sourceVector = planeSubspace.BasisVector1.ToUnitLinVector();
-                var targetVector = planeSubspace.BasisVector2;
-                targetVector = targetVector.Subtract(sourceVector.Times(sourceVector.ESp(targetVector)));
-                targetVector = targetVector.Subtract(sourceVector.Times(sourceVector.ESp(targetVector)));
-                targetVector = targetVector.ToUnitLinVector();
-
-                var mappedSource = MapDense(matrix, sourceVector, dimensions);
-                var angle = LinFloat64PolarAngle.FromVector(
-                    sourceVector.ESp(mappedSource),
-                    targetVector.ESp(mappedSource)
-                );
-
-                if (angle.IsZero())
-                    continue;
-
-                rotationSequence.AppendMap(sourceVector, targetVector, angle);
-            }
-            else if (subspace.SubspaceDimensions == 1)
-            {
-                var scalingFactor =
-                    subspace.EigenValue.Real;
-
-                var scalingVector =
-                    ((LinFloat64LineSubspace)subspace.Subspace).BasisVector;
-
-                if (scalingFactor.IsNearMinusOne())
-                    reflectionSequence.AppendMap(scalingVector);
-                else
-                    throw new InvalidOperationException();
-            }
-            else
-                throw new InvalidOperationException();
-        }
+        if (decomposition.ReflectionNormal is not null)
+            reflectionSequence.AppendMap(decomposition.ReflectionNormal.ToLinVector());
 
         return new LinFloat64OrthogonalLinearMapSequence(
             rotationSequence,
@@ -110,29 +73,10 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
     }
 
     /// <summary>
-    /// Applies a dense matrix to a sparse vector (helper for <see cref="CreateFromMatrix"/>).
-    /// </summary>
-    private static LinFloat64Vector MapDense(Matrix<double> matrix, LinFloat64Vector vector, int dimensions)
-    {
-        var composer = LinFloat64VectorComposer.Create();
-
-        for (var i = 0; i < dimensions; i++)
-        {
-            var sum = 0d;
-            foreach (var (j, x) in vector.IndexScalarPairs)
-                if (j < dimensions) sum += matrix[i, j] * x;
-
-            composer.SetTerm(i, sum);
-        }
-
-        return composer.GetLinVector();
-    }
-
-    /// <summary>
     /// Creates an orthogonal linear map sequence random.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64OrthogonalLinearMapSequence CreateRandom(Random random, int dimensions, int count)
@@ -150,7 +94,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
     /// Creates an orthogonal linear map sequence random orthogonal.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64OrthogonalLinearMapSequence CreateRandomOrthogonal(Random random, int dimensions, int count)
@@ -187,7 +131,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
         => RotationSequence.VSpaceDimensions;
 
     /// <summary>
-    /// Gets a value indicating whether swaps handedness.
+    /// Gets a value indicating whether this map swaps the handedness (its determinant is negative).
     /// </summary>
     public bool SwapsHandedness
         => ReflectionSequence.Count.IsOdd();
@@ -261,7 +205,7 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
     }
 
     /// <summary>
-    /// Determines whether this object is identity.
+    /// Determines whether this object is the identity.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -499,6 +443,10 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ILinFloat64UnilinearMap GetInverseMap()
     {
-        return GetBasicLinearMapSequenceInverse();
+        // The map is orthogonal, so its inverse is its transpose. (The basic sequence inverse
+        // (R⁻¹, F⁻¹) is only correct when the rotation and reflection parts commute.)
+        return CreateFromMatrix(
+            ToMatrix(VSpaceDimensions, VSpaceDimensions).Transpose()
+        );
     }
 }

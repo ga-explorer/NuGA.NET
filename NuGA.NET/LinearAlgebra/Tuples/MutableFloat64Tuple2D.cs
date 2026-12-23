@@ -13,7 +13,7 @@ public sealed class LinFloat64VectorComposer2D :
     ILinFloat64Vector2D
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
     {
@@ -22,7 +22,7 @@ public sealed class LinFloat64VectorComposer2D :
     }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
     {
@@ -37,13 +37,13 @@ public sealed class LinFloat64VectorComposer2D :
         => 2;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;

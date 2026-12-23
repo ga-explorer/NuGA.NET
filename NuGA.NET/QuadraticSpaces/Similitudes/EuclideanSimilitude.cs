@@ -3,6 +3,7 @@ using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
+using NuGA.NET.Matrices;
 
 namespace NuGA.NET.QuadraticSpaces.Similitudes
 {
@@ -89,7 +90,7 @@ namespace NuGA.NET.QuadraticSpaces.Similitudes
             try
             {
                 var b = GetLogarithmMatrix();
-                return b.Svd(false).S[0];
+                return b.SafeSvd(false).S[0];
             }
             catch (InvalidOperationException)
             {

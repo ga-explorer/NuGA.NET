@@ -163,8 +163,8 @@ public static class LinFloat64QuaternionUtils
     /// <summary>
     /// Concatenates the value.
     /// </summary>
-    /// <param name="quaternion1">The quaternion 1.</param>
-    /// <param name="quaternion2">The quaternion 2.</param>
+    /// <param name="quaternion1">The first quaternion.</param>
+    /// <param name="quaternion2">The second quaternion.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quaternion Concatenate(this Quaternion quaternion1, Quaternion quaternion2)
@@ -178,9 +178,9 @@ public static class LinFloat64QuaternionUtils
     /// <summary>
     /// Concatenates the value.
     /// </summary>
-    /// <param name="quaternion1">The quaternion 1.</param>
-    /// <param name="quaternion2">The quaternion 2.</param>
-    /// <param name="quaternion3">The quaternion 3.</param>
+    /// <param name="quaternion1">The first quaternion.</param>
+    /// <param name="quaternion2">The second quaternion.</param>
+    /// <param name="quaternion3">The third quaternion.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Quaternion Concatenate(this Quaternion quaternion1, Quaternion quaternion2, Quaternion quaternion3)
@@ -197,7 +197,7 @@ public static class LinFloat64QuaternionUtils
     /// <summary>
     /// Concatenates the value.
     /// </summary>
-    /// <param name="quaternion1">The quaternion 1.</param>
+    /// <param name="quaternion1">The first quaternion.</param>
     /// <param name="quaternionList">The quaternion list.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

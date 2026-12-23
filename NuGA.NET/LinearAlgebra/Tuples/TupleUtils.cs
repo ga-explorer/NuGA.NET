@@ -14,8 +14,8 @@ public static class TupleUtils
     /// <summary>
     /// The Euclidean cross product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IntTuple3D VectorCross(this IntTuple3D v1, IntTuple3D v2)
@@ -30,8 +30,8 @@ public static class TupleUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int GetDistanceSquaredToPoint(this IntTuple2D v1, IntTuple2D v2)
@@ -42,8 +42,8 @@ public static class TupleUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int GetDistanceSquaredToPoint(this IntTuple3D v1, IntTuple3D v2)
@@ -65,8 +65,8 @@ public static class TupleUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int ESp(this IntTuple3D v1, IntTuple3D v2)
@@ -77,8 +77,8 @@ public static class TupleUtils
     /// <summary>
     /// The absolute value of the Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int ESpAbs(this IntTuple2D v1, IntTuple2D v2)
@@ -89,8 +89,8 @@ public static class TupleUtils
     /// <summary>
     /// The absolute value of the Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int ESpAbs(this IntTuple3D v1, IntTuple3D v2)
@@ -102,8 +102,8 @@ public static class TupleUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int ESp(this IntTuple2D v1, IntTuple2D v2)
@@ -114,8 +114,8 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new tuple containing component-wise minimum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IntTuple2D Min(this IntTuple2D v1, IntTuple2D v2)
@@ -129,8 +129,8 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new tuple containing component-wise minimum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IntTuple3D Min(this IntTuple3D v1, IntTuple3D v2)
@@ -146,8 +146,8 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new tuple containing component-wise maximum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IntTuple2D Max(this IntTuple2D v1, IntTuple2D v2)
@@ -161,8 +161,8 @@ public static class TupleUtils
     /// <summary>
     /// Returns a new tuple containing component-wise maximum values of the given tuples
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IntTuple3D Max(this IntTuple3D v1, IntTuple3D v2)

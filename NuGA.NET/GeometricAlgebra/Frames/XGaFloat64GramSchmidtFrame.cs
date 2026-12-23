@@ -15,7 +15,7 @@ using RealVector = Vector<double>;
 public class XGaFloat64GramSchmidtFrame
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="v1">The first (left) operand.</param>
     /// <param name="v2">The second (right) operand.</param>
@@ -113,7 +113,7 @@ public class XGaFloat64GramSchmidtFrame
     //}
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vArray">The v array.</param>
     /// <returns>The resulting gram schmidt frame.</returns>
@@ -169,7 +169,7 @@ public class XGaFloat64GramSchmidtFrame
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="vArray">The v array.</param>
     /// <returns>The resulting gram schmidt frame.</returns>
@@ -288,6 +288,8 @@ public class XGaFloat64GramSchmidtFrame
 
     /// <summary>
     /// Gets the curvature.
+    /// This is the ratio of consecutive direction norms, which is the curvature of a curve when
+    /// the frame is made from the derivatives of the curve with respect to its arc length.
     /// </summary>
     /// <param name="index">The zero-based index of the basis vector.</param>
     /// <returns>The curvature.</returns>
@@ -299,6 +301,8 @@ public class XGaFloat64GramSchmidtFrame
 
     /// <summary>
     /// Gets the curvatures.
+    /// This is the ratio of consecutive direction norms, which is the curvature of a curve when
+    /// the frame is made from the derivatives of the curve with respect to its arc length.
     /// </summary>
     /// <returns>The curvatures.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

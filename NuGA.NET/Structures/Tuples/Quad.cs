@@ -3,7 +3,6 @@ namespace NuGA.NET.Structures.Tuples;
 /// <summary>
 /// This structure represents an immutable quad of items of the same type
 /// </summary>
-/// <typeparam name="T"></typeparam>
 public sealed record Quad<T> : 
     IQuad<T>
 {
@@ -19,7 +18,6 @@ public sealed record Quad<T> :
     /// <summary>
     /// This structure represents an immutable quad of items of the same type
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     public Quad(T item1, T item2, T item3, T item4)
     {
         Item1 = item1;

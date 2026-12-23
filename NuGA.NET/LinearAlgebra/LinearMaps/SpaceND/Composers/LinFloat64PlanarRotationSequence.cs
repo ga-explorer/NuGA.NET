@@ -100,7 +100,7 @@ public sealed class LinFloat64PlanarRotationSequence :
     /// <summary>
     /// Creates a planar rotation sequence.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlanarRotationSequence Create(int dimensions)
@@ -128,7 +128,7 @@ public sealed class LinFloat64PlanarRotationSequence :
     /// Creates a planar rotation sequence random.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64PlanarRotationSequence CreateRandom(Random random, int dimensions, int count)
@@ -153,7 +153,7 @@ public sealed class LinFloat64PlanarRotationSequence :
     /// Creates a planar rotation sequence random orthogonal.
     /// </summary>
     /// <param name="random">The random.</param>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <param name="count">The count.</param>
     /// <returns>The result.</returns>
     public static LinFloat64PlanarRotationSequence CreateRandomOrthogonal(Random random, int dimensions, int count)
@@ -283,14 +283,10 @@ public sealed class LinFloat64PlanarRotationSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PlanarRotationSequence AppendMap(LinFloat64PlanarRotation rotation)
     {
-        if (rotation.VSpaceDimensions != VSpaceDimensions)
+        if (rotation.VSpaceDimensions > VSpaceDimensions)
             throw new ArgumentException();
 
-        var r2 =
-            rotation as LinFloat64VectorToVectorRotation
-            ?? LinFloat64VectorToVectorRotation.CreateFromRotatedVector(rotation.BasisVector1, rotation.MapBasisVector1());
-
-        _mapList.Add(r2);
+        _mapList.Add(rotation);
 
         return this;
     }
@@ -320,14 +316,10 @@ public sealed class LinFloat64PlanarRotationSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PlanarRotationSequence PrependMap(LinFloat64PlanarRotation rotation)
     {
-        if (rotation.VSpaceDimensions != VSpaceDimensions)
+        if (rotation.VSpaceDimensions > VSpaceDimensions)
             throw new ArgumentException();
 
-        var r2 =
-            rotation as LinFloat64VectorToVectorRotation
-            ?? LinFloat64VectorToVectorRotation.CreateFromRotatedVector(rotation.BasisVector1, rotation.MapBasisVector1());
-
-        _mapList.Insert(0, r2);
+        _mapList.Insert(0, rotation);
 
         return this;
     }
@@ -359,14 +351,10 @@ public sealed class LinFloat64PlanarRotationSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64PlanarRotationSequence InsertMap(int index, LinFloat64PlanarRotation rotation)
     {
-        if (rotation.VSpaceDimensions != VSpaceDimensions)
+        if (rotation.VSpaceDimensions > VSpaceDimensions)
             throw new ArgumentException();
 
-        var r2 =
-            rotation as LinFloat64VectorToVectorRotation
-            ?? LinFloat64VectorToVectorRotation.CreateFromRotatedVector(rotation.BasisVector1, rotation.MapBasisVector1());
-
-        _mapList.Insert(index, r2);
+        _mapList.Insert(index, rotation);
 
         return this;
     }

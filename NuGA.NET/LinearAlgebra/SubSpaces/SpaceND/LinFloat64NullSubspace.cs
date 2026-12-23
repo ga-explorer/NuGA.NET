@@ -14,7 +14,7 @@ public readonly record struct LinFloat64NullSubspace :
     /// <summary>
     /// Creates a null subspace.
     /// </summary>
-    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="dimensions">The dimension of the space.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64NullSubspace Create(int dimensions)
@@ -52,7 +52,7 @@ public readonly record struct LinFloat64NullSubspace :
 
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -64,7 +64,7 @@ public readonly record struct LinFloat64NullSubspace :
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>

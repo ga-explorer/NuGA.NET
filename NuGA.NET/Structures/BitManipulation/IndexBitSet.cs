@@ -1045,7 +1045,7 @@ public readonly record struct IndexBitSet :
     }
 
     /// <summary>
-    /// Performs bitwise AND NOT with another set (this & ~other).
+    /// Performs bitwise AND NOT with another set (this &amp; ~other).
     /// </summary>
     /// <param name="other">The other set.</param>
     /// <returns>A new set containing indices in this set that are not in the other.</returns>

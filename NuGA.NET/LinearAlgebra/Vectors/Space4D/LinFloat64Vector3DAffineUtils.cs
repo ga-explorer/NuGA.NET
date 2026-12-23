@@ -20,7 +20,7 @@ public static class LinFloat64Vector4DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthXy(this IQuad<double> tuple)
     {
-        return (tuple.Item1.Square() + tuple.Item2.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item1, tuple.Item2);
     }
 
     /// <summary>
@@ -31,7 +31,7 @@ public static class LinFloat64Vector4DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthXz(this IQuad<double> tuple)
     {
-        return (tuple.Item1.Square() + tuple.Item3.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item1, tuple.Item3);
     }
 
     /// <summary>
@@ -42,15 +42,15 @@ public static class LinFloat64Vector4DAffineUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar VectorLengthYz(this IQuad<double> tuple)
     {
-        return (tuple.Item2.Square() + tuple.Item3.Square()).Sqrt();
+        return Float64Utils.Hypot(tuple.Item2, tuple.Item3);
     }
 
     /// <summary>
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="t">The t.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D Lerp(this double t, IQuad<double> v1, IQuad<double> v2)
@@ -69,8 +69,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// Linearly interpolates the value.
     /// </summary>
     /// <param name="tList">The t list.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<LinFloat64Vector4D> Lerp(this IEnumerable<double> tList, IQuad<double> v1, IQuad<double> v2)
@@ -79,11 +79,11 @@ public static class LinFloat64Vector4DAffineUtils
     }
 
     /// <summary>
-    /// Computes the determinant.
+    /// Computes the determinant of the first three components of the vectors, ignoring the fourth ones.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Float64Scalar Determinant(this IQuad<double> v1, IQuad<double> v2, IQuad<double> v3)
@@ -94,7 +94,7 @@ public static class LinFloat64Vector4DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationX">The translation x.</param>
@@ -114,7 +114,7 @@ public static class LinFloat64Vector4DAffineUtils
     }
 
     /// <summary>
-    /// Computes the translate by.
+    /// Translates by the given vector.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="translationVector">The translation vector.</param>
@@ -163,7 +163,7 @@ public static class LinFloat64Vector4DAffineUtils
             scaleFactorX * vector.Item1,
             scaleFactorY * vector.Item2,
             scaleFactorZ * vector.Item3,
-            scaleFactorZ * vector.Item4
+            scaleFactorW * vector.Item4
         );
     }
 
@@ -312,8 +312,8 @@ public static class LinFloat64Vector4DAffineUtils
     //public static void GetCoordinateSystem(this IQuad<double> v1, out LinFloat64Vector4D v2, out LinFloat64Vector4D v3)
     //{
     //    v2 = Math.Abs(v1.Item1) > Math.Abs(v1.Item2)
-    //        ? LinFloat64Vector4D.Create(-v1.Item3, 0, v1.Item1) / Math.Sqrt(v1.Item1 * v1.Item1 + v1.Item3 * v1.Item3)
-    //        : LinFloat64Vector4D.Create(0, v1.Item3, -v1.Item2) / Math.Sqrt(v1.Item2 * v1.Item2 + v1.Item3 * v1.Item3);
+    //        ? LinFloat64Vector4D.Create(-v1.Item3, 0, v1.Item1) / Float64Utils.Hypot(v1.Item1, v1.Item3)
+    //        : LinFloat64Vector4D.Create(0, v1.Item3, -v1.Item2) / Float64Utils.Hypot(v1.Item2, v1.Item3);
 
     //    v3 = v1.VectorCross(v2);
     //}
@@ -443,7 +443,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Projects the given value on vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -464,7 +464,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Rejects the given value on vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -485,7 +485,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Projects the given value on unit vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -504,7 +504,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Rejects the given value on axis.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="axis">The axis.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -522,7 +522,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Rejects the given value on unit vector.
     /// </summary>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="u">The u.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -632,8 +632,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D GetDirectionTo(this IQuad<double> p1, IQuad<double> p2)
@@ -649,7 +649,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p2">The second point.</param>
     /// <param name="p1X">The p 1 x.</param>
     /// <param name="p1Y">The p 1 y.</param>
     /// <param name="p1Z">The p 1 z.</param>
@@ -669,8 +669,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D GetDirectionFrom(this IQuad<double> p2, IQuad<double> p1)
@@ -686,8 +686,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the unit direction to.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D GetUnitDirectionTo(this IQuad<double> p1, IQuad<double> p2)
@@ -697,12 +697,12 @@ public static class LinFloat64Vector4DAffineUtils
         var dz = p2.Item3 - p1.Item3;
         var dw = p2.Item4 - p1.Item4;
 
-        var normSquared = dx * dx + dy * dy + dz * dz + dw * dw;
+        var norm = Float64Utils.Hypot(dx, dy, dz, dw);
 
-        if (normSquared.IsZero())
+        if (norm.IsZero())
             return LinFloat64Vector4D.E1;
 
-        var dInv = 1d / Math.Sqrt(normSquared);
+        var dInv = 1d / norm;
 
         return LinFloat64Vector4D.Create(dx * dInv, dy * dInv, dz * dInv, dw * dInv);
     }
@@ -710,8 +710,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the unit direction from.
     /// </summary>
-    /// <param name="p2">The p 2.</param>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p2">The second point.</param>
+    /// <param name="p1">The first point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D GetUnitDirectionFrom(this IQuad<double> p2, IQuad<double> p1)
@@ -721,12 +721,12 @@ public static class LinFloat64Vector4DAffineUtils
         var dz = p2.Item3 - p1.Item3;
         var dw = p2.Item4 - p1.Item4;
 
-        var normSquared = dx * dx + dy * dy + dz * dz + dw * dw;
+        var norm = Float64Utils.Hypot(dx, dy, dz, dw);
 
-        if (normSquared.IsZero())
+        if (norm.IsZero())
             return LinFloat64Vector4D.E1;
 
-        var dInv = 1d / Math.Sqrt(normSquared);
+        var dInv = 1d / norm;
 
         return LinFloat64Vector4D.Create(dx * dInv, dy * dInv, dz * dInv, dw * dInv);
     }
@@ -735,7 +735,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D GetPointInDirection(this IQuad<double> p, IQuad<double> v)
@@ -752,7 +752,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// Gets the point in direction.
     /// </summary>
     /// <param name="p">The p.</param>
-    /// <param name="v">The v.</param>
+    /// <param name="v">The vector.</param>
     /// <param name="t">The t.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -817,8 +817,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceSquaredToPoint(this IQuad<double> v1, IQuad<double> v2)
@@ -832,7 +832,7 @@ public static class LinFloat64Vector4DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose normal is the reflection vector: x - 2(x·n)n/(n·n).
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -903,8 +903,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// Reflects the vectors on vectors.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Pair<LinFloat64Vector4D> ReflectVectorsOnVectors(this IQuad<double> reflectionVector, IQuad<double> v1, IQuad<double> v2)
@@ -935,9 +935,9 @@ public static class LinFloat64Vector4DAffineUtils
     /// Reflects the vectors on vectors.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Triplet<LinFloat64Vector4D> ReflectVectorsOnVectors(this IQuad<double> reflectionVector, IQuad<double> v1, IQuad<double> v2, IQuad<double> v3)
@@ -996,7 +996,7 @@ public static class LinFloat64Vector4DAffineUtils
     }
 
     /// <summary>
-    /// Reflects the vector on unit vector.
+    /// Reflects a vector in the line (2D), plane (3D) or hyperplane whose unit normal is the reflection vector: x - 2(x·n)n.
     /// </summary>
     /// <param name="reflectionVector">The reflection vector.</param>
     /// <param name="vector">The vector.</param>
@@ -1129,7 +1129,7 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// Gets the distance squared to point.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p1">The first point.</param>
     /// <param name="p2X">The p 2 x.</param>
     /// <param name="p2Y">The p 2 y.</param>
     /// <param name="p2Z">The p 2 z.</param>
@@ -1174,8 +1174,8 @@ public static class LinFloat64Vector4DAffineUtils
     /// <summary>
     /// The Euclidean distance between the given vectors
     /// </summary>
-    /// <param name="p1">The p 1.</param>
-    /// <param name="p2">The p 2.</param>
+    /// <param name="p1">The first point.</param>
+    /// <param name="p2">The second point.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double GetDistanceToPoint(this IQuad<double> p1, IQuad<double> p2)
@@ -1185,13 +1185,13 @@ public static class LinFloat64Vector4DAffineUtils
         var vZ = p2.Item3 - p1.Item3;
         var vW = p2.Item4 - p1.Item4;
 
-        return Math.Sqrt(vX * vX + vY * vY + vZ * vZ + vW * vW);
+        return Float64Utils.Hypot(vX, vY, vZ, vW);
     }
 
     /// <summary>
     /// Gets the distance to point.
     /// </summary>
-    /// <param name="p1">The p 1.</param>
+    /// <param name="p1">The first point.</param>
     /// <param name="p2X">The p 2 x.</param>
     /// <param name="p2Y">The p 2 y.</param>
     /// <param name="p2Z">The p 2 z.</param>
@@ -1205,7 +1205,7 @@ public static class LinFloat64Vector4DAffineUtils
         var vZ = p2Z - p1.Item3;
         var vW = p2W - p1.Item4;
 
-        return Math.Sqrt(vX * vX + vY * vY + vZ * vZ + vW * vW);
+        return Float64Utils.Hypot(vX, vY, vZ, vW);
     }
 
     /// <summary>

@@ -20,13 +20,7 @@ public sealed class LinFloat64LineSubspace3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64LineSubspace3D CreateFromVector(LinFloat64Vector3D vector)
     {
-        var length =
-            LinFloat64Vector3DUtils.L2Norm(vector);
-
-        var unitVector =
-            length.IsNearOne() ? vector : vector / length;
-
-        return new LinFloat64LineSubspace3D(unitVector);
+        return new LinFloat64LineSubspace3D(vector.ToUnitLinVector3D());
     }
 
     /// <summary>
@@ -88,11 +82,14 @@ public sealed class LinFloat64LineSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64PolarAngle GetVectorProjectionPolarAngle(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        // Only two directions are possible on a line: along or against the basis vector
+        return vector.VectorDot(BasisVector) >= 0d
+            ? LinFloat64PolarAngle.Angle0
+            : LinFloat64PolarAngle.Angle180;
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="vector">The vector.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -100,12 +97,14 @@ public sealed class LinFloat64LineSubspace3D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NearContains(LinFloat64Vector3D vector, double tolerance = 1E-12D)
     {
-        return vector.IsNearZero(tolerance) ||
-               vector.IsNearParallelToUnit(BasisVector, tolerance);
+        // The distance of the vector from the line, relative to its length
+        var rejection = vector - vector.VectorDot(BasisVector) * BasisVector;
+
+        return LinFloat64Vector3DUtils.L2Norm(rejection) <= tolerance * Math.Max(1d, LinFloat64Vector3DUtils.L2Norm(vector));
     }
 
     /// <summary>
-    /// Determines whether near contains.
+    /// Determines whether this object contains the given element, up to the tolerance.
     /// </summary>
     /// <param name="subspace">The subspace.</param>
     /// <param name="tolerance">The tolerance.</param>
@@ -123,7 +122,7 @@ public sealed class LinFloat64LineSubspace3D :
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     public bool IsValid()
     {
-        throw new NotImplementedException();
+        return BasisVector.IsValid() && BasisVector.IsNearUnit();
     }
 
     /// <summary>
@@ -133,7 +132,7 @@ public sealed class LinFloat64LineSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorProjection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return vector.VectorDot(BasisVector) * BasisVector;
     }
 
     /// <summary>
@@ -143,7 +142,7 @@ public sealed class LinFloat64LineSubspace3D :
     /// <returns>The result.</returns>
     public LinFloat64Vector3D GetVectorRejection(LinFloat64Vector3D vector)
     {
-        throw new NotImplementedException();
+        return vector - GetVectorProjection(vector);
     }
 
 }

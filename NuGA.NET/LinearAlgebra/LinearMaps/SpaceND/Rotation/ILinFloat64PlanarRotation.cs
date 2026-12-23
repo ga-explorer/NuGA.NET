@@ -75,30 +75,30 @@ public interface ILinFloat64PlanarRotation :
     /// <summary>
     /// Maps the basis vector 1.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
+    /// <param name="angle1">The first angle.</param>
     /// <returns>The result.</returns>
     LinFloat64Vector MapBasisVector1(ILinFloat64Angle angle1);
 
     /// <summary>
     /// Maps the basis vector 2.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
+    /// <param name="angle1">The first angle.</param>
     /// <returns>The result.</returns>
     LinFloat64Vector MapBasisVector2(ILinFloat64Angle angle1);
 
     /// <summary>
     /// Maps the basis vector 1.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     Pair<LinFloat64Vector> MapBasisVector1(ILinFloat64Angle angle1, ILinFloat64Angle angle2);
 
     /// <summary>
     /// Maps the basis vector 2.
     /// </summary>
-    /// <param name="angle1">The angle 1.</param>
-    /// <param name="angle2">The angle 2.</param>
+    /// <param name="angle1">The first angle.</param>
+    /// <param name="angle2">The second angle.</param>
     /// <returns>The result.</returns>
     Pair<LinFloat64Vector> MapBasisVector2(ILinFloat64Angle angle1, ILinFloat64Angle angle2);
 
@@ -200,7 +200,7 @@ public interface ILinFloat64PlanarRotation :
 
 
     /// <summary>
-    /// Gets the hyper plane reflection pair.
+    /// Gets the hyperplane reflection pair.
     /// </summary>
     /// <returns>The result.</returns>
     Pair<LinFloat64HyperPlaneNormalReflection> GetHyperPlaneReflectionPair();

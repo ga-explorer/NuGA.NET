@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.Scalars;
@@ -12,7 +13,7 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
     : XGaFloat64ScalingRotorBase
 {
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
     /// <param name="scalar0">The 0th scalar.</param>
@@ -24,7 +25,7 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="processor">The geometric algebra processor (defines the metric).</param>
     /// <param name="scalar0">The 0th scalar.</param>
@@ -45,12 +46,12 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
 
 
     /// <summary>
-    /// Gets the scalar 0.
+    /// Gets the scalar part.
     /// </summary>
     public double Scalar0 { get; }
 
     /// <summary>
-    /// Gets the scalar 12.
+    /// Gets the coefficient of the basis blade e12.
     /// </summary>
     public double Scalar12 { get; }
 
@@ -90,7 +91,7 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override double GetScalingFactor()
     {
-        return GetScalingFactorSquared().Sqrt();
+        return Scalar0.Hypot(Scalar12);
     }
         
     /// <summary>
@@ -121,10 +122,16 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
     }
 
     /// <inheritdoc />
+    public override IXGaFloat64Outermorphism GetOmAdjoint()
+    {
+        return new XGaFloat64EuclideanScalingRotorSquared2D(Processor, Scalar0, -Scalar12);
+    }
+
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override IXGaFloat64ScalingRotor GetScalingRotorInverse()
     {
-        throw new NotImplementedException();
+        return GetPureScalingRotorSquared2DInverse();
     }
 
     /// <summary>
@@ -262,12 +269,6 @@ public sealed class XGaFloat64EuclideanScalingRotorSquared2D
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Multivector GetMultivectorInverse()
     {
-        var scalingFactor = 1d / GetScalingFactor();
-
-        return Processor
-            .CreateMultivectorComposer()
-            .SetScalarTerm(Scalar0 * scalingFactor)
-            .SetBivectorTerm(0, 1, -Scalar12 * scalingFactor)
-            .GetMultivector();
+        return GetPureScalingRotorSquared2DInverse().GetMultivector();
     }
 }

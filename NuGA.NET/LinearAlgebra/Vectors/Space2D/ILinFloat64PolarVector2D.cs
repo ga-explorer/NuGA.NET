@@ -19,7 +19,7 @@ public interface ILinFloat64PolarVector2D :
     LinFloat64PolarAngle PolarAngle { get; }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsUnitVector();

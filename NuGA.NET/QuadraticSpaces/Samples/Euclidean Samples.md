@@ -1,32 +1,28 @@
-Here is a comprehensive, production-ready suite of 20 practical code samples showcasing the advanced geometric capabilities of your codebase. 
+# Euclidean space samples
 
-The examples are structured into **Small Dimensions (2D/3D)** for spatial mechanics and graphics, **Medium Dimensions (10D–50D)** for signal processing and machine learning, and **Large Dimensions (100D+)** for data science and high-dimensional mechanics.
+Twenty samples for `EuclideanQuadraticSpace`, in three groups: small dimensions (2D and 3D) for mechanics and graphics, medium dimensions (30D) for signal processing, and large dimensions (200D) for data science. Every sample compiles against the current API.
 
 ### **I. Initialization & Shared Utilities**
-Before running the scenarios, we define a shared context and random data generators. The Euclidean space requires specific numerical tolerances for rank deficiency, equivalence, and geometric operations.
+The samples share three spaces and a generator of random vectors. `EuclideanQuadraticSpace.Euclidean(n)` derives its tolerances from the dimension; overloads accept a zero tolerance or a `NumericalTolerances` object. The classes below use these members through `using static GeometricAlgebraSamples;`.
 
 ```csharp
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using MathNet.Numerics.LinearAlgebra.Double;
-using GeometricAlgebraFulcrumLib.Algebra.LinearAlgebra.Numerical;
-using GeometricAlgebraFulcrumLib.Algebra.LinearAlgebra.Numerical.Subspaces;
+using NuGA.NET;
+using NuGA.NET.QuadraticSpaces.Spaces;
 // ReSharper disable InconsistentNaming
 
 public static class GeometricAlgebraSamples
 {
-    // Standard tolerances for double-precision math
-    private static readonly NumericalLinearAlgebraTolerances Tolerances = 
-        new NumericalLinearAlgebraTolerances(1e-12, 1e-10, 1e-8, 1e-6);
-
     // Shared Space Instances
-    private static readonly EuclideanBilinearSpace Space3D = EuclideanBilinearSpace.Euclidean(3, Tolerances);
-    private static readonly EuclideanBilinearSpace Space30D = EuclideanBilinearSpace.Euclidean(30, Tolerances);
-    private static readonly EuclideanBilinearSpace Space200D = EuclideanBilinearSpace.Euclidean(200, Tolerances);
+    public static readonly EuclideanQuadraticSpace Space3D = EuclideanQuadraticSpace.Euclidean(3);
+    public static readonly EuclideanQuadraticSpace Space30D = EuclideanQuadraticSpace.Euclidean(30);
+    public static readonly EuclideanQuadraticSpace Space200D = EuclideanQuadraticSpace.Euclidean(200);
 
     // Helper: Generate Random Dense Vector
-    private static Vector GenerateVector(int dim, Random rnd)
+    public static DenseVector GenerateVector(int dim, Random rnd)
     {
         return DenseVector.Create(dim, _ => rnd.NextDouble() * 2.0 - 1.0);
     }
@@ -60,12 +56,9 @@ public static class SmallDimensionSamples
         var velocity = DenseVector.OfArray(new[] { 10.0, -5.0, 2.0 });
         var wallNormal = DenseVector.OfArray(new[] { 0.0, 1.0, 0.0 }); // Floor
         
-        // Blade representing the entire 3D space
-        var spaceBlade = Space3D.GetPseudoscalar(); 
-        
-        // Reflect across the hyperplane defined by the normal
-        var reflectedBlade = spaceBlade.ReflectionInHyperPlane(wallNormal);
-        var vOut = reflectedBlade.ReflectionOf(velocity);
+        // A similitude with one normal is the reflection in the hyperplane orthogonal to that normal
+        var reflection = Space3D.Similitude(wallNormal.ToColumnMatrix());
+        var vOut = reflection.MapVector(velocity);
         
         Console.WriteLine($"Out Velocity: {vOut}"); // [10, 5, 2]
     }
@@ -82,8 +75,8 @@ public static class SmallDimensionSamples
         var v1 = DenseVector.OfArray(new[] { 1.0, 0.0, 0.0 });
         var v2 = DenseVector.OfArray(new[] { 0.0, 1.0, 1.0 }); 
         
-        var inclinedPlane = EuclideanBilinearBlade.FromVectors(Space3D, new[] { v1, v2 });
-        var projectedForce = inclinedPlane.ProjectionOf(force);
+        var inclinedPlane = Space3D.Subspace(new[] { v1, v2 });
+        var projectedForce = inclinedPlane.ProjectVector(force);
     }
 
     /// <summary>
@@ -92,7 +85,7 @@ public static class SmallDimensionSamples
     /// </summary>
     public static void P3_RotorFromBivector()
     {
-        // Skew-symmetric matrix (Bivector) representing angular velocity (Spin around Z)
+        // Skew-symmetric matrix of the bivector of an angular velocity (spin around Z)
         var bivector = DenseMatrix.OfArray(new[,]
         {
             {  0.0, -1.0,  0.0 },
@@ -100,8 +93,8 @@ public static class SmallDimensionSamples
             {  0.0,  0.0,  0.0 }
         });
 
-        // Compute R = exp(B) via Schur decomposition and extract Householder reflections
-        var rotor = EuclideanSimilarityMap.FromBivectorMatrix(Space3D, bivector);
+        // R = exp(B), stored as a product of reflections
+        var rotor = Space3D.SimilitudeFromBivectorCoefficientsMatrix(bivector);
         var rotatedX = rotor.MapVector(DenseVector.OfArray(new[] { 1.0, 0.0, 0.0 }));
     }
 
@@ -111,10 +104,10 @@ public static class SmallDimensionSamples
     /// </summary>
     public static void P4_PlaneIntersection()
     {
-        var planeA = EuclideanBilinearBlade.FromVectors(Space3D, new[]
+        var planeA = Space3D.Subspace(new[]
             { DenseVector.OfArray(new[]{1.0,0.0,0.0}), DenseVector.OfArray(new[]{0.0,1.0,0.0}) }); // XY
             
-        var planeB = EuclideanBilinearBlade.FromVectors(Space3D, new[]
+        var planeB = Space3D.Subspace(new[]
             { DenseVector.OfArray(new[]{0.0,1.0,0.0}), DenseVector.OfArray(new[]{0.0,0.0,1.0}) }); // YZ
 
         var intersectionLine = planeA.Meet(planeB); // Yields Y-axis
@@ -130,7 +123,7 @@ public static class SmallDimensionSamples
         var points = Enumerable.Range(0, 50).Select(_ => GenerateVector(3, rnd)).ToList();
         
         // Fit a 2D plane (k=2) to the 3D data
-        var bestFitPlane = EuclideanBilinearBlade.FromPoints(Space3D, points, 2);
+        var bestFitPlane = Space3D.SubspaceFromPoints(points, 2);
     }
 
     /// <summary>
@@ -139,10 +132,10 @@ public static class SmallDimensionSamples
     /// </summary>
     public static void P6_DihedralAngle()
     {
-        var basePlane = EuclideanBilinearBlade.FromVectors(Space3D, new[]
+        var basePlane = Space3D.Subspace(new[]
             { DenseVector.OfArray(new[]{1.0,0.0,0.0}), DenseVector.OfArray(new[]{0.0,1.0,0.0}) });
             
-        var tiltedPlane = EuclideanBilinearBlade.FromVectors(Space3D, new[]
+        var tiltedPlane = Space3D.Subspace(new[]
             { DenseVector.OfArray(new[]{1.0,0.0,0.0}), DenseVector.OfArray(new[]{0.0,0.707,0.707}) });
 
         var angleRads = basePlane.GetMinPrincipalAngle(tiltedPlane);
@@ -154,9 +147,9 @@ public static class SmallDimensionSamples
     /// </summary>
     public static void P7_ConstructVolume()
     {
-        var plane = EuclideanBilinearBlade.FromVectors(Space3D, new[]
+        var plane = Space3D.Subspace(new[]
             { DenseVector.OfArray(new[]{1.0,0.0,0.0}), DenseVector.OfArray(new[]{0.0,1.0,0.0}) });
-        var normal = EuclideanBilinearBlade.FromVectors(Space3D, new[] 
+        var normal = Space3D.Subspace(new[] 
             { DenseVector.OfArray(new[]{0.0,0.0,1.0}) });
 
         var volume = plane.DirectSum(normal);
@@ -190,7 +183,7 @@ public static class MediumDimensionSamples
     {
         var rnd = new Random(100);
         var signalBasis = Enumerable.Range(0, 7).Select(_ => GenerateVector(30, rnd));
-        var signalSpace = EuclideanBilinearBlade.FromVectors(Space30D, signalBasis);
+        var signalSpace = Space30D.Subspace(signalBasis);
 
         // Uses Full QR internally for O(N*K^2) stable complement generation
         var nullSpace = signalSpace.Complement();
@@ -203,8 +196,8 @@ public static class MediumDimensionSamples
     public static void P9_SubspaceGapDistance()
     {
         var rnd = new Random(101);
-        var spaceA = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
-        var spaceB = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
+        var spaceA = Space30D.Subspace(Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
+        var spaceB = Space30D.Subspace(Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
 
         var distance = spaceA.GetGapDistance(spaceB);
     }
@@ -216,7 +209,7 @@ public static class MediumDimensionSamples
     public static void P10_SubspaceCoordinates()
     {
         var rnd = new Random(102);
-        var manifold = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 10).Select(_ => GenerateVector(30, rnd)));
+        var manifold = Space30D.Subspace(Enumerable.Range(0, 10).Select(_ => GenerateVector(30, rnd)));
         var worldSignal = GenerateVector(30, rnd);
 
         var localCoords = manifold.ToLocalCoordinates(worldSignal); // Vector of length 10
@@ -229,10 +222,10 @@ public static class MediumDimensionSamples
     public static void P11_RejectInterference()
     {
         var rnd = new Random(103);
-        var interferenceSpace = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 5).Select(_ => GenerateVector(30, rnd)));
+        var interferenceSpace = Space30D.Subspace(Enumerable.Range(0, 5).Select(_ => GenerateVector(30, rnd)));
         var rawReading = GenerateVector(30, rnd);
 
-        var cleanSignal = interferenceSpace.RejectionOf(rawReading);
+        var cleanSignal = interferenceSpace.RejectVector(rawReading);
     }
 
     /// <summary>
@@ -244,8 +237,8 @@ public static class MediumDimensionSamples
         var rnd = new Random(104);
         var systemMatrix = DenseMatrix.Create(30, 30, (_, _) => rnd.NextDouble());
 
-        // Uses robust Real Schur Reduction to avoid numerical EVD instability
-        var eigenspaces = EuclideanBilinearBlade.GetInvariantEigenspaces(Space30D, systemMatrix);
+        // Computed with a real Schur reduction, which needs no complex arithmetic
+        var eigenspaces = Space30D.GetInvariantEigenspaces(systemMatrix);
     }
 
     /// <summary>
@@ -255,7 +248,7 @@ public static class MediumDimensionSamples
     public static void P13_ConstrainedOptimization()
     {
         var rnd = new Random(105);
-        var manifold = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 12).Select(_ => GenerateVector(30, rnd)));
+        var manifold = Space30D.Subspace(Enumerable.Range(0, 12).Select(_ => GenerateVector(30, rnd)));
         var A = DenseMatrix.Create(30, 30, (_, _) => rnd.NextDouble());
         var b = GenerateVector(30, rnd);
 
@@ -269,8 +262,8 @@ public static class MediumDimensionSamples
     public static void P14_RightContraction()
     {
         var rnd = new Random(106);
-        var largeSpace = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
-        var subFeature = EuclideanBilinearBlade.FromVectors(Space30D, Enumerable.Range(0, 10).Select(_ => GenerateVector(30, rnd)));
+        var largeSpace = Space30D.Subspace(Enumerable.Range(0, 15).Select(_ => GenerateVector(30, rnd)));
+        var subFeature = Space30D.Subspace(Enumerable.Range(0, 10).Select(_ => GenerateVector(30, rnd)));
 
         var contracted = largeSpace.RightContraction(subFeature);
     }
@@ -301,10 +294,10 @@ public static class LargeDimensionSamples
     public static void P15_AlignHighDimManifolds()
     {
         var rnd = new Random(200);
-        var spaceA = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
-        var spaceB = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
+        var spaceA = Space200D.Subspace(Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
+        var spaceB = Space200D.Subspace(Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
 
-        // Uses Principal Angles / Euclidean SVD to robustly align bases
+        // Computed from the principal vectors of the two subspaces
         var optimalRotationMatrix = spaceA.GetOptimalSubspaceRotationMatrix(spaceB);
     }
 
@@ -320,7 +313,7 @@ public static class LargeDimensionSamples
         var Q = A.QR().Q; 
 
         // Extract Scale and up to 200 Householder Reflection normal vectors
-        var similarityMap = EuclideanSimilarityMap.FromIsometryMatrix(Space200D, Q, 1.0);
+        var similarityMap = Space200D.SimilitudeFromIsometryMatrix(Q, 1.0);
     }
 
     /// <summary>
@@ -330,8 +323,8 @@ public static class LargeDimensionSamples
     public static void P17_FeatureSpaceUnion()
     {
         var rnd = new Random(202);
-        var features1 = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)));
-        var features2 = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)));
+        var features1 = Space200D.Subspace(Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)));
+        var features2 = Space200D.Subspace(Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)));
 
         var jointSpace = features1.Join(features2); // Max dimension up to 60D
     }
@@ -344,9 +337,9 @@ public static class LargeDimensionSamples
     {
         var rnd = new Random(203);
         var mapMatrix = DenseMatrix.Create(200, 200, (_, _) => rnd.NextDouble()).QR().Q;
-        var map = EuclideanSimilarityMap.FromIsometryMatrix(Space200D, mapMatrix, 1.0);
+        var map = Space200D.SimilitudeFromIsometryMatrix(mapMatrix, 1.0);
         
-        var smallSubspace = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 10).Select(_ => GenerateVector(200, rnd)));
+        var smallSubspace = Space200D.Subspace(Enumerable.Range(0, 10).Select(_ => GenerateVector(200, rnd)));
 
         // Avoids mapping all 200 dimensions; strictly maps the basis using reflections
         var mappedSubspace = map.MapSubspace(smallSubspace);
@@ -359,8 +352,8 @@ public static class LargeDimensionSamples
     public static void P19_GrassmannianDistance()
     {
         var rnd = new Random(204);
-        var stateA = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
-        var stateB = EuclideanBilinearBlade.FromVectors(Space200D, Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
+        var stateA = Space200D.Subspace(Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
+        var stateB = Space200D.Subspace(Enumerable.Range(0, 50).Select(_ => GenerateVector(200, rnd)));
 
         var rmsAngle = stateA.GetGeodesicDistance(stateB);
     }
@@ -378,8 +371,8 @@ public static class LargeDimensionSamples
         var uniqueA = Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)).ToList();
         var uniqueB = Enumerable.Range(0, 30).Select(_ => GenerateVector(200, rnd)).ToList();
 
-        var spaceA = EuclideanBilinearBlade.FromVectors(Space200D, shared.Concat(uniqueA));
-        var spaceB = EuclideanBilinearBlade.FromVectors(Space200D, shared.Concat(uniqueB));
+        var spaceA = Space200D.Subspace(shared.Concat(uniqueA));
+        var spaceB = Space200D.Subspace(shared.Concat(uniqueB));
 
         // Resulting blade should essentially capture the 60D span of uniqueA and uniqueB
         var difference = spaceA.SymmetricDifference(spaceB);

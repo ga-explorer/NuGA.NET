@@ -7,8 +7,6 @@ namespace NuGA.NET.Structures.Dictionary;
 /// Implements a 3 key dictionary using Tuple structures for keys.
 /// The type of keys is the same
 /// </summary>
-/// <typeparam name="TKey"></typeparam>
-/// <typeparam name="TValue"></typeparam>
 public sealed class Dictionary3Keys<TKey, TValue> : 
     IReadOnlyCollection<KeyValuePair<Tuple<TKey, TKey, TKey>, TValue>>
 {
@@ -75,10 +73,6 @@ public sealed class Dictionary3Keys<TKey, TValue> :
 /// Implements a 3 key dictionary using Tuple structures for keys.
 /// The types of keys can be different
 /// </summary>
-/// <typeparam name="TKey1"></typeparam>
-/// <typeparam name="TKey2"></typeparam>
-/// <typeparam name="TKey3"></typeparam>
-/// <typeparam name="TValue"></typeparam>
 public sealed class Dictionary3Keys<TKey1, TKey2, TKey3, TValue> : IReadOnlyCollection<KeyValuePair<Tuple<TKey1, TKey2, TKey3>, TValue>>
 {
     private readonly Dictionary<Tuple<TKey1, TKey2, TKey3>, TValue> _dictionary =

@@ -13,7 +13,7 @@ public sealed record LinFloat64Normal3D :
     ILinFloat64Vector3D
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     public double X
     {
@@ -22,7 +22,7 @@ public sealed record LinFloat64Normal3D :
     }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     public double Y
     {
@@ -31,7 +31,7 @@ public sealed record LinFloat64Normal3D :
     }
 
     /// <summary>
-    /// Gets the z.
+    /// Gets the z component.
     /// </summary>
     public double Z
     {
@@ -59,19 +59,19 @@ public sealed record LinFloat64Normal3D :
         => 3;
 
     /// <summary>
-    /// Gets the item 1.
+    /// Gets the first item.
     /// </summary>
     public double Item1
         => X;
 
     /// <summary>
-    /// Gets the item 2.
+    /// Gets the second item.
     /// </summary>
     public double Item2
         => Y;
 
     /// <summary>
-    /// Gets the item 3.
+    /// Gets the third item.
     /// </summary>
     public double Item3
         => Z;

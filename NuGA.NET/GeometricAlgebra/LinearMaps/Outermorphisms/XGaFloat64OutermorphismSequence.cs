@@ -27,7 +27,7 @@ public class XGaFloat64OutermorphismSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="outermorphismsList">The outermorphisms list.</param>
@@ -39,7 +39,7 @@ public class XGaFloat64OutermorphismSequence :
     }
 
     /// <summary>
-    /// Creates the given operand.
+    /// Creates a new object from the given arguments.
     /// </summary>
     /// <param name="metric">The metric of the geometric algebra.</param>
     /// <param name="outermorphismsList">The outermorphisms list.</param>
@@ -182,6 +182,9 @@ public class XGaFloat64OutermorphismSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64Vector OmMapBasisVector(int index)
     {
+        if (_outermorphismList.Count == 0)
+            return Processor.VectorTerm(index);
+
         var kVector = _outermorphismList[0].OmMapBasisVector(index);
 
         return _outermorphismList
@@ -208,6 +211,9 @@ public class XGaFloat64OutermorphismSequence :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override XGaFloat64KVector OmMapBasisBlade(IndexSet id)
     {
+        if (_outermorphismList.Count == 0)
+            return Processor.KVectorTerm(id);
+
         var kVector = _outermorphismList[0].OmMapBasisBlade(id);
 
         return _outermorphismList
@@ -253,7 +259,14 @@ public class XGaFloat64OutermorphismSequence :
         int vSpaceDimensions)
     {
         if (_outermorphismList.Count == 0)
-            throw new InvalidOperationException();
+            return Enumerable
+                .Range(0, vSpaceDimensions)
+                .Select(index =>
+                    new KeyValuePair<IndexSet, XGaFloat64Vector>(
+                        index.ToUnitIndexSet(),
+                        Processor.VectorTerm(index)
+                    )
+                );
 
         var om1 = _outermorphismList[0];
         var omList = _outermorphismList.Skip(1);
@@ -273,7 +286,14 @@ public class XGaFloat64OutermorphismSequence :
         int vSpaceDimensions)
     {
         if (_outermorphismList.Count == 0)
-            throw new InvalidOperationException();
+            return Processor
+                .GetBasisBladeIds(vSpaceDimensions)
+                .Select(id =>
+                    new KeyValuePair<IndexSet, XGaFloat64Multivector>(
+                        id,
+                        Processor.KVectorTerm(id)
+                    )
+                );
 
         var om1 = _outermorphismList[0];
         var omList = _outermorphismList.Skip(1);

@@ -5,10 +5,6 @@ public static class CombinatorialUtils
     /// <summary>
     /// https://stackoverflow.com/questions/1952153/what-is-the-best-way-to-find-all-combinations-of-items-in-an-array
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="list"></param>
-    /// <param name="length"></param>
-    /// <returns></returns>
     public static IEnumerable<IEnumerable<T>> GetPermutationsRepeated<T>(this IReadOnlyList<T> list, int length)
     {
         //Input:  {1,2,3,4}, 2
@@ -28,10 +24,6 @@ public static class CombinatorialUtils
     /// <summary>
     /// https://stackoverflow.com/questions/1952153/what-is-the-best-way-to-find-all-combinations-of-items-in-an-array
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="list"></param>
-    /// <param name="length"></param>
-    /// <returns></returns>
     public static IEnumerable<IEnumerable<T>> GetPermutationsDistinct<T>(this IReadOnlyList<T> list, int length)
     {
         //Input:  {1,2,3,4}, 2
@@ -51,10 +43,6 @@ public static class CombinatorialUtils
     /// <summary>
     /// https://stackoverflow.com/questions/1952153/what-is-the-best-way-to-find-all-combinations-of-items-in-an-array
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="list"></param>
-    /// <param name="length"></param>
-    /// <returns></returns>
     public static IEnumerable<IEnumerable<T>> GetCombinationsRepeated<T>(this IReadOnlyList<T> list, int length) where T : IComparable
     {
         //Input:  {1,2,3,4}, 2

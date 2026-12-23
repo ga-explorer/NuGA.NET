@@ -54,7 +54,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
         /// Computes the from rotation plane.
         /// </summary>
         /// <param name="u">The u.</param>
-        /// <param name="v">The v.</param>
+        /// <param name="v">The vector.</param>
         /// <returns>The resulting bivector.</returns>
         public static Bivector FromRotationPlane(Vector<double> u, Vector<double> v)
         {
@@ -64,6 +64,18 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
             b.E23 = uv[1,2]; b.E24 = uv[1,3]; b.E34 = uv[2,3];
             b.Normalize();
             return b;
+        }
+
+        /// <summary>
+        /// Tests if this bivector is a 2-blade.
+        /// </summary>
+        /// <param name="tolerance">The tolerance, relative to the squared norm.</param>
+        /// <returns>True if this bivector is the outer product of two vectors.</returns>
+        public bool IsSimple(double tolerance = 1e-10)
+        {
+            var norm = Norm();
+
+            return Math.Abs(E12 * E34 - E13 * E24 + E14 * E23) <= tolerance * norm * norm;
         }
 
         /// <summary>
@@ -120,7 +132,7 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
         /// Initializes a new instance of the <c>SimpleRotation</c> type.
         /// </summary>
         /// <param name="u">The u.</param>
-        /// <param name="v">The v.</param>
+        /// <param name="v">The vector.</param>
         /// <param name="angle">The angle.</param>
         public SimpleRotation(Vector<double> u, Vector<double> v, double angle)
         {
@@ -138,36 +150,19 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
         /// <returns>The matrix.</returns>
         public Matrix<double> ToMatrix()
         {
-            var r = DenseMatrix.CreateIdentity(4);
-            double c = Math.Cos(Angle), s = Math.Sin(Angle);
-            var planeBasis = BuildOrthonormalBasis(U, V);
+            double[] plane =
+            [
+                U[0] * V[1] - U[1] * V[0],
+                U[0] * V[2] - U[2] * V[0],
+                U[0] * V[3] - U[3] * V[0],
+                U[1] * V[2] - U[2] * V[1],
+                U[1] * V[3] - U[3] * V[1],
+                U[2] * V[3] - U[3] * V[2]
+            ];
 
-            for (var i = 0; i < 4; i++)
-            {
-                for (var j = 0; j < 4; j++)
-                {
-                    double val = 0;
-                    for (var a = 0; a < 2; a++)
-                    for (var b = 0; b < 2; b++)
-                    {
-                        var rot = a == b ? c : a == 0 && b == 1 ? s : -s;
-                        val += rot * planeBasis.Column(a)[i] * planeBasis.Column(b)[j];
-                    }
-                    r[i, j] += val - (i == j ? 1 : 0); // Replace identity part
-                }
-            }
-            return r;
-        }
-
-        private Matrix<double> BuildOrthonormalBasis(Vector<double> u, Vector<double> v)
-        {
-            var uN = u.Normalize(2);
-            var vN = v - u * u.DotProduct(v) / u.DotProduct(u);
-            vN = vN.Normalize(2);
-            var basis = DenseMatrix.Create(4, 2, 0.0);
-            basis.SetColumn(0, uN);
-            basis.SetColumn(1, vN);
-            return basis;
+            return DenseMatrix.OfArray(
+                BivectorAlignment4D.ToRotationMatrix(plane, Angle)
+            );
         }
     }
 
@@ -211,79 +206,14 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
                     return false;
                 }
 
-                b1.Normalize(); 
-                b2.Normalize();
-
-                // Handle special cases
-                var dot = 
-                    b1.E12*b2.E12 + 
-                    b1.E13*b2.E13 + 
-                    b1.E14*b2.E14 +
-                    b1.E23*b2.E23 + 
-                    b1.E24*b2.E24 + 
-                    b1.E34*b2.E34;
-
-                if (Math.Abs(dot - 1.0) < 1e-10)
-                {
-                    // B1 == B2 → identity rotation
-                    R1 = new SimpleRotation(
-                        Vector<double>.Build.DenseOfArray([1,0,0,0]),
-                        Vector<double>.Build.DenseOfArray([0,1,0,0]), 
-                        0
+                var (plane1, angle1, plane2, angle2) =
+                    BivectorAlignment4D.GetSimpleRotations(
+                        [b1.E12, b1.E13, b1.E14, b1.E23, b1.E24, b1.E34],
+                        [b2.E12, b2.E13, b2.E14, b2.E23, b2.E24, b2.E34]
                     );
 
-                    R2 = new SimpleRotation(
-                        Vector<double>.Build.DenseOfArray([1,0,0,0]),
-                        Vector<double>.Build.DenseOfArray([0,0,1,0]), 
-                        0
-                    );
-
-                    TotalRotation = DenseMatrix.CreateIdentity(4);
-
-                    return true;
-                }
-
-                if (Math.Abs(dot + 1.0) < 1e-10)
-                {
-                    // B1 = -B2 → need 180° rotation in B1's plane
-                    var b1Mat = b1.ToSkewSymmetric();
-                    var (u, v) = ExtractPlaneFromSkew(b1Mat);
-                    R1 = new SimpleRotation(u, v, Math.PI);
-                    R2 = new SimpleRotation(Vector<double>.Build.DenseOfArray([1,0,0,0]),
-                                            Vector<double>.Build.DenseOfArray([0,1,0,0]), 0);
-                    TotalRotation = R1.ToMatrix();
-                    return true;
-                }
-
-                // General case: geodesic in SO(4)
-                var omega1 = b1.ToSkewSymmetric();
-                var omega2 = b2.ToSkewSymmetric();
-
-                // The generator of geodesic rotation: log map from B1 to B2
-                // We seek rotation R such that R * B1 * R^T = B2 (in matrix form)
-                // The generator is proportional to Omega2 - proj_{B1}(Omega2), but better to compute via eigen-decomposition
-
-                // Compute relative rotation generator
-                // Use: exp(θ J) B1 exp(-θ J) = B2 ⇒ J generates rotation from B1 to B2
-                // We approximate J via skew-symmetric part of log(B2 B1†) but in bivector space
-
-                // Instead: use the fact that in 4D, the rotation from B1 to B2 lies in SO(4), and its generator
-                // is a bivector that commutes appropriately.
-
-                // Alternative: compute the rotation matrix that maps the plane of B1 to B2
-
-                var (u1, v1) = ExtractPlaneFromSkew(b1.ToSkewSymmetric());
-                var (u2, v2) = ExtractPlaneFromSkew(b2.ToSkewSymmetric());
-
-                // Build rotation from plane1 to plane2
-                var rDirect = FindRotationBetweenPlanes(u1, v1, u2, v2);
-
-                // Now decompose R_direct ∈ SO(4) into two simple rotations in orthogonal planes
-                if (!DecomposeSO4Rotation(rDirect, out var rot1, out var rot2, out error))
-                    return false;
-
-                R1 = rot1;
-                R2 = rot2;
+                R1 = CreateSimpleRotation(plane1, angle1);
+                R2 = CreateSimpleRotation(plane2, angle2);
                 TotalRotation = R2.ToMatrix() * R1.ToMatrix();
 
                 return true;
@@ -295,137 +225,15 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
             }
         }
 
-        private static (Vector<double>, Vector<double>) ExtractPlaneFromSkew(Matrix<double> M)
+        private static SimpleRotation CreateSimpleRotation(double[] plane, double angle)
         {
-            var svd = M.Svd();
-            var U = svd.U;
-            var singularVals = svd.S;
+            var (u, v) = BivectorAlignment4D.GetPlaneBasis(plane);
 
-            // Find largest singular value → dominant plane
-            var maxIdx = 0;
-            for (var i = 1; i < 4; i++)
-                if (singularVals[i] > singularVals[maxIdx]) maxIdx = i;
-
-            // Use first two columns corresponding to the largest singular value pair?
-            // Actually: skew-symmetric matrices have eigenvalues ±iλ, ±iμ
-            // But SVD gives us singular vectors
-
-            // Take first two left singular vectors as plane basis
-            var u = U.Column(maxIdx % 4); // rough
-            var v = U.Column((maxIdx + 1) % 4);
-
-            // Ensure orthogonality
-            v = v - u * u.DotProduct(v);
-            v = v.Normalize(2);
-            u = u.Normalize(2);
-
-            return (u, v);
-        }
-
-        private Matrix<double> FindRotationBetweenPlanes(
-            Vector<double> u1, Vector<double> v1,
-            Vector<double> u2, Vector<double> v2)
-        {
-            var from = DenseMatrix.OfColumnVectors(u1, v1);
-            var to = DenseMatrix.OfColumnVectors(u2, v2);
-
-            // QR to get orthonormal bases
-            var fromQ = from.QR().Q;
-            var toQ = to.QR().Q;
-
-            // Complete to full 4D orthonormal basis
-            var fullFrom = ExtendToOrthonormalBasis((DenseMatrix)fromQ);
-            var fullTo = ExtendToOrthonormalBasis((DenseMatrix)toQ);
-
-            // Rotation: R = fullTo * fullFrom^T
-            return fullTo * fullFrom.Transpose();
-        }
-
-        private DenseMatrix ExtendToOrthonormalBasis(DenseMatrix twoBasis)
-        {
-            var basis = DenseMatrix.Create(4, 4, 0.0);
-            basis.SetSubMatrix(0, 0, twoBasis);
-
-            for (var i = 2; i < 4; i++)
-            {
-                var e = Vector<double>.Build.Dense(4); e[i - 2] = 1;
-                var v = e;
-                for (var j = 0; j < i; j++)
-                {
-                    var proj = basis.Column(j) * basis.Column(j).DotProduct(v);
-                    v = v - proj;
-                }
-                if (v.L2Norm() < 1e-10) continue;
-                v = v.Normalize(2);
-                basis.SetColumn(i, v);
-            }
-
-            return (DenseMatrix)basis.QR().Q;
-        }
-
-        private bool DecomposeSO4Rotation(Matrix<double> r, out SimpleRotation R1, out SimpleRotation R2, out string error)
-        {
-            R1 = null; R2 = null; error = null;
-
-            try
-            {
-                // Eigenvalues of SO(4) matrix come in complex conjugate pairs: e^{±iθ}, e^{±iφ}
-                var eigen = r.ToComplex().Evd();
-                var d = eigen.EigenValues;
-
-                // Extract angles
-                var angles = new List<double>();
-                var planes = new List<(Vector<double>, Vector<double>)>();
-
-                for (var i = 0; i < 4; i++)
-                {
-                    if (!(Math.Abs(d[i].Imaginary) > 1e-10)) continue;
-
-                    var angle = Math.Atan2(d[i].Imaginary, d[i].Real);
-                    angles.Add(angle);
-
-                    // Real and imaginary parts of eigenvector give rotation plane
-                    var vec = eigen.EigenVectors.Column(i);
-                    var realPart = vec.Real().Normalize(2);
-                    var imagPart = vec.Imaginary().Normalize(2);
-
-                    // Orthogonalize
-                    imagPart = imagPart - realPart * realPart.DotProduct(imagPart);
-                    if (imagPart.L2Norm() > 1e-10) imagPart = imagPart.Normalize(2);
-
-                    planes.Add((realPart, imagPart));
-
-                    i++; // Skip conjugate
-                }
-
-                if (angles.Count != 2)
-                {
-                    error = $"Expected 2 rotation planes, found {angles.Count}";
-                    return false;
-                }
-
-                // Ensure planes are orthogonal
-                var ortho = planes[0].Item1.DotProduct(planes[1].Item1) +
-                            planes[0].Item1.DotProduct(planes[1].Item2) +
-                            planes[0].Item2.DotProduct(planes[1].Item1) +
-                            planes[0].Item2.DotProduct(planes[1].Item2);
-
-                if (Math.Abs(ortho) > 1e-2)
-                {
-                    error = "Rotation planes are not orthogonal.";
-                    return false;
-                }
-
-                R1 = new SimpleRotation(planes[0].Item1, planes[0].Item2, angles[0]);
-                R2 = new SimpleRotation(planes[1].Item1, planes[1].Item2, angles[1]);
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                error = "Eigen-decomposition failed: " + ex.Message;
-                return false;
-            }
+            return new SimpleRotation(
+                Vector<double>.Build.DenseOfArray(u),
+                Vector<double>.Build.DenseOfArray(v),
+                angle
+            );
         }
 
         // Validation
@@ -471,17 +279,21 @@ namespace NuGA.NET.GeometricAlgebra.Numerical.Bivectors
                 return false;
             }
 
-            // Check geodesic distance
-            var cosTheta = b1.E12*b2.E12 + b1.E13*b2.E13 + b1.E14*b2.E14 +
-                           b1.E23*b2.E23 + b1.E24*b2.E24 + b1.E34*b2.E34;
-            cosTheta = Math.Max(-1, Math.Min(1, cosTheta));
-            var expectedAngle = Math.Acos(cosTheta);
-
-            var totalAngle = Math.Abs(R1.Angle) + Math.Abs(R2.Angle);
-            if (Math.Abs(totalAngle - expectedAngle) > 1e-8)
+            // Check the angles: the scalar product of two unit simple bivectors is the
+            // product of the cosines of the principal angles between their planes
+            if (b1.IsSimple() && b2.IsSimple())
             {
-                msg = $"Geodesic length mismatch: expected {expectedAngle}, got {totalAngle}";
-                return false;
+                var expectedCosine =
+                    b1.E12 * b2.E12 + b1.E13 * b2.E13 + b1.E14 * b2.E14 +
+                    b1.E23 * b2.E23 + b1.E24 * b2.E24 + b1.E34 * b2.E34;
+
+                var cosine = Math.Cos(R1.Angle) * Math.Cos(R2.Angle);
+
+                if (Math.Abs(cosine - expectedCosine) > 1e-8)
+                {
+                    msg = $"Rotation angles mismatch: expected cosine {expectedCosine}, got {cosine}";
+                    return false;
+                }
             }
 
             msg = "Validation passed.";

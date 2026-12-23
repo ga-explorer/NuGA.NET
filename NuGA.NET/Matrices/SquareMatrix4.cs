@@ -336,39 +336,22 @@ public sealed class SquareMatrix4 //: IAffineMap3D
     }
 
     /// <summary>
-    /// Create a rotation matrix that rotates the unit vector <see cref="srcUnitVector"/>
-    /// into the unit vector <see cref="dstUnitVector"/>
+    /// Create a rotation matrix that rotates the unit vector <paramref name="srcUnitVector"/>
+    /// into the unit vector <paramref name="dstUnitVector"/>
     /// </summary>
-    /// <param name="srcUnitVector"></param>
-    /// <param name="dstUnitVector"></param>
-    /// <returns></returns>
     public static SquareMatrix4 AffineRotation3D(ILinFloat64Vector3D srcUnitVector, ILinFloat64Vector3D dstUnitVector)
     {
-        var angle =
-            srcUnitVector.GetAngle(dstUnitVector);
-
-        var axis =
-            srcUnitVector.VectorCross(dstUnitVector);
-
-        if (!axis.IsZeroVector())
-            return AffineRotation3D(axis.ToUnitLinVector3D(), angle);
-
-        return angle.RadiansValue.IsZero()
-            ? Identity()
-            : AffineRotation3D(
-                srcUnitVector.GetUnitNormal(),
-                angle
-            );
+        return new SquareMatrix4
+        {
+            UpperLeftBlock3X3 = SquareMatrix3.CreateVectorToVectorRotationMatrix3D(srcUnitVector, dstUnitVector),
+            Scalar33 = 1d
+        };
     }
 
     /// <summary>
-    /// Create a rotation matrix that rotates the unit vectors <see cref="basisVectors"/>
-    /// into the unit vectors <see cref="unitVector1"/>, <see cref="unitVector1"/>
+    /// Create a rotation matrix that rotates the unit vectors <paramref name="basisVectors"/>
+    /// into the unit vectors <paramref name="unitVector1"/>, <paramref name="unitVector1"/>
     /// </summary>
-    /// <param name="basisVectors"></param>
-    /// <param name="unitVector1"></param>
-    /// <param name="unitVector2"></param>
-    /// <returns></returns>
     public static SquareMatrix4 AffineRotation3D(LinBasisVectorPair3D basisVectors, ILinFloat64Vector3D unitVector1, ILinFloat64Vector3D unitVector2)
     {
         var q = 
@@ -383,10 +366,6 @@ public sealed class SquareMatrix4 //: IAffineMap3D
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <param name="c2"></param>
-    /// <param name="c3"></param>
-    /// <returns></returns>
     public static SquareMatrix4 AffineFromColumns3D(ITriplet<double> c1, ITriplet<double> c2, ITriplet<double> c3)
     {
         return new SquareMatrix4()
@@ -416,11 +395,6 @@ public sealed class SquareMatrix4 //: IAffineMap3D
     /// <summary>
     /// Create an affine homogeneous transformation matrix given the columns
     /// </summary>
-    /// <param name="c1"></param>
-    /// <param name="c2"></param>
-    /// <param name="c3"></param>
-    /// <param name="c4"></param>
-    /// <returns></returns>
     public static SquareMatrix4 AffineFromColumns3D(ITriplet<double> c1, ITriplet<double> c2, ITriplet<double> c3, ITriplet<double> c4)
     {
         return new SquareMatrix4()
@@ -948,15 +922,15 @@ public sealed class SquareMatrix4 //: IAffineMap3D
         get
         {
             var x = Scalar00 * Scalar00 + Scalar01 * Scalar01 + Scalar02 * Scalar02;
-            if (!(x - 1.0d).IsZero()) return false;
+            if (!(x - 1.0d).IsNearZero()) return true;
 
             x = Scalar10 * Scalar10 + Scalar11 * Scalar11 + Scalar12 * Scalar12;
-            if (!(x - 1.0d).IsZero()) return false;
+            if (!(x - 1.0d).IsNearZero()) return true;
 
             x = Scalar20 * Scalar20 + Scalar21 * Scalar21 + Scalar22 * Scalar22;
-            if (!(x - 1.0d).IsZero()) return false;
+            if (!(x - 1.0d).IsNearZero()) return true;
 
-            return true;
+            return false;
         }
     }
 
@@ -992,12 +966,12 @@ public sealed class SquareMatrix4 //: IAffineMap3D
 
     public LinFloat64Vector3D UpperRightBlock3X1
     {
-        get => LinFloat64Vector3D.Create(Scalar30, Scalar31, Scalar32);
+        get => LinFloat64Vector3D.Create(Scalar03, Scalar13, Scalar23);
         set
         {
-            Scalar30 = value.X;
-            Scalar31 = value.Y;
-            Scalar32 = value.Z;
+            Scalar03 = value.X;
+            Scalar13 = value.Y;
+            Scalar23 = value.Z;
         }
     }
 
@@ -1353,7 +1327,7 @@ public sealed class SquareMatrix4 //: IAffineMap3D
 
             rowIndex[i] = iRow;
             colIndex[i] = iCol;
-            if (minValue[iCol, iCol].IsZero())
+            if (big == 0d || !double.IsFinite(big))
                 throw new InvalidOperationException("Singular matrix");
 
             // Set minValue[iCol, iCol] to one by scaling row iCol appropriately

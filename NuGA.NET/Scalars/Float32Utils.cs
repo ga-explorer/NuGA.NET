@@ -32,9 +32,6 @@ public static class Float32Utils
     /// Compute the binomial coefficient (n, k). For more details see:
     /// http://csharphelper.com/blog/2014/08/calculate-the-binomial-coefficient-n-choose-k-efficiently-in-c/
     /// </summary>
-    /// <param name="n"></param>
-    /// <param name="k"></param>
-    /// <returns></returns>
     public static float BinomialCoefficient(int n, int k)
     {
         var result = 1.0d;
@@ -52,8 +49,6 @@ public static class Float32Utils
     /// Compute row n of Pascal's triangle. For more details see:
     /// http://csharphelper.com/blog/2016/02/calculate-a-row-of-pascals-triangle-in-c/ 
     /// </summary>
-    /// <param name="n"></param>
-    /// <returns></returns>
     public static float[] PascalTriangleRow(int n)
     {
         checked
@@ -78,9 +73,6 @@ public static class Float32Utils
     /// <summary>
     /// Compute several consecutive rows of Pascal's triangle
     /// </summary>
-    /// <param name="n1"></param>
-    /// <param name="n2"></param>
-    /// <returns></returns>
     public static List<float[]> PascalTriangleRows(int n1, int n2)
     {
         var prevRow = PascalTriangleRow(n1);
@@ -999,12 +991,6 @@ public static class Float32Utils
     /// <summary>
     /// Go from start to finish then to start again following a cos shape
     /// </summary>
-    /// <param name="start"></param>
-    /// <param name="finish"></param>
-    /// <param name="sampleCount"></param>
-    /// <param name="cycleCount"></param>
-    /// <param name="isPeriodicRange"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<float> GetCosRange(this float start, float finish, int sampleCount, int cycleCount = 1, bool isPeriodicRange = false)
     {
@@ -1115,8 +1101,6 @@ public static class Float32Utils
     /// <summary>
     /// https://www.youtube.com/watch?v=vD5g8aVscUI
     /// </summary>
-    /// <param name="t"></param>
-    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float SmoothUnitStep(this float t)
     {
@@ -1134,8 +1118,6 @@ public static class Float32Utils
     /// <summary>
     /// Convert a single precision number into a string of bits
     /// </summary>
-    /// <param name="x"></param>
-    /// <returns></returns>
     public static string ToBitPattern(this float x)
     {
         var bytesArray = BitConverter.GetBytes(x);

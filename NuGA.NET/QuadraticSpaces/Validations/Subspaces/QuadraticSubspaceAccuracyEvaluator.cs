@@ -230,8 +230,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// Subspace(B, w) must represent the blade w·b₁∧…∧b_k: Plücker coordinates equal w·det(B[S, :]) (relative to the
     /// Hadamard bound w·Π‖bⱼ‖; every fourth B has cond ≈ 1e4), with B = Q·R, QᵀQ = I, R upper triangular and
-    /// diag(R) &gt; 0 (the convention that makes Q unique). The old test compared |weight| with w·Πσ, which accepts
-    /// a wrong orientation and any basis of the wrong span.
+    /// diag(R) &gt; 0 (the convention that makes Q unique).
     /// Contracts: NaN/∞ entries and a wrong row count throw ArgumentException, WithWeight(NaN) throws, the zero
     /// vector is the zero blade, assumeOrthonormal keeps Q and w unchanged.
     /// </summary>
@@ -583,8 +582,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     // =================================================================================================
 
     /// <summary>
-    /// The M-orthogonal projector family against P_ref = Q·G⁻¹·QᵀM_ref (κ(G) ≤ 1e4; the old tests only checked
-    /// P² = P and proj + rej = v, which every oblique projector onto any subspace satisfies):
+    /// The M-orthogonal projector family against P_ref = Q·G⁻¹·QᵀM_ref (κ(G) ≤ 1e4):
     /// GetProjectionMatrix, ProjectVector, ProjectColumnVectors, RejectVector = (I − P)v, ReflectVector and
     /// GetReflectionMatrix = 2P − I, GetReciprocalBasis = Q·G⁻¹, and (2P − I)ᵀM(2P − I) = M (an M-isometry even for
     /// degenerate M). Relative to max(1, ‖P_ref‖_F). Second line: k = 0 gives 0 and k = n gives I exactly.
@@ -657,7 +655,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// (MapUsing), P_B / I − P_B / 2P_B − I of a mirror B (ProjectSubspace, RejectSubspace, ReflectSubspace and
     /// ReflectInSubspace), I − c·n·nᵀM/⟨n, n⟩ (ReflectInHyperPlane c = 2, ProjectOnHyperPlane c = 1) and the row
     /// masks of ZeroOutFirstRows / ZeroOutLastRows, including rank loss (→ zero blade). Error = Plücker distance
-    /// relative to |w|·max(1, ‖L‖_F)^k. The old tests checked validity, grade bounds and round trips only.
+    /// relative to |w|·max(1, ‖L‖_F)^k.
     /// </summary>
     public void RunOutermorphismReference()
     {
@@ -740,7 +738,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// Exact sign rules on the stored representation (bit for bit, basis untouched): reverse (−1)^(k(k−1)/2),
     /// grade involution (−1)^k, Clifford conjugate (product), Negative, Times, Divide, Clone, WithWeight and the
-    /// scalar argument of GaReverse. The old tests applied each involution twice, which is the identity for any sign.
+    /// scalar argument of GaReverse.
     /// </summary>
     public void RunInvolutionSigns()
     {
@@ -775,7 +773,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// GaOp and DirectSum against the wedge Plücker coordinates of [Q_A | Q_B]·w_A w_B for every pair of grades
     /// (a + b &gt; n → zero blade, scalars scale), anticommutation B∧A = (−1)^(ab)·A∧B, the three-operand DirectSum,
-    /// and linearly dependent operands → zero. The old tests checked grades and |w₁₂| = |w₂₁| on basis vectors.
+    /// and linearly dependent operands → zero.
     /// </summary>
     public void RunOuterProductReference()
     {
@@ -840,7 +838,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// LeftContraction, GaLcp and GaFdp; RightContraction, GaRcp and GaFdp; InnerProduct and GaSp (equal grades the
     /// scalar product, different grades 0); B⌋A = 0 for a &lt; b; VectorLeftContraction v⌋B and VectorRightContraction
     /// B⌊v = (−1)^(b−1)·v⌋B. Every fourth A has a vector M-orthogonal to B (exact zero). Relative to
-    /// |w_A w_B|·‖M‖^a. The old tests checked grades only (and InnerProduct symmetry).
+    /// |w_A w_B|·‖M‖^a.
     /// </summary>
     public void RunContractionReference()
     {
@@ -1008,8 +1006,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// <summary>
     /// Complement(s) = M-orthogonal complement {x : QᵀM_ref x = 0}: dimension n − rank(M_ref Q) (larger than n − k when
     /// A meets the radical), QᵀM C = 0 (relative), orthonormal basis, weight s, and det[Q | C] &gt; 0 whenever the
-    /// complement is exact (the documented orientation; the old Canonical/Sylvester tests skipped degenerate metrics and
-    /// none checked the orientation or the weight). k = 0 → Pseudoscalar(s), k = n → Scalar(s).
+    /// complement is exact (the documented orientation). k = 0 → Pseudoscalar(s), k = n → Scalar(s).
     /// </summary>
     public void RunComplementReference()
     {
@@ -1062,7 +1059,6 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// (−1)^(k(k−1)/2)/(w²det G)·A (Plücker, relative to κ(G)), A⌋A⁻¹ = 1, GaHermitianConjugate = sign(det G)·Ã.
     /// Contracts: a null blade (frame null vector or radical axis) makes GaInverse and GetReciprocalSubspace throw
     /// InvalidOperationException and GaHermitianConjugate zero; a zero-weight blade has no reciprocal.
-    /// The old tests used ⟨A, A⁻¹⟩ = 1 only, which a wrong orientation of A⁻¹ in its own span also satisfies for k = 1.
     /// </summary>
     public void RunInverseReference()
     {
@@ -1132,8 +1128,8 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// GaExp of a 2-blade A with A² = −w²det G_ref: (cos α, A·sin α/α) for A² &lt; 0 and (cosh α, A·sinh α/α) for A² &gt; 0,
-    /// α = √|A²| ≤ 2 (weights scaled by 1/‖M‖), all metrics including degenerate ones (the old Sylvester/Canonical
-    /// tests skipped them; Euclidean/Witt only checked for NaN). Error = |s − s_ref|/max(1, |s_ref|) + Plücker error.
+    /// α = √|A²| ≤ 2 (weights scaled by 1/‖M‖), all metrics including degenerate ones. Error = |s − s_ref|/max(1,
+    /// |s_ref|) + Plücker error.
     /// Non-2-blades throw InvalidOperationException.
     /// </summary>
     public void RunGaExpReference()
@@ -1192,7 +1188,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// Constructed pairs A = span(C, X), B = span(C, Y) with random non-orthonormal bases (C, X, Y orthonormal blocks,
     /// r = dim C ≥ 0): Join = span(C, X, Y), Meet = span(C) (zero blade for r = 0), SymmetricDifference = span(X, Y)
     /// (zero for equal spans), each with unit weight; Union/Intersection identical to Join/Meet; DirectSum = 0 for r ≥ 1.
-    /// Error = |dim − expected| + ‖Q Qᵀ − P_ref‖_F + |w − 1|. The old tests used two coordinate axes.
+    /// Error = |dim − expected| + ‖Q Qᵀ − P_ref‖_F + |w − 1|.
     /// </summary>
     public void RunSetOperationsReference()
     {
@@ -1271,7 +1267,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// AddSubspace / SubtractSubspace are the coordinate sums p(A) ± p(B) whenever the sum is a blade: any two scalars,
     /// vectors, hyperplanes (k = n − 1, through the oriented normals) and pseudoscalars, and parallel k-blades of
     /// any grade (B = s·A re-based, both orientations). Non-parallel k-blades (2 ≤ k ≤ n − 2) and different grades
-    /// throw InvalidOperationException. The old tests used A.WithWeight(w₁) + A.WithWeight(w₂) on the same basis.
+    /// throw InvalidOperationException.
     /// </summary>
     public void RunAdditionReference()
     {
@@ -1327,7 +1323,6 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// FactorOutVector(v ∈ A) = B with B∧v = A; FactorOut(C ⊆ A) = B with B∧C = A (also m = 0 and m = k);
     /// FactorOutProjectionOfVector(v) = B with B∧(P_ref v) = A; InverseProjectionOfVector(v) = P v/⟨P v, P v⟩
     /// (κ(G) ≤ 1e4). Contracts: v ∉ A, C ⊄ A and a scalar subspace throw InvalidOperationException.
-    /// The old tests checked the grade of the result.
     /// </summary>
     public void RunFactorizationReference()
     {
@@ -1414,11 +1409,10 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
             : ReferenceSubspace.Blade(ReferenceSubspace.Concat(N, b.BasisMatrix, columns), b.Weight * columnsWeight);
 
     /// <summary>
-    /// Relations on distinct objects (the old tests compared a subspace with itself, which ReferenceEquals
-    /// short-circuits): A′ = A re-based is the same blade (Plücker), IsSameSpan / IsSameOrientedSpan / IsSameSubspace,
-    /// GetRelativeScale(A′) = 1, −1 for −A′, s for s·A′; a 0.01-rad perturbation is a different span; Contains(C ⊆ A)
-    /// and not a perturbed C; ContainsVector inside and 0.01 outside; IsOrthogonalTo for M-orthogonal frame blocks
-    /// (true) and a non-null blade with itself (false).
+    /// Relations on distinct objects: A′ = A re-based is the same blade (Plücker), IsSameSpan / IsSameOrientedSpan /
+    /// IsSameSubspace, GetRelativeScale(A′) = 1, −1 for −A′, s for s·A′; a 0.01-rad perturbation is a different span;
+    /// Contains(C ⊆ A) and not a perturbed C; ContainsVector inside and 0.01 outside; IsOrthogonalTo for M-orthogonal
+    /// frame blocks (true) and a non-null blade with itself (false).
     /// </summary>
     public void RunOrientationAndIncidenceReference()
     {
@@ -1506,7 +1500,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// B]) = sin²θ/2, and in Euclidean spaces GetPrincipalAngles = {θ, 0, …}, GetGapDistance = sin θ,
     /// GetGeodesicDistance = θ/√k. Error = |x − x_ref|/max(x_ref, 1e-8): an acos- or 1 − cos-based formula fails for
     /// θ ≲ 1e-8. Second line: IsIsoclinicTo is false for one rotated column (θ ≥ 0.1, k ≥ 2), true for all columns
-    /// rotated by the same θ and for a re-based copy. The old tests compared a subspace with itself (short-circuited).
+    /// rotated by the same θ and for a re-based copy.
     /// </summary>
     public void RunChordalDistanceReference()
     {
@@ -1661,7 +1655,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
     /// Slerp along a constructed geodesic (2k ≤ n; principal angles θᵢ ∈ [0.05, 1.25], bases scrambled): Slerp(B, t) =
     /// |w_A|^(1−t)|w_B|^t·∧(cos tθᵢ qᵢ + sin tθᵢ uᵢ) with the documented orientation rule (constant if A and B are
     /// equally oriented along the geodesic, switching at t = ½ otherwise), t ∈ {0, 0.2, 0.5, 0.8, 1}. Plücker error
-    /// relative to |w(t)|. The old test checked the endpoints' spans and QᵀQ = I.
+    /// relative to |w(t)|.
     /// </summary>
     public void RunSlerpReference()
     {
@@ -1706,7 +1700,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// Karcher mean of the symmetric pair Exp_C(±Δ), Δ = U·Σ·Vᵀ (U ⟂ C, σᵢ ∈ [0.05, 0.65]), weights w₁, w₂ &gt; 0: the
-    /// mean is C with weight (w₁ + w₂)/2 (Plücker, relative). The old test averaged three identical subspaces.
+    /// mean is C with weight (w₁ + w₂)/2 (Plücker, relative).
     /// </summary>
     public void RunKarcherMeanReference()
     {
@@ -1747,8 +1741,7 @@ internal sealed class QuadraticSubspaceAccuracyEvaluator<TSpace, TSubspace, TBiv
 
     /// <summary>
     /// GetVolumeContractionFactor(B) = √(|det G_B|/|det G_A|) and GetEffectiveVolumeContractionFactor = |w_B/w_A| times
-    /// that, from reference Gram determinants (relative to κ); 0 for a null or zero-weight operand. The old tests used
-    /// A against itself only.
+    /// that, from reference Gram determinants (relative to κ); 0 for a null or zero-weight operand.
     /// </summary>
     public void RunVolumeContractionReference()
     {

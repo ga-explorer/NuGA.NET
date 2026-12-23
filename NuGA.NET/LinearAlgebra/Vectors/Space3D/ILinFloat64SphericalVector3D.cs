@@ -25,7 +25,7 @@ public interface ILinFloat64SphericalVector3D :
     LinFloat64PolarAngle Phi { get; }
 
     /// <summary>
-    /// Determines whether this object is unit vector.
+    /// Determines whether this object is a unit vector.
     /// </summary>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     bool IsUnitVector();

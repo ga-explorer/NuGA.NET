@@ -11,12 +11,12 @@ public interface ILinComplexVector2D :
     IPair<Complex>
 {
     /// <summary>
-    /// Gets the x.
+    /// Gets the x component.
     /// </summary>
     Complex X { get; }
 
     /// <summary>
-    /// Gets the y.
+    /// Gets the y component.
     /// </summary>
     Complex Y { get; }
 }

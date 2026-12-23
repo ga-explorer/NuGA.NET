@@ -81,7 +81,7 @@ public sealed class GaBivectorSparseList :
                     else
                         _numbersDictionary[index] = value;
                 }
-                else
+                else if (value != 0d)
                     _numbersDictionary.Add(index, value);
             }
             else if (index1 > index2)
@@ -95,7 +95,7 @@ public sealed class GaBivectorSparseList :
                     else
                         _numbersDictionary[index] = -value;
                 }
-                else
+                else if (value != 0d)
                     _numbersDictionary.Add(index, -value);
             }
         }

@@ -115,7 +115,7 @@ public static class LinFloat64Vector3DUtils
 
 
     /// <summary>
-    /// Computes the clamp to.
+    /// Limits the value to the given range.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <param name="maxTuple">The max tuple.</param>
@@ -131,7 +131,7 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the clamp to.
+    /// Limits the value to the given range.
     /// </summary>
     /// <param name="tuple">The tuple.</param>
     /// <param name="minTuple">The min tuple.</param>
@@ -167,8 +167,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// True if the given values are equal relative to the default accuracy
     /// </summary>
-    /// <param name="x1">The x 1.</param>
-    /// <param name="x2">The x 2.</param>
+    /// <param name="x1">The first x.</param>
+    /// <param name="x2">The second x.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsEqual(this ITriplet<double> x1, ITriplet<double> x2)
@@ -182,8 +182,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// True if the given values are equal relative to the default accuracy
     /// </summary>
-    /// <param name="x1">The x 1.</param>
-    /// <param name="x2">The x 2.</param>
+    /// <param name="x1">The first x.</param>
+    /// <param name="x2">The second x.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -195,8 +195,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// True if the given values are equal relative to the default accuracy
     /// </summary>
-    /// <param name="x1">The x 1.</param>
-    /// <param name="x2">The x 2.</param>
+    /// <param name="x1">The first x.</param>
+    /// <param name="x2">The second x.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNegativeEqual(this ITriplet<double> x1, ITriplet<double> x2)
@@ -313,11 +313,7 @@ public static class LinFloat64Vector3DUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Tuple<LinFloat64Vector3D, Float64Scalar> GetUnitL2NormTuple(this ITriplet<double> vector)
     {
-        var length = Math.Sqrt(
-            vector.Item1 * vector.Item1 +
-            vector.Item2 * vector.Item2 +
-            vector.Item3 * vector.Item3
-        );
+        var length = Float64Utils.Hypot(vector.Item1, vector.Item2, vector.Item3);
 
         if (length == 0d)
             return new Tuple<LinFloat64Vector3D, Float64Scalar>(vector.ToLinVector3D(), length);
@@ -351,11 +347,7 @@ public static class LinFloat64Vector3DUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double L2Norm(double vectorX, double vectorY, double vectorZ)
     {
-        return Math.Sqrt(
-            vectorX * vectorX +
-            vectorY * vectorY +
-            vectorZ * vectorZ
-        );
+        return Float64Utils.Hypot(vectorX, vectorY, vectorZ);
     }
 
     /// <summary>
@@ -413,15 +405,15 @@ public static class LinFloat64Vector3DUtils
     public static bool IsAlmostZeroVector(this ITriplet<double> vector)
     {
         return vector
-            .L2NormSquared()
+            .L2Norm()
             .IsNearZero();
     }
 
     /// <summary>
     /// Determines whether the given value is nearly vector, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNearVector(this ITriplet<double> vector1, ITriplet<double> vector2)
@@ -434,8 +426,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly vector negative, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNearVectorNegative(this ITriplet<double> vector1, ITriplet<double> vector2)
@@ -477,8 +469,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorDot(this ITriplet<double> v2, LinBasisVector v1)
@@ -498,8 +490,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorDot(this ITriplet<double> v1, ITriplet<double> v2)
@@ -510,9 +502,9 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// The Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector2D VectorDot(this ITriplet<double> v1, ITriplet<double> v2, ITriplet<double> v3)
@@ -524,10 +516,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Complex VectorDot(this ITriplet<Complex> v1, ITriplet<Complex> v2)
@@ -538,10 +530,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector dot.
+    /// Computes the dot product of the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Complex VectorDot(this ITriplet<Complex> v1, ITriplet<double> v2)
@@ -554,8 +546,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// The absolute value of the Euclidean dot product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorDotAbs(this ITriplet<double> v1, ITriplet<double> v2)
@@ -566,8 +558,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// The Euclidean cross product between the given vectors
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorCross(this ITriplet<double> v1, ITriplet<double> v2)
@@ -582,8 +574,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Computes the vector cross norm.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorCrossNorm(this ITriplet<double> v1, ITriplet<double> v2)
@@ -592,14 +584,14 @@ public static class LinFloat64Vector3DUtils
         var y = v1.Item3 * v2.Item1 - v1.Item1 * v2.Item3;
         var z = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
 
-        return Math.Sqrt(x * x + y * y + z * z);
+        return Float64Utils.Hypot(x, y, z);
     }
 
     /// <summary>
     /// Computes the vector cross norm squared.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double VectorCrossNormSquared(this ITriplet<double> v1, ITriplet<double> v2)
@@ -612,10 +604,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector add.
+    /// Adds the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorAdd(this ITriplet<double> v1, ITriplet<double> v2)
@@ -626,11 +618,11 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector add.
+    /// Adds the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorAdd(this ITriplet<double> v1, ITriplet<double> v2, ITriplet<double> v3)
@@ -641,12 +633,12 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector add.
+    /// Adds the vectors.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
-    /// <param name="v3">The v 3.</param>
-    /// <param name="v4">The v 4.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
+    /// <param name="v3">The third vector.</param>
+    /// <param name="v4">The fourth vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorAdd(this ITriplet<double> v1, ITriplet<double> v2, ITriplet<double> v3, ITriplet<double> v4)
@@ -657,10 +649,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector subtract.
+    /// Subtracts the second vector from the first.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorSubtract(this ITriplet<double> v1, ITriplet<double> v2)
@@ -671,10 +663,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector times.
+    /// Multiplies the vector by a scalar.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorTimes(this ITriplet<double> v1, double v2)
@@ -687,10 +679,10 @@ public static class LinFloat64Vector3DUtils
     }
 
     /// <summary>
-    /// Computes the vector times.
+    /// Multiplies the vector by a scalar.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorTimes(this double v1, ITriplet<double> v2)
@@ -705,8 +697,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Computes the vector component times.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorComponentTimes(this ITriplet<double> v1, ITriplet<double> v2)
@@ -721,8 +713,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Computes the vector divide.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorDivide(this ITriplet<double> v1, double v2)
@@ -738,8 +730,8 @@ public static class LinFloat64Vector3DUtils
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// Both vectors are assumed to have z=0 components
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorUnitCrossXy(this IPair<double> v1, IPair<double> v2)
@@ -759,7 +751,7 @@ public static class LinFloat64Vector3DUtils
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// The first vector is assumed to have z=0 while the second x=0 and y=0
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="v2Z">The v 2 z.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -768,7 +760,7 @@ public static class LinFloat64Vector3DUtils
         var vx = v1.Item2 * v2Z;
         var vy = -v1.Item1 * v2Z;
 
-        var s = Math.Sqrt(vx * vx + vy * vy);
+        var s = Float64Utils.Hypot(vx, vy);
 
         if (s.IsZero())
             return LinFloat64Vector3D.UnitSymmetric;
@@ -781,8 +773,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorUnitCross(this ITriplet<double> v1, ITriplet<double> v2)
@@ -791,7 +783,7 @@ public static class LinFloat64Vector3DUtils
         var vy = v1.Item3 * v2.Item1 - v1.Item1 * v2.Item3;
         var vz = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
 
-        var s = (vx * vx + vy * vy + vz * vz).Sqrt();
+        var s = Float64Utils.Hypot(vx, vy, vz);
 
         if (s.IsZero())
             return LinFloat64Vector3D.UnitSymmetric;
@@ -803,7 +795,7 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="v2X">The v 2 x.</param>
     /// <param name="v2Y">The v 2 y.</param>
     /// <param name="v2Z">The v 2 z.</param>
@@ -815,7 +807,7 @@ public static class LinFloat64Vector3DUtils
         var vy = v1.Item3 * v2X - v1.Item1 * v2Z;
         var vz = v1.Item1 * v2Y - v1.Item2 * v2X;
 
-        var s = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+        var s = Float64Utils.Hypot(vx, vy, vz);
 
         if (s.IsZero())
             return LinFloat64Vector3D.UnitSymmetric;
@@ -828,7 +820,7 @@ public static class LinFloat64Vector3DUtils
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// The second vector is assumed to have z=0
     /// </summary>
-    /// <param name="v1">The v 1.</param>
+    /// <param name="v1">The first vector.</param>
     /// <param name="v2X">The v 2 x.</param>
     /// <param name="v2Y">The v 2 y.</param>
     /// <returns>The result.</returns>
@@ -839,7 +831,7 @@ public static class LinFloat64Vector3DUtils
         var vy = v1.Item3 * v2X;
         var vz = v1.Item1 * v2Y - v1.Item2 * v2X;
 
-        var s = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+        var s = Float64Utils.Hypot(vx, vy, vz);
 
         if (s.IsZero())
             return LinFloat64Vector3D.UnitSymmetric;
@@ -852,8 +844,8 @@ public static class LinFloat64Vector3DUtils
     /// Returns the Euclidean cross product between the given vectors as a unit vector
     /// The second vector is assumed to have z=0
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector3D VectorUnitCrossXy(this ITriplet<double> v1, IPair<double> v2)
@@ -862,7 +854,7 @@ public static class LinFloat64Vector3DUtils
         var vy = v1.Item3 * v2.Item1;
         var vz = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
 
-        var s = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+        var s = Float64Utils.Hypot(vx, vy, vz);
 
         if (s.IsZero())
             return LinFloat64Vector3D.UnitSymmetric;
@@ -875,8 +867,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Computes the vector unit normal.
     /// </summary>
-    /// <param name="v1">The v 1.</param>
-    /// <param name="v2">The v 2.</param>
+    /// <param name="v1">The first vector.</param>
+    /// <param name="v2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>The result.</returns>
     public static LinFloat64Vector3D VectorUnitNormal(this ITriplet<double> v1, ITriplet<double> v2, double tolerance = Float64Utils.DefaultTolerance)
@@ -885,9 +877,10 @@ public static class LinFloat64Vector3DUtils
         var vy = v1.Item3 * v2.Item1 - v1.Item1 * v2.Item3;
         var vz = v1.Item1 * v2.Item2 - v1.Item2 * v2.Item1;
 
-        var s = (vx * vx + vy * vy + vz * vz).Sqrt();
+        var s = Float64Utils.Hypot(vx, vy, vz);
 
-        if (s.IsNearZero(tolerance))
+        // The sine of the angle between the vectors does not depend on their norms
+        if (s <= tolerance * v1.L2Norm() * v2.L2Norm())
             return v1.GetUnitNormal();
 
         s = 1.0d / s;
@@ -977,13 +970,9 @@ public static class LinFloat64Vector3DUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Tuple<Float64Scalar, LinFloat64Vector3D> ToLengthAndUnitDirection(this ITriplet<double> vector)
     {
-        var length = Math.Sqrt(
-            vector.Item1 * vector.Item1 +
-            vector.Item2 * vector.Item2 +
-            vector.Item3 * vector.Item3
-        );
+        var length = Float64Utils.Hypot(vector.Item1, vector.Item2, vector.Item3);
 
-        if (length.IsNearZero())
+        if (length.IsZero())
             return new Tuple<Float64Scalar, LinFloat64Vector3D>(
                 Float64Scalar.Zero, 
                 LinFloat64Vector3D.E1
@@ -1029,8 +1018,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthonormal with, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1044,8 +1033,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthonormal with unit, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1062,8 +1051,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly parallel to, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1075,8 +1064,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly opposite to, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1088,8 +1077,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly parallel to unit, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1101,8 +1090,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly opposite to unit, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1114,8 +1103,8 @@ public static class LinFloat64Vector3DUtils
     /// <summary>
     /// Determines whether the given value is nearly orthogonal to, within the given tolerance.
     /// </summary>
-    /// <param name="vector1">The vector 1.</param>
-    /// <param name="vector2">The vector 2.</param>
+    /// <param name="vector1">The first vector.</param>
+    /// <param name="vector2">The second vector.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns><c>true</c> if the condition holds; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

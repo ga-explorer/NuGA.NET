@@ -12,7 +12,6 @@ public static class StructuresUtils
     /// <summary>
     /// Nice way to calculate the size of managed object!
     /// </summary>
-    /// <typeparam name="TT"></typeparam>
     internal class Size<TT>
     {
         private readonly TT _obj;

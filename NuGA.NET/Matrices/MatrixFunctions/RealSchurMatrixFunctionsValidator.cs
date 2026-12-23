@@ -154,7 +154,7 @@ namespace NuGA.NET.Matrices.MatrixFunctions
             // 1. Generate a general square matrix with a small norm to prevent Exp() overflow
             var M = GenerateRandomMatrix(n, scale: 0.5);
 
-            // FIX: Strictly bound the matrix norm to guarantee the spectral radius remains well below PI. 
+            // Strictly bound the matrix norm to guarantee the spectral radius remains well below PI. 
             // Without this, complex eigenvalues with imaginary parts >= PI will wrap around during Exp(M), 
             // landing on or near the negative real axis. A real matrix with negative real eigenvalues 
             // has no real logarithm, which correctly causes ComputeDiagonalBlockLog to throw.

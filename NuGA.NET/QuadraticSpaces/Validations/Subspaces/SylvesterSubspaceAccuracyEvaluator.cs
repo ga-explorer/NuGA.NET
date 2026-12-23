@@ -804,7 +804,7 @@ public class SylvesterSubspaceAccuracyEvaluator(
         PrintResults("Gap Distance (squared, relative to κ(G))", stats);
     }
 
-    // ---- NEW (private) ------------------------------------------------------------------------------
+    // ---- Private helpers ------------------------------------------------------------------------------
     /// <summary>max(1, κ₂(QᵀM_refQ)); +∞ for a null subspace (a singular Gram matrix).</summary>
     private double GramConditionNumber(SylvesterSubspace sub)
     {
