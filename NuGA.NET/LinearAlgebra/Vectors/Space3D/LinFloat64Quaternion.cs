@@ -827,13 +827,15 @@ public readonly record struct LinFloat64Quaternion :
     public LinFloat64Quaternion Divide(LinFloat64Quaternion q2)
     {
         //-------------------------------------
-        // Inverse part.
+        // Inverse part: conj(q2) / ||q2||^2, so that
+        // q2.Divide(q2) == Identity for any non-zero q2
         var invNorm = q2.NormInverse();
+        var invNormSquared = invNorm * invNorm;
 
-        var q2X = -q2.ScalarI * invNorm;
-        var q2Y = -q2.ScalarJ * invNorm;
-        var q2Z = -q2.ScalarK * invNorm;
-        var q2W = q2.Scalar * invNorm;
+        var q2X = -q2.ScalarI * invNormSquared;
+        var q2Y = -q2.ScalarJ * invNormSquared;
+        var q2Z = -q2.ScalarK * invNormSquared;
+        var q2W = q2.Scalar * invNormSquared;
 
         //-------------------------------------
         // Multiply part.
