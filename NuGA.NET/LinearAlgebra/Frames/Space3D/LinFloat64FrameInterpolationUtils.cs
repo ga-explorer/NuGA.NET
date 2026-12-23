@@ -623,16 +623,18 @@ public static class LinFloat64FrameInterpolationUtils
 
         var w1 = u1.VectorUnitCross(v1);
 
+        // Columns of B1 = [u1 | v1 | w1]; mapping with R gives
+        // R B1 = [R u1 | R v1 | R w1], computed column by column
         var u = LinFloat64Vector3D.Create(
             matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
-            matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
+            matrix[1, 0] * u1.X + matrix[1, 1] * v1.X + matrix[1, 2] * w1.X,
+            matrix[2, 0] * u1.X + matrix[2, 1] * v1.X + matrix[2, 2] * w1.X
         );
 
         var v = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
+            matrix[0, 0] * u1.Y + matrix[0, 1] * v1.Y + matrix[0, 2] * w1.Y,
             matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
+            matrix[2, 0] * u1.Y + matrix[2, 1] * v1.Y + matrix[2, 2] * w1.Y
         );
 
         return new Pair<LinFloat64Vector3D>(u, v);
@@ -648,21 +650,23 @@ public static class LinFloat64FrameInterpolationUtils
     {
         var (u1, v1, w1) = frame.ToTriplet();
 
+        // Columns of B1 = [u1 | v1 | w1]; mapping with R gives
+        // R B1 = [R u1 | R v1 | R w1], computed column by column
         var u = LinFloat64Vector3D.Create(
             matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
-            matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
+            matrix[1, 0] * u1.X + matrix[1, 1] * v1.X + matrix[1, 2] * w1.X,
+            matrix[2, 0] * u1.X + matrix[2, 1] * v1.X + matrix[2, 2] * w1.X
         );
 
         var v = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
+            matrix[0, 0] * u1.Y + matrix[0, 1] * v1.Y + matrix[0, 2] * w1.Y,
             matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
-            matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
+            matrix[2, 0] * u1.Y + matrix[2, 1] * v1.Y + matrix[2, 2] * w1.Y
         );
 
         var w = LinFloat64Vector3D.Create(
-            matrix[0, 0] * u1.X + matrix[0, 1] * v1.X + matrix[0, 2] * w1.X,
-            matrix[1, 0] * u1.Y + matrix[1, 1] * v1.Y + matrix[1, 2] * w1.Y,
+            matrix[0, 0] * u1.Z + matrix[0, 1] * v1.Z + matrix[0, 2] * w1.Z,
+            matrix[1, 0] * u1.Z + matrix[1, 1] * v1.Z + matrix[1, 2] * w1.Z,
             matrix[2, 0] * u1.Z + matrix[2, 1] * v1.Z + matrix[2, 2] * w1.Z
         );
 

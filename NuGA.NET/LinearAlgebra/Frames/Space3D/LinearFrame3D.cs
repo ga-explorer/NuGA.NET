@@ -186,7 +186,7 @@ public class LinearFrame3D
         if (absUx < absUy && absUx < absUz)
         {
             //Ux is the smallest component in magnitude, make it zero in V
-            vLength = uy * uy + uz * uz;
+            vLength = Math.Sqrt(uy * uy + uz * uz);
             VDirectionX = 0.0d;
             VDirectionY = -uz / vLength;
             VDirectionZ = uy / vLength;
@@ -194,7 +194,7 @@ public class LinearFrame3D
         else if (absUy < absUx && absUy < absUz)
         {
             //Uy is the smallest component in magnitude, make it zero in V
-            vLength = ux * ux + uz * uz;
+            vLength = Math.Sqrt(ux * ux + uz * uz);
             VDirectionX = uz / vLength;
             VDirectionY = 0.0d;
             VDirectionZ = -ux / vLength;
@@ -202,7 +202,7 @@ public class LinearFrame3D
         else
         {
             //Uz is the smallest component in magnitude, make it zero in V
-            vLength = ux * ux + uy * uy;
+            vLength = Math.Sqrt(ux * ux + uy * uy);
             VDirectionX = -uy / vLength;
             VDirectionY = ux / vLength;
             VDirectionZ = 0.0d;
