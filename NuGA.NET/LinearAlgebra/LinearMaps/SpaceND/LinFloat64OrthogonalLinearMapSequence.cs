@@ -35,6 +35,9 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
 
     /// <summary>
     /// Creates an orthogonal linear map sequence from matrix.
+    /// CAUTION: this requires a full complex eigendecomposition of the
+    /// matrix (O(n^3) with a large constant) and is only meaningful for
+    /// (nearly) orthogonal matrices; avoid it for large n.
     /// </summary>
     /// <param name="matrix">The matrix.</param>
     /// <returns>The result.</returns>
@@ -457,7 +460,10 @@ public sealed class LinFloat64OrthogonalLinearMapSequence :
 
     /// <summary>
     /// Create a new sequence containing the minimum number of pair-wise
-    /// orthogonal rotations and reflections equivalent to this one
+    /// orthogonal rotations and reflections equivalent to this one.
+    /// CAUTION: this performs a full complex eigendecomposition of the
+    /// equivalent n x n matrix and is far too slow for large n (minutes at
+    /// n = 2000); only use it for small dimensions.
     /// </summary>
     /// <returns>The result.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

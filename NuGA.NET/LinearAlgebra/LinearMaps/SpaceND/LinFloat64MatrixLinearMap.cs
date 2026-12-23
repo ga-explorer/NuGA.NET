@@ -8,7 +8,7 @@ namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 /// <summary>
 /// A general linear map on R^n stored as a dense square MathNet matrix. Use it when the
 /// matrix is dense; <see cref="LinFloat64UnilinearMap"/> is the sparse alternative.
-/// The determinant is computed once, when the map is created.
+/// The determinant is computed lazily, on first use.
 /// </summary>
 public sealed class LinFloat64MatrixLinearMap :
     LinFloat64UnilinearMapBase
@@ -29,6 +29,8 @@ public sealed class LinFloat64MatrixLinearMap :
 
     private readonly Matrix<double> _mapArray;
 
+    private double? _determinant;
+
     /// <summary>
     /// The size n of the square matrix.
     /// </summary>
@@ -36,9 +38,17 @@ public sealed class LinFloat64MatrixLinearMap :
         => _mapArray.RowCount;
 
     /// <summary>
-    /// The determinant of the matrix.
+    /// The determinant of the matrix, computed on first use (an O(n^3) LU
+    /// decomposition - do not touch it on hot paths that do not need it).
     /// </summary>
-    public double Determinant { get; }
+    public double Determinant
+    {
+        get
+        {
+            _determinant ??= _mapArray.Determinant();
+            return _determinant.Value;
+        }
+    }
 
     /// <summary>
     /// True if the determinant is negative.
@@ -50,7 +60,6 @@ public sealed class LinFloat64MatrixLinearMap :
     private LinFloat64MatrixLinearMap(Matrix<double> mapArray)
     {
         _mapArray = mapArray;
-        Determinant = _mapArray.Determinant();
     }
 
 
@@ -80,19 +89,45 @@ public sealed class LinFloat64MatrixLinearMap :
         var n = VSpaceDimensions;
         var composer = LinFloat64VectorComposer.Create();
 
+        // Very sparse input vector: touch only the stored columns. For any
+        // denser input this costs Count*n dictionary operations and is much
+        // slower than the dense path below.
+        if (vector.Count * 8 <= n)
+        {
+            foreach (var (j, scalar) in vector)
+            {
+                if (j >= n)
+                {
+                    composer.AddTerm(j, scalar);
+                    continue;
+                }
+
+                for (var i = 0; i < n; i++)
+                    composer.AddTerm(i, _mapArray[i, j] * scalar);
+            }
+
+            return composer.GetLinVector();
+        }
+
+        // Dense input vector: run the dense MathNet matrix-vector product
+        // (contiguous arrays, no per-term dictionary operations) and add the
+        // pass-through components separately
+        var denseArray = new double[n];
         foreach (var (j, scalar) in vector)
         {
             if (j >= n)
-            {
                 composer.AddTerm(j, scalar);
-                continue;
-            }
-
-            for (var i = 0; i < n; i++)
-                composer.AddTerm(i, _mapArray[i, j] * scalar);
+            else
+                denseArray[j] = scalar;
         }
 
-        return composer.GetLinVector();
+        var mappedArray = _mapArray
+            .Multiply(Vector<double>.Build.Dense(denseArray))
+            .ToArray();
+
+        return composer
+            .SetTerms(mappedArray)
+            .GetLinVector();
     }
 
     /// <summary>
