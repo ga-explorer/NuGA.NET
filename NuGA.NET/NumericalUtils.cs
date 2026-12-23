@@ -843,8 +843,9 @@ namespace NuGA.NET
                     eigenVector
                 );
 
-                // keep only non-empty subspaces
-                if (subspace.VSpaceDimensions > 0)
+                // keep only non-empty subspaces (VSpaceDimensions is the
+                // constant ambient dimension and never filters anything)
+                if (subspace.SubspaceDimensions > 0)
                     list1.Add(subspace);
             }
 
@@ -2225,8 +2226,9 @@ namespace NuGA.NET
                     eigenVector
                 );
 
-                // keep only non-empty subspaces
-                if (subspace.VSpaceDimensions > 0)
+                // keep only non-empty subspaces (VSpaceDimensions is the
+                // constant ambient dimension and never filters anything)
+                if (subspace.SubspaceDimensions > 0)
                     list1.Add(subspace);
             }
 
@@ -2288,8 +2290,9 @@ namespace NuGA.NET
                     eigenVector
                 );
 
-                // keep only non-empty subspaces
-                if (subspace.VSpaceDimensions > 0)
+                // keep only non-empty subspaces (VSpaceDimensions is the
+                // constant ambient dimension and never filters anything)
+                if (subspace.SubspaceDimensions > 0)
                     list1.Add(subspace);
             }
 

@@ -59,10 +59,16 @@ public sealed class LinFloat64SimpleEigenSubspace3D :
 
         if (eigenValue.IsNearOne())
         {
-            var u =
-                eigenVector.Imaginary().ToVector3D();
+            // Eigen value is real one. A complex eigen-solver may return the
+            // real eigenvector multiplied by an arbitrary unit phase e^{iφ},
+            // so taking the imaginary part can produce a near-zero vector and
+            // a NaN line subspace; take the larger of the real and imaginary
+            // parts instead (always at least 1/sqrt(2) of the norm).
+            var re = eigenVector.Real();
+            var im = eigenVector.Imaginary();
 
-            // Eigen value is real one
+            var u = (re.L2Norm() >= im.L2Norm() ? re : im).ToVector3D();
+
             Subspace = LinFloat64LineSubspace3D.CreateFromVector(u);
 
             return;
