@@ -136,7 +136,7 @@ public sealed class LinFloat64AxisDirectionalScaling3D :
     public override LinFloat64VectorDirectionalScaling3D ToVectorDirectionalScaling()
     {
         return LinFloat64VectorDirectionalScaling3D.Create(
-            1d,
+            ScalingFactor,
             ScalingVector
         );
     }

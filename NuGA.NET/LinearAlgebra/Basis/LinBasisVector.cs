@@ -932,9 +932,11 @@ public sealed record LinBasisVector
             return LinFloat64Quaternion.Identity;
 
         if (angleCos.IsNearMinusOne(tolerance))
+            // Opposite vectors: a half turn about any axis normal to this vector
+            // (was Angle0, i.e. the identity, which left the vector unrotated)
             return LinFloat64Quaternion.CreateFromAxisAngle(
                 GetUnitNormal3D(),
-                LinFloat64PolarAngle.Angle0
+                LinFloat64PolarAngle.Angle180
             );
 
         return LinFloat64Quaternion.CreateFromAxisAngle(

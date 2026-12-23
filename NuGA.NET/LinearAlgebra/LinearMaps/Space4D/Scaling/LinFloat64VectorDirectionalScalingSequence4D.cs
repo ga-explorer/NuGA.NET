@@ -256,6 +256,7 @@ public sealed class LinFloat64VectorDirectionalScalingSequence4D :
             vector[0] += s * u.X;
             vector[1] += s * u.Y;
             vector[2] += s * u.Z;
+            vector[3] += s * u.W;
         }
 
         return vector;

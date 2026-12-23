@@ -67,7 +67,7 @@ public class LinFloat64AffineFrame2D
         return new LinFloat64AffineFrame2D(
             origin.X, origin.Y,
             uDirection.X * s, uDirection.Y * s,
-            true
+            false
         );
     }
 

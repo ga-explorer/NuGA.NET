@@ -1167,7 +1167,7 @@ public static class LinFloat64Vector4DAffineUtils
             vector.Item1 * scalingFactor,
             vector.Item2 * scalingFactor,
             vector.Item3 * scalingFactor,
-            vector.Item3 * scalingFactor
+            vector.Item4 * scalingFactor
         );
     }
 

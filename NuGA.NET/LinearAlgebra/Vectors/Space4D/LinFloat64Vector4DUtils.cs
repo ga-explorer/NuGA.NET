@@ -119,8 +119,8 @@ public static class LinFloat64Vector4DUtils
                 ? LinBasisVector.Pz
                 : LinBasisVector.Nz,
 
-            _ => unitVector.Item3.IsPositive()
-                ? LinBasisVector.Pz
+            _ => unitVector.Item4.IsPositive()
+                ? LinBasisVector.Pw
                 : LinBasisVector.Nw
         };
     }
