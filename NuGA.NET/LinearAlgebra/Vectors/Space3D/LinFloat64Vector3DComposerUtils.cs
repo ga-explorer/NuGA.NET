@@ -127,7 +127,10 @@ public static class LinFloat64Vector3DComposerUtils
         );
 
         return new LinFloat64SphericalVector3D(
-            (r / position.Item3).CosToPolarAngle(),
+            Math.Atan2(
+                Math.Sqrt(position.Item1 * position.Item1 + position.Item2 * position.Item2),
+                position.Item3
+            ).RadiansToPolarAngle(),
             LinFloat64PolarAngle.FromVector(position.Item1, position.Item2),
             r
         );
@@ -148,7 +151,10 @@ public static class LinFloat64Vector3DComposerUtils
         );
 
         return new LinFloat64SphericalUnitVector3D(
-            (r / position.Item3).CosToPolarAngle(),
+            Math.Atan2(
+                Math.Sqrt(position.Item1 * position.Item1 + position.Item2 * position.Item2),
+                position.Item3
+            ).RadiansToPolarAngle(),
             LinFloat64PolarAngle.FromVector(position.Item1, position.Item2)
         );
     }

@@ -800,7 +800,7 @@ public readonly record struct LinFloat64Vector3D :
         return new LinFloat64Vector3D(
             v1.X / s.ScalarValue, 
             v1.Y / s.ScalarValue, 
-            v1.Z * s.ScalarValue
+            v1.Z / s.ScalarValue
         );
     }
 
