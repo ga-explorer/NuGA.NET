@@ -6,6 +6,11 @@ namespace NuGA.NET
     {
         static void Main(string[] args)
         {
+            // Symmetry-indexed operator theory walkthroughs (see SymmetryOperators/Walkthroughs/README.md).
+            // Remove these two lines to run the benchmarks below again.
+            SymmetryOperators.Walkthroughs.WalkthroughRunner.Run(args);
+            return;
+
             //EdlMultiPointGeneticOptimizer.Example1();
             //DiagonalCGaValidations.ValidateAll();
             //DiagonalCGaDecoderValidations.ValidateAll();
