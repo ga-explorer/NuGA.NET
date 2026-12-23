@@ -77,7 +77,8 @@ public sealed class LinFloat64IdentityLinearMap3D :
     /// <inheritdoc />
     public override LinFloat64HyperPlaneNormalReflectionSequence3D ToHyperPlaneReflectionSequence()
     {
-        throw new NotImplementedException();
+        // The identity is the composition of zero reflections
+        return LinFloat64HyperPlaneNormalReflectionSequence3D.Create();
     }
 
     /// <inheritdoc />
