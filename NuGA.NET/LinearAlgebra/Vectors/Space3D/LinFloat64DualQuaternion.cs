@@ -1564,52 +1564,54 @@ public readonly record struct LinFloat64DualQuaternion
             var transPlane = LinFloat64Bivector3D.Create(n.Z, -n.Y, n.X);
             return (transPlane, 0d, double.PositiveInfinity, LinFloat64Bivector3D.Zero);
         }
+        else
+        {
+            var invHalfAngle = 1.0d / halfAngle;
 
-        var invHalfAngle = 1.0d / halfAngle;
+            // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
+            // +th about n, so Log's real vector part is -n*th/2: the axis is the
+            // NEGATED vector part, the pitch sign flips accordingly, and the
+            // moment is m = c x n with c the closest axis point to the origin
+            // (same formula as GetAxisPointScrewParameters)
+            var n = LinFloat64Vector3D.Create(
+                -logQ.RealPart.ScalarI * invHalfAngle,
+                -logQ.RealPart.ScalarJ * invHalfAngle,
+                -logQ.RealPart.ScalarK * invHalfAngle
+            );
 
-        // Library quaternion convention: (cos(th/2), -n*sin(th/2)) rotates by
-        // +th about n, so Log's real vector part is -n*th/2: the axis is the
-        // NEGATED vector part, the pitch sign flips accordingly, and the
-        // moment is m = c x n with c the closest axis point to the origin
-        // (same formula as GetAxisPointScrewParameters)
-        var n = LinFloat64Vector3D.Create(
-            -logQ.RealPart.ScalarI * invHalfAngle,
-            -logQ.RealPart.ScalarJ * invHalfAngle,
-            -logQ.RealPart.ScalarK * invHalfAngle
-        );
+            // Axis vector mapped to Bivector: (Yz, Zx, Xy) = n, i.e. Create(n.Z, -n.Y, n.X)
+            var rotationPlane = LinFloat64Bivector3D.Create(
+                n.Z,
+                -n.Y,
+                n.X
+            );
 
-        // Axis vector mapped to Bivector: (Yz, Zx, Xy) = n, i.e. Create(n.Z, -n.Y, n.X)
-        var rotationPlane = LinFloat64Bivector3D.Create(
-            n.Z,
-            -n.Y,
-            n.X
-        );
+            var angle = 2.0d * halfAngle;
+            var dot = logQ.RealPart.ScalarI * logQ.DualPart.ScalarI +
+                      logQ.RealPart.ScalarJ * logQ.DualPart.ScalarJ +
+                      logQ.RealPart.ScalarK * logQ.DualPart.ScalarK;
+            var pitch = -dot / (halfAngle * halfAngle);
 
-        var angle = 2.0d * halfAngle;
-        var dot = logQ.RealPart.ScalarI * logQ.DualPart.ScalarI +
-                  logQ.RealPart.ScalarJ * logQ.DualPart.ScalarJ +
-                  logQ.RealPart.ScalarK * logQ.DualPart.ScalarK;
-        var pitch = -dot / (halfAngle * halfAngle);
+            var t = GetTranslation();
+            var tParallel = n * n.VectorDot(t);
+            var tPerp = t - tParallel;
 
-        var t = GetTranslation();
-        var tParallel = n * n.VectorDot(t);
-        var tPerp = t - tParallel;
+            var halfCos = Math.Cos(angle * 0.5d);
+            var halfSin = Math.Sin(angle * 0.5d);
+            var c = (tPerp + n.VectorCross(tPerp) * (halfCos / halfSin)) * 0.5d;
 
-        var halfCos = Math.Cos(angle * 0.5d);
-        var halfSin = Math.Sin(angle * 0.5d);
-        var c = (tPerp + n.VectorCross(tPerp) * (halfCos / halfSin)) * 0.5d;
+            // Moment vector m = c x n mapped to a bivector: (Yz, Zx, Xy) = m,
+            // i.e. Create(m.Z, -m.Y, m.X)
+            var m = c.VectorCross(n);
 
-        // Moment vector m = c x n mapped to a bivector: (Yz, Zx, Xy) = m,
-        // i.e. Create(m.Z, -m.Y, m.X)
-        var m = c.VectorCross(n);
+            var moment = LinFloat64Bivector3D.Create(
+                m.Z,
+                -m.Y,
+                m.X
+            );
 
-        var moment = LinFloat64Bivector3D.Create(
-            m.Z,
-            -m.Y,
-            m.X
-        );
-
-        return (rotationPlane, angle, pitch, moment);
+            return (rotationPlane, angle, pitch, moment);
+        }
     }
 
     /// <summary>

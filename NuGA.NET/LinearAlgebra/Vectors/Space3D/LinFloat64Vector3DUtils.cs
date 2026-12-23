@@ -295,7 +295,7 @@ public static class LinFloat64Vector3DUtils
         // overflow or underflow (same strategy as the n-D LinFloat64Vector)
         var s = Math.Max(Math.Max(Math.Abs(vector.Item1), Math.Abs(vector.Item2)), Math.Abs(vector.Item3));
 
-        if (s.IsZero() || !s.IsFinite())
+        if (s.IsZero() || !Float64Utils.IsFinite(s))
             return s;
 
         var x1 = vector.Item1 / s;

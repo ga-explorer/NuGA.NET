@@ -202,18 +202,20 @@ public sealed class LinFloat64VectorToAxisRotation4D :
                 .AddTerm(basisIndex, 1d)
                 .GetVector();
         }
+        else
+        {
+            var r = TargetOrthogonalVector[basisIndex];
+            var s = SourceVector[basisIndex];
+            var rsPlus = r + s;
+            var rsMinus = r - s;
 
-        var r = TargetOrthogonalVector[basisIndex];
-        var s = SourceVector[basisIndex];
-        var rsPlus = r + s;
-        var rsMinus = r - s;
-
-        return LinFloat64Vector4DComposer
-            .Create()
-            .SetVector(SourceVector, -rsPlus)
-            .AddTerm(basisIndex, 1d)
-            .SubtractTerm(TargetAxis.Index, TargetAxis.IsNegative ? -rsMinus : rsMinus)
-            .GetVector();
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(SourceVector, -rsPlus)
+                .AddTerm(basisIndex, 1d)
+                .SubtractTerm(TargetAxis.Index, TargetAxis.IsNegative ? -rsMinus : rsMinus)
+                .GetVector();
+        }
     }
 
     /// <inheritdoc />
@@ -233,17 +235,19 @@ public sealed class LinFloat64VectorToAxisRotation4D :
                 .AddVector(TargetOrthogonalVector, -2d * r)
                 .GetVector();
         }
+        else
+        {
+            var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
+            var rsPlus = r + s;
+            var rsMinus = r - s;
 
-        var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
-        var rsPlus = r + s;
-        var rsMinus = r - s;
-
-        return LinFloat64Vector4DComposer
-            .Create()
-            .SetVector(vector)
-            .AddVector(SourceVector, -rsPlus)
-            .SubtractTerm(TargetAxis.Index, TargetAxis.IsNegative ? -rsMinus : rsMinus)
-            .GetVector();
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(vector)
+                .AddVector(SourceVector, -rsPlus)
+                .SubtractTerm(TargetAxis.Index, TargetAxis.IsNegative ? -rsMinus : rsMinus)
+                .GetVector();
+        }
     }
 
     /// <inheritdoc />
@@ -261,17 +265,19 @@ public sealed class LinFloat64VectorToAxisRotation4D :
                 .AddVector(TargetOrthogonalVector, -r)
                 .GetVector();
         }
+        else
+        {
+            var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
 
-        var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
+            var uScalar = r / (AngleCos - 1d);
+            var vScalar = s - uScalar * AngleCos;
 
-        var uScalar = r / (AngleCos - 1d);
-        var vScalar = s - uScalar * AngleCos;
-
-        return LinFloat64Vector4DComposer
-            .Create()
-            .SetVector(SourceVector, uScalar)
-            .AddTerm(TargetAxis.Index, TargetAxis.IsNegative ? -vScalar : vScalar)
-            .GetVector();
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(SourceVector, uScalar)
+                .AddTerm(TargetAxis.Index, TargetAxis.IsNegative ? -vScalar : vScalar)
+                .GetVector();
+        }
     }
 
     /// <inheritdoc />
