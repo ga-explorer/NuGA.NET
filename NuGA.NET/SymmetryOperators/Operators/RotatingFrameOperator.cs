@@ -21,6 +21,13 @@ namespace NuGA.NET.SymmetryOperators.Operators;
 /// with twisted shifts but <i>not</i> with plain shifts (Theorem 4(c): A₋ ≠ 0 ⇒ not time-invariant).
 /// </para>
 /// <para>
+/// <b>Theorem 20 (passivity of rotating-frame operators), §22 of v5.</b> L is passive iff every augmented block
+/// M(ν) = [[A(ν), B(ν)], [conj B(−ν), conj A(−ν)]] has positive semidefinite Hermitian part
+/// (<see cref="AugmentedBlock"/>, <see cref="IsPassive"/>). Only the even (dissipative) part of the mirror coupling is
+/// constrained, |½(B(ν) + B(−ν))|² ≤ Re A(ν) · Re A(−ν); the odd part is lossless. Memoryless maps: see
+/// <see cref="Passivity.MemorylessPassivity"/>.
+/// </para>
+/// <para>
 /// Discretization: ω₀ = 2π m₀ / T (bin m₀), a and b are complex kernels of length T (circular convolution), and
 /// bin arithmetic is modulo T, so the mirror of bin m is 2m₀ − m (mod T).
 /// </para>
@@ -135,6 +142,49 @@ public sealed class RotatingFrameOperator
         var denominator = Math.Sqrt(direct.Magnitude * direct.Magnitude + mirror.Magnitude * mirror.Magnitude);
         return denominator == 0 ? 0 : mirror.Magnitude / denominator;
     }
+
+    /// <summary>
+    /// Build the operator from its rotating-frame multipliers A(ν) = â(ν) and B(ν) = b̂(ν) (unscaled DFTs of the
+    /// kernels), so y_dq = F⁻¹[A · F z_dq] + F⁻¹[B · F conj z_dq].
+    /// </summary>
+    public static RotatingFrameOperator FromMultipliers(int baseBin, IReadOnlyList<Complex> a, IReadOnlyList<Complex> b)
+    {
+        var scale = 1 / Math.Sqrt(a.Count);
+        var ka = Transforms.UnitaryDft.Inverse(a).Select(v => v * scale).ToArray();
+        var kb = Transforms.UnitaryDft.Inverse(b).Select(v => v * scale).ToArray();
+        return new RotatingFrameOperator(baseBin, ka, kb);
+    }
+
+    /// <summary>
+    /// Theorem 20 (v5): the augmented block of the mirror pair (ν, −ν) in the rotating frame,
+    /// M(ν) = [[A(ν), B(ν)], [conj B(−ν), conj A(−ν)]] (in the stationary frame the pair is (ω, 2ω₀ − ω)).
+    /// </summary>
+    public Matrix<Complex> AugmentedBlock(int nu) =>
+        Matrix<Complex>.Build.DenseOfArray(new[,]
+        {
+            { DirectKernelSpectrum(nu), MirrorKernelSpectrum(nu) },
+            { Complex.Conjugate(MirrorKernelSpectrum(-nu)), Complex.Conjugate(DirectKernelSpectrum(-nu)) },
+        });
+
+    /// <summary>
+    /// Theorem 20: min over ν of λ_min(½(M(ν) + M(ν)ᴴ)). L is passive iff this is ≥ 0; the frame change is an isometry,
+    /// so the value equals λ_min of the symmetric part of <see cref="ToRealMatrix"/>.
+    /// </summary>
+    public double MinAugmentedHermitianEigenvalue()
+    {
+        var min = double.PositiveInfinity;
+        for (var nu = 0; nu < Period; nu++)
+        {
+            var m = AugmentedBlock(nu);
+            var h = 0.5 * (m + m.ConjugateTranspose());
+            min = Math.Min(min, h.Evd(Symmetricity.Hermitian).EigenValues.Min(z => z.Real));
+        }
+
+        return min;
+    }
+
+    /// <summary>Theorem 20: passivity, ⟨x, Lx⟩ ≥ 0 for every x, tested pair by pair.</summary>
+    public bool IsPassive(double tolerance = 1e-12) => MinAugmentedHermitianEigenvalue() >= -tolerance;
 
     /// <summary>The realified twisted shift T_s^{ω₀} on ℝ^{2T}.</summary>
     public Matrix<double> TwistedShift(int s) =>

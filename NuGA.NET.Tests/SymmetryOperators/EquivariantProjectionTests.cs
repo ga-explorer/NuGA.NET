@@ -88,6 +88,7 @@ public class EquivariantProjectionTests
         Assert.True(rhos[12] < 1e-14); // ℤ₃ (larger class)
         Assert.True(rhos[18] < 1e-14); // U(1)_J (complex-linear)
         Assert.True(rhos[3] > 0.01);   // ℤ₃ × U(1)_J × ⟨K⟩ would need real sequence gains
-        Assert.Equal(8, OperatorLadder.Table4.Count);
+        Assert.Equal(12, OperatorLadder.Table4.Count); // v5: 8 rows of v4 + 4 new rows
+        Assert.Equal(4, OperatorLadder.Table4.Count(r => r.Symmetry.StartsWith("v5:")));
     }
 }

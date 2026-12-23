@@ -454,3 +454,11 @@ Decisions and open questions:
 - Open: the general LPTV harmonic transfer function (§15, \[19, 20\]) beyond Theorem 5’s single mirror sideband, and the N-phase Cartan eigenblades (§17), stay out of scope unless you want them.
 
 Sources: Symmetry\_Indexed\_Operator\_Theory\_v4.pdf (Part III and Appendix A), Algebraic Signal Processing Theory (Püschel and Moura, arXiv cs/0612077), and the NuGA.NET source tree in the project files.
+
+## Status after the v5 update (23 Dec 2026)
+
+The two open questions above are closed. Dihedral symmetry was implemented on `FiniteMatrixGroup` and is now
+Theorem 12 of v5. The N-phase Cartan eigenblades are Theorem 11 of v5 and are implemented in
+`Transforms/DftCartanStructure.cs`. The general LPTV harmonic transfer function stays out of scope (v5 §23 lists LPTV
+passivity as open). v5's Part IV added three namespaces, `TimeFrequency`, `Nonlinear` and `Passivity`; the library
+README has the full theorem-to-code map and a "What changed in v5" table.

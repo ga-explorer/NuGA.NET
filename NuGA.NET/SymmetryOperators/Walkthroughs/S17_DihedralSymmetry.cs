@@ -7,9 +7,10 @@ using NuGA.NET.SymmetryOperators.Symmetry;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §17 — a worked non-abelian case: the dihedral group Dₙ = ⟨cyclic shift P, phase-order reversal R⟩.
-/// §17 lists non-abelian channel groups as open ("Theorem 1 covers them; worked engineering cases do not yet
-/// exist"). This chapter works one out.
+/// Walkthrough §19.1 (v5) — Theorem 12, the dihedral ladder: Dₙ = ⟨cyclic shift P, phase-order reversal R⟩.
+/// v4 listed non-abelian channel groups as open (its §17); this walkthrough worked the dihedral case out, and v5
+/// quotes its output as the verification of Theorem 12 ("NuGA.NET walkthrough S17"). The file keeps its S17 name for
+/// that reason. The double-circuit and quaternionic cases of §19.2–19.3 are in <see cref="S19_NonAbelianCases"/>.
 ///
 /// Library types used: <see cref="DihedralSymmetry"/> (the group, its isotypic pieces, the matrix-valued transfer
 /// blocks), <see cref="CommutantAnalysis"/>, <see cref="OperatorClass"/>, <see cref="EquivariantProjection"/>,
@@ -24,7 +25,7 @@ public static class S17_DihedralSymmetry
 {
     public static void Run()
     {
-        Fmt.Chapter("17", "A non-abelian channel group: dihedral symmetry (Theorem 1 with matrix-valued blocks)");
+        Fmt.Chapter("19.1", "Dihedral ladder (Theorem 12): a non-abelian channel group with matrix-valued blocks");
 
         const int n = 5;
         var rng = new Random(17);

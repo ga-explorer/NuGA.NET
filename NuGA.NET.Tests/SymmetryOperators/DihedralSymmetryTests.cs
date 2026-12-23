@@ -9,8 +9,8 @@ using static NuGA.NET.Tests.SymmetryOperators.TestHelpers;
 namespace NuGA.NET.Tests.SymmetryOperators;
 
 /// <summary>
-/// Dihedral channel symmetry (§17 open problem, covered by Theorem 1): dimensions, matrix-valued blocks,
-/// non-commutativity, and the link to reciprocity (Theorem 9(d)). Not part of the paper's Appendix A.
+/// Theorem 12 (dihedral ladder, §19.1 of v5): dimensions, matrix-valued blocks, non-commutativity, and the link to
+/// reciprocity (Theorem 9(d)). v5 quotes this implementation's walkthrough output as its verification.
 /// </summary>
 public class DihedralSymmetryTests
 {

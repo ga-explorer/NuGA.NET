@@ -208,17 +208,18 @@
 
 --- Theorem 7: Q_N = realify(F_N) is a rotation with Q^4 = I
       N  ||QtQ-I||    det Q  ||Q^4-I||   mult(1, -1, -j, j)   McClellan-Parks   ||R(1/2)^2 - Q||
-      2    4.6e-16   1.0000    7.9e-16   (1, 1, 0, 0)         (1, 1, 0, 0)      1.9e-15
-      3    8.3e-16   1.0000    2.8e-15   (1, 1, 1, 0)         (1, 1, 1, 0)      3.2e-15
-      4    2.6e-16   1.0000    9.6e-16   (2, 1, 1, 0)         (2, 1, 1, 0)      4.1e-15
-      5    4.7e-16   1.0000    1.8e-15   (2, 1, 1, 1)         (2, 1, 1, 1)      8.9e-15
-      6    1.3e-15   1.0000    3.8e-15   (2, 2, 1, 1)         (2, 2, 1, 1)      1.0e-14
-      7    1.0e-15   1.0000    2.5e-15   (2, 2, 2, 1)         (2, 2, 2, 1)      1.6e-14
-      8    6.2e-16   1.0000    2.1e-15   (3, 2, 2, 1)         (3, 2, 2, 1)      1.5e-14
-      9    1.6e-15   1.0000    5.0e-15   (3, 2, 2, 2)         (3, 2, 2, 2)      1.6e-14
+      2    4.6e-16   1.0000    7.9e-16   (1, 1, 0, 0)         (1, 1, 0, 0)      5.7e-16
+      3    8.3e-16   1.0000    2.8e-15   (1, 1, 1, 0)         (1, 1, 1, 0)      1.4e-15
+      4    2.6e-16   1.0000    9.6e-16   (2, 1, 1, 0)         (2, 1, 1, 0)      4.6e-16
+      5    4.7e-16   1.0000    1.8e-15   (2, 1, 1, 1)         (2, 1, 1, 1)      6.3e-16
+      6    1.3e-15   1.0000    3.8e-15   (2, 2, 1, 1)         (2, 2, 1, 1)      1.1e-15
+      7    1.0e-15   1.0000    2.5e-15   (2, 2, 2, 1)         (2, 2, 2, 1)      1.2e-15
+      8    6.2e-16   1.0000    2.1e-15   (3, 2, 2, 1)         (3, 2, 2, 1)      1.2e-15
+      9    1.6e-15   1.0000    5.0e-15   (3, 2, 2, 2)         (3, 2, 2, 2)      1.8e-15
     Eigenvalues 1, -1, +-j mean rotation angles 0, pi, pi/2 only. -1 always occurs, so the rotor's
-    scalar part is zero for every N. R(t) = exp(t log Q) is the discrete fractional Fourier transform:
-    R(0) = I (phase frame), R(1) = Q (sequence frame), and R(1/2) applied twice gives Q.
+    scalar part is zero for every N. R(t) = exp(t B_N) is the discrete fractional Fourier transform:
+    R(0) = I (phase frame), R(1) = Q (sequence frame), and R(1/2) applied twice gives Q. Since v5, B_N is
+    the closed form of Theorem 11, and the spin lift's period (4 or 8 by N mod 4) is in walkthrough 18.
 
 --- Theorem 8: from generalised Clarke phasors Z = C_n u to sequence phasors q = S_n^H u
       n      q err  M vs S^H C^T   orth err  nonzeros  max/row  entry magnitudes
@@ -310,7 +311,65 @@
     => the rotor convolution with general h is input-adaptive (nonlinear) and outside every class A(G).
 
 ====================================================================================================
- PDF §17. A non-abelian channel group: dihedral symmetry (Theorem 1 with matrix-valued blocks)
+ PDF §18. The N-phase Cartan structure of the DFT rotor (Theorem 11, Corollaries 11.1-11.2)
+====================================================================================================
+
+--- Theorem 11(a)-(b): F = exp(jK), K = (pi/4)(I + R - 2H); real projectors from H and R
+      N     H^2-I     HR-RH     F^2-R  exp(jK)-F  exp(jK')-F   sum P-I     FP-lP  traces (1,-1,-j,j)  McClellan-Parks
+      2   4.1e-16   0.0e+00   3.5e-16    4.1e-16     3.6e-16   0.0e+00   2.0e-16  (1, 1, 0, 0)        (1, 1, 0, 0)
+      3   9.2e-16   0.0e+00   9.5e-16    1.4e-15     3.2e-15   1.6e-16   4.4e-16  (1, 1, 1, 0)        (1, 1, 1, 0)
+      4   2.7e-16   0.0e+00   3.5e-16    7.2e-16     1.6e-15   3.9e-17   1.2e-16  (2, 1, 1, 0)        (2, 1, 1, 0)
+      5   6.3e-16   0.0e+00   7.3e-16    3.3e-15     2.2e-15   2.0e-17   2.9e-16  (2, 1, 1, 1)        (2, 1, 1, 1)
+      6   1.2e-15   0.0e+00   1.4e-15    3.5e-15     2.8e-15   2.0e-17   4.9e-16  (2, 2, 1, 1)        (2, 2, 1, 1)
+      7   1.0e-15   0.0e+00   9.4e-16    3.2e-15     3.0e-15   4.4e-17   4.8e-16  (2, 2, 2, 1)        (2, 2, 2, 1)
+      8   8.2e-16   0.0e+00   7.8e-16    2.6e-15     4.8e-15   1.1e-16   4.3e-16  (3, 2, 2, 1)        (3, 2, 2, 1)
+      9   1.4e-15   0.0e+00   1.7e-15    5.3e-15     4.4e-15   3.9e-17   7.2e-16  (3, 2, 2, 2)        (3, 2, 2, 2)
+     10   1.0e-15   0.0e+00   8.2e-16    4.3e-15     3.0e-15   1.4e-16   4.1e-16  (3, 3, 2, 2)        (3, 3, 2, 2)
+     11   1.2e-15   0.0e+00   1.1e-15    6.3e-15     5.0e-15   1.4e-16   5.6e-16  (3, 3, 3, 2)        (3, 3, 3, 2)
+     12   1.8e-15   0.0e+00   1.7e-15    7.2e-15     3.7e-15   5.6e-17   8.5e-16  (4, 3, 3, 2)        (4, 3, 3, 2)
+     13   2.3e-15   0.0e+00   2.1e-15    6.4e-15     5.6e-15   2.7e-16   1.0e-15  (4, 3, 3, 3)        (4, 3, 3, 3)
+     14   1.7e-15   0.0e+00   1.7e-15    7.4e-15     5.9e-15   7.1e-17   7.7e-16  (4, 4, 3, 3)        (4, 4, 3, 3)
+     15   1.4e-15   0.0e+00   2.0e-15    7.7e-15     7.2e-15   2.4e-16   7.8e-16  (4, 4, 4, 3)        (4, 4, 4, 3)
+     16   1.2e-15   0.0e+00   1.2e-15    7.2e-15     6.0e-15   2.3e-16   5.9e-16  (5, 4, 4, 3)        (5, 4, 4, 3)
+
+--- N = 3: the eigenvectors of [4] lie in the ranges of P_1, P_-1, P_-j
+    P_One v - v   for v = (1.000, 0.366, 0.366)                              7.9e-17
+    P_MinusOne v - v   for v = (1.000, -1.366, -1.366)                       0.0e+00
+    P_MinusJ v - v   for v = (0.000, 1.000, -1.000)                          3.1e-16
+
+--- Theorem 11(c), (e): closed-form generator B_N and the eigenvector-free fractional path
+    N = 3: B_N - (pi B_-1 + (pi/2)(B_j - B_-j))                              3.3e-16
+    N = 3: exp(B_N) - Q_N                                                    2.2e-15
+    N = 3: R(1/2)^2 - Q_N   (R(t) = realify(sum e^(jt theta) P))             1.4e-15
+    N = 5: B_N - (pi B_-1 + (pi/2)(B_j - B_-j))                              5.5e-16
+    N = 5: exp(B_N) - Q_N                                                    5.7e-15
+    N = 5: R(1/2)^2 - Q_N   (R(t) = realify(sum e^(jt theta) P))             6.3e-16
+    N = 8: B_N - (pi B_-1 + (pi/2)(B_j - B_-j))                              3.4e-16
+    N = 8: exp(B_N) - Q_N                                                    7.4e-15
+    N = 8: R(1/2)^2 - Q_N   (R(t) = realify(sum e^(jt theta) P))             1.2e-15
+
+--- Corollary 11.1: dimension of the real commutant of Q_N
+      N  formula  null space
+      2        8           8
+      3       10          10
+      4       22          22
+      5       28          28
+      6       40          40
+      7       50          50
+      8       70          70
+
+--- Corollary 11.2 (corrects v4): the spin lift S_N in Spin(2N)
+      N  S g S^-1 - Q g  scalar part  closed product  period  predicted
+      2         3.1e-15      1.3e-16         3.2e-16       4          4
+      3         2.9e-15      1.9e-17         1.3e-15       8          8
+      4         5.0e-15      8.7e-17         3.6e-15       8          8
+      5         1.7e-14      6.3e-17         3.4e-15       4          4
+      6         2.2e-14      2.5e-17         9.6e-15       4          4
+    S^4 = (-1)^(m_j + m_-j): period 8 for N = 0, 3 (mod 4) and 4 for N = 1, 2 (mod 4). v4 said 8 for every N.
+    The vector action Q_N always has period 4, and the scalar part is 0 for every N because m_-1 >= 1.
+
+====================================================================================================
+ PDF §19.1. Dihedral ladder (Theorem 12): a non-abelian channel group with matrix-valued blocks
 ====================================================================================================
 
 --- The group D_n = <P, R>: P^n = R^2 = I and R P R = P^-1, so it is not commutative
@@ -365,3 +424,139 @@
 
 --- With time: D_n x Z_T filters have H(k, m) = H(n - k, m) on the whole surface (Theorem 3)
     max |H(k, m) - H(n - k, m)|                                              8.9e-16
+
+====================================================================================================
+ PDF §19.2-19.3. Multiplicity two (double-circuit line) and quaternionic type (dual polarization)
+====================================================================================================
+
+--- Proposition 12.1: the symmetry ladder of two three-phase circuits (commutant dimensions)
+    D3 on R^3 (x) R^2 (two circuits, real, no J)                             8
+    Dₙ × S₂ × U(1)_J: identical transposed circuits (sum/difference modes)   8 (predicted 8)
+    Dₙ × U(1)_J: transposed circuits (coupled reciprocal)                    16 (predicted 16)
+    ℤₙ × U(1)_J: untransposed balanced circuits                              24 (predicted 24)
+    Theorem 12(c) Schur prediction for D3 x U(1)_J on 2 circuits             16
+
+--- Proposition 12.1: sequence networks of the illustrative transposed line of §19.2 (ohm/km)
+    off-sequence coupling in (I2 (x) S3)^H Z (I2 (x) S3)                     8.6e-16
+    Z(+) - Z(-)                                                              0.0e+00
+    Z(0) - [zs + 2 zm],  Z(+) - [zs - zm]   (closed form)                    1.0e-15
+    Z(0) =
+      0.22 + 1.46j   0.15 + 0.82j
+      0.15 + 0.82j   0.20 + 1.38j
+    Z(+) =
+      0.07 + 0.47j   -0.00 + 0.01j
+      -0.00 + 0.01j   0.05 + 0.45j
+    |zero-sequence mutual| / |positive-sequence mutual|                      83.4
+    That ratio is why ground-fault protection of parallel lines needs zero-sequence mutual compensation.
+    rho of the line for D3 x U(1)_J on two circuits (it is in the class)     1.1e-16
+    rho for D3 x S2 x U(1)_J (the two circuits are not identical)            2.6e-02
+
+--- Theorem 13(a)-(b): polarization-independent operators are quaternionic
+    Q8 on R^4                                                                4
+    SU(2) on R^4                                                             4
+    U(2) = SU(2) x U(1) on R^4                                               2
+    SU(2) on R^4 (x) R^2 (two modes)                                         16
+    type of C^2 under SU(2)                                                  Quaternionic
+    i^2 + I, j^2 + I, k^2 + I, ij + ji   (quaternion relations)              0.0e+00
+    max || u g - g u ||, u in {i, j, k}, g an SU(2) generator                0.0e+00
+
+--- Theorem 13(c): with time shifts the j and k parts vanish (complex scalar filters)
+    T = 7: dim of the time-invariant SU(2) class (predicted T + 1 = 8)       8
+    T = 7: max || A H - H A || over its basis (no j, k part)                 8.8e-15
+    T = 9: dim of the time-invariant SU(2) class (predicted T + 1 = 10)      10
+    T = 9: max || A H - H A || over its basis (no j, k part)                 8.5e-15
+    The conjugate-linear (j, k) part needs time-varying processing such as optical phase conjugation.
+
+====================================================================================================
+ PDF §20. Windowed and nonstationary signals (Theorems 14 and 15)
+====================================================================================================
+
+--- Theorem 14: sequence projection before or after the STFT / analytic map (random 3-phase signal)
+    max_k |STFT(P_k x) - P_k STFT(x)|   (Hann 512, hop 128)                  4.5e-16
+    max_k |A(P_k x) - P_k A(x)|   (analytic map)                             1.6e-15
+
+--- Theorem 14(b)-(d): a tight frame splits energy over (piece x tile); components are circles per tile
+    frame bounds (A, B) of the circular periodic-Hann STFT, L = 64, hop 16   (1.500000, 1.500000)
+    |sum of tile energies - A ||x||^2| / that energy                         0.0e+00
+    max over tiles |sum_k E_k(tile) - E(tile)|                               3.6e-15
+    max over tiles |s_k . s_k| of the k = 1, 2 components   (Theorem 10, tile by tile) 1.8e-15
+
+--- Theorem 15(b): a modulated 3-channel ellipse (envelope bandwidth 200 bins)
+    carrier bin 400 (condition holds): analytic signal vs u e^(jwt), relative 3.3e-13
+    carrier bin 400 (condition holds): instantaneous semi-axes vs envelope   1.5e-13
+    carrier bin 150 (condition violated): analytic signal vs u e^(jwt), relative 3.2e-02
+    carrier bin 150 (condition violated): instantaneous semi-axes vs envelope 2.1e-02
+
+--- Theorem 15(c): Lyon's instantaneous symmetrical components q(t) = S^H z(t)
+    max_t | ||q(t)||^2 - ||z(t)||^2 |   (pointwise Parseval)                 1.8e-14
+    steady state: max |q_k(t) - Fortescue_k e^(jwt)|                         3.1e-14
+
+--- Theorem 15(d): two unresolved tones (unit positive sequence at bin 400, 0.3 negative at bin 420)
+    instantaneous minor semi-axis: min, max   (predicted (1 - 0.3)/sqrt2 = 0.4950) 0.4950, 0.4950
+    major-axis turns over the record   (predicted -10, half the 20-bin separation) -10.000
+    One ellipse with constant axes whose orientation precesses: the two components are not separated.
+
+====================================================================================================
+ PDF §21. Steered (rotor) convolutions (Theorems 16-18, Proposition 18.1)
+====================================================================================================
+
+--- Theorem 16: structure of the minimal-rotor convolution (N = 3, T = 32)
+    (b) T_h x - (h1 * x + T_hperp x)                                         2.5e-16
+    (a) T_h(2.5 x) - 2.5 T_h x   (positively homogeneous)                    2.6e-16
+    (a) T_h(-x) + T_h x   (not odd)                                          1.118
+    (a) time invariance (shift by 5)                                         2.9e-16
+    (c) additivity error, general h                                          0.668
+    (c) additivity error, h along e1                                         3.1e-16
+    (d) equivariance error, rotation about e1, general h                     0.559
+    (d) equivariance error, rotation about e1, h along e1                    2.4e-16
+    (d) T_h[g x] - g T_(g^-1 h)[x]                                           3.2e-16
+    (d) equivariance error, random rotation                                  1.131
+
+--- Theorem 17: linear steering only in dimensions 1, 2, 4, 8 (Hurwitz)
+      N   minimal rotor additivity   algebra steering additivity   L_u in SO(N), L_u 1 = u
+      2                    2.5e-16                       2.1e-16                   0.0e+00
+      3                      0.431                             -                         -
+      4                      0.554                       2.6e-16                   4.4e-16
+      8                      0.514                       2.8e-16                   1.8e-15
+
+--- Theorem 18: the Haar average converges to h1 * x at the rate M^(-1/2) (N = 3, T = 16)
+    M = 100: relative error of the Haar average vs h1 * x                    0.2092
+    M = 400: relative error of the Haar average vs h1 * x                    0.0785
+    M = 1600: relative error of the Haar average vs h1 * x                   0.0552
+    stabilizer factor k = Phi(u)^-1 g^-1 Phi(g u) fixes e1 (200 Haar draws)  2.2e-15
+
+--- Proposition 18.1: Wiener kernel of the memoryless map f(x) = |x| Phi_min(x/|x|) v
+    L = v1 I + vperp e1^T/(N - 1) - e1 vperp^T:
+        0.685   2.948   0.567
+       -1.474   0.685       0
+       -0.283       0   0.685
+    max |E[f(x) x^T] - L|   (Monte Carlo, 2e5 samples)                       0.0127
+    L is linear but not rotation-equivariant; the Haar projection keeps only v1 I.
+
+====================================================================================================
+ PDF §22. Passivity and stability on the ladder (Theorems 19-21)
+====================================================================================================
+
+--- Theorem 19(b): projection onto Z3 x U(1)_J preserves passivity, margin and gain (2000 random passive A)
+    violations: passivity, margin, gain                                      0, 0, 0
+
+--- Theorem 19(c): certificate ||A - P_G A|| < lambda_min(sym P_G A) on 5000 near-symmetric operators
+    certified, of which non-passive                                          2077, 0
+    a non-passive operator with a passive projection has rho_G               0.041
+
+--- Theorem 19(a): a Z3 x Z12 filter is passive iff Re H(k, m) >= 0 on the grid
+    min Re H = 0: lambda_min(sym A)                                          -8.9e-16
+    one conjugate pair of bins at Re H = -0.1: lambda_min(sym A)             -0.100
+
+--- Theorem 20: rotating-frame operators, one augmented 2 x 2 block per mirror pair
+    random dynamic operator (T = 48): augmented-block min, direct min eigenvalue -2.2627, -2.2627
+    lossless purely conjugate-linear operator (A = 0, odd B): || sym part || 3.3e-15
+    dq example of [4] (axis gains 1.0, 0.6): passive, rho_J                  True, 0.2425
+    largest rho_J among passive random 2 x 2 maps (bound 1/sqrt2 = 0.7071)   0.7069
+
+--- Theorem 21: a balanced three-phase loop, A_cl = circ(-1, 0.6, 0.3) - circ(0.4, -0.9, 0.5)
+    per-sequence eigenvalues mu_k                                            (-0.1000 + 0.0000j, -2.0500 - 1.4722j, -2.0500 + 1.4722j)
+    max distance from state-space eigenvalues to the mu_k                    1.4e-15
+    margin delta, normality defect                                           0.1000, 0.0e+00
+    random unbalanced perturbations with ||Delta|| < delta: count, unstable  9936, 0
+    beyond the margin: unstable (the bound is not vacuous)                   471

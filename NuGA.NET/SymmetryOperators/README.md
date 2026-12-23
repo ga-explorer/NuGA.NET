@@ -1,6 +1,9 @@
 # SymmetryOperators — symmetry-indexed operator theory for vector-valued signals
 
-This folder implements Part III of *Symmetry-Indexed Operator Theory for Vector-Valued Signals* (v4, 20 Dec 2026).
+This folder implements Parts III and IV of *Symmetry-Indexed Operator Theory for Vector-Valued Signals* (v5,
+21 Dec 2026). v5 keeps Parts I–III of v4 (same section and theorem numbers) with one correction, the spin-lift period
+in Theorem 7, and adds Part IV (§17–23), which takes the five problems v4 left open. "What changed in v5" below lists
+the code that changed.
 Every type's XML comment names the definition or theorem it implements, so you can start at any class and find
 the paper text it comes from, or start at a theorem below and find its code and its test.
 
@@ -12,7 +15,7 @@ the paper text it comes from, or start at a theorem below and find its code and 
 > averaging. (Executive summary; Axiom of §6.)
 
 The code follows that chain: `Signals` → `Symmetry` → `Operators` → `Transforms` → `Polarization` → `Ladder`.
-Each namespace depends only on the ones before it.
+Part IV adds `TimeFrequency` (§20), `Nonlinear` (§21) and `Passivity` (§22), which build on the same namespaces.
 
 ## How this reads as Algebraic Signal Processing (Püschel–Moura)
 
@@ -47,17 +50,47 @@ Each namespace depends only on the ones before it.
 | Cor 4.1 | analytic map is an isometry onto ⊕ ℂⁿ | `AnalyticMap` | T4 |
 | Thm 5 | rotating-frame operators couple ω with 2ω₀ − ω | `RotatingFrameOperator`, `SymmetryGroups.TwistedTimeShift` | T5 |
 | Thm 6, Cor 6.1 | z = αe₊ + βe₋; Fortescue = Clarke-plane polarization | `PolarizationDecomposition`, `CircularComponent` | T6 |
-| Thm 7 | Q_N ∈ SO(2N), Q⁴ = I, McClellan–Parks multiplicities; fractional path | `RealifiedDftRotor` | T7 |
+| Thm 7 (corrected in v5) | Q_N ∈ SO(2N), Q⁴ = I, McClellan–Parks multiplicities; fractional path; spin-lift period 8 only for N ≡ 0, 3 (mod 4) | `RealifiedDftRotor` (`SpinLiftPeriod`) | T7, `CartanStructureTests` |
 | Thm 8 | sparse Clarke → sequence map, entries {0, ±1, ±1/√2}, P/N transfers | `SparseSequenceRealization` | T8 |
 | Thm 9 | Parseval, real pairing, self-conjugate sectors, reciprocity, order four | `SpectralInvariants`, `CirculantOperator.ReciprocityGap` | T3, C3 |
 | Thm 10 | sₖ·sₖ = [2k ≡ 0]; sequence components are circles | `Isotropy` | T9 |
 | §16, Prop 10.2 | three-step polarized harmonic spectrum; fixed vs adaptive planes | `PolarizedHarmonicSpectrum`, `PlaneMode` | T9 |
-| §15 Table 4 | the ladder of operator classes | `Ladder.OperatorLadder` | — |
-| §17, Thm 1 | dihedral Dₙ = ⟨P, R⟩: real-type planes, ⊕ M_c(ℝ) blocks, non-commutative class; with J = reciprocal circuits | `Symmetry.DihedralSymmetry`, `SymmetryGroups.Dihedral*`, `OperatorLadder.DihedralRungs` | `DihedralSymmetryTests` |
+| §15 Table 4 (v5) | the ladder of operator classes, with the four v5 rows | `Ladder.OperatorLadder.Table4` | — |
+| Thm 11 (§18) | F = exp(jK), K = (π/4)(I + R − 2H); real projectors ¼(I ± H)(I ± R); eigenblades; B_N; fractional path Fᵗ = Σ e^{jtθ}P | `Transforms.DftCartanStructure` | V1, `CartanStructureTests` |
+| Thm 11(d), Cor 11.2 | closed rotor; S_N⁴ = (−1)^{mⱼ+m₋ⱼ}; scalar part 0 | `Transforms.SpinLift` (Jordan–Wigner Clifford matrices), `DftCartanStructure.SpinLiftPeriod` | V1 |
+| Cor 11.1 | dim commutant of Q_N = (2m₁)² + (2m₋₁)² + 2(mⱼ + m₋ⱼ)² | `DftCartanStructure.PredictedCommutantDimension` | V1 |
+| Thm 12 (§19.1) | dihedral Dₙ = ⟨P, R⟩: real-type planes, ⊕ M_c(ℝ) blocks, non-commutative class; with J = reciprocal circuits | `Symmetry.DihedralSymmetry`, `SymmetryGroups.Dihedral*`, `OperatorLadder.DihedralRungs` | `DihedralSymmetryTests` |
+| Thm 12(c), Prop 12.1 (§19.2) | Dₙ × U(1)_J on c circuits: dim 2c²(⌊n/2⌋ + 1); double-circuit sequence networks Z(0) = zs + 2zm, Z(±) = zs − zm; ladder 24, 16, 8 | `DihedralSymmetry.OnCircuits/DecompositionOnCircuits`, `Operators.MultiCircuitSequenceNetwork`, `OperatorLadder.CircuitRungs` | V2, `NonAbelianV5Tests` |
+| Thm 13 (§19.3) | SU(2) on Jones vectors is quaternionic: commutant ℍ = ⟨I, i, 𝐣, 𝐤⟩, M_m(ℍ) on m modes, ℂ with U(1); time-invariant ⇒ no 𝐣, 𝐤 part | `Symmetry.DualPolarizationSymmetry`, `SpecialUnitaryPolarizationGroup` | V2, `NonAbelianV5Tests` |
+| Thm 14 (§20) | channel maps commute with any channel-uniform analysis (STFT, analytic map, bin grouping); tight-frame energy per piece and tile | `TimeFrequency.ChannelUniformAnalysis` | V3, `TimeFrequencyTests` |
+| Thm 15 (§20) | instantaneous polarization; Bedrosian condition; Lyon's instantaneous components; precession of unresolved tones | `TimeFrequency.InstantaneousPolarization` | V3, `TimeFrequencyTests` |
+| Thm 16 (§21) | steered convolution = h₁ ∗ x + T_{h⊥}; positively homogeneous, not odd; additive iff h⊥ = 0; stabilizer equivariance | `Nonlinear.SteeredConvolution`, `Nonlinear.SteeringFields.MinimalRotor` | V4, `SteeredConvolutionTests` |
+| Thm 17 (§21) | linear steering only for N = 1, 2, 4, 8 (Hurwitz); ℂ, ℍ, 𝕆 left multiplication | `SteeringFields.LeftMultiplication` (Cayley–Dickson) | V4 |
+| Thm 18, Prop 18.1 (§21) | Haar projection 𝒫(T_h) = h₁ ∗ x; Wiener kernel h₁I + h⊥e₁ᵀ/(N − 1) − e₁h⊥ᵀ | `SteeredConvolution.HaarAverage/WienerKernel`, `SteeringFields.StabilizerFactor` | V4 |
+| Thm 19 (§22) | blockwise passivity (Re H ≥ 0); projection keeps passivity and gain; certificate ‖A − 𝒫A‖ < ε | `Passivity.PassivityAnalysis`, `PassivityCertificate` | V5, `PassivityTests` |
+| Thm 20 (§22) | rotating-frame passivity by augmented mirror blocks; memoryless r ≥ |b|, ρ_J ≤ 1/√2 | `RotatingFrameOperator.AugmentedBlock/IsPassive/FromMultipliers`, `Passivity.MemorylessPassivity` | V5 |
+| Thm 21 (§22) | per-sequence loop tests; unbalance margin δ (Bauer–Fike) | `Passivity.BalancedStability` | V5 |
 | §5, D1 | Dalal's rotor convolution is not additive unless h ∥ e₁ | existing `QuadraticSpaces.Signals.VectorSignals.VVConvolve` | D1 |
 
-The tests live in the separate project `NuGA.NET.Tests/SymmetryOperators/` and are named by these ids. Run them
-with `dotnet test NuGA.NET.Tests` from the solution folder.
+The tests live in the separate project `NuGA.NET.Tests/SymmetryOperators/` and are named by these ids (T, C, D from
+Appendix A; V1–V5 are the v5 checks of Appendix B). Run them with `dotnet test NuGA.NET.Tests` from the solution
+folder: 149 tests.
+
+## What changed in v5
+
+| Change in the paper | Change in the code |
+| --- | --- |
+| Theorem 7: spin-lift period is 8 only for N ≡ 0, 3 (mod 4), 4 otherwise | `RealifiedDftRotor`: comments corrected, new `SpinLiftPeriod` and `Cartan`; `Generator` and `FractionalPath` now use the closed form of Theorem 11 instead of a real-Schur logarithm (same API, same endpoints, error of R(½)² − Q down from 1.5e-14 to 1.2e-15 at N = 8) |
+| §18 Theorem 11, Cor 11.1–11.2 (new) | `DftCartanStructure`, `SpinLift`, `DftEigenvalue` |
+| §19 Theorem 12 (the dihedral case, which v5 quotes from walkthrough S17) | citations in `DihedralSymmetry`, `SymmetryGroups.Dihedral`, `OperatorLadder` changed from "§17" to Theorem 12 |
+| §19.2 Theorem 12(c), Prop 12.1 (new) | `DihedralSymmetry.OnCircuits`, `DecompositionOnCircuits`, `MultiCircuitSequenceNetwork`, `OperatorLadder.CircuitRungs` |
+| §19.3 Theorem 13 (new) | `DualPolarizationSymmetry`, `SpecialUnitaryPolarizationGroup` |
+| §20 Theorems 14–15 (new) | namespace `TimeFrequency` |
+| §21 Theorems 16–18, Prop 18.1 (new) | namespace `Nonlinear` |
+| §22 Theorems 19–21 (new) | namespace `Passivity`, plus Theorem 20 members on `RotatingFrameOperator` |
+| Table 4: four new rows, Theorem 20 on the rotating-frame row | `OperatorLadder.Table4` (12 rows) |
+
+Nothing was renamed or removed, so code written against the v4 library still compiles.
 
 ## Conventions
 
@@ -76,27 +109,33 @@ with `dotnet test NuGA.NET.Tests` from the solution folder.
 - **Continuous groups** (U(1), SO(N), tori) are described by Lie-algebra generators for the commutant and by a
   closed-form Haar average.
 
-## Dihedral symmetry (§17, a worked non-abelian case)
+## Dihedral symmetry (Theorem 12, §19)
 
-§17 lists non-abelian channel groups as an open problem. `Symmetry.DihedralSymmetry` works out the first one,
-Dₙ = ⟨P, R⟩ with P the cyclic phase shift and R the phase-order reversal (keep a, swap b ↔ c).
+v4 listed non-abelian channel groups as an open problem (its §17). `Symmetry.DihedralSymmetry` worked out the first
+one, Dₙ = ⟨P, R⟩ with P the cyclic phase shift and R the phase-order reversal (keep a, swap b ↔ c), and v5 states it
+as Theorem 12, quoting the walkthrough's output as its verification.
 
 | Group, space | Pieces (Theorem 1) | dim 𝒜(G) | Transfer object |
 | --- | --- | --- | --- |
 | Dₙ on ℝⁿ | zero, (even n) alternating, ⌊(n−1)/2⌋ planes, all real type, m = 1 | ⌊n/2⌋ + 1 | one real gain per piece (symmetric circulants) |
 | Dₙ on ℝ²ⁿ (no J) | same pieces, multiplicity 2 | 4(⌊n/2⌋ + 1) | one 2 × 2 real matrix per piece: non-commutative |
 | Dₙ × U(1)_J on ℝ²ⁿ | same pieces, complex type, m = 1 | 2(⌊n/2⌋ + 1) | one complex gain per piece: balanced reciprocal circuits |
+| Dₙ × U(1)_J on ℂⁿ ⊗ ℂᶜ (c circuits, Thm 12(c)) | same pieces, complex type, m = c | 2c²(⌊n/2⌋ + 1) | one c × c complex matrix per piece (Prop 12.1) |
 
 The reflection anticommutes with the rotation that makes each ℤₙ plane complex type, so each plane becomes real
 type. That is why the class with J is the reciprocal circuits (λₖ = λ_{n−k}): Theorem 9(d) follows from symmetry.
 `TransferBlocks` and `FromTransferBlocks` write out the isomorphism 𝒜(Dₙ) ≅ ⊕_ρ M_c(ℝ), and the tests check that
-it multiplies blocks correctly. The walkthrough is `Walkthroughs/S17_DihedralSymmetry.cs`.
+it multiplies blocks correctly. The walkthroughs are `Walkthroughs/S17_DihedralSymmetry.cs` (kept under its v4 name)
+and `Walkthroughs/S19_NonAbelianCases.cs` (double-circuit line and dual polarization).
 
 ## Not covered (deliberately)
 
-- Check C4 (the draft's 15° in-plane rotation) needs the draft's matrices R₁, R₂, which the v4 paper does not
+- Check C4 (the draft's 15° in-plane rotation) needs the draft's matrices R₁, R₂, which the paper does not
   reproduce.
-- The general LPTV harmonic transfer function beyond Theorem 5's single mirror sideband, and the N-phase Cartan
-  eigenblades (§17, open problems).
+- The open problems of v5 §23: multicomponent nonstationary separation, an input–output theory of the nonlinear part
+  of steered operators (and octonionic equivariance), causal (positive-real) and LPTV passivity, sharp unbalance
+  margins for non-normal loops, and further groups (full permutation group, multi-three-phase windings).
+- Theorem 21(a)'s generalized Nyquist criterion for rational loops: the library gives the per-block eigenvalue tests
+  for state matrices, not a Nyquist plot.
 - A general numerical isotypic decomposition for arbitrary groups; Theorem 1 is checked by commutant dimension, with
   closed-form decompositions for every group in Table 3.

@@ -49,7 +49,7 @@ public static class SymmetryGroups
             [PhasorVector.RealifiedCyclicShift(n), PhasorVector.J(n), PhasorVector.K(n)]);
 
     /// <summary>
-    /// The dihedral group Dₙ = ⟨cyclic shift, phase-order reversal⟩ on ℝⁿ (§17, non-abelian channel groups).
+    /// The dihedral group Dₙ = ⟨cyclic shift, phase-order reversal⟩ on ℝⁿ (Theorem 12, §19.1).
     /// Commutant: symmetric circulants, dimension ⌊n/2⌋ + 1. See <see cref="DihedralSymmetry"/>.
     /// </summary>
     public static FiniteMatrixGroup Dihedral(int n) => DihedralSymmetry.OnChannels(n);

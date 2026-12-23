@@ -12,8 +12,8 @@ namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 /// Theorem 8 says that, after the constant real Clarke stage, the step to sequence phasors is an extremely sparse
 /// orthogonal map with entries 0, ±1, ±1/√2 — proving, for every n, the pattern the draft tabulated.
 ///
-/// Library types used: <see cref="RealifiedDftRotor"/> (Matrix, EigenvalueMultiplicities, FractionalPath — which
-/// calls the existing NuGA.NET real-Schur matrix logarithm and exponential), <see cref="DftEigenvalueMultiplicities"/>,
+/// Library types used: <see cref="RealifiedDftRotor"/> (Matrix, EigenvalueMultiplicities, FractionalPath, which since
+/// v5 uses the closed-form generator of Theorem 11 from <see cref="DftCartanStructure"/>), <see cref="DftEigenvalueMultiplicities"/>,
 /// <see cref="ClarkeTransform"/>, <see cref="SequenceTransform"/> and <see cref="SparseSequenceRealization"/>.
 /// </summary>
 public static class S13_DftRotorAndSparseRealization
@@ -38,8 +38,9 @@ public static class S13_DftRotorAndSparseRealization
             Console.WriteLine($"    {n,3} {Fmt.E(orth),10} {Fmt.F(q.Determinant(), 4),8} {Fmt.E(q4),10}   {Mult(m),-18}   {Mult(mp),-15}{(m == mp ? "" : " <-- MISMATCH")}   {Fmt.E(halfErr)}");
         }
         Fmt.Line("Eigenvalues 1, -1, +-j mean rotation angles 0, pi, pi/2 only. -1 always occurs, so the rotor's");
-        Fmt.Line("scalar part is zero for every N. R(t) = exp(t log Q) is the discrete fractional Fourier transform:");
-        Fmt.Line("R(0) = I (phase frame), R(1) = Q (sequence frame), and R(1/2) applied twice gives Q.");
+        Fmt.Line("scalar part is zero for every N. R(t) = exp(t B_N) is the discrete fractional Fourier transform:");
+        Fmt.Line("R(0) = I (phase frame), R(1) = Q (sequence frame), and R(1/2) applied twice gives Q. Since v5, B_N is");
+        Fmt.Line("the closed form of Theorem 11, and the spin lift's period (4 or 8 by N mod 4) is in walkthrough 18.");
 
         Fmt.Section("Theorem 8: from generalised Clarke phasors Z = C_n u to sequence phasors q = S_n^H u");
         Console.WriteLine($"    {"n",3} {"q err",10} {"M vs S^H C^T",13} {"orth err",10} {"nonzeros",9} {"max/row",8}  entry magnitudes");
