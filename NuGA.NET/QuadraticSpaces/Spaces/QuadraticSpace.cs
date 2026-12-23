@@ -1323,15 +1323,25 @@ public abstract class QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>(
     }
 
     /// <summary>
-    /// The similitude of a bivector value. It is computed from the bivector's coefficient matrix by the abstract
-    /// coefficient-matrix conversion.
+    /// The similitude s·exp(L) of a bivector value. The rotor is computed from the bivector's coefficient matrix by the
+    /// abstract coefficient-matrix conversion.
     /// </summary>
-    /// <param name="bivector">The bivector value.</param>
-    /// <returns>The similitude of the bivector.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public TSimilitude SimilitudeFromBivector(TBivector bivector)
+    /// <param name="bivector">The bivector value, which must belong to a space with this metric.</param>
+    /// <param name="scalingFactor">The scale s.</param>
+    /// <returns>The similitude of the bivector times the scale.</returns>
+    public TSimilitude SimilitudeFromBivector(TBivector bivector, double scalingFactor = 1.0)
     {
-        return SimilitudeFromBivectorCoefficientsMatrix(bivector.CoefficientsMatrix);
+        ArgumentNullException.ThrowIfNull(bivector);
+
+        if (!IsSameMetric(bivector.BaseSpace))
+            throw new ArgumentException("The bivector belongs to a space with a different metric.", nameof(bivector));
+
+        if (!double.IsFinite(scalingFactor))
+            throw new ArgumentException("Scaling factor must be finite.", nameof(scalingFactor));
+
+        var rotor = SimilitudeFromBivectorCoefficientsMatrix(bivector.CoefficientsMatrix);
+
+        return scalingFactor == 1.0 ? rotor : Similitude(rotor.ReflectionVectorsMatrix, scalingFactor);
     }
 
     /// <summary>

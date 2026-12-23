@@ -124,6 +124,81 @@ public sealed class WittQuadraticSpace :
     public static WittQuadraticSpace Witt(int positiveDimensions, int negativeDimensions, NumericalTolerances tolerances)
         => new WittQuadraticSpace(positiveDimensions, negativeDimensions, tolerances.SetDimensions(positiveDimensions + negativeDimensions));
 
+    /// <summary>Creates the negative definite Witt space, which has no null pairs.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace AntiEuclidean(int dimensions) =>
+        Witt(0, dimensions);
+
+    /// <summary>Creates the negative definite Witt space, which has no null pairs. The tolerances are derived from one zero tolerance.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="zeroTolerance">The zero tolerance used to derive the full set of tolerances.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace AntiEuclidean(int dimensions, double zeroTolerance) =>
+        Witt(0, dimensions, zeroTolerance);
+
+    /// <summary>Creates the negative definite Witt space, which has no null pairs. The tolerances are given.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="tolerances">The tolerances to use. Their dimension is set to that of the space.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace AntiEuclidean(int dimensions, NumericalTolerances tolerances) =>
+        Witt(0, dimensions, tolerances);
+
+    /// <summary>Creates the Witt space with one positive and n − 1 negative directions.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace Lorentzian(int dimensions) =>
+        Witt(1, dimensions - 1);
+
+    /// <summary>Creates the Witt space with one positive and n − 1 negative directions. The tolerances are derived from one zero tolerance.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="zeroTolerance">The zero tolerance used to derive the full set of tolerances.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace Lorentzian(int dimensions, double zeroTolerance) =>
+        Witt(1, dimensions - 1, zeroTolerance);
+
+    /// <summary>Creates the Witt space with one positive and n − 1 negative directions. The tolerances are given.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="tolerances">The tolerances to use. Their dimension is set to that of the space.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace Lorentzian(int dimensions, NumericalTolerances tolerances) =>
+        Witt(1, dimensions - 1, tolerances);
+
+    /// <summary>Creates the Witt space with p positive and q negative directions; the same as Witt(p, q).</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace SemiEuclidean(int p, int q) =>
+        Witt(p, q);
+
+    /// <summary>Creates the Witt space with p positive and q negative directions; the same as Witt(p, q). The tolerances are derived from one zero tolerance.</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="zeroTolerance">The zero tolerance used to derive the full set of tolerances.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace SemiEuclidean(int p, int q, double zeroTolerance) =>
+        Witt(p, q, zeroTolerance);
+
+    /// <summary>Creates the Witt space with p positive and q negative directions; the same as Witt(p, q). The tolerances are given.</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="tolerances">The tolerances to use. Their dimension is set to that of the space.</param>
+    /// <returns>The Witt space.</returns>
+    public static WittQuadraticSpace SemiEuclidean(int p, int q, NumericalTolerances tolerances) =>
+        Witt(p, q, tolerances);
+
+    /// <summary>
+    /// Creates the Witt space with the signature (p, q, r). A Witt metric is not degenerate, so r must be 0. The
+    /// parameter exists so that the four families have the same factory.
+    /// </summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="r">The number of zero directions, which must be 0.</param>
+    /// <returns>The Witt space.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">r is not 0.</exception>
+    public static WittQuadraticSpace FromSignature(int p, int q, int r = 0) =>
+        r == 0 ? Witt(p, q) : throw new ArgumentOutOfRangeException(nameof(r), "A Witt metric has no zero directions.");
+
     /// <summary>
     /// Cached Hadamard-type matrix H returned by GetHadamardMatrix, or null until it is first built.
     /// </summary>
@@ -137,7 +212,35 @@ public sealed class WittQuadraticSpace :
     /// <summary>
     /// The canonical space with the same signature (p, q, 0). It is created on first use and then reused.
     /// </summary>
-    internal CanonicalQuadraticSpace CanonicalSpace => field ??= ToCanonicalSpace();
+    public CanonicalQuadraticSpace CanonicalSpace => field ??= ToCanonicalSpace();
+
+    /// <summary>The same space as <see cref="CanonicalSpace"/>, under the name that Sylvester spaces use.</summary>
+    public CanonicalQuadraticSpace BaseMetricSpace => CanonicalSpace;
+
+    /// <inheritdoc />
+    protected override (int P, int Q, int R) ComputeSignature() => (PositiveDimensions, NegativeDimensions, 0);
+
+    /// <summary>Maps a vector from Witt to canonical coordinates, Hᵀ·v.</summary>
+    /// <param name="v">The vector in Witt coordinates.</param>
+    /// <returns>The vector in canonical coordinates.</returns>
+    public RealVector MapVectorToBaseSpace(RealVector v)
+        => MapColumnVectorsToCanonical(v.ToColumnMatrix()).Column(0);
+
+    /// <summary>Maps a vector from canonical to Witt coordinates, H·v.</summary>
+    /// <param name="v">The vector in canonical coordinates.</param>
+    /// <returns>The vector in Witt coordinates.</returns>
+    public RealVector MapVectorFromBaseSpace(RealVector v)
+        => MapColumnVectorsFromCanonical(v.ToColumnMatrix()).Column(0);
+
+    /// <summary>Maps each column of a matrix from Witt to canonical coordinates.</summary>
+    /// <param name="v">The column vectors in Witt coordinates.</param>
+    /// <returns>The column vectors in canonical coordinates.</returns>
+    public RealMatrix MapColumnVectorsToBaseSpace(RealMatrix v) => MapColumnVectorsToCanonical(v);
+
+    /// <summary>Maps each column of a matrix from canonical to Witt coordinates.</summary>
+    /// <param name="v">The column vectors in canonical coordinates.</param>
+    /// <returns>The column vectors in Witt coordinates.</returns>
+    public RealMatrix MapColumnVectorsFromBaseSpace(RealMatrix v) => MapColumnVectorsFromCanonical(v);
 
     /// <summary>
     /// The metric matrix M in Witt layout, a sparse symmetric n × n matrix.
@@ -759,7 +862,7 @@ public sealed class WittQuadraticSpace :
     /// </summary>
     /// <param name="matrix">The matrix to map, an n × n matrix.</param>
     /// <returns>A new dense n × n matrix in canonical coordinates.</returns>
-    internal DenseMatrix MapMatrixToCanonical(RealMatrix matrix)
+    public DenseMatrix MapMatrixToCanonical(RealMatrix matrix)
     {
         var n = Dimensions;
         var source = matrix.AsColumnMajorArray() ?? matrix.ToColumnMajorArray();
@@ -780,7 +883,7 @@ public sealed class WittQuadraticSpace :
     /// </summary>
     /// <param name="matrix">The matrix to map, an n × n matrix.</param>
     /// <returns>A new dense n × n matrix in Witt coordinates.</returns>
-    internal DenseMatrix MapMatrixFromCanonical(RealMatrix matrix)
+    public DenseMatrix MapMatrixFromCanonical(RealMatrix matrix)
     {
         var n = Dimensions;
         var source = matrix.AsColumnMajorArray() ?? matrix.ToColumnMajorArray();
@@ -802,7 +905,7 @@ public sealed class WittQuadraticSpace :
     /// <param name="columns">The column vectors in canonical coordinates. Its row count must equal Dimensions.</param>
     /// <returns>A new dense matrix with the same shape, in Witt coordinates.</returns>
     /// <exception cref="ArgumentException">Thrown when the row count does not equal Dimensions.</exception>
-    internal DenseMatrix MapColumnVectorsFromCanonical(RealMatrix columns)
+    public DenseMatrix MapColumnVectorsFromCanonical(RealMatrix columns)
     {
         var n = Dimensions;
         if (columns.RowCount != n)
@@ -824,7 +927,7 @@ public sealed class WittQuadraticSpace :
     /// <param name="columns">The column vectors in Witt coordinates. Its row count must equal Dimensions.</param>
     /// <returns>A new dense matrix with the same shape, in canonical coordinates.</returns>
     /// <exception cref="ArgumentException">Thrown when the row count does not equal Dimensions.</exception>
-    internal DenseMatrix MapColumnVectorsToCanonical(RealMatrix columns)
+    public DenseMatrix MapColumnVectorsToCanonical(RealMatrix columns)
     {
         var n = Dimensions;
         if (columns.RowCount != n)

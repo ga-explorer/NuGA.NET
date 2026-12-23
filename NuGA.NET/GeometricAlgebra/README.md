@@ -15,7 +15,7 @@ terms, and products only visit pairs of stored terms.
 | [`Processors`](Processors/README.md) | `XGaFloat64Processor`, the entry point of the algebra: a metric plus factories. |
 | [`LinearMaps`](LinearMaps/README.md) | Outermorphisms, rotors, versors, reflectors and projectors. |
 | [`Frames`](Frames/README.md), [`Subspaces`](Subspaces/README.md) | Vector frames and Gram-Schmidt; subspaces represented by blades. |
-| `Spaces`, [`Spaces/Conformal`](Spaces/Conformal/README.md) | Euclidean, projective and conformal spaces. |
+| `Spaces`, [`Spaces/Conformal`](Spaces/Conformal/README.md) | Euclidean, projective and conformal spaces. `XGaQuadraticSpaceAlgebra` gives the full algebra of any `QuadraticSpaces` metric, also one that is not diagonal, and converts subspaces, bivectors and similitudes to multivectors and back. |
 | `Combinations` | Linear combinations of named multivectors, used to build expressions. |
 | [`Numerical`](Numerical/README.md) | Numerical algorithms on bivectors (alignment, 4D bivector exponentials). |
 | [`Structures`](Structures/README.md), `GuidedBinaryTraversal` | Legacy dense/sparse storage and the guided binary traversal product algorithm used by code generators. |

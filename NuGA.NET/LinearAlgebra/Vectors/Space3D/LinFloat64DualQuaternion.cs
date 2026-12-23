@@ -108,12 +108,18 @@ public readonly record struct LinFloat64DualQuaternion
         );
     }
 
+    /// <summary>
+    /// True if v·m = 0 up to a rounding error, which is relative to the lengths of both vectors.
+    /// </summary>
+    private static bool IsPluckerPair(in LinFloat64Vector3D direction, in LinFloat64Vector3D moment) =>
+        Math.Abs(direction.VectorDot(moment)) <= Float64Utils.DefaultTolerance * Math.Max(1d, direction.L2Norm() * moment.L2Norm());
+
     /// <summary>Line (Plücker): L = v + m·ε, where (v·m) = 0.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion Line(double vx, double vy, double vz, double mx, double my, double mz)
     {
         Debug.Assert(
-            Math.Abs(vx * mx + vy * my + vz * mz) < Float64Utils.DefaultTolerance,
+            IsPluckerPair(LinFloat64Vector3D.Create(vx, vy, vz), LinFloat64Vector3D.Create(mx, my, mz)),
             "Plücker condition (v·m = 0) must hold."
         );
         
@@ -130,7 +136,7 @@ public readonly record struct LinFloat64DualQuaternion
     public static LinFloat64DualQuaternion Line(in LinFloat64Vector3D direction, in LinFloat64Vector3D moment)
     {
         Debug.Assert(
-            Math.Abs(direction.VectorDot(moment)) < Float64Utils.DefaultTolerance,
+            IsPluckerPair(direction, moment),
             "Plücker condition (v·m = 0) must hold."
         );
         
@@ -148,7 +154,7 @@ public readonly record struct LinFloat64DualQuaternion
         var moment = momentBivector.Dual3D();
         
         Debug.Assert(
-            Math.Abs(direction.VectorDot(moment)) < Float64Utils.DefaultTolerance,
+            IsPluckerPair(direction, moment),
             "Plücker condition (v·m = 0) must hold."
         );
         
@@ -438,7 +444,7 @@ public readonly record struct LinFloat64DualQuaternion
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64DualQuaternion operator /(in LinFloat64DualQuaternion q, double scalar)
     {
-        Debug.Assert(!scalar.IsNearZero());
+        Debug.Assert(scalar != 0d);
         var inv = 1.0d / scalar;
         return new LinFloat64DualQuaternion(q.RealPart * inv, q.DualPart * inv);
     }

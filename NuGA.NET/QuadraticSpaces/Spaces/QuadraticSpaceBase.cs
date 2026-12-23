@@ -161,6 +161,37 @@ public abstract class QuadraticSpaceBase
     /// <summary>True when M is not diagonal.</summary>
     public bool IsNonDiagonal => !IsDiagonal;
 
+    private (int P, int Q, int R)? _signature;
+
+    /// <summary>
+    /// The signature (p, q, r) of the metric: the numbers of positive, negative and zero eigenvalues of M. It does not
+    /// depend on the coordinates, so all families of spaces with the same metric up to a basis change agree on it.
+    /// </summary>
+    public (int P, int Q, int R) Signature => _signature ??= ComputeSignature();
+
+    /// <summary>
+    /// True for the signature (n − 1, 1, 0) in any layout. In contrast, <see cref="IsMinkowski"/> also needs the
+    /// canonical order of the basis, so it is false for a Witt space.
+    /// </summary>
+    public bool HasMinkowskiSignature => Signature is (_, 1, 0);
+
+    /// <summary>True for the signature (n − 1, 0, 1) in any layout.</summary>
+    public bool HasGalileanSignature => Signature is (_, 0, 1);
+
+    /// <summary>
+    /// Counts the signs of the eigenvalues of M. Families that know their signature override this method.
+    /// </summary>
+    /// <returns>The numbers of positive, negative and zero eigenvalues.</returns>
+    protected virtual (int P, int Q, int R) ComputeSignature()
+    {
+        var eigenvalues = MetricMatrix.Evd(Symmetricity.Symmetric).EigenValues.Select(x => x.Real).ToArray();
+        var limit = Tolerances.Rank * eigenvalues.Max(Math.Abs);
+        var p = eigenvalues.Count(x => x > limit);
+        var q = eigenvalues.Count(x => x < -limit);
+
+        return (p, q, Dimensions - p - q);
+    }
+
     /// <summary>Creates the base state of a quadratic space and stores its tolerance set.</summary>
     /// <param name="dimensions">Dimensions of the quadratic space</param>
     /// <param name="tolerances">Tolerance set to use for all relative tests. Must pass its own validity check.</param>
@@ -179,7 +210,8 @@ public abstract class QuadraticSpaceBase
     /// <summary>
     /// Shared core of the Newton-based optimal frame solvers. It forms X = B·A*ᵀ·M, completes X on the M-complement
     /// of span(A) when A has fewer than n columns, and then takes the nearest metric isometry to X by Newton
-    /// iteration. It falls back to the Euclidean map when M is degenerate or Newton does not converge. When
+    /// iteration. For a degenerate M the non-degenerate part and the radical are solved separately. If Newton does not
+    /// converge, it falls back to the Euclidean map and reports it through NumericalAccuracy. When
     /// properRotation is true and M is definite, a result with non-positive determinant is replaced by the nearest
     /// proper rotation.
     /// </summary>
@@ -205,9 +237,9 @@ public abstract class QuadraticSpaceBase
         var n = Dimensions;
         var metric = MetricMatrix;
 
-        // A degenerate metric cannot use the metric reciprocal frame, so the Euclidean map is returned.
+        // A degenerate metric has no metric reciprocal frame, so its two blocks are solved separately.
         if (IsDegenerate)
-            return euclideanFallback(frameA, frameB);
+            return GetOptimalFrameIsometryOfDegenerateMetric(frameA, frameB, properRotation);
 
         RealMatrix x;
         try
@@ -257,13 +289,96 @@ public abstract class QuadraticSpaceBase
         // Metric polar factor of X by Newton iteration. A null result falls back to the Euclidean map.
         var polar = NearestMetricIsometryByNewton(x);
         if (polar is null)
-            return euclideanFallback(frameA, frameB);
+        {
+            var fallback = euclideanFallback(frameA, frameB);
+            if (!IsMetricIsometry(fallback))
+                NumericalAccuracy.Warn(
+                    "The Newton iteration for the metric polar factor did not converge. The returned Euclidean optimal map is not an isometry of this metric."
+                );
+
+            return fallback;
+        }
 
         // For a definite metric, a rotation must have positive determinant, so the nearest proper rotation replaces an improper polar factor.
         if (properRotation && IsDefinite && !(polar.Determinant() > 0.0))
             return NearestDefiniteRotation(x);
 
         return polar;
+    }
+
+    /// <summary>
+    /// Optimal frame isometry of a degenerate metric. In the coordinates y = T·x that diagonalise the metric as
+    /// diag(η, 0), every metric isometry has the block form [[A, 0], [X, Y]], where A is an isometry of the
+    /// non-degenerate part and Y is invertible: the radical is mapped into itself and is not restricted otherwise. A is
+    /// solved in the canonical space with the metric η, and [X, Y] is [0, I] plus the smallest correction that maps the
+    /// radical coordinates of frame A to those of frame B. So the map is exact whenever an exact isometry exists.
+    /// </summary>
+    private RealMatrix GetOptimalFrameIsometryOfDegenerateMetric(RealMatrix frameA, RealMatrix frameB, bool properRotation)
+    {
+        var n = Dimensions;
+        var evd = MetricMatrix.Evd(Symmetricity.Symmetric);
+        var eigenvalues = evd.EigenValues.Select(x => x.Real).ToArray();
+        var limit = Tolerances.Rank * Math.Max(1.0, eigenvalues.Max(Math.Abs));
+
+        // T has the rows √|d|·vᵀ of the non-degenerate eigenvectors first, then the rows vᵀ of the radical.
+        var order = Enumerable.Range(0, n).OrderBy(i => Math.Abs(eigenvalues[i]) > limit ? 0 : 1).ToArray();
+        var count = eigenvalues.Count(x => Math.Abs(x) > limit);
+        var radical = n - count;
+        var transform = new DenseMatrix(n, n);
+        var transformInverse = new DenseMatrix(n, n);
+        for (var i = 0; i < n; i++)
+        {
+            var v = evd.EigenVectors.Column(order[i]);
+            var scale = i < count ? Math.Sqrt(Math.Abs(eigenvalues[order[i]])) : 1.0;
+            transform.SetRow(i, v * scale);
+            transformInverse.SetColumn(i, v / scale);
+        }
+
+        var a = transform * frameA;
+        var b = transform * frameB;
+        var columns = frameA.ColumnCount;
+        var result = DenseMatrix.CreateIdentity(n);
+
+        if (count > 0)
+        {
+            var signs = order.Take(count).Select(i => (double)Math.Sign(eigenvalues[i])).ToArray();
+            var space = CanonicalQuadraticSpace.Canonical(signs, Tolerances);
+            var a0 = a.SubMatrix(0, count, 0, columns);
+            var b0 = b.SubMatrix(0, count, 0, columns);
+
+            result.SetSubMatrix(0, 0, properRotation
+                ? space.GetOptimalFrameRotationMatrix(a0, b0)
+                : space.GetOptimalFrameIsometryMatrix(a0, b0));
+        }
+
+        // The radical rows: [0, I] + (b − a)·a⁺.
+        var difference = (b - a).SubMatrix(count, radical, 0, columns);
+        var rows = DenseMatrix.CreateIdentity(n).SubMatrix(count, radical, 0, n) + difference * PseudoInverse(a);
+        var y = rows.SubMatrix(0, radical, count, radical);
+        var singularValues = y.SafeSvd(false).S;
+        if (!(singularValues.Min() > Tolerances.Rank * singularValues.Max()) || properRotation && !(y.Determinant() > 0.0))
+        {
+            // Keep Y = I, which is always invertible and proper, and fit X alone.
+            rows = DenseMatrix.CreateIdentity(n).SubMatrix(count, radical, 0, n);
+            if (count > 0)
+                rows.SetSubMatrix(0, 0, difference * PseudoInverse(a.SubMatrix(0, count, 0, columns)));
+        }
+
+        result.SetSubMatrix(count, 0, rows);
+
+        return transformInverse * result * transform;
+
+        // Pseudo-inverse with the rank tolerance of the space.
+        RealMatrix PseudoInverse(RealMatrix m)
+        {
+            var svd = m.SafeSvd();
+            var inverse = new DenseMatrix(m.ColumnCount, m.RowCount);
+            for (var i = 0; i < svd.S.Count; i++)
+                if (svd.S[i] > Tolerances.Rank * svd.S[0])
+                    inverse.Add((svd.VT.Row(i) / svd.S[i]).ToColumnMatrix() * svd.U.Column(i).ToRowMatrix(), inverse);
+
+            return inverse;
+        }
     }
 
     /// <summary>
@@ -423,7 +538,9 @@ public abstract class QuadraticSpaceBase
     /// <summary>
     /// Nearest metric isometry to x, computed as the M-polar factor by Newton iteration. Each step averages Q and
     /// M⁻¹·Q⁻ᵀ·M, with a determinant scaling μ that is switched off once it is close to 1. The iteration returns
-    /// null when it diverges, when a pivot is zero or not finite, or when the matrices are too ill-conditioned.
+    /// null when it diverges, when a pivot is zero or not finite, or when the matrices are too ill-conditioned. For an
+    /// ill-conditioned isometry the steps stall at the rounding level ε·κ(Q)·‖Q‖, above the convergence tolerance. The
+    /// iterate is then accepted if it passes the isometry test of this space.
     /// </summary>
     /// <param name="x">Square matrix of size n × n.</param>
     /// <returns>The metric polar factor of x, or null when the iteration does not converge.</returns>
@@ -490,15 +607,15 @@ public abstract class QuadraticSpaceBase
             if (difference <= Tolerances.Convergence * Math.Max(1.0, next.FrobeniusNorm()))
                 return next;
 
-            // Stop with failure when the step has stopped shrinking after several iterations.
+            // The step has stopped shrinking after several iterations.
             if (difference >= previousDifference && iteration > 5)
-                return null;
+                return IsMetricIsometry(next) ? next : null;
 
             previousDifference = difference;
             q = next;
         }
 
-        return null;
+        return IsMetricIsometry(q) ? q : null;
     }
 
     // The Gram matrix uses the shared deterministic kernel, which keeps the result exactly symmetric. A plain

@@ -635,8 +635,17 @@ public abstract class QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitud
         => BaseSpace.SimilitudeFromBivectorCoefficientsMatrix(CoefficientsMatrix);
 
     /// <summary>Returns the matrix exponential exp(L) of the isometry generator, computed by the space's shared core.</summary>
+    /// <exception cref="OverflowException">
+    /// The rotor is not representable in double precision, because it contains a hyperbolic angle above about 710.
+    /// </exception>
     public Matrix<double> ExpAsMatrix()
-        => BaseSpace.ExpOfIsometryGeneratorCore(GeneratorMatrix);
+    {
+        var rotor = BaseSpace.ExpOfIsometryGeneratorCore(GeneratorMatrix);
+
+        return rotor.Enumerate().All(double.IsFinite)
+            ? rotor
+            : throw new OverflowException("The exponential of the bivector is not representable in double precision.");
+    }
 
     /// <summary>
     /// Returns the commutator [B, B₂] with coefficients L₁·C₂ − L₂·C₁, projected onto exact skew-symmetry.

@@ -520,6 +520,10 @@ public class CanonicalQuadraticSpace :
     /// <summary>True when no diagonal entry is zero, so M is invertible and the space is non-degenerate.</summary>
     public override bool IsPseudoEuclidean { get; }
 
+    /// <inheritdoc />
+    protected override (int P, int Q, int R) ComputeSignature()
+        => (Eta.Count(x => x > 0), Eta.Count(x => x < 0), Eta.Count(x => x == 0));
+
     /// <summary>Always true, since this class represents canonical spaces.</summary>
     public override bool IsCanonical => true;
 
@@ -538,13 +542,14 @@ public class CanonicalQuadraticSpace :
     /// Private constructor. It clones the diagonal, builds M and its inverse, and sets all definiteness and
     /// degeneracy flags by scanning the diagonal once.
     /// </summary>
-    /// <param name="metricMatrixDiagonal">Diagonal of M. Entries should be −1, 0 or +1.</param>
+    /// <param name="metricMatrixDiagonal">Diagonal of M. Entries must be −1, 0 or +1.</param>
     /// <param name="tolerances">Tolerance set for this space.</param>
     private CanonicalQuadraticSpace(RealVector metricMatrixDiagonal, NumericalTolerances tolerances)
         : base(metricMatrixDiagonal.Count, tolerances)
     {
-        // Debug-only check that every entry is 0, +1 or −1.
-        Debug.Assert(metricMatrixDiagonal.All(x => x.IsZero() || x.Abs().IsOne()));
+        // M⁺ = M and the exact products M·v hold only for these entries.
+        if (metricMatrixDiagonal.Any(x => x is not (0d or 1d or -1d)))
+            throw new ArgumentException("The diagonal entries must be -1, 0 or +1. Use SylvesterQuadraticSpace.Diagonal for other values.", nameof(metricMatrixDiagonal));
 
         // Keep a private copy so later changes to the argument do not affect this space.
         MetricMatrixDiagonal = metricMatrixDiagonal.Clone();

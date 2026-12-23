@@ -125,6 +125,9 @@ public static class PolarizationDecomposition
         if (r.L2Norm() > tolerance * scale)
         {
             q = r / r.L2Norm();
+            // A second projection keeps q orthogonal to p to rounding error when r is small.
+            q -= p.DotProduct(q) * p;
+            q /= q.L2Norm();
             isLinear = false;
         }
         else

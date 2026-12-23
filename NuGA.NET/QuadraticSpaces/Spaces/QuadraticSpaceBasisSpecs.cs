@@ -48,20 +48,20 @@ public sealed class QuadraticSpaceBasisSpecs
             inverse[k, k + 1] = 1.0;
         }
 
-        // Step 2. Forward matrix, diagonal to null: e₊ maps to e₀ − ½e∞
-        forward[eoIdxNull, epIdxDiag] = 1.0;
-        forward[eiIdxNull, epIdxDiag] = -0.5;
+        // Step 2. Forward matrix, diagonal to null: e₊ maps to −e₀ + ½e∞, the convention of the CGA spaces
+        forward[eoIdxNull, epIdxDiag] = -1.0;
+        forward[eiIdxNull, epIdxDiag] = 0.5;
 
         // Step 2 (cont.). e₋ maps to e₀ + ½e∞
         forward[eoIdxNull, emIdxDiag] = 1.0;
         forward[eiIdxNull, emIdxDiag] = 0.5;
 
-        // Step 3. Inverse matrix, null to diagonal: e₀ maps to ½e₊ + ½e₋
-        inverse[epIdxDiag, eoIdxNull] = 0.5;
+        // Step 3. Inverse matrix, null to diagonal: e₀ maps to −½e₊ + ½e₋
+        inverse[epIdxDiag, eoIdxNull] = -0.5;
         inverse[emIdxDiag, eoIdxNull] = 0.5;
 
-        // Step 3 (cont.). e∞ maps to −e₊ + e₋
-        inverse[epIdxDiag, eiIdxNull] = -1.0;
+        // Step 3 (cont.). e∞ maps to e₊ + e₋
+        inverse[epIdxDiag, eiIdxNull] = 1.0;
         inverse[emIdxDiag, eiIdxNull] = 1.0;
 
         return (forward, inverse);

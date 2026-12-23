@@ -733,6 +733,10 @@ public class PGaGeometricSpace
     /// <summary>
     /// Pure Euclidean Rotations around the origin are algebraically identical in CGA and PGA. 
     /// </summary>
+    /// <remarks>
+    /// This is the convention x ↦ q·x·q̃. The factories of <see cref="LinFloat64Quaternion"/> (such as CreateFromAxisAngle) and its RotateVector
+    /// use x ↦ q̃·x·q instead, so pass the conjugate of such a quaternion.
+    /// </remarks>
     public CanonicalSimilitude EuclideanRotationFromQuaternion3D(LinFloat64Quaternion quaternion)
     {
         var dim = GalileanSpaceBase.Dimensions;
@@ -770,7 +774,7 @@ public class PGaGeometricSpace
     /// </summary>
     public CanonicalSimilitude MotorFromDualQuaternion3D(in LinFloat64DualQuaternion dualQuaternion)
     {
-        var r = dualQuaternion.GetRotation();
+        var r = dualQuaternion.RealPart;
         var t = dualQuaternion.GetTranslation();
         
         var translation = t.ToMathNetVector();

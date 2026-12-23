@@ -71,7 +71,19 @@ public static class InstantaneousPolarization
         var (aa, bb, ab) = Gram(w);
         var mean = 0.5 * (aa + bb);
         var radius = Math.Sqrt(0.25 * (aa - bb) * (aa - bb) + ab * ab);
-        return (Math.Sqrt(mean + radius), Math.Sqrt(Math.Max(0, mean - radius)));
+        var major = Math.Sqrt(mean + radius);
+        if (major == 0) return (0, 0);
+
+        // Major·Minor is the area ‖a ∧ b‖. Computed as ‖a‖·‖b − proj_a b‖ (a the longer part), it keeps the relative
+        // accuracy of the minor axis for nearly linear polarization, where mean − radius cancels.
+        var a = w.Map(x => x.Real);
+        var b = w.Map(x => x.Imaginary);
+        if (bb > aa) (a, b) = (b, a);
+        var aNorm = a.L2Norm();
+        var u = a / aNorm;
+        var rejection = b - u.DotProduct(b) * u;
+
+        return (major, aNorm * rejection.L2Norm() / major);
     }
 
     /// <summary>

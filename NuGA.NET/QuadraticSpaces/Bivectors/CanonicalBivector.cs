@@ -272,7 +272,10 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
 
                         // Choose the Jacobi rotation (c, s) that annihilates the entry a[p, q].
                         var theta = (a[q, q] - a[p, p]) / (2.0 * a[p, q]);
-                        var t = (theta >= 0.0 ? 1.0 : -1.0) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1.0));
+                        // θ² overflows for a huge θ; t is then 1/(2θ).
+                        var t = Math.Abs(theta) > 1e150
+                            ? 0.5 / theta
+                            : (theta >= 0.0 ? 1.0 : -1.0) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1.0));
                         var c = 1.0 / Math.Sqrt(t * t + 1.0);
                         var s = t * c;
 
@@ -374,8 +377,10 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
 
         /// <summary>
         /// Computes the canonical plane decomposition of the coefficient matrix. In low dimension or for a definite
-        /// metric, the Euclidean Schur-based decomposition is exact. Otherwise the metric-commuting method is tried
-        /// first, falling back to the Euclidean method when it cannot be verified. The planes are then re-orthonormalised.
+        /// metric, the Euclidean Schur-based decomposition is exact. Otherwise the spectral method (non-degenerate
+        /// metrics) and the metric-commuting method are tried first. If the planes do not commute, which happens for
+        /// split signatures when L has complex quadruples of eigenvalues, a warning is raised through
+        /// <see cref="NumericalAccuracy"/>. The planes are then re-orthonormalised.
         /// </summary>
         private List<(RealVector U1, RealVector U2, double Weight)> ComputeCanonicalPlanes()
         {
@@ -401,23 +406,212 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
                 BaseSpace.IsPositiveDefinite ||
                 BaseSpace.IsNegativeDefinite;
 
-            var raw = useEuclideanForm
-                ? SkewSymmetricPlanes.Decompose(c, null)
-                : (TryDecomposeMetricCommuting(
-                       c,
-                       BaseSpace.MetricMatrixDiagonal.AsArray() ?? BaseSpace.MetricMatrixDiagonal.ToArray(),
-                       cNorm)
-                   ?? SkewSymmetricPlanes.Decompose(c, null));
+            if (useEuclideanForm)
+                return CanonicalizePlanes(SkewSymmetricPlanes.Decompose(c, null), cNorm);
+
+            var eta = BaseSpace.Eta;
+            var raw = (BaseSpace.IsDegenerate ? null : TryDecomposeSpectral(c, eta, cNorm))
+                      ?? TryDecomposeMetricCommuting(c, eta, cNorm)
+                      ?? SkewSymmetricPlanes.Decompose(c, null);
+
+            var l = ScaleColumns(c, eta);
+            if (!VerifyInvariantCommuting(l, raw, eta, Math.Max(l.FrobeniusNorm(), double.Epsilon)))
+                NumericalAccuracy.Warn(
+                    "This bivector has no decomposition into commuting real blades in this metric, or it could not be computed. The returned blades sum to the bivector but do not commute, so the product of their exponentials differs from its exponential."
+                );
 
             return CanonicalizePlanes(raw, cNorm);
         }
+
+        // Invariant decomposition for a non-degenerate diagonal metric in O(n³) operations. L = C·M is metric-skew, so
+        // S = L² is metric-self-adjoint and commutes with L. The generalised eigenspaces of S for different eigenvalues
+        // are metric-orthogonal and invariant under L, so C splits into its metric projections on them. In an eigenspace
+        // with a real eigenvalue μ ≠ 0, a vector v with ⟨v, v⟩ ≠ 0 spans the invariant plane (v, L·v), and the metric
+        // complement of that plane is invariant again, which splits repeated eigenvalues. A complex pair of eigenvalues
+        // of S occurs only for p, q ≥ 2, and its 4-dimensional block has no commuting real blades; it is then split into
+        // Euclidean planes. Returns null when the splitting fails numerically.
+        private static List<(RealVector U1, RealVector U2, double Weight)>? TryDecomposeSpectral(DenseMatrix c, double[] eta, double cNorm)
+        {
+            var n = c.RowCount;
+            var l = ScaleColumns(c, eta);
+            var s = (DenseMatrix)(l * l);
+            var lScale = l.SafeSvd(false).S.Max();
+            var sScale = Math.Max(s.SafeSvd(false).S.Max(), double.Epsilon);
+            var planes = new List<(RealVector U1, RealVector U2, double Weight)>();
+
+            // The generalised kernel of L, and its metric complement on which L is invertible.
+            var kernel = GeneralizedKernel(l, 1e-10 * lScale);
+            var rest = MetricComplementWithin(DenseMatrix.CreateIdentity(n), kernel, eta);
+            if (kernel.ColumnCount + rest.ColumnCount != n) return null;
+
+            if (rest.ColumnCount > 0)
+            {
+                var m = rest.ColumnCount;
+                var restricted = rest.TransposeThisAndMultiply(s * rest);
+                if (!alglib.rmatrixevd(restricted.ToArray(), m, 1, out var re, out var im, out _, out var vectorArray)) return null;
+
+                var vectors = DenseMatrix.OfArray(vectorArray);
+                var tolerance = 1e-8 * sScale;
+
+                // Real eigenvalues come in pairs (v and L·v). Rounding can separate a pair by more than a fixed
+                // tolerance if S is far from normal, so the sorted values are paired first and equal pairs merged then.
+                var real = Enumerable.Range(0, m).Where(i => Math.Abs(im[i]) <= tolerance).OrderBy(i => re[i]).ToList();
+                if (real.Count % 2 != 0) return null;
+
+                var groups = new List<List<int>>();
+                foreach (var pair in real.Chunk(2))
+                {
+                    var center = pair.Average(i => re[i]);
+                    if (groups.Count > 0 && Math.Abs(center - groups[^1].Average(i => re[i])) <= Math.Max(tolerance, 1e-8 * Math.Abs(center)))
+                        groups[^1].AddRange(pair);
+                    else
+                        groups.Add([.. pair]);
+                }
+
+                foreach (var group in groups)
+                {
+                    // ALGLIB stores the real and imaginary parts of a complex pair in two columns. For a pair within
+                    // the tolerance of the real axis they span the same invariant subspace.
+                    var space = OrthonormalSpan(DenseMatrix.OfColumnVectors(group.Select(i => rest * vectors.Column(i))));
+                    if (space.ColumnCount != group.Count)
+                    {
+                        // Nearly parallel eigenvectors: L·v often supplies the missing direction.
+                        space = OrthonormalSpan((DenseMatrix)space.Append(l * space));
+                        if (space.ColumnCount != group.Count) return null;
+
+                        var image = s * space;
+                        if ((image - space * space.TransposeThisAndMultiply(image)).FrobeniusNorm() > tolerance) return null;
+                    }
+
+                    while (space.ColumnCount >= 2)
+                    {
+                        // The vector of the space with the largest metric norm.
+                        var gram = space.TransposeThisAndMultiply(ScaleRows(space, eta));
+                        var evd = ((gram + gram.Transpose()) * 0.5).Evd(Symmetricity.Symmetric);
+                        var values = evd.EigenValues.Select(x => x.Real).ToArray();
+                        var pick = Enumerable.Range(0, values.Length).MaxBy(i => Math.Abs(values[i]));
+                        if (!(Math.Abs(values[pick]) > 1e-10)) return null;
+
+                        var v = space * evd.EigenVectors.Column(pick);
+                        var plane = OrthonormalSpan(DenseMatrix.OfColumnVectors(v, l * v));
+                        if (plane.ColumnCount != 2) return null;
+
+                        if (MetricProjectedBlock(c, plane, eta) is not { } block || !TryAddRankTwoPlane(block, cNorm, planes)) return null;
+
+                        var remaining = MetricComplementWithin(space, plane, eta);
+                        if (remaining.ColumnCount != space.ColumnCount - 2) return null;
+                        space = remaining;
+                    }
+                }
+
+                // Complex eigenvalues: collect each value with its conjugate and equal values, and split the block.
+                var complex = Enumerable.Range(0, m).Where(i => Math.Abs(im[i]) > tolerance).ToList();
+                while (complex.Count > 0)
+                {
+                    var (x, y) = (re[complex[0]], Math.Abs(im[complex[0]]));
+                    var limit = Math.Max(tolerance, 1e-8 * Math.Sqrt(x * x + y * y));
+                    var members = complex.Where(i => Math.Abs(re[i] - x) + Math.Abs(Math.Abs(im[i]) - y) <= limit).ToList();
+                    complex.RemoveAll(members.Contains);
+
+                    var basis = OrthonormalSpan(DenseMatrix.OfColumnVectors(members.Select(i => rest * vectors.Column(i))));
+                    if (MetricProjectedBlock(c, basis, eta) is not { } block) return null;
+                    planes.AddRange(SkewSymmetricPlanes.Decompose(SkewPart(block)));
+                }
+            }
+
+            if (kernel.ColumnCount > 0)
+            {
+                if (MetricProjectedBlock(c, kernel, eta) is not { } block) return null;
+                if (!TryAddRankTwoPlane(block, cNorm, planes))
+                    planes.AddRange(SkewSymmetricPlanes.Decompose(SkewPart(block)));
+            }
+
+            var residual = DenseMatrix.OfMatrix(c);
+            foreach (var (u1, u2, w) in planes)
+                residual.Subtract((u1.OuterProduct(u2) - u2.OuterProduct(u1)) * w, residual);
+
+            return residual.FrobeniusNorm() <= 1e-9 * cNorm ? planes : null;
+
+            static DenseMatrix SkewPart(RealMatrix a) => DenseMatrix.OfMatrix((a - a.Transpose()) * 0.5);
+        }
+
+        /// <summary>
+        /// An orthonormal basis of the generalised kernel of a square matrix, by the staircase method: the kernel of a is
+        /// split off with an orthogonal transformation, and the step is repeated on the remaining diagonal block.
+        /// </summary>
+        private static DenseMatrix GeneralizedKernel(DenseMatrix a, double tolerance)
+        {
+            var n = a.RowCount;
+            var found = new DenseMatrix(n, 0);
+            RealMatrix rest = DenseMatrix.CreateIdentity(n);
+
+            while (rest.ColumnCount > 0)
+            {
+                var svd = rest.TransposeThisAndMultiply(a * rest).SafeSvd();
+                var rank = svd.S.Count(x => x > tolerance);
+                var size = rest.ColumnCount;
+                if (rank == size) break;
+
+                var v = svd.VT.Transpose();
+                found = (DenseMatrix)found.Append(rest * v.SubMatrix(0, size, rank, size - rank));
+                if (rank == 0) break;
+                rest = rest * v.SubMatrix(0, size, 0, rank);
+            }
+
+            return found;
+        }
+
+        /// <summary>An orthonormal basis of the column span, with a relative rank tolerance of 10⁻¹⁰.</summary>
+        private static DenseMatrix OrthonormalSpan(DenseMatrix a)
+        {
+            if (a.ColumnCount == 0) return a;
+
+            var svd = a.SafeSvd();
+            var rank = svd.S[0] > 0 ? svd.S.Count(x => x > 1e-10 * svd.S[0]) : 0;
+
+            return rank == 0 ? new DenseMatrix(a.RowCount, 0) : DenseMatrix.OfMatrix(svd.U.SubMatrix(0, a.RowCount, 0, rank));
+        }
+
+        /// <summary>The vectors of span(w) that are metric-orthogonal to span(b), as orthonormal columns; w has orthonormal columns.</summary>
+        private static DenseMatrix MetricComplementWithin(DenseMatrix w, DenseMatrix b, double[] eta)
+        {
+            if (b.ColumnCount == 0 || w.ColumnCount == 0) return w;
+
+            var svd = b.TransposeThisAndMultiply(ScaleRows(w, eta)).SafeSvd();
+            var rank = svd.S.Count(x => x > 1e-10 * Math.Max(svd.S[0], double.Epsilon));
+            var size = w.ColumnCount;
+
+            return rank == size
+                ? new DenseMatrix(w.RowCount, 0)
+                : (DenseMatrix)(w * svd.VT.SubMatrix(rank, size - rank, 0, size).Transpose());
+        }
+
+        /// <summary>
+        /// The part Π·C·Πᵀ of C in span(b), where Π = b·(bᵀMb)⁻¹·bᵀM is the metric projector. Returns null if the metric
+        /// is degenerate on span(b).
+        /// </summary>
+        private static DenseMatrix? MetricProjectedBlock(DenseMatrix c, DenseMatrix b, double[] eta)
+        {
+            var weighted = ScaleRows(b, eta);
+            var gram = b.TransposeThisAndMultiply(weighted);
+            var singularValues = gram.SafeSvd(false).S;
+            if (!(singularValues.Min() > 1e-12 * singularValues.Max())) return null;
+
+            var projector = b * gram.Solve(weighted.Transpose());
+
+            return (DenseMatrix)(projector * c * projector.Transpose());
+        }
+
+        /// <summary>Returns diag(d)·a.</summary>
+        private static DenseMatrix ScaleRows(RealMatrix a, double[] d)
+            => DenseMatrix.Create(a.RowCount, a.ColumnCount, (i, j) => d[i] * a[i, j]);
 
         // Invariant commuting decomposition for a diagonal metric M = diag(η), degenerate or not. Let L = C·M and S = L².
         // Each invariant plane lies in one spectral block of S. Spectral projectors, which are not orthogonal, split C into
         // block parts that sum to C. The null block (the kernel of S) is handled separately by NullBlockPlanes.
         // Returns null when the decomposition cannot be verified; the caller then falls back to the Euclidean method.
         //
-        // The rank of Sᵏ, which finds the nilpotent part, is counted above a round-off threshold of 64·n·eps·σ₁(S)ᵏ.
+        // The rank of Sᵏ, which finds the nilpotent part, is counted above a round-off threshold of 64·n·eps for S scaled to σ₁ = 1.
         // A plane with a genuine but small eigenvalue μ of S contributes a singular value of about μᵏ to Sᵏ. A larger
         // threshold would count such a plane as part of the kernel, although S is invertible on it. A truly nilpotent
         // part leaves only round-off, about k·n·eps·σ₁ᵏ, in Sᵏ, which stays below the threshold.
@@ -437,15 +631,18 @@ namespace NuGA.NET.QuadraticSpaces.Bivectors
 
             // Find the nilpotency index k of S: the first k with rank(S^k) = rank(S^(k+1)).
             // Then V0 = ker S^k and R = range S^k, which together split the space.
+            // The powers are those of S/σ₁, because σ₁ᵏ overflows or underflows for large k.
+            // Entry by entry, because 1/σ₁ is infinite for S = 0, where sScale is the smallest positive number.
+            var unitS = (DenseMatrix)s.Map(x => x / sScale);
             var powers = new List<DenseMatrix> { identity };
             var ranks = new List<int>();
             var power = identity;
             for (var k = 1; k <= n + 1; k++)
             {
-                power = (DenseMatrix)(power * s);
+                power = (DenseMatrix)(power * unitS);
                 powers.Add(power);
-                var threshold = nilpotencyRel * Math.Pow(sScale, k);
-                ranks.Add(power.SafeSvd(false).S.Count(x => x > threshold));
+                ranks.Add(power.SafeSvd(false).S.Count(x => x > nilpotencyRel));
+                if (ranks.Count > 1 && ranks[^1] == ranks[^2]) break;
             }
 
             var idx = 0;

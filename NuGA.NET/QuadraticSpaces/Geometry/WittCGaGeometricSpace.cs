@@ -1486,7 +1486,9 @@ public class WittCGaGeometricSpace
     /// </summary>
     /// <remarks>
     /// The axis and angle are read directly from q (θ = 2·atan2(|v|, w), â = v/|v|), and the versor is the minimal pair
-    /// of reflections from <see cref="EuclideanRotation3D"/>.
+    /// of reflections from <see cref="EuclideanRotation3D"/>. This is the convention x ↦ q·x·q̃. The factories of
+    /// <see cref="LinFloat64Quaternion"/> (such as CreateFromAxisAngle) and its RotateVector use x ↦ q̃·x·q instead, so pass
+    /// the conjugate of such a quaternion.
     /// </remarks>
     public WittSimilitude EuclideanRotationFromQuaternion3D(LinFloat64Quaternion quaternion)
     {
@@ -1534,8 +1536,9 @@ public class WittCGaGeometricSpace
         if (n != 3)
             throw new InvalidOperationException("This method is only valid for 3D Euclidean spaces.");
 
-        // GetRotation() automatically normalizes the real part of the dual quaternion
-        var r = dualQuaternion.GetRotation();
+        // The real part rotates by r·v·r̃, which is the convention of EuclideanRotationFromQuaternion3D.
+        // GetRotation() returns its conjugate, because a LinFloat64Quaternion rotates by q̃·v·q.
+        var r = dualQuaternion.RealPart;
 
         // GetTranslation() natively extracts t = 2 * d * conjugate(r)
         var t = dualQuaternion.GetTranslation();
@@ -1593,7 +1596,7 @@ public class WittCGaGeometricSpace
     /// </summary>
     public WittSimilitude PGaMotorFromDualQuaternion3D(in LinFloat64DualQuaternion dualQuaternion)
     {
-        var r = dualQuaternion.GetRotation();
+        var r = dualQuaternion.RealPart;
         var t = dualQuaternion.GetTranslation();
         
         var translation = t.ToMathNetVector();
@@ -2534,7 +2537,7 @@ public class WittCGaGeometricSpace
     /// <summary>Decodes an OPNS round into its components.</summary>
     public WittCGaBladeComponents DecodeOpnsRound(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
 
@@ -2666,7 +2669,7 @@ public class WittCGaGeometricSpace
     /// <summary>Decodes an IPNS round into its components.</summary>
     public WittCGaBladeComponents DecodeIpnsRound(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
         var inversePseudoscalarWeight = MinkowskiSpaceBase.InversePseudoscalarWeight();
@@ -2762,7 +2765,7 @@ public class WittCGaGeometricSpace
     /// <summary>The attitude, as a conformal blade, of an OPNS round.</summary>
     public WittSubspace DecodeOpnsRoundCGaAttitude(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return EuclideanSubspace(DecodeOpnsRoundVGaAttitude(cgaBlade));
     }
@@ -2772,11 +2775,11 @@ public class WittCGaGeometricSpace
     {
         return GetOpnsBladeKind(cgaBlade) switch
         {
-            CGaBladeKind.Round => cgaBlade.VectorLeftContraction(_cgaEiNegVector),
-            CGaBladeKind.Tangent => cgaBlade.VectorLeftContraction(_cgaEiNegVector),
-            CGaBladeKind.Flat => cgaBlade.VectorLeftContraction(_cgaEiNegVector).VectorLeftContraction(_cgaEoNegVector),
-            CGaBladeKind.Direction => cgaBlade.VectorLeftContraction(_cgaEoNegVector),
-            _ => throw new ArgumentException()
+            CGaBladeKind.Round => DecodeOpnsRoundCGaAttitude(cgaBlade),
+            CGaBladeKind.Tangent => DecodeOpnsTangentCGaAttitude(cgaBlade),
+            CGaBladeKind.Flat => DecodeOpnsFlatCGaAttitude(cgaBlade),
+            CGaBladeKind.Direction => DecodeOpnsDirectionCGaAttitude(cgaBlade),
+            _ => throw new ArgumentException("Invalid or undefined OPNS subspace kind.", nameof(cgaBlade))
         };
     }
 
@@ -2848,7 +2851,7 @@ public class WittCGaGeometricSpace
     /// <summary>The attitude, as a conformal blade, of an IPNS round.</summary>
     public WittSubspace DecodeIpnsRoundCGaAttitude(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return EuclideanSubspace(DecodeIpnsRoundVGaAttitude(cgaBlade));
     }
@@ -2946,7 +2949,7 @@ public class WittCGaGeometricSpace
     /// <summary>The attitude, as a Euclidean blade, of an OPNS round.</summary>
     public EuclideanSubspace DecodeOpnsRoundVGaAttitude(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return GetCGaEuclideanPart(
             cgaBlade.VectorLeftContraction(_cgaEiNegVector)
@@ -3036,7 +3039,7 @@ public class WittCGaGeometricSpace
     /// <summary>The attitude, as a Euclidean blade, of an IPNS round.</summary>
     public EuclideanSubspace DecodeIpnsRoundVGaAttitude(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeIpnsRoundVGaNormal(cgaBlade).GaUndual();
     }
@@ -3123,7 +3126,7 @@ public class WittCGaGeometricSpace
     /// <summary>The normal, as a conformal blade, of an OPNS round.</summary>
     public WittSubspace DecodeOpnsRoundCGaNormal(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return EuclideanSubspace(DecodeOpnsRoundVGaNormal(cgaBlade));
     }
@@ -3214,7 +3217,7 @@ public class WittCGaGeometricSpace
     /// <summary>The normal, as a conformal blade, of an IPNS round.</summary>
     public WittSubspace DecodeIpnsRoundCGaNormal(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return EuclideanSubspace(DecodeIpnsRoundVGaNormal(cgaBlade));
     }
@@ -3298,7 +3301,7 @@ public class WittCGaGeometricSpace
     /// <summary>The normal, as a Euclidean blade, of an OPNS round.</summary>
     public EuclideanSubspace DecodeOpnsRoundVGaNormal(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeOpnsRoundVGaAttitude(cgaBlade).GaDual();
     }
@@ -3401,7 +3404,7 @@ public class WittCGaGeometricSpace
     /// <summary>The normal, as a Euclidean blade, of an IPNS round.</summary>
     public EuclideanSubspace DecodeIpnsRoundVGaNormal(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         var b = cgaBlade.VectorLeftContraction(_cgaEiNegVector);
         var inversePseudoscalarWeight = MinkowskiSpaceBase.InversePseudoscalarWeight();
@@ -3476,7 +3479,7 @@ public class WittCGaGeometricSpace
     /// <summary>The weight of an OPNS round.</summary>
     public double DecodeOpnsRoundWeight(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
@@ -3544,7 +3547,7 @@ public class WittCGaGeometricSpace
     /// <summary>The weight of an IPNS round.</summary>
     public double DecodeIpnsRoundWeight(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
@@ -3599,7 +3602,7 @@ public class WittCGaGeometricSpace
     /// <summary>The weight of a round.</summary>
     public double DecodeRoundWeight(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return cgaBlade.VectorLeftContraction(_cgaEiNegVector).Magnitude();
     }
@@ -3679,7 +3682,7 @@ public class WittCGaGeometricSpace
     /// <summary>The Euclidean centre of an OPNS round.</summary>
     public RealVector DecodeOpnsRoundCenter(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade).Center;
     }
@@ -3753,7 +3756,7 @@ public class WittCGaGeometricSpace
     /// <summary>The Euclidean centre of an IPNS round.</summary>
     public RealVector DecodeIpnsRoundCenter(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade).Center;
     }
@@ -3803,7 +3806,7 @@ public class WittCGaGeometricSpace
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (RealVector Center, double SquaredRadius) DecodeOpnsRoundCenterAndSquaredRadius(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade, isIpns: false);
     }
@@ -3841,7 +3844,7 @@ public class WittCGaGeometricSpace
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (RealVector Center, double SquaredRadius) DecodeIpnsRoundCenterAndSquaredRadius(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade, isIpns: true);
     }
@@ -3861,7 +3864,7 @@ public class WittCGaGeometricSpace
     /// <summary>The squared radius of an OPNS round. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeOpnsRoundSquaredRadius(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsOpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade, isIpns: false).SquaredRadius;
     }
@@ -3894,7 +3897,7 @@ public class WittCGaGeometricSpace
     /// <summary>The squared radius of an IPNS round. An imaginary sphere has a negative squared radius.</summary>
     public double DecodeIpnsRoundSquaredRadius(WittSubspace cgaBlade)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return DecodeRound(cgaBlade, isIpns: true).SquaredRadius;
     }
@@ -3948,7 +3951,7 @@ public class WittCGaGeometricSpace
     /// <summary>True when a Euclidean point lies on an IPNS round, up to the tolerance.</summary>
     public bool IpnsRoundContainsPoint(WittSubspace cgaBlade, RealVector point)
     {
-        Debug.Assert(IsIpnsRound(cgaBlade));
+        Debug.Assert(HasRoundCenter(cgaBlade));
 
         return IsPointMetricOrthogonalTo(cgaBlade, point);
     }
@@ -4502,7 +4505,17 @@ public class WittCGaGeometricSpace
     /// ∞ ⌋ X = 0  ⇔  e_∞ is metric-orthogonal to span(X)  ⇔  QᵀMe_∞ = 0. Here ⟨qⱼ, e_∞⟩ = −qⱼ[0] and ‖Me_∞‖ = 1, so
     /// the weight-free measure is ‖(qⱼ[0])ⱼ‖.
     /// </summary>
-    private bool IsEiContractionZero(WittSubspace cgaBlade)
+    private bool IsEiContractionZero(WittSubspace cgaBlade) => IsEiContractionZero(cgaBlade, Tolerances.Geometric);
+
+    /// <summary>
+    /// True if a round decoder can find a centre, which only needs ∞⌋X ≠ 0. This is weaker than the test for the kind of
+    /// the blade: at a distance d from the origin, ‖∞⌋X‖ of a round is as small as 1/d², so that a small round far away
+    /// looks like a flat at the geometric tolerance, although its centre and radius are accurate.
+    /// </summary>
+    private bool HasRoundCenter(WittSubspace cgaBlade) => !IsEiContractionZero(cgaBlade, 1e-15);
+
+    /// <summary>The test ∞ ⌋ X = 0 with the given limit for the weight-free measure of the contraction.</summary>
+    private bool IsEiContractionZero(WittSubspace cgaBlade, double tolerance)
     {
         var dim = MinkowskiSpaceBase.Dimensions;
         var k = cgaBlade.SubspaceDimensions;
@@ -4518,7 +4531,7 @@ public class WittCGaGeometricSpace
             sumSq += c * c;
         }
 
-        return Math.Sqrt(sumSq) <= Tolerances.Geometric;
+        return Math.Sqrt(sumSq) <= tolerance;
     }
 
     /// <summary>

@@ -162,6 +162,52 @@ public class SylvesterQuadraticSpace :
         new SylvesterQuadraticSpace(CanonicalQuadraticSpace.Lorentzian(dimensions),
             tolerances.SetDimensions(dimensions));
 
+    /// <summary>Creates the negative definite space with the metric −I.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace AntiEuclidean(int dimensions) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.AntiEuclidean(dimensions));
+
+    /// <summary>Creates the negative definite space with the metric −I. The tolerances are derived from one zero tolerance.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="zeroTolerance">The zero tolerance used to derive the full set of tolerances.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace AntiEuclidean(int dimensions, double zeroTolerance) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.AntiEuclidean(dimensions), NumericalTolerances.FromDimensions(dimensions, zeroTolerance));
+
+    /// <summary>Creates the negative definite space with the metric −I. The tolerances are given.</summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="tolerances">The tolerances to use. Their dimension is set to that of the space.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace AntiEuclidean(int dimensions, NumericalTolerances tolerances) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.AntiEuclidean(dimensions), tolerances.SetDimensions(dimensions));
+
+    /// <summary>Creates the space with p positive, q negative and r zero directions, in this order.</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="r">The number of zero directions.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace FromSignature(int p, int q, int r) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.FromSignature(p, q, r));
+
+    /// <summary>Creates the space with p positive, q negative and r zero directions, in this order. The tolerances are derived from one zero tolerance.</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="r">The number of zero directions.</param>
+    /// <param name="zeroTolerance">The zero tolerance used to derive the full set of tolerances.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace FromSignature(int p, int q, int r, double zeroTolerance) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.FromSignature(p, q, r), NumericalTolerances.FromDimensions(p + q + r, zeroTolerance));
+
+    /// <summary>Creates the space with p positive, q negative and r zero directions, in this order. The tolerances are given.</summary>
+    /// <param name="p">The number of positive directions.</param>
+    /// <param name="q">The number of negative directions.</param>
+    /// <param name="r">The number of zero directions.</param>
+    /// <param name="tolerances">The tolerances to use. Their dimension is set to that of the space.</param>
+    /// <returns>The Sylvester space.</returns>
+    public static SylvesterQuadraticSpace FromSignature(int p, int q, int r, NumericalTolerances tolerances) =>
+        new SylvesterQuadraticSpace(CanonicalQuadraticSpace.FromSignature(p, q, r), tolerances.SetDimensions(p + q + r));
+
     /// <summary>
     /// Creates the Galilean space of the given dimension: the canonical Galilean base with unit scales.
     /// </summary>
@@ -609,6 +655,15 @@ public class SylvesterQuadraticSpace :
     /// The canonical base space whose diagonal metric η is the signature of this space.
     /// </summary>
     public CanonicalQuadraticSpace BaseMetricSpace { get; }
+
+    /// <summary>The same space as <see cref="BaseMetricSpace"/>, under the name that Witt spaces use.</summary>
+    public CanonicalQuadraticSpace CanonicalSpace => BaseMetricSpace;
+
+    /// <summary>Returns <see cref="BaseMetricSpace"/>, the canonical space with the same signature.</summary>
+    public CanonicalQuadraticSpace ToCanonicalSpace() => BaseMetricSpace;
+
+    /// <inheritdoc />
+    protected override (int P, int Q, int R) ComputeSignature() => BaseMetricSpace.Signature;
 
     /// <summary>
     /// Gets the kind of metric matrix: always symmetric for a Sylvester space.

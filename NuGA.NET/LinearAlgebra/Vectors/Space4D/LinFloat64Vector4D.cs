@@ -419,7 +419,7 @@ public readonly record struct LinFloat64Vector4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Vector4D operator /(LinFloat64Vector4D v1, double s)
     {
-        Debug.Assert(!s.IsNearZero());
+        Debug.Assert(s != 0d);
 
         s = 1.0d / s;
         return Create(v1.X * s, v1.Y * s, v1.Z * s, v1.W * s);
@@ -704,7 +704,7 @@ public readonly record struct LinFloat64Vector4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinFloat64Vector4D Divide(double s)
     {
-        Debug.Assert(s.IsValid() && !s.IsNearZero());
+        Debug.Assert(s.IsValid() && s != 0d);
 
         s = 1.0d / s;
         return Create(X * s, Y * s, Z * s, W * s);

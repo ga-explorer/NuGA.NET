@@ -598,7 +598,8 @@ The routine ignores every coupling between diagonal blocks: its result reproduce
 In an indefinite metric the planes of stem:[C] are not automatically orthogonal in the metric, so the Euclidean Schur planes are not invariant planes of stem:[L=C\,M]. The canonical path therefore chooses its method as follows:
 
 * If the dimension is at most 3, or if the metric is definite (positive or negative), it uses the Euclidean planes directly: in dimension at most 3 every bivector is simple, and for a definite metric Euclidean orthogonality of the planes is metric orthogonality, so the Euclidean planes are invariant.
-* Otherwise it calls the metric-commuting decomposition. For a diagonal metric stem:[M=\operatorname{diag}(\eta)] it scales the columns of stem:[C] by stem:[\eta] to form stem:[L=C\,M] and sets stem:[S=L^2]. The numerical rank of each power stem:[S^k] is counted above stem:[64\,n\,\varepsilon \,\sigma_1(S)^k] to find the nilpotency index stem:[k], after which stem:[\ker S^k] and range stem:[S^k] split the space. Each invariant plane lies in one spectral block of stem:[S] on the range. The eigenvalues there are clustered at stem:[10^{-9}\,\sigma_1(S)], must be real to stem:[10^{-7}\,\sigma_1(S)], and the coupling between the kernel and range blocks must be at most stem:[10^{-8}\,\sigma_1(S)]. The spectral projectors of stem:[S] are not orthogonal, but they split stem:[C] into block parts that sum to stem:[C]. The null block, the kernel of stem:[S^k], is handled separately.
+* For a non-degenerate metric that is not definite, in dimension 4 and above, it uses a spectral decomposition that costs stem:[O(n^3)]. The generator stem:[L=C\,M] is metric-skew, so stem:[S=L^2] is self-adjoint in the metric and commutes with stem:[L]. A real Schur form separates the generalised kernel of stem:[S] from its range, and the generalised eigenspaces of different eigenvalues are orthogonal in the metric and invariant under stem:[L]. In an eigenspace with a real eigenvalue stem:[\mu \ne 0], every vector stem:[v] with stem:[\langle v,v\rangle \ne 0] spans an invariant plane stem:[(v,L\,v)], and the metric complement of that plane in the eigenspace is again invariant. This also splits repeated eigenvalues. A pair of complex eigenvalues, which is possible only for stem:[p,q\ge 2], has no decomposition into commuting real planes: the returned planes then sum to stem:[C] but do not commute, and a warning is issued (`NumericalAccuracy.WarningRaised`).
+* For degenerate metrics, and if the spectral decomposition fails, it calls the metric-commuting decomposition. For a diagonal metric stem:[M=\operatorname{diag}(\eta)] it scales the columns of stem:[C] by stem:[\eta] to form stem:[L=C\,M] and sets stem:[S=L^2]. The numerical rank of each power stem:[S^k] is counted above stem:[64\,n\,\varepsilon \,\sigma_1(S)^k] to find the nilpotency index stem:[k], after which stem:[\ker S^k] and range stem:[S^k] split the space. Each invariant plane lies in one spectral block of stem:[S] on the range. The eigenvalues there are clustered at stem:[10^{-9}\,\sigma_1(S)], must be real to stem:[10^{-7}\,\sigma_1(S)], and the coupling between the kernel and range blocks must be at most stem:[10^{-8}\,\sigma_1(S)]. The spectral projectors of stem:[S] are not orthogonal, but they split stem:[C] into block parts that sum to stem:[C]. The null block, the kernel of stem:[S^k], is handled separately.
 * Each spectral block stem:[proj\,C\,proj^T] must have rank 0 or 2 at stem:[10^{-9}\,\Vert C\Vert_F]; a rank-2 block contributes one plane read from its leading singular vectors, and any other rank rejects the decomposition. In the null block, a rank-2 block is again a single plane, while a mixed block is split through the Gram matrix of the coordinates of stem:[\operatorname{range}(C\,M)] in the stem:[M^{\mathord+}] metric (stem:[M^{\mathord+}] the pseudo-inverse that inverts every nonzero stem:[\eta_i] and zeroes the radical), diagonalised by Jacobi rotations; an eigenvalue of that Gram matrix at stem:[10^{-9}] of the largest in magnitude makes the recovery fail. Each plane is formed from a head vector and its partner, and it is re-orthonormalised by two Gram–Schmidt passes.
 * The remainder of stem:[C] after subtracting the recovered planes lies in stem:[\ker M]. The code requires that its norm, measured in the stem:[M]-scaled sense, be at most stem:[10^{-9}\,\Vert C\Vert_F], and then decomposes it with the Euclidean plane routine of <<sec-plane-decomposition>>, since every plane in stem:[\ker M] has a zero generator.
 * Planes whose weight is at most stem:[10^{-9}\,\Vert C\Vert_F] are dropped; the remaining planes must reproduce stem:[C] to within stem:[10^{-9}\,\Vert C\Vert_F]; and a final verification checks that each plane is invariant under stem:[L] and that the plane generators commute and have zero trace products, the invariance and commutation checks at stem:[10^{-8}] relative to stem:[\Vert L\Vert_F] and the trace check at stem:[10^{-8}] relative to stem:[\Vert L\Vert_F^2]. If any of these checks fails, the routine returns no result and the caller falls back to the Euclidean decomposition.
@@ -1091,7 +1092,16 @@ Q_{k+1}=\tfrac{1}{2}(\mu_k\,Q_k+\mu_k^{-1}\,M^+\,Q_k^{-T}\,M),\qquad \mu_k=|\det
 
 A fixed point satisfies stem:[Q=M^{\mathord+}\,Q^{-T}\,M]—equivalently stem:[Q^T\,M\,Q=M]—so stem:[Q] is an isometry. The scaling stem:[\mu] brings stem:[|\det Q_k|] close to one, which accelerates convergence (Higham's determinant scaling); the scaling is switched off once stem:[|\mu_k-1|] is within the equivalence tolerance.
 
-*Stopping and failure.* The iteration stops when the step is small relative to the iterate, stem:[\Vert Q_{k+1}-Q_k\Vert_F\,\le \varepsilon_{\mathrm{conv}}\,\max(1,\Vert Q_{k+1}\Vert_F)]. It fails when an stem:[LU] pivot is zero or not finite, when the product stem:[\Vert Q_1\Vert \Vert Q_1^{-1}\Vert] (both in the 1-norm) exceeds stem:[1/\varepsilon_{\mathrm{mach}}], when the step has stopped shrinking after more than five iterations, or after 30 iterations. On failure the optimal-frame members fall back to the Euclidean map, so the caller receives a value rather than an exception and must validate the result if correctness matters.
+*Stopping and failure.* The iteration stops when the step is small relative to the iterate, stem:[\Vert Q_{k+1}-Q_k\Vert_F\,\le \varepsilon_{\mathrm{conv}}\,\max(1,\Vert Q_{k+1}\Vert_F)]. It fails when an stem:[LU] pivot is zero or not finite, when the product stem:[\Vert Q_1\Vert \Vert Q_1^{-1}\Vert] (both in the 1-norm) exceeds stem:[1/\varepsilon_{\mathrm{mach}}], when the step has stopped shrinking after more than five iterations, or after 30 iterations. An iterate whose step has stopped shrinking is still accepted if it is a metric isometry to the equivalence tolerance. On failure the optimal-frame members fall back to the Euclidean map and raise the event `NumericalAccuracy.WarningRaised`, so the caller receives a value rather than an exception and must validate the result if correctness matters.
+
+*Degenerate metrics.* A singular stem:[M] has no reciprocal frame and no polar factor in the sense above. In the coordinates stem:[y=T\,x] that diagonalise stem:[M] as stem:[\operatorname{diag}(\eta,0)], every isometry has the block form
+
+[stem]
+++++
+\begin{pmatrix}A&0\\X&Y\end{pmatrix},\qquad A^T\operatorname{diag}(\eta)\,A=\operatorname{diag}(\eta),\quad Y\ \text{invertible}.
+++++
+
+The library solves the non-degenerate block stem:[A] by the method for its metric, and the blocks stem:[X] and stem:[Y], which the metric does not restrict, by linear least squares.
 
 *Proper rotations.* For a definite metric with positive determinant required, a non-positive determinant of the polar factor is replaced by the nearest definite rotation: it works in Cholesky coordinates stem:[\sigma M=L\,L^T] with stem:[\sigma=\mathord+1] for a positive and stem:[-1] for a negative definite metric, computes the stem:[SVD] of stem:[\tilde{X}=L^{-1}\,X^T\,L] (transposed in the code), flips the weakest singular direction if stem:[\det(U\,V^T)<0], and maps the orthogonal factor back.
 
@@ -1312,7 +1322,7 @@ Let stem:[n] be the dimension and stem:[K] the number of Taylor terms.
 
 |Real Schur of stem:[C] |stem:[O(n^3)] |Schur form.
 
-|Canonical commuting decomposition |stem:[O(n^3)] per power of stem:[S] |Powers of stem:[S=L^2] and projectors.
+|Canonical commuting decomposition |stem:[O(n^3)] for a non-degenerate metric, stem:[O(n^3)] per power of stem:[S] otherwise |Spectral decomposition of stem:[S=L^2]; powers of stem:[S] and projectors.
 
 |Closed-form exponential (matrix) |stem:[O(n^2)] per plane, stem:[O(r\,n^2)] total |Rank-two updates.
 
@@ -1403,7 +1413,7 @@ Results depend on the linear algebra backend and the platform only through the r
 
 The layer reports invalid input with six exception kinds, each with a precise meaning: argument exceptions for wrong shape or row count, non-finite entries (including bivector coefficient matrices and plane weights), mixed grades, non-skew or non-simple bivectors, dimension mismatch, and counts or basis indices outside their range; index-out-of-range exceptions for coordinate indices outside 0 to stem:[n-1] in the index-based metric accessors; invalid-operation exceptions for input that is not an isometry, does not fix the radical, a column mapped onto a null direction, an isotropic vector in Gram–Schmidt, grade requirements, normals that are zero, non-finite, or null in the metric, a Cayley transform whose generator has an eigenvalue at −1, a bivector exponential whose generator matrix has non-finite entries, and a canonical plane that cannot be orthonormalised above round-off; overflow for a bivector exponential that is not representable in double precision; divide-by-zero for a non-invertible similitude, i.e. one whose scale is zero; and not-supported for the Euclidean-only subspace alignment members (aligning with the standard basis or with a target subspace) in a non-Euclidean metric. Constructors in debug builds additionally assert invariants such as a valid canonical diagonal or a symmetric metric; release builds skip these checks, so callers must supply valid input.
 
-Several optimal-frame members do not raise an error when the Newton iteration fails: they return the Euclidean fallback of <<sec-newton>>, so the caller must validate the result if correctness matters.
+Several optimal-frame members do not raise an error when the Newton iteration fails: they return the Euclidean fallback of <<sec-newton>> and raise the event `NumericalAccuracy.WarningRaised`, so the caller must validate the result if correctness matters.
 
 [[sec-validation]]
 == Validation: invariants that serve as tests
@@ -1733,3 +1743,29 @@ The CGA layer provides versors that act on CGA blades. Each one is a similitude 
 === Numerical conventions
 
 The CGA routines follow the tolerance model of the API guide. Zero tests use the zero tolerance, and geometric tests use the geometric tolerance. Routines that accept an `assumeOrthonormal` flag skip the orthonormalisation step when the caller guarantees orthonormality, and the blade types check their invariants in debug builds through `IsValid()`. A radius argument below the zero tolerance is replaced by one.
+
+[appendix]
+[[sec-mv-representation]]
+== Full multivectors in a general metric
+
+A multivector is a sum stem:[X=\sum_S x_S\,e_S] over subsets stem:[S=\{i_1<\cdots<i_k\}] of the basis indices, with stem:[e_S=e_{i_1}\wedge \cdots \wedge e_{i_k}]. Only the non-zero coefficients are stored, so the number of basis vectors is not limited. The coefficients refer to the *outer-product basis*, also when the basis vectors are not orthogonal. They are therefore the stem:[k\times k] minors of a frame for a blade, and the entries stem:[C_{ij}], stem:[i<j], for a bivector, in the coordinates of the space.
+
+*Diagonal metric.* For stem:[M=\operatorname{diag}(m_0,m_1,\ldots)] the geometric product of two basis blades is one basis blade,
+
+[stem]
+++++
+e_S\,e_T=\sigma(S,T)\Bigl(\prod_{i\in S\cap T}m_i\Bigr)e_{S\,\triangle\,T},\qquad \sigma(S,T)=(-1)^{\#\{(i,j)\in S\times T:\,i>j\}}.
+++++
+
+*General metric.* For any symmetric stem:[M], also singular, the product follows from the action of one vector,
+
+[stem]
+++++
+e_i\,X=e_i\wedge X+e_i\rfloor X,\qquad e_i\rfloor(a_1\wedge \cdots \wedge a_k)=\sum_{j=1}^k(-1)^{j-1}\langle e_i,a_j\rangle_M\;a_1\wedge \cdots \widehat{a_j}\cdots \wedge a_k,
+++++
+
+applied to the factors of a basis blade one after the other. In the Witt layout, for example, the null pair with stem:[\langle e_0,e_1\rangle=1] gives stem:[e_0\,e_1=1+e_0\wedge e_1]. The other products keep the grades stem:[a+b] (outer), stem:[b-a] (left contraction), stem:[a-b] (right contraction), stem:[0] (scalar), and stem:[|a-b|] (fat dot) of the geometric product of a grade stem:[a] and a grade stem:[b] part. A product of two multivectors with stem:[N_1] and stem:[N_2] terms costs stem:[N_1N_2] basis products.
+
+*Versors.* A versor stem:[V=n_1\,n_2\cdots n_m] of invertible vectors acts by the twisted sandwich stem:[x\mapsto V\,\hat{x}\,V^{-1}], where the hat is the grade involution. This is the product of the reflections stem:[H(n_1)\,H(n_2)\cdots H(n_m)] of <<sec-reflections>>, so a similitude and its versor describe the same map; the scale of the similitude is stored separately. With the generator stem:[L=C\,M] of a bivector stem:[B], the map stem:[x\mapsto R\,x\,\tilde{R}] with stem:[R=\exp(B/2)] equals stem:[\exp(L)].
+
+*Implementation.* A processor of `NuGA.NET.GeometricAlgebra` has an orthonormal basis. `XGaQuadraticSpaceAlgebra` therefore holds a matrix stem:[T] with stem:[T^T\,\operatorname{diag}(\eta)\,T=M], where the entries of stem:[\eta] are stem:[-1], stem:[0], and stem:[\mathord+1] in this order, and maps multivectors with the outermorphism of stem:[T]. For diagonal and Witt metrics stem:[T] is orthogonal up to the order of the coordinates, so no accuracy is lost. For a dense metric the error grows with the condition number of stem:[T].

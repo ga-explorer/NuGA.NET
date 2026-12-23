@@ -373,7 +373,7 @@ public readonly record struct LinFloat64Quaternion :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64Quaternion operator /(LinFloat64Quaternion v1, double s)
     {
-        Debug.Assert(!s.IsNearZero());
+        Debug.Assert(s != 0d);
 
         s = 1.0d / s;
         return new LinFloat64Quaternion(v1.Scalar * s, v1.ScalarI * s, v1.ScalarJ * s, v1.ScalarK * s);

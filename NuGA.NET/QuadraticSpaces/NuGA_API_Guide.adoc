@@ -107,7 +107,7 @@ Each concrete space picks one of four strategies for every algorithm:
 
 |Conjugation to a base space |`SylvesterQuadraticSpace` maps the inputs of the factorisations, exponentials, logarithms, exp-image tests and random generators into the canonical base space by a fixed invertible map stem:[T=\operatorname{diag}(\sqrt{s})Q^T], runs the canonical algorithm there, and maps the result back. Inner products, metric products, and the eigenspace decomposition instead run directly in user coordinates on the stored matrix stem:[M].
 
-|Reduction to a canonical space |`WittQuadraticSpace` keeps its Witt layout for inner products and metric products, evaluated directly on the Witt coordinates. For factorisation, exponentials, logarithms, exp-image tests, and random isometries, it converts to a canonical space through the Hadamard-type matrix stem:[H]; `ToCanonicalSpace()` returns that canonical space, cached in the internal `CanonicalSpace`.
+|Reduction to a canonical space |`WittQuadraticSpace` keeps its Witt layout for inner products and metric products, evaluated directly on the Witt coordinates. For factorisation, exponentials, logarithms, exp-image tests, and random isometries, it converts to a canonical space through the Hadamard-type matrix stem:[H]; `ToCanonicalSpace()` returns that canonical space, cached in `CanonicalSpace`.
 |===
 
 The Sylvester coordinate maps are public members, and they are the bridge between user coordinates and the base space:
@@ -744,6 +744,10 @@ with stem:[Q] orthogonal (the orthogonal frame), stem:[s>0] the squared scales, 
 
 |`Galilean(int dimensions)` |Metric stem:[\operatorname{diag}(1,\ldots,1,0)].
 
+|`AntiEuclidean(n)`, `FromSignature(p, q, r)` |Diagonal metrics with the given signature: stem:[-I_n], and stem:[\operatorname{diag}(\mathord+1_p,-1_q,0_r)].
+
+|`CanonicalSpace`, `ToCanonicalSpace()` |The canonical space with the same signs, equal to `BaseMetricSpace`.
+
 |`Diagonal(double[] metricMatrixDiagonalValues)` |Diagonal metric whose entries must be canonical, that is −1, 0, or +1. Arbitrary real diagonals need the general Sylvester factory or the explicit-scales factory.
 
 |`Diagonal(RealVector metricMatrixDiagonal)` |Same, from a vector.
@@ -811,6 +815,10 @@ The Sylvester space inherits the full generic factory layer (Section <<sec-gener
 
 |`Minkowski(int dimensions)` |Witt space `Witt(n − 1, 1)`.
 
+|`AntiEuclidean(int dimensions)`, `Lorentzian(int dimensions)`, `SemiEuclidean(int p, int q)` |Witt spaces `Witt(0, n)`, `Witt(1, n − 1)` and `Witt(p, q)`, with the usual tolerance overloads.
+
+|`FromSignature(int p, int q, int r = 0)` |The same as `Witt(p, q)`. Throws for stem:[r>0], because the Witt layout has no radical.
+
 |`PositiveDimensions` |stem:[p].
 
 |`NegativeDimensions` |stem:[q].
@@ -855,7 +863,13 @@ The constructor rejects a negative stem:[p] or stem:[q] with `ArgumentOutOfRange
 |===
 |Member |Purpose
 
-|`ToCanonicalSpace()` |The canonical space `FromSignature(p, q, 0)`, that is stem:[\operatorname{diag}(\mathord+1_p,-1_q)] of the same signature; cached in the internal `CanonicalSpace`.
+|`ToCanonicalSpace()` |The canonical space `FromSignature(p, q, 0)`, that is stem:[\operatorname{diag}(\mathord+1_p,-1_q)] of the same signature; cached in `CanonicalSpace`, which `BaseMetricSpace` also returns.
+
+|`MapVectorToBaseSpace(v)`, `MapVectorFromBaseSpace(v)` |stem:[H^T\,v] and stem:[H\,v].
+
+|`MapColumnVectorsToBaseSpace(V)`, `MapColumnVectorsFromBaseSpace(V)` |The same for the columns of a matrix. `MapColumnVectorsToCanonical` and `MapColumnVectorsFromCanonical` are the same maps.
+
+|`MapMatrixToCanonical(A)`, `MapMatrixFromCanonical(A)` |stem:[H^T\,A\,H] and stem:[H\,A\,H^T] of the matrix of a linear map.
 
 |`GetHadamardMatrix()` |The orthogonal matrix stem:[H] with stem:[M_W=H\,D\,H^T], where stem:[D] is the canonical diagonal.
 
@@ -864,7 +878,7 @@ The constructor rejects a negative stem:[p] or stem:[q] with `ArgumentOutOfRange
 |`ToSylvesterSpace(RealMatrix? orthogonalMatrix = null)` |Sylvester space with base `ToCanonicalSpace()` and frame stem:[Q=U\,H] for a given orthogonal stem:[U], or stem:[Q=H] itself when stem:[U] is null.
 |===
 
-The class also exposes the internal kernels on which the Witt subspace, bivector, and similitude layers are built: the metric products stem:[a^T\,M\,v] and stem:[a^T\,M\,b] and the transposed product stem:[a^T\,M] (`TransposeMetricMultiply`, `TransposeMultiplyMetric`); in-place and copying products by stem:[M] on the left of vectors and column sets and on the right of matrices (`ApplyMetricInPlace`, `ApplyMetricInPlaceToColumns`, `RightMultiplyByMetric`, `RightMultiplyByMetricInPlace`); and the Hadamard maps of square matrices (`MapMatrixToCanonical`, stem:[H^T\,A\,H], and `MapMatrixFromCanonical`, stem:[H\,A\,H^T]) and of column sets (`MapColumnVectorsToCanonical`, `MapColumnVectorsFromCanonical`). Every product with stem:[M_W] that these kernels apply is a sequence of coordinate swaps and sign flips, so it is exact.
+The class also exposes the internal kernels on which the Witt subspace, bivector, and similitude layers are built: the metric products stem:[a^T\,M\,v] and stem:[a^T\,M\,b] and the transposed product stem:[a^T\,M] (`TransposeMetricMultiply`, `TransposeMultiplyMetric`); in-place and copying products by stem:[M] on the left of vectors and column sets and on the right of matrices (`ApplyMetricInPlace`, `ApplyMetricInPlaceToColumns`, `RightMultiplyByMetric`, `RightMultiplyByMetricInPlace`). Every product with stem:[M_W] that these kernels apply is a sequence of coordinate swaps and sign flips, so it is exact.
 
 .Metric data and products
 [cols="2,3"]
@@ -910,6 +924,10 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 |`MetricRank` |Numerical rank of stem:[M], cached.
 
 |`IsDegenerate` |rank stem:[M<n].
+
+|`Signature` |The numbers `(P, Q, R)` of positive, negative and zero directions, cached. They do not depend on the coordinates.
+
+|`HasMinkowskiSignature`, `HasGalileanSignature` |True for the signatures `(n − 1, 1, 0)` and `(n − 1, 0, 1)` in any coordinates. `IsMinkowski` and `IsGalilean` test the metric matrix itself.
 
 |`IsPositiveDefinite`, `IsNegativeDefinite`, `IsDefinite`, `IsEuclidean`, `IsGalilean`, `IsMinkowski`, `IsPseudoEuclidean`, `IsCanonical`, `IsDiagonal` |Metric classification, implemented by each concrete class.
 
@@ -961,7 +979,7 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 
 |`GetOptimalFrameRotationMatrix(A, B, weights)` |Optimal rotation of frames: Euclidean by stem:[SVD]; positive definite by transform, solve, map back; otherwise by Newton iteration.
 
-|`GetOptimalFrameIsometryMatrix(A, B, weights)` |Optimal isometry, not forced to be proper.
+|`GetOptimalFrameIsometryMatrix(A, B, weights)` |Optimal isometry, not forced to be proper. For a degenerate metric, the non-degenerate part and the radical are solved separately. If the Newton iteration fails, the Euclidean solution is returned and `NumericalAccuracy.WarningRaised` is raised.
 
 |`GetOptimalFrameRotationMatrixViaNewton(A, B)` / `GetOptimalFrameIsometryMatrixViaNewton(A, B)` |The Newton polar iteration, with or without the proper-rotation constraint; for the identity metric they return the Euclidean Procrustes solution directly.
 
@@ -1093,7 +1111,7 @@ The Witt space inherits the full generic factory layer with the `Witt*` types: S
 
 |`SimilitudeFromBivector(TSubspace bivector, double scalingFactor = 1d)` |stem:[s\,\exp(L)] of a grade-2 subspace, using the closed form for planes.
 
-|`SimilitudeFromBivector(TBivector bivector)` |stem:[\exp(B)] of a bivector value.
+|`SimilitudeFromBivector(TBivector bivector, double scalingFactor = 1)` |stem:[s\,\exp(B)] of a bivector value. Throws `ArgumentException` if the bivector has another metric.
 
 |`IdentitySimilitude(double scalingFactor = 1.0)` |Scaled identity.
 |===
@@ -2502,6 +2520,15 @@ The dominant costs, with stem:[n] the dimension, stem:[k] the number of basis co
 
 Several optimal-frame members do not throw when the Newton iteration fails: they return the Euclidean fallback, so the caller must validate the result if correctness matters.
 
+=== Accuracy warnings
+
+Some algorithms return a less accurate or approximate result instead of throwing: the Euclidean fallback of the optimal frame isometry, and the decomposition of a bivector that has no commuting planes. They raise the static event `NumericalAccuracy.WarningRaised` (namespace `NuGA.NET`) with a description. Without a handler nothing happens.
+
+[source,csharp]
+----
+NumericalAccuracy.WarningRaised += message => Console.Error.WriteLine(message);
+----
+
 === Reproducibility and determinism
 
 * Overloads that take a Random are reproducible for a given seed and library version. Overloads without one use the shared default source and are not reproducible across runs, except in the Witt class, whose no-argument `RandomOrthonormalMatrix` draws from a fresh Random instance on each call.
@@ -2672,7 +2699,7 @@ Each space builds the versors of the CGA layer as similitudes of the matching cl
 |`ScaledRigidBodyMotion(...)` |A Euclidean rigid motion combined with a scaling.
 |`EuclideanSimilitude(versor)`, `EuclideanRotation(matrix)` |Lifts of a Euclidean similitude or rotation matrix into the CGA layer.
 |`EuclideanRotation2D(angle)`, `EuclideanRotation3D(axis, angle)`, `EuclideanRotationFromAxisAngle3D(axis, angle)`, `ScrewMotion3D(...)` |Three-dimensional and two-dimensional rotations and screw motions.
-|`EuclideanRotationFromQuaternion3D(q)`, `MotorFromDualQuaternion3D(dq)` |Lifts from quaternion and dual-quaternion representations.
+|`EuclideanRotationFromQuaternion3D(q)`, `MotorFromDualQuaternion3D(dq)` |Lifts from quaternion and dual-quaternion representations. The motor is the same map as `dq.TransformPoint`. The quaternion of the first method acts by stem:[q\,x\,\tilde{q}], with the vector part stem:[\mathord+\sin(\theta/2)\,a] for a rotation by stem:[\theta] about stem:[a]. `LinFloat64Quaternion.CreateFromAxisAngle` and `RotateVector` use stem:[\tilde{q}\,x\,q], so pass the conjugate of such a quaternion.
 |`PGa*` members |The projective (PGa) counterparts of the operations above.
 |===
 
@@ -2684,6 +2711,65 @@ The CGA classes are implemented in the following source files, which sit beside 
 * `CanonicalCGaBladeComponents.cs` and `WittCGaBladeComponents.cs`, the two components types;
 * `CGaBladeKind.cs` and `CGaBladeEncoding.cs`, the two enumerations.
 
+[appendix]
+[[sec-multivectors-api]]
+== Full multivectors in a quadratic space
+
+The subspace, bivector and similitude classes keep blades and versors in factored form. For sums of different grades, use the namespace `NuGA.NET.GeometricAlgebra`. Its processors have an orthonormal basis. The class `XGaQuadraticSpaceAlgebra` of `NuGA.NET.GeometricAlgebra.Spaces` connects them to a quadratic space of any metric. The mathematics is in the last appendix of the Math Guide.
+
+A *coordinate multivector* has its coefficients on the wedges of the basis of the space, and is stored with the Euclidean processor. The conversions from subspaces, bivectors and similitudes return multivectors of `Processor`, on which all products and maps of `NuGA.NET.GeometricAlgebra` work.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`space.CreateGeometricAlgebra()` |The algebra of a quadratic space (extension method).
+
+|`Space`, `Processor`, `Dimensions` |The space, the processor with its signature, and the dimension.
+
+|`ToProcessorMatrix`, `ToCoordinatesMatrix` |The matrices between the coordinates of the space and those of the processor.
+
+|`FromCoordinates(X)`, `ToCoordinates(X)` |Change a multivector between the two forms.
+
+|`Gp(a, b)`, `Lcp(a, b)`, `Sp(a, b)` |Geometric product, left contraction and scalar product of coordinate multivectors in the metric of the space.
+
+|`FromVector(v)`, `ToVector(v)` |Vectors.
+
+|`FromSubspace(A)`, `space.SubspaceFromBlade(algebra, blade)` |Subspace to blade, and back.
+
+|`FromBivector(B)`, `space.BivectorFromMultivector(algebra, B)` |Bivector value, and back.
+
+|`FromSimilitude(S)`, `space.SimilitudeFromVersor(algebra, V, scale)` |Similitude to the versor of its reflection normals, and back. The scale is not part of the versor.
+
+|`BladeFactors(blade, tolerance)` |Weight and basis of a blade. Throws if the multivector is not a blade.
+
+|`VersorToMatrix(V)` |The matrix of the map stem:[x\mapsto V\,\hat{x}\,V^{-1}] in the coordinates of the space.
+|===
+
+[source,csharp]
+----
+using NuGA.NET.GeometricAlgebra.Spaces;
+
+var space = WittQuadraticSpace.FromSignature(2, 1);
+var algebra = space.CreateGeometricAlgebra();
+var random = new Random(1);
+
+// In the null basis of the Witt layout, e0 e1 = 1 + e0 ^ e1
+var e0 = algebra.FromVector(space.BasisVector(0));
+var e1 = algebra.FromVector(space.BasisVector(1));
+Console.WriteLine(algebra.ToCoordinates(e0.Gp(e1)));
+
+// A subspace and a similitude as multivectors, and the image as a subspace again
+var plane = space.RandomSubspace(2, random);
+var similitude = space.SimilitudeFromBivector(space.RandomBivector(random));
+var versor = algebra.FromSimilitude(similitude);
+Console.WriteLine((algebra.VersorToMatrix(versor) - similitude.GetSimilarityMatrix()).FrobeniusNorm());   // about 1e-15
+
+var blade = algebra.FromSubspace(plane);
+Console.WriteLine(space.SubspaceFromBlade(algebra, blade).IsSameSpan(plane));   // True
+----
+
+[appendix]
 [[sec-signals]]
 == The signals API
 
