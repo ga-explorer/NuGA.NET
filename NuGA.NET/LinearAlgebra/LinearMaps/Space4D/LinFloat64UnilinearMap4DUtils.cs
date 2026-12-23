@@ -166,49 +166,14 @@ public static class LinFloat64UnilinearMap4DUtils
     /// <returns>The result.</returns>
     public static LinFloat64UnilinearMap CreateBasisToVectorRotationMap(this int basisVectorIndex, IReadOnlyDictionary<int, double> unitVector, int vSpaceDimensions)
     {
-        if (vSpaceDimensions < 2)
-            throw new ArgumentOutOfRangeException(nameof(vSpaceDimensions));
-
-        var v1 = unitVector.GetVectorTermScalar(basisVectorIndex);
-
-        // Special case: unitVector == e_{basisVectorIndex}
-        if (v1.IsOne())
-            return vSpaceDimensions.CreateIdentityLinUnilinearMap();
-
-        // Special case: unitVector == -e_{basisVectorIndex}
-        if (v1.IsMinusOne())
-        {
-            //TODO: Handle this case
-            throw new InvalidOperationException();
-        }
-
-        var map =
-            new LinFloat64UnilinearMapComposer();
-
-        foreach (var (index, scalar) in unitVector)
-        {
-            // Fill column number basisVectorIndex
-            map[index, basisVectorIndex] = scalar;
-
-            if (index == basisVectorIndex)
-                continue;
-
-            // Fill row number basisVectorIndex
-            map[basisVectorIndex, index] =
-                -scalar;
-
-            map[index, index] = 1d - scalar * scalar / v1;
-
-            foreach (var (index2, scalar2) in unitVector)
-            {
-                if (index2 == basisVectorIndex || index2 == index)
-                    continue;
-
-                map[index, index2] = -(scalar * scalar2) / v1;
-            }
-        }
-
-        return map.GetMap();
+        // Delegate to the verified n-D implementation: it divides by (1 + u_k)
+        // so the map is orthogonal, and it handles the antiparallel case
+        // u = -e_k with a proper 180-degree rotation instead of throwing.
+        return LinFloat64UnilinearMapUtils.CreateBasisToVectorRotationMap(
+            basisVectorIndex,
+            unitVector,
+            vSpaceDimensions
+        );
     }
 
     /// <summary>
@@ -220,51 +185,13 @@ public static class LinFloat64UnilinearMap4DUtils
     /// <returns>The result.</returns>
     public static LinFloat64UnilinearMap CreateVectorToBasisRotationMap(this IReadOnlyDictionary<int, double> unitVector, int basisVectorIndex, int vSpaceDimensions)
     {
-        if (vSpaceDimensions < 2)
-            throw new ArgumentOutOfRangeException(nameof(vSpaceDimensions));
-
-        var v1 = unitVector.GetVectorTermScalar(basisVectorIndex);
-
-        // Special case: unitVector == e_{basisVectorIndex}
-        if (v1.IsOne())
-            return vSpaceDimensions.CreateIdentityLinUnilinearMap();
-
-        // Special case: unitVector == -e_{basisVectorIndex}
-        if (v1.IsMinusOne())
-        {
-            //TODO: Handle this case
-            throw new InvalidOperationException();
-        }
-
-        var map =
-            new LinFloat64UnilinearMapComposer();
-
-        foreach (var (index, scalar) in unitVector)
-        {
-            // Fill row number basisVectorIndex
-            map[basisVectorIndex, index] = scalar;
-
-            if (index == basisVectorIndex)
-                continue;
-
-            // Fill column number basisVectorIndex
-            map[index, basisVectorIndex] =
-                -scalar;
-
-            // Fill diagonal
-            map[index, index] = 1d - scalar * scalar / v1;
-
-            // Fill remaining items
-            foreach (var (index2, scalar2) in unitVector)
-            {
-                if (index2 == basisVectorIndex || index2 == index)
-                    continue;
-
-                map[index, index2] = -(scalar * scalar2) / v1;
-            }
-        }
-
-        return map.GetMap();
+        // Delegate to the verified n-D implementation (the adjoint of the
+        // corrected basis-to-vector rotation)
+        return LinFloat64UnilinearMapUtils.CreateVectorToBasisRotationMap(
+            unitVector,
+            basisVectorIndex,
+            vSpaceDimensions
+        );
     }
 
 
