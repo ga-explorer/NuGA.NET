@@ -23,6 +23,12 @@ public sealed class LinFloat64PlaneSubspace :
     public static LinFloat64PlaneSubspace CreateFromSpanningVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
     {
         var u = vector1.ToUnitLinVector();
+
+        // Two (near-)parallel vectors do not span a plane; without this check
+        // the rejection below is 0/0 and silently produces NaN basis vectors
+        if (vector2.IsNearParallelTo(u))
+            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+
         var v = vector2.RejectOnUnitVector(u).DivideByENorm();
 
         return new LinFloat64PlaneSubspace(u, v);
@@ -37,6 +43,11 @@ public sealed class LinFloat64PlaneSubspace :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64PlaneSubspace CreateFromUnitVectors(LinFloat64Vector vector1, LinFloat64Vector vector2)
     {
+        // Two (near-)parallel vectors do not span a plane; without this check
+        // the rejection below is 0/0 and silently produces NaN basis vectors
+        if (vector2.IsNearParallelTo(vector1))
+            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+
         return new LinFloat64PlaneSubspace(
             vector1,
             vector2.RejectOnUnitVector(vector1).DivideByENorm()
@@ -130,11 +141,13 @@ public sealed class LinFloat64PlaneSubspace :
         if (vector.IsNearZero(tolerance))
             return true;
 
-        // Project vector on subspace plane and compare with original vector
-
+        // Project vector on subspace plane and compare with original vector.
+        // Compare the norm (a distance) with the tolerance - comparing the
+        // squared norm against a linear tolerance made the test sqrt(tolerance)
+        // times too permissive (1e-6 instead of the requested 1e-12)
         var (xuDot, xvDot) = vector.VectorDot(BasisVector1, BasisVector2);
 
-        var diffNorm = (vector - (xuDot * BasisVector1 + xvDot * BasisVector2)).L2NormSquared();
+        var diffNorm = (vector - (xuDot * BasisVector1 + xvDot * BasisVector2)).L2Norm();
 
         return diffNorm < tolerance;
 

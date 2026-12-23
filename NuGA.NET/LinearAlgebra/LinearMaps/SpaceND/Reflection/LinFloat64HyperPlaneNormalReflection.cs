@@ -22,9 +22,7 @@ public sealed class LinFloat64HyperPlaneNormalReflection :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64HyperPlaneNormalReflection Create(params double[] reflectionNormal)
     {
-        return new LinFloat64HyperPlaneNormalReflection(
-            reflectionNormal.ToLinVector()
-        );
+        return Create(reflectionNormal.ToLinVector());
     }
 
     /// <summary>
@@ -35,9 +33,15 @@ public sealed class LinFloat64HyperPlaneNormalReflection :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64HyperPlaneNormalReflection Create(LinFloat64Vector reflectionNormal)
     {
-        return new LinFloat64HyperPlaneNormalReflection(
-            reflectionNormal
-        );
+        // The mapping formula x - 2 (x.u) u assumes a unit reflection normal;
+        // normalize here so a non-unit input cannot silently produce a
+        // non-orthogonal map in Release builds (was only a Debug.Assert)
+        var u = reflectionNormal.ToUnitLinVector();
+
+        if (u.IsZero)
+            throw new ArgumentException("Reflection normal must be a non-zero vector", nameof(reflectionNormal));
+
+        return new LinFloat64HyperPlaneNormalReflection(u);
     }
 
 

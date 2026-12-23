@@ -143,18 +143,31 @@ public readonly record struct Float64Interval :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Float64Interval(double minValue, double maxValue, bool excludeMinValue = false, bool excludeMaxValue = false)
     {
-        if (minValue > maxValue || minValue == maxValue && excludeMaxValue && excludeMinValue)
+        // The canonical empty interval: a single point with both ends excluded
+        // (this is what IsEmptyInterval detects)
+        if (minValue == maxValue && excludeMinValue && excludeMaxValue)
         {
-            MinValue = maxValue;
-        }
-        else
-        {
-            ExcludeMinValue = double.IsFinite(minValue) && excludeMinValue;
-            ExcludeMaxValue = double.IsFinite(maxValue) && excludeMaxValue;
-
             MinValue = minValue;
             MaxValue = maxValue;
+            ExcludeMinValue = true;
+            ExcludeMaxValue = true;
+
+            return;
         }
+
+        // A reversed range is an error, not an empty interval. Previously it
+        // was silently rewritten (only MinValue was assigned, MaxValue and the
+        // exclusion flags kept their defaults), so e.g. Create(-5, -2) became
+        // the valid-looking interval [-2, 0], and even the EmptyInterval
+        // sentinel ended up as the closed interval [0, 0] containing 0.
+        if (minValue > maxValue)
+            throw new ArgumentOutOfRangeException(nameof(minValue), "Invalid interval: minValue must be <= maxValue");
+
+        ExcludeMinValue = double.IsFinite(minValue) && excludeMinValue;
+        ExcludeMaxValue = double.IsFinite(maxValue) && excludeMaxValue;
+
+        MinValue = minValue;
+        MaxValue = maxValue;
 
         IsValid();
     }

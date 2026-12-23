@@ -21,7 +21,15 @@ public sealed class LinFloat64VectorDirectionalScaling :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static LinFloat64VectorDirectionalScaling Create(double scalingFactor, LinFloat64Vector scalingVector)
     {
-        return new LinFloat64VectorDirectionalScaling(scalingFactor, scalingVector);
+        // The mapping formula x + (s - 1) (x.u) u assumes a unit scaling
+        // vector; normalize here so a non-unit input cannot silently produce
+        // a wrong map in Release builds (was only a Debug.Assert)
+        var u = scalingVector.ToUnitLinVector();
+
+        if (u.IsZero)
+            throw new ArgumentException("Scaling vector must be a non-zero vector", nameof(scalingVector));
+
+        return new LinFloat64VectorDirectionalScaling(scalingFactor, u);
     }
 
 

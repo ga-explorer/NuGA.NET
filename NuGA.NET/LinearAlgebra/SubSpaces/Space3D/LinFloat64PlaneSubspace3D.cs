@@ -22,6 +22,12 @@ public sealed class LinFloat64PlaneSubspace3D :
     public static LinFloat64PlaneSubspace3D CreateFromVectors(ILinFloat64Vector3D vector1, ILinFloat64Vector3D vector2)
     {
         var u = vector1.ToUnitLinVector3D();
+
+        // Two (near-)parallel vectors do not span a plane; without this check
+        // the rejection below is 0/0 and silently produces NaN basis vectors
+        if (vector2.IsNearParallelTo(u))
+            throw new ArgumentException("The two spanning vectors are near-parallel and do not span a plane");
+
         var v = vector2.RejectOnUnitVector(u).ToUnitLinVector3D();
 
         return new LinFloat64PlaneSubspace3D(u, v);
