@@ -81,6 +81,11 @@ public abstract class LinFloat64VectorToVectorRotationBase4D :
     /// <returns>The result.</returns>
     public LinFloat64Vector4D GetMiddleUnitVector()
     {
+        // For a half turn (SourceVector + TargetVector == 0) use the second
+        // direction of the rotation plane as the middle unit vector
+        if (AngleCos <= -1d + 1e-15d)
+            return TargetOrthogonalVector.ToUnitLinVector4D();
+
         var wLengthInv = 1d / (2d + 2d * AngleCos).Sqrt();
 
         return LinFloat64Vector4DComposer

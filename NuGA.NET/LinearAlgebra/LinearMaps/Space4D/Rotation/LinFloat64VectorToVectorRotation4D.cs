@@ -128,6 +128,14 @@ public sealed class LinFloat64VectorToVectorRotation4D :
     /// <inheritdoc />
     public override double AngleCos { get; }
 
+    /// <summary>
+    /// True when this is a 180-degree rotation, a case represented specially
+    /// (the half-angle vector (TargetVector - AngleCos * SourceVector) / (1 + AngleCos)
+    /// degenerates to 0/0 there).
+    /// </summary>
+    private bool IsHalfTurn
+        => AngleCos <= -1d + 1e-15d;
+
     /// <inheritdoc />
     public override LinFloat64PolarAngle Angle
         => AngleCos.ArcCos().RadiansToPolarAngle();
@@ -176,9 +184,15 @@ public sealed class LinFloat64VectorToVectorRotation4D :
 
         AngleCos = TargetVector.VectorDot(SourceVector).Clamp(-1d, 1d);
 
-        Debug.Assert(
-            !AngleCos.IsNearMinusOne()
-        );
+        // Half turn (target = -source): the half-angle vector below is 0/0,
+        // so pick an arbitrary unit vector orthogonal to the source vector as
+        // the second direction of the rotation plane - the same convention as
+        // the n-D LinFloat64VectorToVectorRotation.GetRotationPlane.
+        if (IsHalfTurn)
+        {
+            TargetOrthogonalVector = sourceVector.GetUnitNormal();
+            return;
+        }
 
         TargetOrthogonalVector = (TargetVector - AngleCos * SourceVector) / (1d + AngleCos);
     }
@@ -191,12 +205,28 @@ public sealed class LinFloat64VectorToVectorRotation4D :
         return
             SourceVector.IsNearUnit() &&
             TargetVector.IsNearUnit() &&
-            !AngleCos.IsNearMinusOne();
+            (!IsHalfTurn ||
+             TargetOrthogonalVector.IsNearUnit() &&
+             TargetOrthogonalVector.IsNearOrthogonalTo(SourceVector));
     }
 
     /// <inheritdoc />
     public override LinFloat64Vector4D ProjectOnRotationPlane(LinFloat64Vector4D vector)
     {
+        // For a half turn the rotation plane is (SourceVector, TargetOrthogonalVector)
+        // and 1 - AngleCos^2 below is zero
+        if (IsHalfTurn)
+        {
+            var uDot = vector.VectorDot(SourceVector);
+            var nDot = vector.VectorDot(TargetOrthogonalVector);
+
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(SourceVector, uDot)
+                .AddVector(TargetOrthogonalVector, nDot)
+                .GetVector();
+        }
+
         var (xuDot, xvDot) = vector.VectorDot(SourceVector, TargetVector);
         var bivectorNormSquaredInv = 1d / (1d - AngleCos * AngleCos);
 
@@ -218,10 +248,19 @@ public sealed class LinFloat64VectorToVectorRotation4D :
             basisIndex >= 0
         );
 
-        //var r = vector.ESp(TargetOrthogonalVector);
-        //var s = vector.ESp(SourceVector);
+        // 180-degree rotation in the plane (SourceVector, TargetOrthogonalVector)
+        if (IsHalfTurn)
+        {
+            var s = SourceVector[basisIndex];
+            var r = TargetOrthogonalVector[basisIndex];
 
-        //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(SourceVector, -2d * s)
+                .AddVector(TargetOrthogonalVector, -2d * r)
+                .AddTerm(basisIndex, 1d)
+                .GetVector();
+        }
 
         var r = TargetOrthogonalVector[basisIndex];
         var s = SourceVector[basisIndex];
@@ -240,10 +279,19 @@ public sealed class LinFloat64VectorToVectorRotation4D :
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override LinFloat64Vector4D MapVector(ILinFloat64Vector4D vector)
     {
-        //var r = vector.ESp(TargetOrthogonalVector);
-        //var s = vector.ESp(SourceVector);
+        // 180-degree rotation in the plane (SourceVector, TargetOrthogonalVector)
+        if (IsHalfTurn)
+        {
+            var s = vector.VectorDot(SourceVector);
+            var r = vector.VectorDot(TargetOrthogonalVector);
 
-        //return vector - (r + s) * SourceVector - (r - s) * TargetVector;
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(vector)
+                .AddVector(SourceVector, -2d * s)
+                .AddVector(TargetOrthogonalVector, -2d * r)
+                .GetVector();
+        }
 
         var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
         var rsPlus = r + s;
@@ -260,6 +308,19 @@ public sealed class LinFloat64VectorToVectorRotation4D :
     /// <inheritdoc />
     public override LinFloat64Vector4D MapVectorProjection(LinFloat64Vector4D vector)
     {
+        // 180-degree rotation in the plane (SourceVector, TargetOrthogonalVector)
+        if (IsHalfTurn)
+        {
+            var s = vector.VectorDot(SourceVector);
+            var r = vector.VectorDot(TargetOrthogonalVector);
+
+            return LinFloat64Vector4DComposer
+                .Create()
+                .SetVector(SourceVector, -s)
+                .AddVector(TargetOrthogonalVector, -r)
+                .GetVector();
+        }
+
         var (r, s) = vector.VectorDot(TargetOrthogonalVector, SourceVector);
 
         var uScalar = r / (AngleCos - 1d);

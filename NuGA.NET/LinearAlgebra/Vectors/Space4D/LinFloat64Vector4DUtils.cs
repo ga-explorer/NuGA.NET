@@ -240,6 +240,39 @@ public static class LinFloat64Vector4DUtils
 
 
     /// <summary>
+    /// Returns some unit vector orthogonal to the given one. The basis axis with
+    /// the smallest absolute component of the (unit) input vector is used, so the
+    /// rejection used internally is always well-conditioned (its length is at
+    /// least sqrt(3)/2 in 4 dimensions).
+    /// </summary>
+    /// <param name="vector">The vector (must be non-zero).</param>
+    /// <returns>The result.</returns>
+    public static LinFloat64Vector4D GetUnitNormal(this ILinFloat64Vector4D vector)
+    {
+        var u = vector.ToUnitLinVector4D();
+
+        var ax = Math.Abs(u.X);
+        var ay = Math.Abs(u.Y);
+        var az = Math.Abs(u.Z);
+        var aw = Math.Abs(u.W);
+
+        // Rejection of the basis axis with the smallest-magnitude component
+        var (nx, ny, nz, nw) =
+            ax <= ay && ax <= az && ax <= aw
+                ? (1d - u.X * u.X, -u.Y * u.X, -u.Z * u.X, -u.W * u.X)
+            : ay <= az && ay <= aw
+                ? (-u.X * u.Y, 1d - u.Y * u.Y, -u.Z * u.Y, -u.W * u.Y)
+            : az <= aw
+                ? (-u.X * u.Z, -u.Y * u.Z, 1d - u.Z * u.Z, -u.W * u.Z)
+                : (-u.X * u.W, -u.Y * u.W, -u.Z * u.W, 1d - u.W * u.W);
+
+        var s = 1d / Math.Sqrt(nx * nx + ny * ny + nz * nz + nw * nw);
+
+        return LinFloat64Vector4D.Create(nx * s, ny * s, nz * s, nw * s);
+    }
+
+
+    /// <summary>
     /// The Euclidean squared length of this tuple when it represents a vector
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
