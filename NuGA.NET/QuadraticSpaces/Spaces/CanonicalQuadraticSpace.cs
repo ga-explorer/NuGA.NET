@@ -689,238 +689,6 @@ public class CanonicalQuadraticSpace :
         return result;
     }
 
-    /// <summary>
-    /// Factors an isometry of this diagonal metric into a product of reflections in non-null normals. The input is
-    /// the column-major isometry A, and the output is the list of normal vectors n₀, n₁, … such that
-    /// A ≈ H(n₀)·H(n₁)·…, with H(n) = I − 2·n·(Mn)ᵀ / ⟨n, n⟩. The method throws when a column has no usable normal or
-    /// when the radical is not fixed pointwise.
-    /// </summary>
-    /// <param name="a">Column-major entries of the isometry. The array is overwritten during the reduction.</param>
-    /// <param name="eta">Diagonal of M, one entry per basis vector.</param>
-    /// <param name="dim">Dimension of the space.</param>
-    /// <returns>The normals, in the order in which they were applied.</returns>
-    /// <exception cref="ArgumentException">Thrown when a is not finite.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when the input is not an isometry, or does not fix the radical.</exception>
-    internal static List<double[]> FactorizeIsometryIntoReflections(double[] a, double[] eta, int dim)
-    {
-        // Reject NaN and infinite entries up front.
-        for (var i = 0; i < a.Length; i++)
-            if (!double.IsFinite(a[i]))
-                throw new ArgumentException("Matrix contains NaN or infinity.", nameof(a));
-
-        // Process non-radical basis vectors first, then the radical ones. order lists the indices in that sequence.
-        var order = new int[dim];
-        var nonRadicalCount = 0;
-        for (var i = 0; i < dim; i++)
-            if (eta[i] != 0d) order[nonRadicalCount++] = i;
-
-        var filled = nonRadicalCount;
-        for (var i = 0; i < dim; i++)
-            if (eta[i] == 0d) order[filled++] = i;
-
-        var reflections = new List<double[]>(dim);
-        // Scale-aware tolerances for "already aligned" and "numerically null".
-        var alignTolerance = 8.0 * MachineEpsilon * dim;
-        var nullTolerance = 64.0 * MachineEpsilon * dim;
-
-        // Reduce each non-radical column, in order, so that it becomes the basis vector e_j.
-        for (var t = 0; t < nonRadicalCount; t++)
-        {
-            var j = order[t];
-            var colJ = j * dim;
-            var vj = a[colJ + j];
-            var etaJ = eta[j];
-
-            // Sums over the not-yet-reduced rows: metric weight Σ η_i·v_i² and Euclidean weight Σ v_i².
-            var tailMetric = 0.0;
-            var tailEuclid = 0.0;
-            for (var r = t + 1; r < dim; r++)
-            {
-                var i = order[r];
-                var vi = a[colJ + i];
-                var vi2 = vi * vi;
-                tailEuclid += vi2;
-
-                var d = eta[i];
-                if (d > 0d) tailMetric += vi2;
-                else if (d < 0d) tailMetric -= vi2;
-            }
-
-            // Head value chosen by sign so that the Householder-style step avoids cancellation.
-            var dj = vj > 0.0 ? -etaJ * tailMetric / (vj + 1.0) : vj - 1.0;
-
-            var diffEuclidSq = dj * dj + tailEuclid;
-            var vNorm = Math.Sqrt(vj * vj + tailEuclid);
-
-            // If the column is already e_j to working precision, record it exactly and skip reflections.
-            if (Math.Sqrt(diffEuclidSq) <= alignTolerance * Math.Max(1.0, vNorm))
-            {
-                SnapColumnToUnit(a, dim, order, t);
-                continue;
-            }
-
-            // Metric norm of the "difference" candidate n = (dj, tail) and of the "sum" candidate built with sj.
-            var diffMetric = etaJ * dj * dj + tailMetric;
-
-            var sj = vj < 0.0 ? -etaJ * tailMetric / (vj - 1.0) : vj + 1.0;
-            var sumEuclidSq = sj * sj + tailEuclid;
-            var sumMetric = etaJ * sj * sj + tailMetric;
-
-            // A candidate is usable only if its metric norm is clearly away from zero relative to its Euclidean size.
-            var differenceUsable = Math.Abs(diffMetric) > nullTolerance * diffEuclidSq;
-            var sumUsable = Math.Abs(sumMetric) > nullTolerance * sumEuclidSq;
-
-            if (!differenceUsable && !sumUsable)
-                throw new InvalidOperationException("Cannot decompose isometry: a column is mapped (numerically) onto a null direction; input is not a metric isometry.");
-
-            // Prefer the difference candidate when it is usable and at least as well conditioned as the sum candidate.
-            var useDifference = differenceUsable && (
-                !sumUsable ||
-                Math.Abs(diffMetric) >= 0.5 * diffEuclidSq ||
-                Math.Abs(diffMetric) >= Math.Abs(sumMetric));
-
-            if (useDifference)
-            {
-                // One reflection in the difference normal maps this column onto a multiple of e_j.
-                var normal = BuildUnitNormal(a, dim, order, t, dj, diffMetric);
-                ApplyReflectionToActiveColumns(a, eta, dim, order, t, normal, Math.Sign(diffMetric));
-                reflections.Add(normal);
-            }
-            else
-            {
-                // Two reflections: first in the sum normal, then in the coordinate vector e_j.
-                var normal1 = BuildUnitNormal(a, dim, order, t, sj, sumMetric);
-                ApplyReflectionToActiveColumns(a, eta, dim, order, t, normal1, Math.Sign(sumMetric));
-                reflections.Add(normal1);
-
-                var normal2 = new double[dim];
-                normal2[j] = 1.0;
-                ApplyReflectionToActiveColumns(a, eta, dim, order, t, normal2, etaJ);
-                reflections.Add(normal2);
-            }
-
-            // Clean up rounding so column j is exactly e_j.
-            SnapColumnToUnit(a, dim, order, t);
-        }
-
-        // Radical columns must already equal e_j after the reflections. Check this within a tolerance.
-        var radicalTolerance = Math.Sqrt(MachineEpsilon);
-        for (var t = nonRadicalCount; t < dim; t++)
-        {
-            var j = order[t];
-            var colJ = j * dim;
-
-            // Squared distance from e_j, and squared Euclidean norm of the column, for a relative test.
-            var deviationSq = 0.0;
-            var normSq = 0.0;
-            for (var i = 0; i < dim; i++)
-            {
-                var x = a[colJ + i];
-                normSq += x * x;
-
-                var delta = i == j ? x - 1.0 : x;
-                deviationSq += delta * delta;
-            }
-
-            if (Math.Sqrt(deviationSq) > radicalTolerance * Math.Max(1.0, Math.Sqrt(normSq)))
-                throw new InvalidOperationException(
-                    "Cannot decompose isometry: it does not fix the radical (null) subspace pointwise; such maps are not products of reflections.");
-        }
-
-        return reflections;
-
-        // <summary>
-        // Builds the unit-scale normal n with head entry headValue at position j and the active tail of column j
-        // in the remaining positions. The result is divided by √|metricNormSq|, so it has metric norm ±1.
-        // </summary>
-        // <param name="values">Column-major working matrix.</param>
-        // <param name="n">Dimension.</param>
-        // <param name="order">Processing order of the basis vectors.</param>
-        // <param name="t">Position of the pivot in order.</param>
-        // <param name="headValue">Value placed at the pivot coordinate before scaling.</param>
-        // <param name="metricNormSq">Metric norm ⟨n, n⟩ of the unscaled normal. Its absolute value sets the scale.</param>
-        // <returns>A new normal vector.</returns>
-        static double[] BuildUnitNormal(double[] values, int n, int[] order, int t, double headValue, double metricNormSq)
-        {
-            var j = order[t];
-            var inv = 1.0 / Math.Sqrt(Math.Abs(metricNormSq));
-            var normal = new double[n];
-            normal[j] = headValue * inv;
-
-            // Copy the tail of column j, which is still active, into the other coordinates.
-            var colJ = j * n;
-            for (var r = t + 1; r < n; r++)
-            {
-                var i = order[r];
-                normal[i] = values[colJ + i] * inv;
-            }
-
-            return normal;
-        }
-
-        // <summary>
-        // Applies the reflection H(normal) = I − factor·normal·(M·normal)ᵀ to every active column, where the factor
-        // is −2 / ⟨normal, normal⟩. Only the active rows, which start at position t in order, are touched.
-        // </summary>
-        // <param name="values">Column-major working matrix, updated in place.</param>
-        // <param name="metric">Diagonal of M.</param>
-        // <param name="n">Dimension.</param>
-        // <param name="order">Processing order of the basis vectors.</param>
-        // <param name="t">First active position in order.</param>
-        // <param name="normal">Normal vector of the reflection.</param>
-        // <param name="normalMetricSq">Metric norm ⟨normal, normal⟩, used for the factor.</param>
-        static void ApplyReflectionToActiveColumns(double[] values, double[] metric, int n, int[] order, int t, double[] normal, double normalMetricSq)
-        {
-            var factor = -2.0 / normalMetricSq;
-
-            for (var rc = t; rc < n; rc++)
-            {
-                var colOff = order[rc] * n;
-
-                // Metric inner product ⟨normal, column⟩ over the active rows, with the sign of η applied.
-                var overlap = 0.0;
-                for (var r = t; r < n; r++)
-                {
-                    var i = order[r];
-                    var d = metric[i];
-                    if (d == 0d) continue;
-
-                    var p = normal[i] * values[colOff + i];
-                    overlap += d > 0d ? p : -p;
-                }
-
-                if (overlap == 0.0) continue;
-
-                // Add the multiple of the normal that the reflection requires.
-                var tau = factor * overlap;
-                for (var r = t; r < n; r++)
-                {
-                    var i = order[r];
-                    values[colOff + i] += tau * normal[i];
-                }
-            }
-        }
-
-        // <summary>
-        // Sets the column of the basis vector order[t] to exactly e_j and zeroes the j-th row of the later active
-        // columns, which removes rounding left by the reduction.
-        // </summary>
-        // <param name="values">Column-major working matrix, updated in place.</param>
-        // <param name="n">Dimension.</param>
-        // <param name="order">Processing order of the basis vectors.</param>
-        // <param name="t">Position of the pivot in order.</param>
-        static void SnapColumnToUnit(double[] values, int n, int[] order, int t)
-        {
-            var j = order[t];
-            var colJ = j * n;
-            Array.Clear(values, colJ, n);
-            values[colJ + j] = 1.0;
-
-            for (var rc = t + 1; rc < n; rc++)
-                values[order[rc] * n + j] = 0.0;
-        }
-    }
-
     /// <summary>Projects a generator L onto the set of metric-skew matrices that vanish on the radical. The projection is done in place, in column-major order.</summary>
     /// <param name="values">Column-major entries of L, overwritten with the projection.</param>
     /// <param name="eta">Diagonal of M.</param>
@@ -983,17 +751,19 @@ public class CanonicalQuadraticSpace :
 
     /// <summary>
     /// Factors an isometry into reflection normals. Column k of the result is the k-th normal, so the isometry equals
-    /// H(column 0)·H(column 1)·…. The method returns null when the isometry is the identity, which needs no reflections.
+    /// H(column 0)·H(column 1)·…. The number of normals is the smallest possible, see
+    /// <see cref="IsometryReflectionFactorization"/>. The method returns null when the isometry is the identity, which
+    /// needs no reflections.
     /// </summary>
-    /// <param name="isometry">Isometry matrix. It is copied, so the caller's matrix is not changed.</param>
+    /// <param name="isometry">Isometry matrix. It is not changed.</param>
     /// <param name="eta">Diagonal of M.</param>
     /// <param name="dim">Dimension.</param>
+    /// <param name="nullTolerance">Normals with |⟨n, n⟩| ≤ nullTolerance·‖n‖² are not used.</param>
     /// <returns>A dim × k matrix of normals, or null when no reflections are needed.</returns>
-    internal static DenseMatrix? FactorizeIsometryToNormals(RealMatrix isometry, double[] eta, int dim)
+    internal static DenseMatrix? FactorizeIsometryToNormals(RealMatrix isometry, double[] eta, int dim, double nullTolerance)
     {
-        // Work on a copy, since the factorisation overwrites its input.
-        var current = DenseMatrix.OfMatrix(isometry);
-        var reflections = FactorizeIsometryIntoReflections(current.Values, eta, dim);
+        var values = QuadraticSpacesUtils.ColumnMajorValuesOf(isometry);
+        var reflections = IsometryReflectionFactorization.Factorize(values, eta, dim, nullTolerance);
 
         if (reflections.Count == 0)
             return null;
@@ -1023,7 +793,7 @@ public class CanonicalQuadraticSpace :
     /// <returns>The similitude with the factorised normals, or the identity similitude when no reflections are needed.</returns>
     internal CanonicalSimilitude SimilitudeFromIsometryCore(RealMatrix isometry, double scale)
     {
-        var normals = FactorizeIsometryToNormals(isometry, Eta, Dimensions);
+        var normals = FactorizeIsometryToNormals(isometry, Eta, Dimensions, Tolerances.Zero);
         return normals is null ? IdentitySimilitude(scale) : new CanonicalSimilitude(this, normals, scale);
     }
 
@@ -1614,7 +1384,8 @@ public class CanonicalQuadraticSpace :
 
     /// <summary>
     /// Builds a similitude from a matrix that is checked to be a metric isometry. The scale must be finite. The
-    /// matrix is factorised into reflections when it is valid.
+    /// matrix is factorised into the smallest number of reflections when it is valid, see
+    /// <see cref="IsometryReflectionFactorization"/>.
     /// </summary>
     /// <param name="matrix">Square matrix A that should satisfy AᵀMA = M.</param>
     /// <param name="scale">Scale s of the similitude. Must be finite.</param>

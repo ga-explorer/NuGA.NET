@@ -280,7 +280,7 @@ public class CanonicalSimilitudeAccuracyEvaluator(
 
     // The catalogue covers negative-definite metrics, signs interleaved as in Witt-ordered spaces, radicals at the
     // front (PGA), several radicals, and degenerate metrics with an indefinite quotient, which select the indefinite
-    // branches of FactorizeIsometryIntoReflections, IsIsometryInExpImage and LogOfRadicalFixingIsometry.
+    // branches of IsometryReflectionFactorization, IsIsometryInExpImage and LogOfRadicalFixingIsometry.
     private static List<(string name, CanonicalQuadraticSpace space)> GetSpaces(int minDim, int maxDim, int seed = 42)
     {
         var rnd = new Random(seed);

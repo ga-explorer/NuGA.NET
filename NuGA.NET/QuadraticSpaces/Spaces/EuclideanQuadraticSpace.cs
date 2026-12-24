@@ -613,7 +613,7 @@ public class EuclideanQuadraticSpace :
     /// <summary>
     /// Builds the similitude whose normals reproduce a given isometry, with the given scale, delegated to the
     /// inner Grassmann space. The Grassmann space checks the size, the finiteness of the scale, and the
-    /// orthogonality AᵀA ≈ I, and then factorises the matrix into reflection normals with a Householder sweep.
+    /// orthogonality AᵀA ≈ I, and then factorises the matrix into the smallest number of reflections, rank(A − I).
     /// </summary>
     /// <param name="matrix">A square matrix A with AᵀA ≈ I.</param>
     /// <param name="scale">The scale s of the similitude. Must be finite.</param>

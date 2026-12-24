@@ -1211,7 +1211,8 @@ public abstract class QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>(
 
     /// <summary>
     /// Builds the similitude s·R from an isometry R of this metric and a scale s. The concrete class supplies the
-    /// factorisation of R into reflections.
+    /// factorisation of R into the smallest number of reflections. This is at most the dimension of the space, except for
+    /// a translation along a null direction in the signature (1, 1, 1), which needs four.
     /// </summary>
     /// <param name="matrix">The isometry R.</param>
     /// <param name="scalingFactor">The scale s.</param>

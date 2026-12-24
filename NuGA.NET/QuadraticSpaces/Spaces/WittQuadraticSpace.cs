@@ -1303,7 +1303,8 @@ public sealed class WittQuadraticSpace :
     }
 
     /// <summary>
-    /// Builds the similitude with scale s from a metric isometry A, which satisfies Aᵀ·M·A = M. The isometry is mapped to canonical coordinates and factored there.
+    /// Builds the similitude with scale s from a metric isometry A, which satisfies Aᵀ·M·A = M. The isometry is mapped to canonical coordinates
+    /// and factored there into the smallest number of reflections.
     /// </summary>
     /// <param name="matrix">The isometry A, an n × n matrix.</param>
     /// <param name="scale">The finite scale factor s.</param>

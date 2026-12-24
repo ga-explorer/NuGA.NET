@@ -1391,7 +1391,7 @@ public class SylvesterQuadraticSpace :
 
     /// <summary>
     /// Builds the similitude of an isometry matrix with the given scale: validates the matrix in user coordinates, then
-    /// factorises T·A·T⁻¹ in the base space.
+    /// factorises T·A·T⁻¹ into the smallest number of reflections in the base space.
     /// </summary>
     /// <param name="matrix">The isometry A in user coordinates.</param>
     /// <param name="scale">The finite scale factor of the similitude.</param>

@@ -101,7 +101,7 @@ Each concrete space picks one of four strategies for every algorithm:
 |===
 |Strategy |Description
 
-|Own implementation |The canonical class implements its own inner products, metric products, bivector conversions, and the diagonal reflection factorisation. Its metric is diagonal, so these are direct stem:[O(n)] or stem:[O(n^2)] loops over the diagonal.
+|Own implementation |The canonical class implements its own inner products, metric products, and bivector conversions. Its metric is diagonal, so these are direct stem:[O(n)] or stem:[O(n^2)] loops over the diagonal. The factorisation of isometries into reflections is one kernel for all spaces.
 
 |Delegation to the Grassmann engine |`EuclideanQuadraticSpace` forwards rotations, reflections, composites, point fitting, eigenspaces, random generators, inner products, and the exp-image test to its owned engine, then wraps the results in Euclidean types. It implements only what depends on its own representation, such as its constructors, its constant metric data, and the matrix exponential of a generator.
 
@@ -216,7 +216,7 @@ Every factory in this section comes in up to three overloads: default tolerances
 [[sec-grassmann]]
 === GrassmannSpace — the identity-metric engine
 
-`GrassmannSpace` is sealed and has no base class. It represents stem:[R^n] with the dot product, so stem:[M=I]; its algorithms never form stem:[M]. It is the numerical core used by `EuclideanQuadraticSpace`, which reuses its real Schur spectral analysis, its reflection factorisation, and its point-fitting routines, wrapping the results in Euclidean types; its closed-form plane exponential and its plane-based similitude construction are shared with the Grassmann bivector and similitude classes. The canonical class implements its own diagonal-metric reflection factorisation and generator exponential, and the generic layer carries its own copy of the spectral analysis, so the canonical, Sylvester and Witt spaces never call this engine. For a pure Euclidean problem, prefer this class directly: it avoids the wrapping of results in Euclidean types and the metric-independent checks of the general layer.
+`GrassmannSpace` is sealed and has no base class. It represents stem:[R^n] with the dot product, so stem:[M=I]; its algorithms never form stem:[M]. It is the numerical core used by `EuclideanQuadraticSpace`, which reuses its real Schur spectral analysis and its point-fitting routines, wrapping the results in Euclidean types; its closed-form plane exponential and its plane-based similitude construction are shared with the Grassmann bivector and similitude classes. All spaces share one kernel for the factorisation into reflections. The canonical class implements its own generator exponential, and the generic layer carries its own copy of the spectral analysis, so the canonical, Sylvester and Witt spaces never call this class. For a pure Euclidean problem, prefer this class directly: it avoids the wrapping of results in Euclidean types and the metric-independent checks of the general layer.
 
 .Construction and basic properties
 [cols="2,3,2"]
@@ -397,7 +397,7 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 
 |`SimilitudeFromBivector(GrassmannBivector bivector)` |Similitude stem:[\exp(B)] of a bivector value.
 
-|`SimilitudeFromIsometryMatrix(RealMatrix matrix, double scale)` |Similitude with reflections that reproduce an orthogonal matrix, times a scale.
+|`SimilitudeFromIsometryMatrix(RealMatrix matrix, double scale)` |Similitude that reproduces an orthogonal matrix with the smallest number of reflections, times a scale.
 
 |`SimilitudeFromSimilarityMatrix(RealMatrix matrix)` |Similitude of a matrix stem:[A] with stem:[A^{T}A=s^{2}\,I].
 
@@ -586,7 +586,7 @@ The engine itself exposes its metric only through `GetMetricMatrix` and `GetMetr
 
 |`SimilitudeFromBivectorIsometryGeneratorMatrix(RealMatrix bivector)` |exp of a generator.
 
-|`SimilitudeFromIsometryMatrix(RealMatrix matrix, double scale)` |Similitude reproducing an orthogonal matrix, times a scale.
+|`SimilitudeFromIsometryMatrix(RealMatrix matrix, double scale)` |Similitude that reproduces an orthogonal matrix with the smallest number of reflections, times a scale.
 
 |`Rotation(EuclideanSubspace plane, LinFloat64PolarAngle angle)` |Rotation in a plane.
 
@@ -1590,7 +1590,7 @@ A bivector is stored as its coefficient matrix stem:[C] (exactly skew: the diago
 [[sec-similitude-api]]
 == The similitude API
 
-A similitude stem:[S=s\,V] is a scale stem:[s] times a versor stem:[V=H(n_0)\cdots H(n_{k-1})]. Creation goes through the space factories: `Similitude(normals, scale)`, `Rotation(plane, angle)`, `CompositeRotation`, `Reflection(subspace)`, `CompositeReflection`, `SimilitudeFromBivectorMatrix`, `SimilitudeFromBivector`, `SimilitudeFromIsometryMatrix`, `SimilitudeFromSimilarityMatrix`, `IdentitySimilitude`, `RandomSimilitude`, and `RandomSimilitudeWithLog`.
+A similitude stem:[S=s\,V] is a scale stem:[s] times a versor stem:[V=H(n_0)\cdots H(n_{k-1})]. Creation goes through the space factories: `Similitude(normals, scale)`, `Rotation(plane, angle)`, `CompositeRotation`, `Reflection(subspace)`, `CompositeReflection`, `SimilitudeFromBivectorMatrix`, `SimilitudeFromBivector`, `SimilitudeFromIsometryMatrix`, `SimilitudeFromSimilarityMatrix`, `IdentitySimilitude`, `RandomSimilitude`, and `RandomSimilitudeWithLog`. `SimilitudeFromIsometryMatrix` uses the smallest number of reflections, which is at most the dimension of the space. The only exception is a translation along a null direction in the signature stem:[(1,1,1)], which needs four.
 
 .Base layer (`QuadraticSimilitudeBase`)
 [cols="2,2,2"]

@@ -413,7 +413,8 @@ internal static class QuadraticSpaceAccuracyChecks
     /// (proper and improper); 1 = signed permutation (exact columns, v_j ∈ {−1, 0, 1}: the v_j ≤ 0 branches);
     /// 2 = exp of a large generator (‖L‖ ≈ 3: large angles / boosts); 3 = −I (non-degenerate) or reflections along
     /// every non-radical frame axis (degenerate); 4 = frame-axis reflections mixed with a random one.
-    /// Error = ‖S − sR‖_F/(s·max(1, ‖R‖_F²)) + |ScalingFactor − s|/s + 1 if (−1)^count ≠ sign det R; 10 = exception.
+    /// Error = ‖S − sR‖_F/(s·max(1, ‖R‖_F²)) + |ScalingFactor − s|/s + 1 if (−1)^count ≠ sign det R
+    /// + 1 if count &gt; n; 10 = exception.
     /// </summary>
     public static double IsometryFactorizationError<TSpace, TSubspace, TBivector, TSimilitude>(
         QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude> space,
@@ -482,6 +483,7 @@ internal static class QuadraticSpaceAccuracyChecks
             var count = similitude.ReflectionVectorsMatrix.ColumnCount;
             var parity = (count & 1) == 0 ? 1 : -1;
             err += parity == Math.Sign(isometry.Determinant()) ? 0.0 : 1.0;
+            err += count <= n ? 0.0 : 1.0;
 
             return err;
         }

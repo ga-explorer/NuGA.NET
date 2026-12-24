@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
+using NuGA.NET.Scalars;
 
 namespace NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 
