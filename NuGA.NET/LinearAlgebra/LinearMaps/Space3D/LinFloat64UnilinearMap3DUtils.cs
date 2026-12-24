@@ -4,9 +4,7 @@ using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Composers;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
-using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 
 namespace NuGA.NET.LinearAlgebra.LinearMaps.Space3D;

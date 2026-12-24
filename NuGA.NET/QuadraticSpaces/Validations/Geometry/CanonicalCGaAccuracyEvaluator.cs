@@ -1588,7 +1588,7 @@ public class CanonicalCGaAccuracyEvaluator(
                 var radians = _random.NextDouble() * Math.PI * 2;
                 var (sinHalf, cosHalf) = Math.SinCos(0.5 * radians);
 
-                var quaternion = LinFloat64Quaternion.Create(cosHalf, sinHalf * axis[0], sinHalf * axis[1], sinHalf * axis[2]);
+                var quaternion = LinFloat64Quaternion.Create(cosHalf, -sinHalf * axis[0], -sinHalf * axis[1], -sinHalf * axis[2]);
                 var fromQuaternion = Space.EuclideanRotationFromQuaternion3D(quaternion);
                 var fromAxisAngle = Space.EuclideanRotationFromAxisAngle3D(
                     LinFloat64Vector3D.Create(axis[0], axis[1], axis[2]),

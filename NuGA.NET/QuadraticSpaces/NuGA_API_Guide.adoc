@@ -2699,7 +2699,7 @@ Each space builds the versors of the CGA layer as similitudes of the matching cl
 |`ScaledRigidBodyMotion(...)` |A Euclidean rigid motion combined with a scaling.
 |`EuclideanSimilitude(versor)`, `EuclideanRotation(matrix)` |Lifts of a Euclidean similitude or rotation matrix into the CGA layer.
 |`EuclideanRotation2D(angle)`, `EuclideanRotation3D(axis, angle)`, `EuclideanRotationFromAxisAngle3D(axis, angle)`, `ScrewMotion3D(...)` |Three-dimensional and two-dimensional rotations and screw motions.
-|`EuclideanRotationFromQuaternion3D(q)`, `MotorFromDualQuaternion3D(dq)` |Lifts from quaternion and dual-quaternion representations. The motor is the same map as `dq.TransformPoint`. The quaternion of the first method acts by stem:[q\,x\,\tilde{q}], with the vector part stem:[\mathord+\sin(\theta/2)\,a] for a rotation by stem:[\theta] about stem:[a]. `LinFloat64Quaternion.CreateFromAxisAngle` and `RotateVector` use stem:[\tilde{q}\,x\,q], so pass the conjugate of such a quaternion.
+|`EuclideanRotationFromQuaternion3D(q)`, `MotorFromDualQuaternion3D(dq)` |Lifts from quaternion and dual-quaternion representations. The motor is the same map as `dq.TransformPoint`. Both use the convention of `LinFloat64Quaternion`, stem:[x\mapsto\tilde{q}\,x\,q], with the vector part stem:[-\sin(\theta/2)\,a] for a rotation by stem:[\theta] about stem:[a], so the first is the same map as `q.RotateVector`.
 |`PGa*` members |The projective (PGa) counterparts of the operations above.
 |===
 

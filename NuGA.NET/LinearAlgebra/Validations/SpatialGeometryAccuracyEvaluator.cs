@@ -1,4 +1,3 @@
-using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;

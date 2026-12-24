@@ -1,10 +1,7 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.Vectors.Space4D;
-using NuGA.NET.Scalars;
-using NuGA.NET.Structures.Tuples;
 
 namespace NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Rotation;
 

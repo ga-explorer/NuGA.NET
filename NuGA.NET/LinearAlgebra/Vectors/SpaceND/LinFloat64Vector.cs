@@ -9,7 +9,6 @@ using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
-using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Scalars;

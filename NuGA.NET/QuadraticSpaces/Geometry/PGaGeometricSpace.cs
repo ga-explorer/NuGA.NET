@@ -734,8 +734,8 @@ public class PGaGeometricSpace
     /// Pure Euclidean Rotations around the origin are algebraically identical in CGA and PGA. 
     /// </summary>
     /// <remarks>
-    /// This is the convention x ↦ q·x·q̃. The factories of <see cref="LinFloat64Quaternion"/> (such as CreateFromAxisAngle) and its RotateVector
-    /// use x ↦ q̃·x·q instead, so pass the conjugate of such a quaternion.
+    /// This is the convention of <see cref="LinFloat64Quaternion"/>, x ↦ q̃·x·q, so the result is the same map as
+    /// <see cref="LinFloat64Quaternion.RotateVector(ILinFloat64Vector3D)"/>. A rotation by θ about the unit axis â has q = (cos θ/2, −sin θ/2·â).
     /// </remarks>
     public CanonicalSimilitude EuclideanRotationFromQuaternion3D(LinFloat64Quaternion quaternion)
     {
@@ -750,10 +750,11 @@ public class PGaGeometricSpace
 
         var q = quaternion.Normalize();
 
+        // The matrix below is that of x ↦ p·x·p̃ with p = q̃ = w + x·i + y·j + z·k
         var w = q.Scalar;
-        var x = q.ScalarI;
-        var y = q.ScalarJ;
-        var z = q.ScalarK;
+        var x = -q.ScalarI;
+        var y = -q.ScalarJ;
+        var z = -q.ScalarK;
 
         var r = RealMatrix.Build.Dense(3, 3);
         r[0, 0] = 1.0 - 2.0 * (y * y + z * z);
@@ -774,7 +775,7 @@ public class PGaGeometricSpace
     /// </summary>
     public CanonicalSimilitude MotorFromDualQuaternion3D(in LinFloat64DualQuaternion dualQuaternion)
     {
-        var r = dualQuaternion.RealPart;
+        var r = dualQuaternion.GetRotation();
         var t = dualQuaternion.GetTranslation();
         
         var translation = t.ToMathNetVector();

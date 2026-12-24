@@ -5,7 +5,6 @@ using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.Matrices.Orthogonal;
-using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
 using NuGA.NET.Scalars;

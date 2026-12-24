@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
-using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
@@ -1889,9 +1888,9 @@ public class CanonicalCGaGeometricSpace
         if (n != 3)
             throw new InvalidOperationException("This method is only valid for 3D Euclidean spaces.");
 
-        // The real part rotates by r·v·r̃, which is the convention of EuclideanRotationFromQuaternion3D.
-        // GetRotation() returns its conjugate, because a LinFloat64Quaternion rotates by q̃·v·q.
-        var r = dualQuaternion.RealPart;
+        // The real part acts by r·v·r̃. GetRotation() returns its conjugate, which is the same rotation in the convention
+        // q̃·v·q of LinFloat64Quaternion.
+        var r = dualQuaternion.GetRotation();
 
         // GetTranslation() natively extracts t = 2 * d * conjugate(r)
         var t = dualQuaternion.GetTranslation();
@@ -1959,7 +1958,7 @@ public class CanonicalCGaGeometricSpace
     /// </summary>
     public CanonicalSimilitude PGaMotorFromDualQuaternion3D(in LinFloat64DualQuaternion dualQuaternion)
     {
-        var r = dualQuaternion.RealPart;
+        var r = dualQuaternion.GetRotation();
         var t = dualQuaternion.GetTranslation();
         
         var translation = t.ToMathNetVector();
@@ -5040,14 +5039,14 @@ public class CanonicalCGaGeometricSpace
     }
 
     /// <summary>
-    /// Right-handed rotation about an axis through the origin in 3D, from a quaternion q = (cos θ/2, sin θ/2·â).
+    /// Right-handed rotation about an axis through the origin in 3D, from a quaternion q = (cos θ/2, −sin θ/2·â).
     /// Non-unit quaternions are accepted; q and −q give the same rotation.
     /// </summary>
     /// <remarks>
-    /// The axis and angle are read directly from q (θ = 2·atan2(|v|, w), â = v/|v|), and the versor is the minimal pair
-    /// of reflections from <see cref="EuclideanRotation3D"/>. This is the convention x ↦ q·x·q̃. The factories of
-    /// <see cref="LinFloat64Quaternion"/> (such as CreateFromAxisAngle) and its RotateVector use x ↦ q̃·x·q instead, so pass
-    /// the conjugate of such a quaternion.
+    /// This is the convention of <see cref="LinFloat64Quaternion"/>, x ↦ q̃·x·q, so the result is the same map as
+    /// <see cref="LinFloat64Quaternion.RotateVector(ILinFloat64Vector3D)"/>.
+    /// The angle and axis are θ = 2·atan2(|v|, w) and â = −v/|v|, where v is the vector
+    /// part of q, and the versor is the minimal pair of reflections from <see cref="EuclideanRotation3D"/>.
     /// </remarks>
     public CanonicalSimilitude EuclideanRotationFromQuaternion3D(LinFloat64Quaternion quaternion)
     {
@@ -5074,7 +5073,7 @@ public class CanonicalCGaGeometricSpace
 
         // atan2 keeps small angles accurate (no acos of a value near 1).
         var radians = 2.0 * Math.Atan2(vNorm, w);
-        var axis = LinFloat64Vector3D.Create(x / vNorm, y / vNorm, z / vNorm);
+        var axis = LinFloat64Vector3D.Create(-x / vNorm, -y / vNorm, -z / vNorm);
 
         return EuclideanRotation3D(axis, LinFloat64PolarAngle.FromRadians(radians));
     }

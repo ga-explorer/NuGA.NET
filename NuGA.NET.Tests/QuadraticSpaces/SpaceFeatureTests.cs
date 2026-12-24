@@ -6,7 +6,6 @@ using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Spaces;
-using NuGA.NET.SymmetryOperators;
 using NuGA.NET.SymmetryOperators.TimeFrequency;
 using Xunit;
 
@@ -419,6 +418,39 @@ public class SpaceFeatureTests
             for (var i = 0; i < 3; i++)
                 Assert.Equal(r[i, j], matrix[i, j], 13);
             Assert.Equal(-(r[0, j] * t.X + r[1, j] * t.Y + r[2, j] * t.Z), matrix[3, j], 13);
+        }
+    }
+
+    /// <summary>
+    /// The versor of a quaternion is the same map as the quaternion's own RotateVector, in every geometric space and also for
+    /// a quaternion that is not a unit.
+    /// </summary>
+    [Theory]
+    [InlineData(1e-6)]
+    [InlineData(0.7)]
+    [InlineData(3.1)]
+    [InlineData(5.5)]
+    public void QuaternionVersorsAgreeWithRotateVector(double angle)
+    {
+        var axis = LinFloat64Vector3D.Create(1, 2, -2) / 3;
+        var unit = LinFloat64Quaternion.CreateFromAxisAngle(axis, LinFloat64PolarAngle.FromRadians(angle));
+        var x = LinFloat64Vector3D.Create(0.3, -1.1, 2.0);
+        var rotated = unit.RotateVector(x);
+        var expected = DenseVector.OfArray([rotated.X, rotated.Y, rotated.Z]);
+        var point = new[] { x.X, x.Y, x.Z };
+
+        var canonical = CanonicalCGaGeometricSpace.Create(3);
+        var witt = WittCGaGeometricSpace.Create(3);
+        var pga = PGaGeometricSpace.Create(3);
+        foreach (var q in new[] { unit, unit * 2.5 })
+        {
+            foreach (var versor in new[] { canonical.EuclideanRotationFromQuaternion3D(q), canonical.PGaEuclideanRotationFromQuaternion3D(q) })
+                Assert.True((canonical.DecodeIpnsHyperSphereCenter(versor.MapSubspace(canonical.Point(point))) - expected).L2Norm() < 1e-13);
+            foreach (var versor in new[] { witt.EuclideanRotationFromQuaternion3D(q), witt.PGaEuclideanRotationFromQuaternion3D(q) })
+                Assert.True((witt.DecodeIpnsHyperSphereCenter(versor.MapSubspace(witt.Point(point))) - expected).L2Norm() < 1e-13);
+
+            var matrix = pga.EuclideanRotationFromQuaternion3D(q).GetSimilarityMatrix();
+            Assert.True((matrix.SubMatrix(0, 3, 0, 3) * DenseVector.OfArray(point) - expected).L2Norm() < 1e-13);
         }
     }
 }

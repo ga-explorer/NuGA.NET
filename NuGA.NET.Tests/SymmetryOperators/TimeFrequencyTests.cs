@@ -1,5 +1,4 @@
 using MathNet.Numerics.LinearAlgebra;
-using NuGA.NET.SymmetryOperators;
 using NuGA.NET.SymmetryOperators.Polarization;
 using NuGA.NET.SymmetryOperators.TimeFrequency;
 using NuGA.NET.SymmetryOperators.Transforms;

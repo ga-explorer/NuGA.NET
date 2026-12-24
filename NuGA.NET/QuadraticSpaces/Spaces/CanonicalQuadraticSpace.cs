@@ -8,7 +8,6 @@ using NuGA.NET.Matrices.MatrixFunctions;
 using NuGA.NET.QuadraticSpaces.Bivectors;
 using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Subspaces;
-using NuGA.NET.Scalars;
 
 namespace NuGA.NET.QuadraticSpaces.Spaces;
 

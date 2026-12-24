@@ -13,7 +13,6 @@ using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
 using NuGA.NET.Matrices;
-using NuGA.NET.Scalars;
 using Xunit;
 
 namespace NuGA.NET.Tests.LinearAlgebra;

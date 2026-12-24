@@ -1,5 +1,4 @@
 using NuGA.NET.LinearAlgebra.Angles;
-using NuGA.NET.LinearAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.Frames.Space3D;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Rotation;
 using NuGA.NET.LinearAlgebra.Tuples;
@@ -7,7 +6,6 @@ using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.LinearAlgebra.Vectors.SpaceND;
-using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 using Xunit;
 

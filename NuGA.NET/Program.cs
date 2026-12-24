@@ -1,6 +1,4 @@
-﻿using NuGA.NET.GeometricAlgebra.Validations;
-using NuGA.NET.LinearAlgebra.Validations;
-using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
+﻿using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
 
 namespace NuGA.NET
 {

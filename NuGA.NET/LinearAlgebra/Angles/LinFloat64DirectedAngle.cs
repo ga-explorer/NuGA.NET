@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.LinearAlgebra.Vectors.Space3D;
-using NuGA.NET.LinearAlgebra.Vectors.Space4D;
 using NuGA.NET.Scalars;
 using NuGA.NET.Structures.Tuples;
 

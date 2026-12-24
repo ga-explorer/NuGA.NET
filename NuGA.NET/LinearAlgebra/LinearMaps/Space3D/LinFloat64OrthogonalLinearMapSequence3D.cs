@@ -1,9 +1,7 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Composers;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space3D.Reflection;
-using NuGA.NET.LinearAlgebra.SubSpaces.Space3D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.Matrices;
 using NuGA.NET.Scalars;

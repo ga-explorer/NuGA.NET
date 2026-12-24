@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using NuGA.NET.GeometricAlgebra.Frames;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.LinearAlgebra.Angles;
-using NuGA.NET.Scalars;
 using NuGA.NET.Structures.IndexSets;
 
 namespace NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;

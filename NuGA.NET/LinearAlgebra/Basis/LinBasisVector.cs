@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using NuGA.NET.LinearAlgebra.Angles;
@@ -10,7 +9,6 @@ using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Reflection;
 using NuGA.NET.LinearAlgebra.LinearMaps.Space4D.Scaling;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Reflection;
-using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Rotation;
 using NuGA.NET.LinearAlgebra.LinearMaps.SpaceND.Scaling;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
