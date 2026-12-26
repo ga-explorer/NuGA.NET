@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using NuGA.NET.Structures;
 using NuGA.NET.Structures.BitManipulation;
 using NuGA.NET.Structures.Combinations;
 using NuGA.NET.Structures.Tuples;

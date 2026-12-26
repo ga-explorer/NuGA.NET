@@ -1,6 +1,7 @@
 // ReSharper disable InconsistentNaming
 
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.QuadraticSpaces.Validations;

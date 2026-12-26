@@ -7,7 +7,7 @@ using NuGA.NET.SymmetryOperators.Symmetry;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §19.1 (v5) — Theorem 12, the dihedral ladder: Dₙ = ⟨cyclic shift P, phase-order reversal R⟩.
+/// Walkthrough §19.1 (v6) — Theorem 12, the dihedral ladder: Dₙ = ⟨cyclic shift P, phase-order reversal R⟩.
 /// v4 listed non-abelian channel groups as open (its §17); this walkthrough worked the dihedral case out, and v5
 /// quotes its output as the verification of Theorem 12 ("NuGA.NET walkthrough S17"). The file keeps its S17 name for
 /// that reason. The double-circuit and quaternionic cases of §19.2–19.3 are in <see cref="S19_NonAbelianCases"/>.

@@ -43,7 +43,7 @@ public sealed class SpecialUnitaryPolarizationGroup : ISymmetryGroup
 }
 
 /// <summary>
-/// Theorem 13 (polarization-independent operators are quaternionic), §19.3 of v5.
+/// Theorem 13 (polarization-independent operators are quaternionic), §19.3 of v6.
 /// <para>
 /// A dual-polarization signal has a Jones vector (Ex, Ey) ∈ ℂ² ≅ ℝ⁴, realified as (Re Ex, Re Ey, Im Ex, Im Ey).
 /// Lossless polarization transformations (birefringence, rotation) act as SU(2). Polarization-independent

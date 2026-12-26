@@ -5,7 +5,7 @@ using NuGA.NET.SymmetryOperators.Transforms;
 namespace NuGA.NET.SymmetryOperators.TimeFrequency;
 
 /// <summary>
-/// Theorem 14 (channel symmetry commutes with channel-uniform time–frequency analysis), §20 of v5.
+/// Theorem 14 (channel symmetry commutes with channel-uniform time–frequency analysis), §20 of v6.
 /// <para>
 /// Let W be any linear map on scalar signals (a window, a filter bank, the STFT, a wavelet transform, the analytic
 /// map x ↦ x + jHx, a grouping of DFT bins) and apply it channel-wise as I_N ⊗ W. Then for every channel map g, and in

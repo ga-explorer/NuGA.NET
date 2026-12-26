@@ -8,7 +8,7 @@ using NuGA.NET.SymmetryOperators.Transforms;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §20 (v5) — windowed and nonstationary signals: Theorem 14 (channel symmetry commutes with any
+/// Walkthrough §20 (v6) — windowed and nonstationary signals: Theorem 14 (channel symmetry commutes with any
 /// channel-uniform time–frequency analysis) and Theorem 15 (instantaneous polarization).
 ///
 /// Library types used: <see cref="ChannelUniformAnalysis"/> (STFT, analytic map, piece energies) and

@@ -23,7 +23,7 @@ public sealed record PassivityCertificate(double Margin, double Residual, double
 }
 
 /// <summary>
-/// Theorem 19 (passivity and gain on every rung), §22 of v5. A bounded real-linear operator A (an immittance) is
+/// Theorem 19 (passivity and gain on every rung), §22 of v6. A bounded real-linear operator A (an immittance) is
 /// passive if ⟨x, Ax⟩ ≥ 0 for all x, i.e. its symmetric part ½(A + Aᵀ) is positive semidefinite; it has margin ε if
 /// ⟨x, Ax⟩ ≥ ε‖x‖²; its L² gain is ‖A‖. These are the Fourier-domain (non-causal) notions of dissipativity.
 /// <para>
@@ -103,7 +103,7 @@ public static class PassivityAnalysis
 }
 
 /// <summary>
-/// Theorem 20(b), §22 of v5: a memoryless real 2 × 2 map on the dq plane, written as r I + s J (complex-linear part,
+/// Theorem 20(b), §22 of v6: a memoryless real 2 × 2 map on the dq plane, written as r I + s J (complex-linear part,
 /// r + js) plus a symmetric traceless part of norm |b| (conjugate-linear part b). It is passive iff r ≥ |b|, and then
 /// ρ_J = |b| / √(r² + s² + |b|²) ≤ 1/√2, with equality only if s = 0 and r = |b|.
 /// </summary>
@@ -145,7 +145,7 @@ public sealed record MemorylessPassivity(double R, double S, double ConjugateMag
 }
 
 /// <summary>
-/// Theorem 21 (interconnection and stability), §22 of v5.
+/// Theorem 21 (interconnection and stability), §22 of v6.
 /// <para>
 /// (a) 𝒜(G) is an algebra closed under inverses, so a feedback loop of G-equivariant parts is G-equivariant and
 /// block diagonal; stability and invertibility factor into one test per block: n scalar tests on the sequence loop

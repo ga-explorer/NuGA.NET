@@ -2,11 +2,13 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.GeometricAlgebra.Calculus;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.GeometricAlgebra.Spaces;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
+using NuGA.NET.QuadraticSpaces.Calculus;
 using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.Structures.IndexSets;
@@ -28,7 +30,7 @@ namespace NuGA.NET.Tests.CrossLanguage;
 /// after an intended change, run this test with the environment variable NUGA_WRITE_REFERENCE set to 1, and copy the
 /// file to NuGApy.
 /// </summary>
-public class ReferenceValueTests
+public partial class ReferenceValueTests
 {
     private sealed record Case(string Name, SortedDictionary<string, double[][]> Inputs, SortedDictionary<string, double[][]> Outputs);
 
@@ -149,7 +151,7 @@ public class ReferenceValueTests
         var a = DrawMatrix(1, 1 << n).Row(0);
         var b = DrawMatrix(1, 1 << n).Row(0);
         var algebra = space.CreateGeometricAlgebra();
-        var (x, y) = (algebra.FromCoordinates(ToMultivector(a)), algebra.FromCoordinates(ToMultivector(b)));
+        var (x, y) = (FromArray(algebra, a), FromArray(algebra, b));
 
         Add($"multivectors-{name}", [("metric", DenseMatrix.Create(n, n, space.MetricMatrixItem)), ("a", a), ("b", b)],
         [
@@ -158,18 +160,23 @@ public class ReferenceValueTests
             ("cp", Coefficients(x.Cp(y))), ("acp", Coefficients(x.Acp(y)))
         ]);
 
-        double[] Coefficients(XGaFloat64Multivector mv)
-        {
-            var coordinates = algebra.ToCoordinates(mv);
-            return Enumerable.Range(0, 1 << n).Select(i => coordinates.GetBasisBladeScalar((IndexSet)i)).ToArray();
-        }
+        double[] Coefficients(XGaFloat64Multivector mv) => ToArray(algebra, mv);
+    }
 
-        static XGaFloat64Multivector ToMultivector(Vector<double> v)
-        {
-            var composer = XGaFloat64Processor.Euclidean.CreateMultivectorComposer();
-            for (var i = 0; i < v.Count; i++) composer.SetTerm((IndexSet)i, v[i]);
-            return composer.GetMultivector();
-        }
+    // Multivectors in the coordinates of a space, as arrays of 2ⁿ numbers.
+    private static double[] ToArray(XGaQuadraticSpaceAlgebra algebra, XGaFloat64Multivector mv)
+    {
+        var coordinates = algebra.ToCoordinates(mv);
+
+        return Enumerable.Range(0, 1 << algebra.Dimensions).Select(i => coordinates.GetBasisBladeScalar((IndexSet)i)).ToArray();
+    }
+
+    private static XGaFloat64Multivector FromArray(XGaQuadraticSpaceAlgebra algebra, Vector<double> v)
+    {
+        var composer = XGaFloat64Processor.Euclidean.CreateMultivectorComposer();
+        for (var i = 0; i < v.Count; i++) composer.SetTerm((IndexSet)i, v[i]);
+
+        return algebra.FromCoordinates(composer.GetMultivector());
     }
 
     private void AddQuaternions()
@@ -244,6 +251,89 @@ public class ReferenceValueTests
         ]);
     }
 
+    // The derivatives. Bases of blades differ between the languages, so the rate of a span is compared through its projector.
+    private void AddSpaceCalculus<TSpace, TSubspace, TBivector, TSimilitude>(string family, QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude> space)
+        where TSpace : QuadraticSpace<TSpace, TSubspace, TBivector, TSimilitude>
+        where TSubspace : NuGA.NET.QuadraticSpaces.Subspaces.QuadraticSubspace<TSpace, TSubspace, TBivector, TSimilitude>
+        where TBivector : NuGA.NET.QuadraticSpaces.Bivectors.QuadraticBivector<TSpace, TSubspace, TBivector, TSimilitude>
+        where TSimilitude : NuGA.NET.QuadraticSpaces.Similitudes.QuadraticSimilitude<TSpace, TSubspace, TBivector, TSimilitude>
+    {
+        var n = space.Dimensions;
+        var calculus = space.GetCalculus();
+        var metric = DenseMatrix.Create(n, n, space.MetricMatrixItem);
+        var (p, q, r) = space.Signature;
+        var (a, da, b, db) = (DrawMatrix(n, 2), DrawMatrix(n, 2), DrawMatrix(n, 3), DrawMatrix(n, 3));
+        var (x, dx) = (DrawMatrix(n, 1).Column(0), DrawMatrix(n, 1).Column(0));
+        var (c, dc) = (DrawSkew(n, 0.15), DrawSkew(n, 0.15));
+
+        VectorTangent<TSubspace, TBivector, TSimilitude> Vector(Vector<double> value, Vector<double> rate) => calculus.Variable(value).WithRates(rate);
+        SubspaceTangent<TSubspace, TBivector, TSimilitude> Blade(Matrix<double> value, Matrix<double> rate)
+            => SubspaceTangent<TSubspace, TBivector, TSimilitude>.FromVectors(
+                Enumerable.Range(0, value.ColumnCount).Select(j => Vector(value.Column(j), rate.Column(j))).ToArray());
+        Matrix<double> Span(SubspaceTangent<TSubspace, TBivector, TSimilitude> t)
+        {
+            var half = t.Derivative().BasisRate * t.Value.GetBasisMatrix().Transpose();
+
+            return half + half.Transpose();
+        }
+
+        var (blade, other, vector) = (Blade(a, da), Blade(b, db), Vector(x, dx));
+        var bivector = calculus.Variable(space.BivectorFromCoefficientsMatrix(c)).WithRates(space.BivectorFromCoefficientsMatrix(dc));
+        var turn = bivector.Exp().WithScalingFactor(vector[0] + 3);
+        var outputs = new List<(string, object)>
+        {
+            ("blade", blade.ToBivector().Derivative().CoefficientsMatrix),
+            ("outer_span", Span(blade.GaOp(vector.ToSubspace()))),
+            ("contraction", blade.LeftContraction(other).ToVector().Derivative()),
+            ("scalar_product", blade.InnerProduct(blade.Constant(space.Subspace(b.SubMatrix(0, n, 0, 2), 1))).Derivative()),
+            ("projection", blade.ProjectVector(vector).Derivative()),
+            ("reflection", other.ReflectVector(vector).Derivative()),
+            ("similarity", calculus.GetSimilarityMatrixRate(turn.Derivative())),
+            ("log", turn.GetLogarithmBivector().Derivative().CoefficientsMatrix),
+            ("image_vector", turn.MapVector(vector).Derivative()),
+            ("image_blade", turn.MapSubspace(blade).ToBivector().Derivative().CoefficientsMatrix),
+            ("euclidean_gradient", calculus.Variable(x).Gradient(v => v.NormSquared() * v[0], true)),
+            ("divergence", calculus.Divergence(v => v * v.NormSquared(), x))
+        };
+        if (r == 0) outputs.Add(("curl", calculus.Curl(v => v * v[1], x).CoefficientsMatrix));
+
+        Add($"calculus-{family}",
+            [("signature", new double[] { p, q, r }), ("metric", metric), ("a", a), ("da", da), ("b", b), ("db", db), ("x", x), ("dx", dx), ("c", c), ("dc", dc)],
+            outputs.ToArray());
+    }
+
+    private void AddCalculus()
+    {
+        AddSpaceCalculus("canonical", CanonicalQuadraticSpace.FromSignature(4, 1, 0));
+        AddSpaceCalculus("euclidean", EuclideanQuadraticSpace.Euclidean(5));
+        AddSpaceCalculus("witt", WittQuadraticSpace.Witt(4, 1));
+        AddSpaceCalculus("degenerate", CanonicalQuadraticSpace.FromSignature(4, 0, 1));
+        var m = DrawMatrix(5, 5);
+        AddSpaceCalculus("sylvester", SylvesterQuadraticSpace.Sylvester((m + m.Transpose()) * 0.5));
+
+        m = DrawMatrix(4, 4);
+        var space = SylvesterQuadraticSpace.Sylvester((m + m.Transpose()) * 0.5);
+        var n = space.Dimensions;
+        var algebra = space.CreateGeometricAlgebra();
+        var (xs, @as, bs, vs) = (DrawMatrix(1, 1 << n).Row(0), DrawMatrix(1, 1 << n).Row(0), DrawMatrix(1, 1 << n).Row(0), DrawMatrix(n, 1).Column(0));
+        xs[0] += 6;
+        var (x, a, b) = (FromArray(algebra, xs), FromArray(algebra, @as), FromArray(algebra, bs));
+        var v = algebra.FromVector(vs);
+        double[] C(XGaFloat64Multivector mv) => ToArray(algebra, mv);
+
+        Add("calculus-multivectors", [("metric", DenseMatrix.Create(n, n, space.MetricMatrixItem)), ("x", xs), ("a", @as), ("b", bs), ("v", vs)],
+        [
+            ("product", C(XGaFloat64Calculus.Differential(y => y.Gp(b).Gp(y), x, a))),
+            ("inverse", C(XGaFloat64Calculus.Differential(y => y.Inverse(), x, a))),
+            ("second_inverse", C(XGaFloat64Calculus.HigherDifferential(y => y.Inverse(), x, a, 2))),
+            ("exp", C(XGaFloat64Calculus.Differential(y => (y * 0.25).Exp(), x, a))),
+            ("derivative", C(XGaFloat64Calculus.Derivative(y => y.Gp(b).Gp(y), x, n))),
+            ("adjoint", C(XGaFloat64Calculus.Adjoint(y => y.Gp(y), x, b, n))),
+            ("vector_derivative", C(XGaFloat64Calculus.VectorDerivative(y => y.Gp(b).Gp(y), v, n))),
+            ("laplacian", C(XGaFloat64Calculus.Laplacian(y => y.Gp(b).Gp(y), v, n)))
+        ]);
+    }
+
     [Fact]
     public void ResultsMatchTheSharedFile()
     {
@@ -254,6 +344,11 @@ public class ReferenceValueTests
         AddMultivectors("dense", SylvesterQuadraticSpace.Sylvester((m + m.Transpose()) * 0.5));
         AddQuaternions();
         AddSymmetryOperators();
+        AddCalculus();
+        AddGeometryCalculus();
+        AddFiltering();
+        AddSymmetricFiltering();
+        AddRobustFiltering();
 
         if (Environment.GetEnvironmentVariable("NUGA_WRITE_REFERENCE") == "1")
         {

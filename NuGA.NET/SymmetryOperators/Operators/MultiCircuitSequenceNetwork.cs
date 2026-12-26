@@ -5,7 +5,7 @@ using NuGA.NET.SymmetryOperators.Transforms;
 namespace NuGA.NET.SymmetryOperators.Operators;
 
 /// <summary>
-/// Proposition 12.1 (sequence networks of a double-circuit line), §19.2 of v5, for c stacked n-phase circuits.
+/// Proposition 12.1 (sequence networks of a double-circuit line), §19.2 of v6, for c stacked n-phase circuits.
 /// <para>
 /// The phase impedance Z of c transposed n-phase circuits is a c × c array of n × n blocks Z_ab, each a symmetric
 /// circulant with self term zs,ab and mutual term zm,ab. Index order is circuit · n + phase. Then

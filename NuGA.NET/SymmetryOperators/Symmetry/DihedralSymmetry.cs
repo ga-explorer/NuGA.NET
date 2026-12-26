@@ -22,7 +22,7 @@ public sealed record DihedralPiece(string Label, IReadOnlyList<Vector<double>> B
 }
 
 /// <summary>
-/// Theorem 12 (dihedral ladder), §19.1 of v5. Dihedral channel symmetry Dₙ = ⟨P, R⟩: cyclic phase shift P plus
+/// Theorem 12 (dihedral ladder), §19.1 of v6. Dihedral channel symmetry Dₙ = ⟨P, R⟩: cyclic phase shift P plus
 /// phase-order reversal R, the first non-abelian channel group. v4 listed it as an open problem (§17 of v4); v5 states
 /// it as Theorem 12 and quotes this implementation's output (walkthrough S17) as its verification.
 /// <para>
@@ -92,7 +92,7 @@ public static class DihedralSymmetry
 
     /// <summary>
     /// The symmetry ladder of c stacked n-phase circuits on the phasor space ℂⁿ ⊗ ℂᶜ ≅ ℝ^{2cn} (Theorem 12(c) and
-    /// Proposition 12.1, §19.2 of v5). Index order: (Re | Im) · cn + circuit · n + phase, as in
+    /// Proposition 12.1, §19.2 of v6). Index order: (Re | Im) · cn + circuit · n + phase, as in
     /// <see cref="PhasorVector.ToRealified"/> of a vector indexed circuit · n + phase.
     /// <list type="bullet">
     /// <item><paramref name="includeReversal"/> = false: ℤₙ × U(1)_J (untransposed circuits; Z(+) ≠ Z(−)), dimension

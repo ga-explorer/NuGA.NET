@@ -1,3 +1,4 @@
+using Complex = System.Numerics.Complex;
 using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.SymmetryOperators.Transforms;
 

@@ -20,7 +20,7 @@ public enum DftEigenvalue
 }
 
 /// <summary>
-/// Theorem 11 (Cartan structure of the N-point DFT rotor), §18 of v5, with Corollaries 11.1 and 11.2.
+/// Theorem 11 (Cartan structure of the N-point DFT rotor), §18 of v6, with Corollaries 11.1 and 11.2.
 /// <para>
 /// (a) Hartley–reversal form. With the normalized Hartley matrix H (entries cas(2πkl/N)/√N, cas θ = cos θ + sin θ)
 /// and the reversal R ((Ru)ᵢ = u₋ᵢ): H² = R² = I, HR = RH, F² = R, H = ½[(1 + j)F + (1 − j)F³], and

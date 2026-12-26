@@ -1,9 +1,9 @@
 # SymmetryOperators — symmetry-indexed operator theory for vector-valued signals
 
-This folder implements Parts III and IV of *Symmetry-Indexed Operator Theory for Vector-Valued Signals* (v5,
-21 Dec 2026). v5 keeps Parts I–III of v4 (same section and theorem numbers) with one correction, the spin-lift period
+This folder implements Parts III and IV of *Symmetry-Indexed Operator Theory for Vector-Valued Signals* (v6).
+The theorem numbers of v6 are those of v5. v5 keeps Parts I–III of v4 (same section and theorem numbers) with one correction, the spin-lift period
 in Theorem 7, and adds Part IV (§17–23), which takes the five problems v4 left open. "What changed in v5" below lists
-the code that changed.
+the code that changed. "Filters, covariances and margins" has the parts that go beyond the paper.
 Every type's XML comment names the definition or theorem it implements, so you can start at any class and find
 the paper text it comes from, or start at a theorem below and find its code and its test.
 
@@ -70,11 +70,14 @@ Part IV adds `TimeFrequency` (§20), `Nonlinear` (§21) and `Passivity` (§22), 
 | Thm 19 (§22) | blockwise passivity (Re H ≥ 0); projection keeps passivity and gain; certificate ‖A − 𝒫A‖ < ε | `Passivity.PassivityAnalysis`, `PassivityCertificate` | V5, `PassivityTests` |
 | Thm 20 (§22) | rotating-frame passivity by augmented mirror blocks; memoryless r ≥ |b|, ρ_J ≤ 1/√2 | `RotatingFrameOperator.AugmentedBlock/IsPassive/FromMultipliers`, `Passivity.MemorylessPassivity` | V5 |
 | Thm 21 (§22) | per-sequence loop tests; unbalance margin δ (Bauer–Fike) | `Passivity.BalancedStability` | V5 |
+| Thm 1, any group | type, multiplicity and matching bases of all pieces, computed from the group | `Symmetry.ModeDecomposition`, `Symmetry.Mode` | `ModeDecompositionTests` |
+| Thm 19, state-space models | exact minimum over all frequencies for each mode, lossless poles, storage function | `Passivity.StateSpaceModel`, `CausalPassivity` | `CausalPassivityTests` |
+| Thm 21, loops that are not normal | the largest safe complex unbalance for each mode | `Passivity.StabilityMargin` | `CausalPassivityTests` |
 | §5, D1 | Dalal's rotor convolution is not additive unless h ∥ e₁ | existing `QuadraticSpaces.Signals.VectorSignals.VVConvolve` | D1 |
 
 The tests live in the separate project `NuGA.NET.Tests/SymmetryOperators/` and are named by these ids (T, C, D from
 Appendix A; V1–V5 are the v5 checks of Appendix B). Run them with `dotnet test NuGA.NET.Tests` from the solution
-folder: 149 tests.
+folder. `PaperExampleTests` has ten of the worked examples and the communications examples of v6.
 
 ## What changed in v5
 
@@ -128,14 +131,74 @@ type. That is why the class with J is the reciprocal circuits (λₖ = λ_{n−k
 it multiplies blocks correctly. The walkthroughs are `Walkthroughs/S17_DihedralSymmetry.cs` (kept under its v4 name)
 and `Walkthroughs/S19_NonAbelianCases.cs` (double-circuit line and dual polarization).
 
+## Filters, covariances and margins
+
+These parts are new in the versions 0.9.0 and 0.10.0.
+
+`Filtering/SymmetricKalmanFilter` runs the Kalman filter of a linear system that commutes with a group. It splits the system
+into small independent filters and gives the same result as `LinearKalmanFilter` of `QuadraticSpaces/Filtering`, whose README
+has examples. For 180 states a step took 1.3 ms in place of 90 ms. `Filters` returns copies of the small filters.
+
+| Class | Use |
+| --- | --- |
+| `Symmetry.ModeDecomposition` | The modes of any group: type, multiplicity, transfer blocks, distance from the class |
+| `SymmetricFiltering` | The steady state of a symmetric filter, one small problem for each mode, and the average of a covariance |
+| `PolyphaseTracker` | Sequences, harmonics and frequencies of a polyphase signal, sample by sample, with a smoother |
+| `Polarization.UncertainEllipse` | Semi-axes, plane and direction of the ellipse of an uncertain phasor |
+| `CovarianceSymmetry` | Shares of a covariance for a chain of groups, circularity, a test, an estimate from few samples, the loss from averaged noise |
+| `RotatingFrameFilter` | A filter with constant matrices in a turning frame, and the mirror part of its covariance (Theorem 5) |
+| `WienerFilter`, `SteadyResponse` | The best filter for given spectra, and the transfer matrices of a steady Kalman filter and its smoother |
+| `PoseSymmetry` | The entries of the covariance of a pose that are zero because of the symmetry of the markers |
+| `Passivity.StateSpaceModel`, `Passivity.StabilityMargin` | Passivity and the safe unbalance, without a grid of frequencies |
+
+```csharp
+// Three phases at 50 Hz with the noise 0.05. Phase a falls to 40% at 0.1 s.
+var random = new Random(1);
+var noise = new MathNet.Numerics.Distributions.Normal(0, 0.05, random);
+var volts = DenseMatrix.Create(400, 3, (k, p) =>
+    (p == 0 && k >= 200 ? 0.4 : 1) * Math.Cos(2 * Math.PI * (50 * k / 2000.0 - p / 3.0)) + noise.Sample());
+
+var tracker = new PolyphaseTracker(new PolyphaseModel(2000, [50], Covariance.FromVariance(3, 0.0025), 1));
+var live = tracker.Track(volts);
+var later = tracker.Smooth();
+var before = later[100].Amplitudes; // about 0, 0 and 1 for the zero, negative and positive sequence
+var after = later[300].Amplitudes; // about 0.2, 0.2 and 0.8
+var deviation = live[300].AmplitudeDeviations[2]; // about 0.045
+
+// The ellipse of the three voltages.
+var (phasors, covariance) = later[300].GetPhasePhasors();
+var ellipse = new UncertainEllipse(phasors, covariance);
+var size = (ellipse.SemiMajor, ellipse.SemiMinor);
+var tilt = ellipse.TiltDeviations.Minor;
+```
+
+```csharp
+// The modes of any group. Here they are three planes of complex type.
+var windings = new ModeDecomposition(SymmetryGroups.DualThreePhase());
+var dimension = windings.Dimension; // 6 numbers for each symmetric matrix
+
+// The eigenvalues of this loop are at -1, but an unbalance of the size 0.05 makes it unstable.
+var margin = new StabilityMargin(DenseMatrix.OfArray(new double[,] { { -1, 20 }, { 0, -1 } }));
+var (safe, eigenvalues) = (margin.Margin, margin.EigenvalueMargin);
+
+// Three coupled lines with R = 0.1, seen as admittances.
+var one = DenseMatrix.CreateIdentity(3);
+var inverse = (0.7 * one + 0.3 * DenseMatrix.Create(3, 3, 1)).Inverse();
+var lines = new StateSpaceModel(-0.1 * inverse, inverse, one, new DenseMatrix(3, 3));
+var isPassive = lines.GetPassivity(new ModeDecomposition(SymmetryGroups.CyclicChannelShift(3))).IsPassive;
+```
+
+The process noise of the tracker is a setting. If it is not known, use a `NoiseEstimate` (see the README of
+`QuadraticSpaces/Filtering`). With a `RobustLoss`, the tracker gives wrong samples a small weight. With an
+unknown frequency, a filter can lock on a wrong one in rare cases. The smoother corrected this in all tests.
+
 ## Not covered (deliberately)
 
 - Check C4 (the draft's 15° in-plane rotation) needs the draft's matrices R₁, R₂, which the paper does not
   reproduce.
-- The open problems of v5 §23: multicomponent nonstationary separation, an input–output theory of the nonlinear part
-  of steered operators (and octonionic equivariance), causal (positive-real) and LPTV passivity, sharp unbalance
-  margins for non-normal loops, and further groups (full permutation group, multi-three-phase windings).
+- These open problems of §23: multicomponent nonstationary separation, an input–output theory of the nonlinear part
+  of steered operators (and octonionic equivariance), LPTV passivity with many
+  sidebands, and unbalance margins that are sharp for real perturbations.
 - Theorem 21(a)'s generalized Nyquist criterion for rational loops: the library gives the per-block eigenvalue tests
   for state matrices, not a Nyquist plot.
-- A general numerical isotypic decomposition for arbitrary groups; Theorem 1 is checked by commutant dimension, with
-  closed-form decompositions for every group in Table 3.
+- Kalman filters around the steered convolutions of §21, and an automatic choice of the number of tones.

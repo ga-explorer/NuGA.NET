@@ -18,6 +18,7 @@ namespace NuGA.NET.SymmetryOperators.Symmetry;
 public sealed class FiniteMatrixGroup : ISymmetryGroup
 {
     private readonly List<Matrix<double>> _elements;
+    private (int[] Rows, double[] Signs)?[]? _permutations;
 
     /// <summary>
     /// Generate the group from its generators by breadth-first closure: start from I, multiply every known element
@@ -78,8 +79,42 @@ public sealed class FiniteMatrixGroup : ISymmetryGroup
     public Matrix<double> Average(Matrix<double> a)
     {
         var sum = Matrix<double>.Build.Dense(Dimension, Dimension);
-        foreach (var g in _elements) sum += g * a * g.Transpose();
+        _permutations ??= _elements.Select(FindPermutation).ToArray();
+        for (var k = 0; k < _elements.Count; k++)
+        {
+            var g = _elements[k];
+            if (_permutations[k] is not var (rows, signs))
+            {
+                sum += g * a * g.Transpose();
+                continue;
+            }
+
+            for (var j = 0; j < Dimension; j++)
+            for (var i = 0; i < Dimension; i++)
+                sum[rows[i], rows[j]] += signs[i] * signs[j] * a[i, j];
+        }
+
         return sum / _elements.Count;
+    }
+
+    /// <summary>The row and the sign of the entry of each column, if the matrix permutes the axes and changes signs.</summary>
+    private static (int[] Rows, double[] Signs)? FindPermutation(Matrix<double> g)
+    {
+        var (rows, signs) = (new int[g.ColumnCount], new double[g.ColumnCount]);
+        for (var j = 0; j < g.ColumnCount; j++)
+        {
+            var count = 0;
+            for (var i = 0; i < g.RowCount; i++)
+            {
+                var x = g[i, j];
+                if (x == 0) continue;
+                if (++count > 1 || Math.Abs(x) != 1) return null;
+
+                (rows[j], signs[j]) = (i, x);
+            }
+        }
+
+        return (rows, signs);
     }
 
     /// <summary>

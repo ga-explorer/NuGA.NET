@@ -9,6 +9,7 @@ Dec 21, 2026 · @Ahmad
 >   `CommutantAnalysisTests` (T1), `EquivariantProjectionTests` (T2), `TimeSymmetryTests` (T3 to T5),
 >   `PolarizationTests` (T6, T9) and `TransformTests` (T7, T8, D1).
 > - Operators are plain MathNet matrices, so there is no `RealLinearOperator` class, and `SignalSpace` does not exist.
+> - `ModeDecomposition`, the `Filtering` namespace, `StateSpaceModel` and `StabilityMargin` came later (version 0.10.0).
 > - `OperatorLadder` has the methods `CyclicRungs`, `DihedralRungs` and `CircuitRungs` in place of `Rungs`.
 
 ## Summary

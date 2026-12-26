@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
@@ -42,7 +43,7 @@ using RealMatrix = Matrix<double>;
 /// the CGA_∞ copy of PGA (Hrdina, Návrat, Vašík, Dorst 2021, Prop. 3.5).
 /// </para>
 /// </remarks>
-public class WittCGaGeometricSpace
+public partial class WittCGaGeometricSpace
 {
     /// <summary>
     /// Creates a CGA space for <paramref name="euclideanDimensions"/> Euclidean dimensions on the Witt space
@@ -669,8 +670,8 @@ public class WittCGaGeometricSpace
     }
 
     /// <summary>
-    /// Dilation x ↦ c + s(x − c) about <paramref name="center"/>, as reflections in concentric spheres of squared radius
-    /// 1 (applied first) and s.
+    /// Dilation x ↦ c + s(x − c) about <paramref name="center"/>, as reflections in two concentric
+    /// spheres.
     /// </summary>
     public WittSimilitude Scaling(RealVector center, double scalingFactor)
     {
@@ -1204,8 +1205,7 @@ public class WittCGaGeometricSpace
     #region Dilation & Translation
 
     /// <summary>
-    /// Dilation x ↦ c + α·(x − c) about an arbitrary center, as reflections in two concentric spheres: radius² = 1 is
-    /// applied first, then radius² = α.
+    /// Dilation x ↦ c + α·(x − c) about an arbitrary center, as reflections in two concentric spheres.
     /// </summary>
     /// <remarks>
     /// The pair is written by <see cref="WriteDilationReflectionPair"/>, the same helper that the
@@ -1937,12 +1937,21 @@ public class WittCGaGeometricSpace
 
     /// <summary>
     /// Writes two concentric sphere reflections whose product dilates by <paramref name="scale"/> about
-    /// <paramref name="center"/> (empty = origin): radius² = scale at offset, radius² = 1 at offset + dim (applied first).
+    /// <paramref name="center"/> (empty = origin): radius² = scale·ρ² at offset, radius² = ρ² at offset + dim (applied first),
+    /// with ρ² = 1 + |center|².
     /// </summary>
+    /// <remarks>
+    /// Every ρ gives the same versor. A small sphere far from the origin is nearly a null vector and loses digits, and this ρ
+    /// keeps the Euclidean size of the normals close to their metric size.
+    /// </remarks>
     private static void WriteDilationReflectionPair(double[] span, int offset, int dim, ReadOnlySpan<double> center, double scale)
     {
-        WriteIpnsSphereToSpan(span, offset, center, scale, dim);
-        WriteIpnsSphereToSpan(span, offset + dim, center, 1.0, dim);
+        var squaredRadius = 1.0;
+        foreach (var x in center)
+            squaredRadius += x * x;
+
+        WriteIpnsSphereToSpan(span, offset, center, scale * squaredRadius, dim);
+        WriteIpnsSphereToSpan(span, offset + dim, center, squaredRadius, dim);
     }
 
     /// <summary>

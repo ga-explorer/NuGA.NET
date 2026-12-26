@@ -26,7 +26,7 @@ public sealed record PhasorRung(string Name, ISymmetryGroup Group, int ClassDime
 public static class OperatorLadder
 {
     /// <summary>
-    /// Table 4 of the paper (v5), verbatim as data. The rows that v5 adds are marked "v5:" in <see cref="SymmetryRung.Symmetry"/>:
+    /// Table 4 of the paper (v6), verbatim as data. The rows that v5 adds are marked "v5:" in <see cref="SymmetryRung.Symmetry"/>:
     /// SU(2) dual polarization (Thm 13), Dₙ × U(1)_J (Thm 12), Dₙ × U(1)_J on c circuits (Thm 12, Prop. 12.1) and the
     /// steered convolutions that sit off the ladder (Thms 16–18). The rotating-frame row now also cites Theorem 20.
     /// </summary>
@@ -52,7 +52,7 @@ public static class OperatorLadder
     /// </summary>
     public static IReadOnlyList<PhasorRung> CyclicRungs(int n) =>
     [
-        new("ℤₙ × U(1)_J × ⟨K⟩: one real gain per sequence", SymmetryGroups.CyclicPhaseShiftWithQuarterTurnAndConjugation(n), n),
+        new("ℤₙ × U(1)_J × ⟨K⟩: real circulants", SymmetryGroups.CyclicPhaseShiftWithQuarterTurnAndConjugation(n), n),
         new("ℤₙ × U(1)_J: balanced circuits (draft)", SymmetryGroups.CyclicPhaseShiftWithQuarterTurn(n), 2 * n),
         new("ℤₙ: balanced widely linear (Montoya–Eid)", SymmetryGroups.CyclicPhaseShift(n), 4 * n),
         new("U(1)_J: complex-linear", SymmetryGroups.QuarterTurn(n), 2 * n * n),

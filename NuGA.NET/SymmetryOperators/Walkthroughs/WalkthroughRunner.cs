@@ -3,10 +3,10 @@ namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 using System.Globalization;
 
 /// <summary>
-/// Entry point for the walkthroughs of "Symmetry-indexed operator theory for vector-valued signals" (v5).
+/// Entry point for the walkthroughs of "Symmetry-indexed operator theory for vector-valued signals" (v6).
 /// There is one walkthrough per section of Parts III and IV; each prints the identities of its theorem with the size
 /// of their numerical error, so you can read the PDF, the C# and the output side by side. Section numbers are those
-/// of v5 (Parts I–III are numbered as in v4).
+/// of v6 (Parts I–III are numbered as in v4).
 /// <para>
 /// Call <c>WalkthroughRunner.Run(args)</c> from Program.Main. With no arguments every walkthrough runs in
 /// order; otherwise pass section numbers, e.g. <c>9 12</c>.

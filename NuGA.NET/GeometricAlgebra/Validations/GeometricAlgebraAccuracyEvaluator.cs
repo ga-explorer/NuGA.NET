@@ -3,6 +3,7 @@
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
+using NuGA.NET.GeometricAlgebra.LinearMaps.Rotors;
 using NuGA.NET.GeometricAlgebra.LinearMaps.Versors;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Numerical;

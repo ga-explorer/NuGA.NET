@@ -1,4 +1,5 @@
 using MathNet.Numerics.LinearAlgebra;
+using NuGA.NET.SymmetryOperators;
 using NuGA.NET.SymmetryOperators.Polarization;
 using NuGA.NET.SymmetryOperators.TimeFrequency;
 using NuGA.NET.SymmetryOperators.Transforms;
@@ -8,7 +9,7 @@ using Complex = System.Numerics.Complex;
 
 namespace NuGA.NET.Tests.SymmetryOperators;
 
-/// <summary>Theorems 14 and 15 (§20 of v5, check V3): windowed and nonstationary signals.</summary>
+/// <summary>Theorems 14 and 15 (§20 of v6, check V3): windowed and nonstationary signals.</summary>
 public class TimeFrequencyTests
 {
     private static Matrix<double> RandomSignal(int n, int t, Random rng) => RandomMatrix(n, t, rng);

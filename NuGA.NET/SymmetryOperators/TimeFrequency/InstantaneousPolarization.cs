@@ -6,7 +6,7 @@ using NuGA.NET.SymmetryOperators.Transforms;
 namespace NuGA.NET.SymmetryOperators.TimeFrequency;
 
 /// <summary>
-/// Theorem 15 (instantaneous polarization), §20 of v5. Let x: ℤ_T → ℝᴺ be real with no DC component and
+/// Theorem 15 (instantaneous polarization), §20 of v6. Let x: ℤ_T → ℝᴺ be real with no DC component and
 /// z = x + jHx its channel-wise analytic signal. Apply Theorem 6 to z(t) at every instant.
 /// <para>
 /// (a) z(t) = α(t)e₊(t) + β(t)e₋(t) with ‖z(t)‖² = |α(t)|² + |β(t)|². The instantaneous ellipse has plane

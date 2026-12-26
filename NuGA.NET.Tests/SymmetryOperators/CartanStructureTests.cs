@@ -7,7 +7,7 @@ using Complex = System.Numerics.Complex;
 
 namespace NuGA.NET.Tests.SymmetryOperators;
 
-/// <summary>Theorem 11 and Corollaries 11.1–11.2 (§18 of v5), the corrected spin-lift period of Theorem 7 (V1).</summary>
+/// <summary>Theorem 11 and Corollaries 11.1–11.2 (§18 of v6), the corrected spin-lift period of Theorem 7 (V1).</summary>
 public class CartanStructureTests
 {
     public static IEnumerable<object[]> Sizes() => Enumerable.Range(2, 15).Select(n => new object[] { n });

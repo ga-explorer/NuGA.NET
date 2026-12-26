@@ -88,7 +88,7 @@
 
 --- The ladder of §15 (OperatorLadder.Classify): how far is each operator from each rung?
     rung                                              dim    rho(A)  rho(near)  rho(P_Z3 A)
-    ℤₙ × U(1)_J × ⟨K⟩: one real gain per sequence       3    0.9743     0.5273       0.8897
+    ℤₙ × U(1)_J × ⟨K⟩: real circulants                  3    0.9743     0.5273       0.8897
     ℤₙ × U(1)_J: balanced circuits (draft)              6    0.9653     0.1733       0.8486
     ℤₙ: balanced widely linear (Montoya–Eid)           12    0.8697     0.1562       0.0000
     U(1)_J: complex-linear                             18    0.7052     0.1266       0.8486

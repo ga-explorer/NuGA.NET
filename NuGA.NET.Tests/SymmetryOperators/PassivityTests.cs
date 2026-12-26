@@ -8,7 +8,7 @@ using Complex = System.Numerics.Complex;
 
 namespace NuGA.NET.Tests.SymmetryOperators;
 
-/// <summary>Theorems 19–21 (§22 of v5, check V5): passivity and stability on the ladder.</summary>
+/// <summary>Theorems 19–21 (§22 of v6, check V5): passivity and stability on the ladder.</summary>
 public class PassivityTests
 {
     private static readonly ISymmetryGroup Z3WithJ = SymmetryGroups.CyclicPhaseShiftWithQuarterTurn(3);

@@ -10,7 +10,7 @@ using Complex = System.Numerics.Complex;
 namespace NuGA.NET.Tests.SymmetryOperators;
 
 /// <summary>
-/// §19.2–19.3 of v5 (check V2): Theorem 12(c) on c circuits, Proposition 12.1 (double-circuit line) and Theorem 13
+/// §19.2–19.3 of v6 (check V2): Theorem 12(c) on c circuits, Proposition 12.1 (double-circuit line) and Theorem 13
 /// (quaternionic dual polarization).
 /// </summary>
 public class NonAbelianV5Tests

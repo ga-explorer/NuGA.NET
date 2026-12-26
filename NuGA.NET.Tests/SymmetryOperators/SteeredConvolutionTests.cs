@@ -5,7 +5,7 @@ using static NuGA.NET.Tests.SymmetryOperators.TestHelpers;
 
 namespace NuGA.NET.Tests.SymmetryOperators;
 
-/// <summary>Theorems 16–18 and Proposition 18.1 (§21 of v5, check V4): steered (rotor) convolutions.</summary>
+/// <summary>Theorems 16–18 and Proposition 18.1 (§21 of v6, check V4): steered (rotor) convolutions.</summary>
 public class SteeredConvolutionTests
 {
     private static double Rel(Matrix<double> a, Matrix<double> b) => (a - b).FrobeniusNorm() / b.FrobeniusNorm();

@@ -1,4 +1,6 @@
-﻿using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
+﻿using NuGA.NET.GeometricAlgebra.Validations;
+using NuGA.NET.LinearAlgebra.Validations;
+using NuGA.NET.QuadraticSpaces.Validations.Subspaces;
 
 namespace NuGA.NET
 {
@@ -72,6 +74,10 @@ namespace NuGA.NET
             // GeometricAlgebraAccuracyEvaluator.RunFullBenchmarks([2, 3, 4, 5, 6], trials);
             // MultivectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4, 5], trials);
             // ConformalAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
+            // MultivectorCalculusAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
+            // QuadraticSpaces.Validations.Calculus.SpaceCalculusAccuracyEvaluator.RunFullBenchmarks([3, 4, 5], trials);
+            // new QuadraticSpaces.Validations.Calculus.GeometryCalculusAccuracyEvaluator(trials).Run(isVerbose: true);
+            // QuadraticSpaces.Validations.Filtering.FilterEvaluator.RunFullBenchmarks(trials);
             // LinearMapAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
             // FixedSizeVectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
             // Rotation3DAccuracyEvaluator.RunFullBenchmarks(trials);

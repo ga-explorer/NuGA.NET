@@ -4,7 +4,7 @@ using NuGA.NET.SymmetryOperators.Signals;
 namespace NuGA.NET.SymmetryOperators.Nonlinear;
 
 /// <summary>
-/// Steering fields Φ: S^{N−1} → SO(N) with Φ(u)e₁ = u (§21 of v5), the input-adaptive rotations of a steered (rotor)
+/// Steering fields Φ: S^{N−1} → SO(N) with Φ(u)e₁ = u (§21 of v6), the input-adaptive rotations of a steered (rotor)
 /// convolution, and the helpers Theorems 16–18 need.
 /// <para>
 /// <see cref="MinimalRotor"/> is Dalal's choice (eq. (4.29f) of [2] with the polar form (4.16f)): the rotation in the

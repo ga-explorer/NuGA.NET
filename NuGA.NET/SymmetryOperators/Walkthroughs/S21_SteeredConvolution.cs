@@ -5,7 +5,7 @@ using NuGA.NET.SymmetryOperators.Signals;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §21 (v5) — nonlinear and input-adaptive operators: Dalal's rotor convolution as a steered convolution
+/// Walkthrough §21 (v6) — nonlinear and input-adaptive operators: Dalal's rotor convolution as a steered convolution
 /// (Theorem 16), the Hurwitz restriction on linear steering (Theorem 17), its best rotation-equivariant
 /// approximation (Theorem 18) and its best linear approximation (Proposition 18.1).
 ///

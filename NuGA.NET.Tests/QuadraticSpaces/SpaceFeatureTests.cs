@@ -6,6 +6,7 @@ using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
 using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Spaces;
+using NuGA.NET.SymmetryOperators;
 using NuGA.NET.SymmetryOperators.TimeFrequency;
 using Xunit;
 

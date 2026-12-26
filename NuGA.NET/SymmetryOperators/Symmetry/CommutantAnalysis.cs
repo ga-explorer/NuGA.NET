@@ -146,13 +146,18 @@ public static class CommutantAnalysis
             .ToList();
 
     /// <summary>
-    /// ℤₙ × U(1)_J × ⟨K⟩ on ℝ²ⁿ: adding the conjugation K makes each sequence block real type: dimension n.
-    /// (K maps sequence k to sequence −k; the combined group still has n inequivalent real-type irreducibles.)
+    /// ℤₙ × U(1)_J × ⟨K⟩ on ℝ²ⁿ, whose class is the real circulants: dimension n. K maps the sequence k to n − k, so these two
+    /// form one block of complex type. The zero sequence and, for even n, the alternating sequence are of real type.
     /// </summary>
-    public static IReadOnlyList<IsotypicComponent> CyclicWithQuarterTurnAndConjugationDecomposition(int n) =>
-        Enumerable.Range(0, n)
-            .Select(k => new IsotypicComponent($"sequence block {k}", IrreducibleType.Real, 2, 1))
-            .ToList();
+    public static IReadOnlyList<IsotypicComponent> CyclicWithQuarterTurnAndConjugationDecomposition(int n)
+    {
+        var parts = new List<IsotypicComponent> { new("zero sequence", IrreducibleType.Real, 2, 1) };
+        if (n % 2 == 0) parts.Add(new IsotypicComponent("alternating sequence", IrreducibleType.Real, 2, 1));
+        for (var k = 1; k <= (n - 1) / 2; k++)
+            parts.Add(new IsotypicComponent($"sequence pair ({k}, {n - k})", IrreducibleType.Complex, 4, 1));
+
+        return parts;
+    }
 
     /// <summary>SO(N) on ℝᴺ (Cor. 1.1): one irreducible, real type for N ≥ 3, complex type for N = 2.</summary>
     public static IReadOnlyList<IsotypicComponent> SpecialOrthogonalDecomposition(int n) =>

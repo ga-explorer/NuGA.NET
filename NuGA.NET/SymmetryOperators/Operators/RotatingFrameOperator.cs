@@ -21,7 +21,7 @@ namespace NuGA.NET.SymmetryOperators.Operators;
 /// with twisted shifts but <i>not</i> with plain shifts (Theorem 4(c): A₋ ≠ 0 ⇒ not time-invariant).
 /// </para>
 /// <para>
-/// <b>Theorem 20 (passivity of rotating-frame operators), §22 of v5.</b> L is passive iff every augmented block
+/// <b>Theorem 20 (passivity of rotating-frame operators), §22 of v6.</b> L is passive iff every augmented block
 /// M(ν) = [[A(ν), B(ν)], [conj B(−ν), conj A(−ν)]] has positive semidefinite Hermitian part
 /// (<see cref="AugmentedBlock"/>, <see cref="IsPassive"/>). Only the even (dissipative) part of the mirror coupling is
 /// constrained, |½(B(ν) + B(−ν))|² ≤ Re A(ν) · Re A(−ν); the odd part is lossless. Memoryless maps: see
@@ -156,7 +156,7 @@ public sealed class RotatingFrameOperator
     }
 
     /// <summary>
-    /// Theorem 20 (v5): the augmented block of the mirror pair (ν, −ν) in the rotating frame,
+    /// Theorem 20 (v6): the augmented block of the mirror pair (ν, −ν) in the rotating frame,
     /// M(ν) = [[A(ν), B(ν)], [conj B(−ν), conj A(−ν)]] (in the stationary frame the pair is (ω, 2ω₀ − ω)).
     /// </summary>
     public Matrix<Complex> AugmentedBlock(int nu) =>

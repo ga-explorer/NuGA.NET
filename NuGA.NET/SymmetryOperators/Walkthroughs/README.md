@@ -1,7 +1,7 @@
 # Walkthrough: Symmetry-Indexed Operator Theory for Vector-Valued Signals (v5)
 
 This folder is a guided tour of *Symmetry_Indexed_Operator_Theory_v5.pdf* (Part III, §6–16, and the new Part IV,
-§18–22) **through the NuGA.NET.SymmetryOperators library**. Parts I–III of v5 keep the section numbers of v4; the
+§18–22) **through the NuGA.NET.SymmetryOperators library**. The section and theorem numbers of v6 are the same. Parts I–III of v5 keep the section numbers of v4; the
 only change there is the corrected spin-lift period in Theorem 7 (see §18 below).
 
 For every section you get the idea in one paragraph, the mathematics, the
@@ -166,7 +166,7 @@ var rungs = OperatorLadder.Classify(a);                            // ρ to ever
     ||A - P2 A||^2 = 26.5302  =  ||A - P1 A||^2 + ||P1 A - P2 A||^2 = 21.5352 + 4.9951
 
     rung                                              dim    rho(A)  rho(near)  rho(P_Z3 A)
-    ℤₙ × U(1)_J × ⟨K⟩: one real gain per sequence       3    0.9743     0.5273       0.8897
+    ℤₙ × U(1)_J × ⟨K⟩: real circulants                  3    0.9743     0.5273       0.8897
     ℤₙ × U(1)_J: balanced circuits (draft)              6    0.9653     0.1733       0.8486
     ℤₙ: balanced widely linear (Montoya–Eid)           12    0.8697     0.1562       0.0000
     U(1)_J: complex-linear                             18    0.7052     0.1266       0.8486

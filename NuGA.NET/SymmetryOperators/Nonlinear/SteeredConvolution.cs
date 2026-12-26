@@ -3,7 +3,7 @@ using MathNet.Numerics.LinearAlgebra;
 namespace NuGA.NET.SymmetryOperators.Nonlinear;
 
 /// <summary>
-/// The steered (rotor) convolution of §21 of v5, (T_h x)(t) = Σ_τ |x(τ)| Φ(x̂(τ)) h(t − τ), x̂ = x/|x|, on periodic
+/// The steered (rotor) convolution of §21 of v6, (T_h x)(t) = Σ_τ |x(τ)| Φ(x̂(τ)) h(t − τ), x̂ = x/|x|, on periodic
 /// signals x: ℤ_T → ℝᴺ (terms with x(τ) = 0 are omitted). Dalal's rotor convolution is the case Φ = Φ_min. It sits off
 /// the linear ladder (last row of Table 4).
 /// <para>

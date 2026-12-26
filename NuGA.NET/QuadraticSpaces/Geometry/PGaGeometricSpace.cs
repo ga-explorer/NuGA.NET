@@ -1,5 +1,6 @@
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using MathNet.Numerics.LinearAlgebra.Factorization;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
@@ -17,7 +18,7 @@ using RealMatrix = Matrix<double>;
 /// Projective geometric algebra: Euclidean points, lines, planes and rigid motions in a degenerate space with one
 /// more dimension.
 /// </summary>
-public class PGaGeometricSpace
+public partial class PGaGeometricSpace
 {
     /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static PGaGeometricSpace Create(int euclideanDimensions)
@@ -376,9 +377,17 @@ public class PGaGeometricSpace
     /// </summary>
     public CanonicalSimilitude Reflection(CanonicalSubspace pgaFlat)
     {
-        // In PGA, an object's basis vectors are orthogonal in Euclidean space.
-        // Applying successive reflections across each of those basis vectors exactly reproduces the reflection across the subspace.
-        return new CanonicalSimilitude(GalileanSpaceBase, pgaFlat.BasisMatrix, 1.0);
+        if (pgaFlat.SubspaceDimensions == 0)
+            return GalileanSpaceBase.SimilitudeFromIsometryMatrix(DenseMatrix.CreateIdentity(GalileanSpaceBase.Dimensions), 1.0);
+
+        CheckFinite(pgaFlat);
+
+        // The reflections in the planes of the flat commute only if their Euclidean normals are orthogonal. The columns of the
+        // basis are orthogonal together with their e_0 entries, which is a different condition.
+        var r = GetPlanes(pgaFlat).Normals.QR(QRMethod.Thin).R;
+        var planes = r.Transpose().Solve(pgaFlat.BasisMatrix.Transpose()).Transpose();
+
+        return new CanonicalSimilitude(GalileanSpaceBase, planes, 1.0);
     }
 
     /// <summary>

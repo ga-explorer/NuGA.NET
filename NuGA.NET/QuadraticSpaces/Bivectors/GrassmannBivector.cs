@@ -9,6 +9,7 @@ using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
 using NuGA.NET.Scalars;
+using NuGA.NET.Structures.Tuples;
 
 namespace NuGA.NET.QuadraticSpaces.Bivectors
 {

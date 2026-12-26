@@ -6,7 +6,7 @@ using NuGA.NET.SymmetryOperators.Transforms;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §18 (v5) — Theorem 11, the N-phase Cartan structure of the DFT rotor, with Corollaries 11.1–11.2 and
+/// Walkthrough §18 (v6) — Theorem 11, the N-phase Cartan structure of the DFT rotor, with Corollaries 11.1–11.2 and
 /// the v5 correction of Theorem 7 (the spin lift has period 8 only when N ≡ 0 or 3 mod 4).
 ///
 /// Library types used: <see cref="DftCartanStructure"/> (Hartley and reversal matrices, the real logarithm K_N, the

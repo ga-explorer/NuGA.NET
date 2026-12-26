@@ -8,7 +8,7 @@ using NuGA.NET.SymmetryOperators.Symmetry;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §22 (v5) — passivity and stability on the ladder: Theorem 19 (blockwise tests, projection preserves
+/// Walkthrough §22 (v6) — passivity and stability on the ladder: Theorem 19 (blockwise tests, projection preserves
 /// passivity and gain, a certificate from the symmetry residual), Theorem 20 (rotating-frame operators, augmented
 /// mirror blocks) and Theorem 21 (balanced loops, per-sequence eigenvalues, an unbalance margin).
 ///

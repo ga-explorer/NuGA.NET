@@ -10,6 +10,7 @@ each problem. An operation is reported as a defect when it fails, or when its 95
 | `GeometricAlgebraAccuracyEvaluator` | GeometricAlgebra, `CanonicalQuadraticSpace`, and `EuclideanQuadraticSpace` in Euclidean metrics | vectors, blades and their products, duals, projections, reflections, versors, bivectors and rotors, outermorphisms, orthogonal matrices, in the metrics listed by `Signatures(n)` |
 | `ConformalAccuracyEvaluator` | `XGaFloat64ConformalSpace`, `CanonicalCGaGeometricSpace` and `WittCGaGeometricSpace` | points, spheres and hyperplanes, from encoded elements and through given points |
 | `MultivectorAccuracyEvaluator` | graded and uniform storage | operations without a counterpart in QuadraticSpaces: products of general multivectors, involutions, norms, exponential, inverse, blade factors, scaling rotors |
+| `MultivectorCalculusAccuracyEvaluator` | the derivatives of `XGaFloat64Calculus` | differentials of the products, norms, inverse, exponential, versor maps, and the operators |
 
 `Float128Algebra` is the reference: a small dense geometric algebra over a diagonal metric with 128-bit scalars, which
 shares no code with `Multivectors/`.
@@ -18,6 +19,7 @@ shares no code with `Multivectors/`.
 GeometricAlgebraAccuracyEvaluator.RunFullBenchmarks([2, 3, 4, 5], trials: 100);
 ConformalAccuracyEvaluator.RunFullBenchmarks([2, 3], trials: 100);
 MultivectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials: 100);
+MultivectorCalculusAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials: 100);
 
 // Look at one problem in detail
 new GeometricAlgebraAccuracyEvaluator(4, 1, 0, 100).ReplayTrial("Left contraction", 12);

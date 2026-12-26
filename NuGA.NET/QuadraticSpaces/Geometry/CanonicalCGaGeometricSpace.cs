@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.GeometricAlgebra.Basis;
 using NuGA.NET.LinearAlgebra.Angles;
 using NuGA.NET.LinearAlgebra.Vectors.Space2D;
 using NuGA.NET.LinearAlgebra.Vectors.Space3D;
@@ -36,7 +37,7 @@ using RealMatrix = Matrix<double>;
 /// is O(N²·K) Householder-based and allocation-minimal.
 /// </para>
 /// </remarks>
-public class CanonicalCGaGeometricSpace
+public partial class CanonicalCGaGeometricSpace
 {
     /// <summary>Creates the space from its Euclidean dimension or from existing base spaces.</summary>
     public static CanonicalCGaGeometricSpace Create(int euclideanDimensions)
@@ -1016,37 +1017,7 @@ public class CanonicalCGaGeometricSpace
             return MinkowskiSpaceBase.Similitude(new DenseMatrix(dim, 0));
 
         var normals = new DenseMatrix(dim, 2);
-        var values = normals.Values; // Accessing the 1D column-major array for performance
-
-        var epIndex = n;
-        var emIndex = n + 1;
-
-        var centerSqNorm = 0.0;
-        for (var i = 0; i < n; i++)
-        {
-            centerSqNorm += center[i] * center[i];
-        }
-
-        // Base offsets for columns in a 1D column-major array
-        var col1Offset = 0;   // Index 0: Sphere 2
-        var col2Offset = dim; // Index 1: Sphere 1 (Applied First)
-
-        // Set Euclidean center components for both spheres
-        for (var i = 0; i < n; i++)
-        {
-            values[col1Offset + i] = center[i];
-            values[col2Offset + i] = center[i];
-        }
-
-        // Sphere 1: radiusSq = 1.0 (Applied FIRST -> Column 2)
-        var eInf1 = 0.5 * (centerSqNorm - 1.0);
-        values[col2Offset + epIndex] = eInf1 - 0.5;
-        values[col2Offset + emIndex] = eInf1 + 0.5;
-
-        // Sphere 2: radiusSq = scalingFactor (Applied SECOND -> Column 1)
-        var eInf2 = 0.5 * (centerSqNorm - scalingFactor);
-        values[col1Offset + epIndex] = eInf2 - 0.5;
-        values[col1Offset + emIndex] = eInf2 + 0.5;
+        WriteDilationReflectionPair(normals.Values, 0, dim, AsReadOnlySpan(center), scalingFactor);
 
         return MinkowskiSpaceBase.Similitude(normals);
     }
@@ -2337,12 +2308,21 @@ public class CanonicalCGaGeometricSpace
 
     /// <summary>
     /// Writes two concentric sphere reflections whose product dilates by <paramref name="scale"/> about
-    /// <paramref name="center"/> (empty = origin): radius² = scale at offset, radius² = 1 at offset + dim (applied first).
+    /// <paramref name="center"/> (empty = origin): radius² = scale·ρ² at offset, radius² = ρ² at offset + dim (applied first),
+    /// with ρ² = 1 + |center|².
     /// </summary>
+    /// <remarks>
+    /// Every ρ gives the same versor. A small sphere far from the origin is nearly a null vector and loses digits, and this ρ
+    /// keeps the Euclidean size of the normals close to their metric size.
+    /// </remarks>
     private static void WriteDilationReflectionPair(double[] span, int offset, int dim, ReadOnlySpan<double> center, double scale)
     {
-        WriteIpnsSphereToSpan(span, offset, center, scale, dim);
-        WriteIpnsSphereToSpan(span, offset + dim, center, 1.0, dim);
+        var squaredRadius = 1.0;
+        foreach (var x in center)
+            squaredRadius += x * x;
+
+        WriteIpnsSphereToSpan(span, offset, center, scale * squaredRadius, dim);
+        WriteIpnsSphereToSpan(span, offset + dim, center, squaredRadius, dim);
     }
 
     /// <summary>
@@ -5007,8 +4987,7 @@ public class CanonicalCGaGeometricSpace
     // -----------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Dilation x ↦ c + α·(x − c) about an arbitrary center, as reflections in two concentric spheres: radius² = 1 is
-    /// applied first, then radius² = α.
+    /// Dilation x ↦ c + α·(x − c) about an arbitrary center, as reflections in two concentric spheres.
     /// </summary>
     /// <remarks>
     /// The pair is written by <see cref="WriteDilationReflectionPair"/>, the same helper that the

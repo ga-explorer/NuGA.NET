@@ -1,3 +1,4 @@
+using MathNet.Numerics.LinearAlgebra;
 using NuGA.NET.SymmetryOperators.Ladder;
 using NuGA.NET.SymmetryOperators.Operators;
 using NuGA.NET.SymmetryOperators.Signals;

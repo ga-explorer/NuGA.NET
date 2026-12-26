@@ -7,7 +7,7 @@ using NuGA.NET.SymmetryOperators.Symmetry;
 namespace NuGA.NET.SymmetryOperators.Walkthroughs;
 
 /// <summary>
-/// Walkthrough §19.2–19.3 (v5) — the two non-abelian cases after the dihedral one (<see cref="S17_DihedralSymmetry"/>):
+/// Walkthrough §19.2–19.3 (v6) — the two non-abelian cases after the dihedral one (<see cref="S17_DihedralSymmetry"/>):
 /// the transposed double-circuit line (Theorem 12(c) with c = 2, Proposition 12.1) and dual-polarization signals
 /// (Theorem 13, quaternionic type).
 ///

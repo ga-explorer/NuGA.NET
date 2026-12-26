@@ -1,8 +1,11 @@
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using NuGA.NET.GeometricAlgebra.Calculus;
+using NuGA.NET.GeometricAlgebra.LinearMaps.Outermorphisms;
 using NuGA.NET.GeometricAlgebra.Multivectors;
 using NuGA.NET.GeometricAlgebra.Processors;
 using NuGA.NET.QuadraticSpaces.Bivectors;
+using NuGA.NET.QuadraticSpaces.Calculus;
 using NuGA.NET.QuadraticSpaces.Similitudes;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.QuadraticSpaces.Subspaces;
@@ -166,6 +169,25 @@ public sealed class XGaQuadraticSpaceAlgebra
             blade = blade.Op(FromVector(column));
 
         return blade;
+    }
+
+    /// <summary>The derivative of a blade as a k-vector: ρw·q₁ ∧ … ∧ q_k + w·Σ_j q₁ ∧ … ∧ n_j ∧ … ∧ q_k.</summary>
+    /// <param name="rate">The rate of a blade of this space.</param>
+    public XGaFloat64KVector FromSubspaceRate(QuadraticSubspaceRate rate)
+    {
+        ArgumentNullException.ThrowIfNull(rate);
+
+        // The sum over j is the derivative of the outer product of the columns, so it is a jet of first order.
+        XGaFloat64MultivectorJet? blade = null;
+        for (var j = 0; j < rate.Basis.ColumnCount; j++)
+        {
+            var column = XGaFloat64MultivectorJet.Variable(FromVector(rate.Basis.Column(j)), FromVector(rate.N.Column(j)));
+            blade = blade is null ? column : blade.Op(column);
+        }
+
+        if (blade is null) return Processor.Scalar(rate.WeightRate);
+
+        return (rate.WeightRate * blade.Value + rate.Weight * blade.Derivative()).GetKVectorPart(rate.Basis.ColumnCount);
     }
 
     /// <summary>The grade-2 multivector of a bivector.</summary>
