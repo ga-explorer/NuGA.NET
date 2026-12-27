@@ -57,6 +57,13 @@ If the first estimate is good, all modes are similar. For a first attitude with 
 points at the distance 3 to 5, the mean error after the first measurement was 1.7° for `Iterated`, 20° for `SingleStep` and
 `Invariant`, and 29° for `Unscented`.
 
+## Camera measurements
+
+`MotorMeasurements.CameraPoints` and `CameraLines` compare the images of known points and lines with measured ones, so that a
+`MotorFilter` finds the pose of a camera. The camera is a `PGaProjectiveMap`. A measured line is given by two of its points, which
+need not be the images of special points. Both work with robust losses. The README of
+[Outermorphisms](../Outermorphisms/README.md) has an example.
+
 ## Wrong measurements and unknown noise
 
 A robust loss gives a wrong measurement a small weight. Each object of a measurement, such as one marker, has its own weight.

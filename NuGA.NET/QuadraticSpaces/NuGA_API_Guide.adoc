@@ -30,6 +30,7 @@ The NuGA subsystem lives in the namespace `NuGA.NET.QuadraticSpaces` (with the s
 * *Subspaces* — blades: weighted stem:[k]-dimensional subspaces with a complete geometric algebra of products, duals, projections, principal angles, and interpolation on the Grassmannian.
 * *Bivectors* — grade-2 elements with their Lie algebra operations, plane decompositions, and exponentials by six methods.
 * *Similitudes* — scaled versors (products of reflections): rotations, reflections, boosts, and general similitudes, with logarithms and eigen-structure analysis.
+* *Outermorphisms* (<<sec-outermorphism-api>>): any linear map between two spaces, acting on vectors, blades, bivectors and multivectors.
 * *Numerical kernels* — deterministic, compensated inner products, spectral analysis, and support solvers shared by all of the above.
 
 The linear algebra backend is `MathNet.Numerics`: vectors and matrices are `MathNet.Numerics.LinearAlgebra.Vector`<double> and stem:[Matrix<double>] (aliased in all examples of this guide as `RealVector` and `RealMatrix`).
@@ -49,6 +50,8 @@ The linear algebra backend is `MathNet.Numerics`: vectors and matrices are `Math
 |Bivectors |`QuadraticBivectorBase`.cs, `QuadraticBivector`.cs, `GrassmannBivector`.cs, `EuclideanBivector`.cs, `CanonicalBivector`.cs, `SylvesterBivector`.cs, `WittBivector`.cs, `PlaneExponential`.cs, `SkewSymmetricPlanes`.cs
 
 |Similitudes |`QuadraticSimilitudeBase`.cs, `QuadraticSimilitude`.cs, `GrassmannSimilitude`.cs, `CanonicalSimilitude`.cs, `EuclideanSimilitude`.cs, `WittSimilitude`.cs, `SylvesterSimilitude`.cs, `SimilitudeAccuracy`.cs
+
+|Outermorphisms |`Outermorphism`.cs, `OperatorOutermorphism`.cs, `OutermorphismFactories`.cs, `OutermorphismCore`.cs, and an extension class for each class of the output space
 |===
 
 The library is written in modern C#: primary constructors, required and init members, record structs, and field-backed property accessors, so a recent C# language version is required.
@@ -57,7 +60,7 @@ Some types used by these files are defined elsewhere in the project: the fixed-s
 
 === How to read this guide
 
-Section 2 describes the system design: the class hierarchy, the delegation pattern, and the tolerance model. Section 3 is the space reference: construction, metric properties, and operations for every space class. Section 4 documents the subspace API. Section 5 documents the bivector API. Section 6 documents the similitude API. Section 7 collects complete worked examples. Section 8 covers performance guidance, errors, and reproducibility.
+Section 2 describes the system design: the class hierarchy, the delegation pattern, and the tolerance model. Section 3 is the space reference: construction, metric properties, and operations for every space class. Section 4 documents the subspace API. Section 5 documents the bivector API. Section 6 documents the similitude API. Section 7 documents the outermorphisms, which are linear maps between two spaces. Section 8 collects complete worked examples. Section 9 covers performance guidance, errors, and reproducibility.
 
 [[sec-architecture]]
 == System design
@@ -1687,6 +1690,261 @@ The operators * and / are defined in the Canonical, Euclidean, Witt, and Sylvest
 .Normal validation
 Every normal is validated at construction: the matrix must have stem:[n] rows; entries must be finite; each normal must be nonzero; each normal is rescaled by an exact power of two so its largest entry lies in [1, 2); the co-normals stem:[M\,\hat{n}] are computed (reusing the normals array when the metric is Euclidean or there are no normals); and the squared norm is evaluated with the compensated dot product, accepting the normal when stem:[|\langle \hat{n},\hat{n}\rangle |/\Vert \hat{n}\Vert^2>\varepsilon_{\mathrm{zero}}\,\mu] with stem:[\mu] the metric entry scale. A zero, non-finite, or null/light-like normal raises `InvalidOperationException`; a non-finite scale or dimension mismatch raises `ArgumentException`; a zero scale is rejected on inversion with `DivideByZeroException`.
 
+[[sec-outermorphism-api]]
+== The outermorphism API
+
+An outermorphism extends a linear map stem:[x\mapsto Ax] to blades by stem:[f(a\wedge b)=f(a)\wedge f(b)]. The classes are in the namespace `NuGA.NET.QuadraticSpaces.Outermorphisms`:
+
+* `Outermorphism<TInSpace, TOutSpace>` holds an input space, an output space and the stem:[m\times n] matrix stem:[A], where stem:[m] is the dimension of the output space and stem:[n] the one of the input space. The spaces can have different dimensions, metrics and classes. The object cannot be changed.
+* `Outermorphism<TSpace>` is the subclass for one space. It has more methods, such as the trace, powers and the logarithm.
+* `OuterDerivation<TSpace>` is the generator of a linear flow.
+* The static class `Outermorphism` has the factories, so C# finds the type parameters.
+
+`MapSubspace`, `MapBivector` and the other methods that return a subspace or bivector are extension methods, one set for each class of the result. A map to a `CanonicalQuadraticSpace` therefore gives a `CanonicalSubspace` without a cast. The file must have `using NuGA.NET.QuadraticSpaces.Outermorphisms;`.
+
+* For rotations, motors and conformal maps, use a similitude. It has an exact inverse and an accurate logarithm. `ToSimilitude()` converts a map that is one.
+* Use an outermorphism for maps between two spaces, and for maps that are not similitudes, such as projections, stretches and cameras.
+* The outermorphisms of `NuGA.NET.GeometricAlgebra` map full multivectors within one algebra and use no metric. Their adjoint is the transpose. The new classes have the adjoint for the metrics of both spaces.
+
+The factories for similitudes, reflections and projections also accept a second space. It must have the same dimension and the same metric matrix. Otherwise they throw an `ArgumentException`. The mathematics is in the Math Guide, "Outermorphisms between quadratic spaces".
+
+=== Factories
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`FromMatrix(inputSpace, outputSpace, matrix)`, `FromMatrix(space, matrix)` |The map with a given matrix.
+
+|`FromImages` |The map that takes the basis vector i to the vector i of a list.
+
+|`FromFrames` |The map that takes the columns of one matrix to those of another one, in the sense of least squares.
+
+|`CoordinateSelection`, `CoordinateEmbedding` |Keeps some coordinates, such as some channels of a signal, or puts them at given places.
+
+|`Identity`, `Scaling` |The identity, and the multiplication by a factor.
+
+|`FromSimilitude` |The matrix of a similitude.
+
+|`HyperplaneReflection`, `HyperplaneProjection` |The reflection in the hyperplane with a normal, and the projection on it. A null normal is an error.
+
+|`SubspaceReflection`, `SubspaceProjection`, `SubspaceRejection` |2P - 1, the metric projection P, and 1 - P. A null subspace is an error.
+
+|`ChangeOfCoordinates` |An isometry between two spaces with the same signature, such as the canonical and the Witt layout. It agrees with the converters.
+
+|`FromBivector` |The skew-adjoint operator x ↦ B·x. `OuterDerivation.FromBivector` gives the rotation that it generates.
+
+|`SubspaceEmbedding` |An isometry from a small canonical space, with the dimension and the signature of a subspace that is not null, to the subspace.
+
+|`DirectSum` |(x, y) ↦ (f(x), g(y)). The spaces are needed unless all maps are between Euclidean spaces.
+|===
+
+=== Mapping
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`MapVector`, `MapColumnVectors` |A x for one vector, or for the columns of a matrix.
+
+|`MapSubspace` |The image of a blade, with weight and orientation. If the map lowers the dimension of the subspace, the result is the zero blade.
+
+|`MapBivector` |The bivector with the coefficients A C Aᵀ, exactly skew-symmetric.
+
+|`MapMultivector` |The image of a coordinate multivector.
+
+|`MapHyperplaneNormal`, `MapDualSubspace` |Normals of hyperplanes, and dual (IPNS) blades, of an invertible map. They need the inverse adjoint and not A.
+
+|`PullBack` |All vectors whose image lies in a subspace of the output space, for example the plane of an image line.
+|===
+
+=== Properties and operations
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`InputSpace`, `OutputSpace`, `GetMatrix()` |The two spaces, and a copy of the matrix.
+
+|`Rank`, `IsInjective`, `IsSurjective`, `IsInvertible`, `Kernel()`, `Image()` |The rank uses the rank tolerance, relative to the largest singular value.
+
+|`Compose(first)`, `Inverse()` |Composition and inverse.
+
+|`Transpose()`, `Adjoint()` |The map with the matrix Aᵀ, and the map with f(X)·Y = X·f̄(Y). The adjoint needs an input space with a metric that is not degenerate.
+
+|`InverseTranspose()`, `InverseAdjoint()` |The maps for the coefficients and for the normals of hyperplanes.
+
+|`CompoundMatrix(grade)` |The matrix of the map on k-vectors.
+
+|`Restrict(subspace)`, `RestrictOutput(subspace)` |The map limited to a subspace of the input space, or the part of the images in a subspace of the output space, in coordinates of `SubspaceEmbedding`.
+
+|`Interpolate(other, t)` |f exp(t log(f⁻¹ g)), which is f at t = 0 and g at t = 1. Both maps must be invertible, and f⁻¹ g needs a real logarithm.
+|===
+
+=== Only for one space (`Outermorphism<TSpace>`)
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`Power(exponent)`, `GetInvariantEigenspaces()` |A power, and the subspaces that the map keeps, by eigenvalue.
+
+|`Trace()`, `CharacteristicCoefficients()` |The traces of the map on the k-vectors for k = 0, …, n, which do not depend on the coordinates: 1, the trace, …, the determinant.
+
+|`SymmetricPart()`, `SkewPart()`, `SkewBivector()` |The self-adjoint part, the part x ↦ B·x, and its bivector B. The metric must not be degenerate.
+
+|`Log()`, `FractionalPower(exponent)` |The generator of the map, as an `OuterDerivation`, and exp(p log f). The square root is the power 1/2. They throw if a real eigenvalue is negative or 0, except for a rotation by 180°.
+
+|`ToXGaOutermorphism()`, `Outermorphism.FromXGaOutermorphism` |Conversions to and from the outermorphisms of `NuGA.NET.GeometricAlgebra`.
+|===
+
+`MapVector`, `MapSubspace` and `MapBivector` also accept the tangents of `NuGA.NET.QuadraticSpaces.Calculus`, so derivatives pass through the map.
+
+=== Classification and conversion to similitudes
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`IsIsometry()` |The map keeps all inner products. The spaces can have different dimensions.
+
+|`IsSimilarity()`, `GetSimilarityFactor()` |The map keeps all inner products up to a common positive factor, which is the square of the similarity factor.
+
+|`IsAutomorphism()` |The map is invertible and both spaces have the same metric matrix. The map need not keep the metric.
+
+|`IsSimilitude()` |An automorphism that is a similarity. `ToSimilitude()` works for it.
+
+|`IsRotation()` |A similitude with the factor 1 and the determinant 1.
+
+|`IsOrientationPreserving()` |The determinant is positive.
+
+|`IsZero()`, `IsScaling()`, `IsIdentity()` |x ↦ 0, x ↦ c x and x ↦ x.
+
+|`IsProjection()`, `IsOrthogonalProjection()`, `IsInvolution()` |f(f(x)) = f(x), the same with a self-adjoint map, and f(f(x)) = x. Only for one space.
+
+|`IsSelfAdjoint()`, `IsSkewAdjoint()`, `IsNormal()` |f̄ = f, f̄ = -f and f f̄ = f̄ f. Only for one space.
+
+|`Classify()` |All of these as `OutermorphismKinds` flags.
+
+|`ToSimilitude()`, `TryToSimilitude()` |The similitude of the input space with the same matrix. If there is none, the first method throws and the second one returns null. The two spaces need the same metric matrix, but not the same class.
+
+|`NearestSimilitude()` |The similitude with the smallest squared error over an orthonormal basis. Both spaces need the same positive definite metric.
+|===
+
+The tests share their results, so a second one costs almost nothing. They are relative to the size of the matrix. They do not tell a measured rotation, with errors above the rounding errors, from other maps. For that, use `NearestSimilitude()`.
+
+=== Determinants, stretches and decompositions
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`Determinant()`, `SignAndLogDeterminant()` |The number with f(I) = det(f) I' for the pseudoscalars of the coordinates, and its sign and logarithm, which cannot overflow. The dimensions must be equal.
+
+|`Adjugate()` |The map with the matrix adj(A). It also exists for a singular map.
+
+|`VolumeFactor()`, `VolumeFactor(subspace)` |The factor of the metric volume in the whole input space, or in a subspace: a length for a vector, an area for a 2-blade.
+
+|`Norm()`, `ConditionNumber()` |The largest stretch, and its ratio to the smallest one.
+
+|`SingularValueDecomposition()` |The principal directions and stretches, as an `OutermorphismSvd`. `LargestGain(grade)` is the largest factor for the volume of a k-blade, and `InputSubspace(grade)` and `OutputSubspace(grade)` are the blade that grows most and the direction of its image.
+
+|`PolarDecomposition()` |The parts with f = `Isometry` ∘ `Stretch` = `OutputStretch()` ∘ `Isometry`.
+
+|`LowRankApproximation(rank)` |The nearest map whose image has at most `rank` dimensions.
+
+|`Pseudoinverse(rank)` |The map that takes y to the shortest x for which f(x) is as near as possible to y. Lengths are those of the two metrics, so a metric can hold the weights of measurements. `rank` keeps only the largest stretches, which suppresses noise.
+|===
+
+The last six rows, except the volume factor, need positive definite metrics. There are two exceptions: an invertible map has a pseudoinverse in every metric, and an invertible map between other metrics that are not degenerate can have a polar decomposition. If it has none, `PolarDecomposition()` throws.
+
+=== Generators of flows (`OuterDerivation<TSpace>`)
+
+The extension D(a ∧ b) = D(a) ∧ b + a ∧ D(b) of a linear operator is the velocity of a linear flow. If vectors move by x' = D x, every blade, bivector and multivector moves by X' = D(X).
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`OuterDerivation.FromMatrix`, `OuterDerivation.FromBivector` |The derivation with a given matrix, and x ↦ B·x.
+
+|`Exp(time)` |The outermorphism exp(t D) that moves every object by a time.
+
+|`MapVector`, `MapBivector`, `MapMultivector` |The rate of an object.
+
+|`RateOf(subspace)` |A blade with its rate, as a `SubspaceTangent`.
+
+|`Commutator(other)`, `+`, `-`, `*`, `/` |D E - E D, sums, and products with a number.
+
+|`Trace()`, `SymmetricPart()`, `SkewBivector()` |The relative rate of the volume, the rate of strain and the angular velocity.
+
+|`GeneratesIsometries()`, `CompoundMatrix(grade)`, `ToOutermorphism()` |Whether the flow keeps all inner products, the matrix on k-vectors, and the outermorphism of the same operator.
+|===
+
+=== Affine maps, homographies and cameras
+
+`PGaGeometricSpace` creates maps of points that take flats to flats but need not be rigid motions. The result is a `PGaProjectiveMap`.
+
+[cols="2,3"]
+|===
+|Method of `PGaGeometricSpace` |Map
+
+|`AffineMap(linear, translation, outputSpace)` |x ↦ L x + t. L need not be invertible or square.
+
+|`Homography(matrix, outputSpace)` |(x, 1) ↦ H (x, 1) for an invertible matrix H.
+
+|`PinholeCamera(calibration, rotation, translation, imageSpace)` |(u, 1) ∝ K (R x + t). R and t take the coordinates of the world to those of the camera, which looks along its last axis.
+
+|`MotorMap(motor)` |A motor as such a map, to compose it with a camera.
+|===
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`MapPoint(point)`, `Depth(point)` |The image of a point, and its last homogeneous coordinate. A camera sees a point if its depth is positive.
+
+|`MapFlat(flat)`, `MapDualFlat(dualFlat)` |The image of a flat in the main form of PGA, where vectors are planes, and in the dual form, where vectors are points.
+
+|`PullBackFlat(flat)`, `PullBackDualFlat(dualFlat)` |All points whose image lies in a flat: the line of sight of an image point, or the plane of an image line.
+
+|`GetCenter()`, `Compose(first)`, `Inverse()`, `IsAffine`, `Outermorphism` |The centre of a camera, composition and inverse, whether finite points have finite images, and the map as an outermorphism of the dual form.
+
+|`GetCameraParameters()` |The calibration, rotation and translation of a camera, for example of a fitted one.
+
+|`GetLinearPart()` |The matrix L of an affine map, as an outermorphism of the Euclidean spaces. It has stretches and a polar decomposition. The whole map has none, because the metric of PGA is degenerate.
+
+|`TryToMotor()`, `Interpolate(other, t)` |The versor with the same effect on points, or null if there is none, and the affine map between two affine maps.
+|===
+
+=== Fits of linear maps, homographies and cameras
+
+The classes are in the namespace `NuGA.NET.QuadraticSpaces.Estimation`.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`new ProjectiveMapFit(inputSpace, outputSpace, isAffine, options)` |A homography if both spaces have the same dimension, a camera if the output space has one dimension less, or an affine map between any two spaces.
+
+|`Fit(source, target, weights)`, `Fit(source, target, sourceLines, targetLines, weights, lineWeights)` |The map for points, or for points and lines. Two points give each line, and the measured points of a line need not be the images of the given ones.
+
+|`OutermorphismFit.Fit(inputSpace, outputSpace, source, target, weights, options)` |A linear map between two quadratic spaces.
+
+|`MapFitOptions` |The loss, a known standard deviation, and the limits of the iteration.
+
+|`MapFitResult` |`Map`, `Matrix`, `Covariance` of the numbers of the matrix by rows, `GetPointCovariance(point)`, `Residuals`, `LineResiduals`, `Weights` of the loss, `StandardDeviation`, `Error`, `IsConverged` and `Iterations`.
+|===
+
+* The errors are distances in the output space. The matrix of a homography or a camera has the norm 1.
+* With a loss, such as `new StudentTLoss()`, a wrong measurement gets a weight near 0. The fit then starts from small sets of the data and takes the best one.
+* If the data do not determine the map, for example a camera from points of one plane, the fit throws.
+* The covariance is a linear approximation for small errors. With a loss it is less exact.
+
+=== Outermorphisms in filters and transforms
+
+`MotorMeasurements` has the measurements `CameraPoints` and `CameraLines` for the Kalman filter of a pose. `Covariance.Map` accepts an outermorphism, and `ClarkeTransform.GetPlaneOutermorphism` returns the reduced Clarke transform as one.
+
 [[sec-examples]]
 == Usage examples
 
@@ -2377,6 +2635,151 @@ var syl = SylvesterQuadraticSpace.Minkowski(3);
 SylvesterSimilitude ssim = syl.Similitude(RealMatrix.Build.DenseOfColumnVectors(
     RealVector.Build.DenseOfArray(new[] { 0.0, 0, 1 })), 1.0);  // timelike normal
 bool neg = ssim.Count == 1;
+----
+
+=== A linear map between two spaces
+
+[source,csharp]
+----
+// A map from a space with signature (3, 1) to a Euclidean space.
+var space = CanonicalQuadraticSpace.FromSignature(3, 1, 0);
+var output = EuclideanQuadraticSpace.Euclidean(3);
+var f = Outermorphism.FromMatrix(space, output, DenseMatrix.OfArray(new double[,] { { 1, 0, 0, 1 }, { 0, 2, 0, 0 }, { 0, 0, 1, 1 } }));
+
+var (a, b) = (space.Vector(1, 0, 0, 0), space.Vector(0, 1, 1, 0));
+var y = f.MapVector(DenseVector.OfArray([1, 2, 3, 4]));                               // (5, 4, 7)
+var isSame = f.MapSubspace(a.GaOp(b)).IsSameSubspace(f.MapSubspace(a).GaOp(f.MapSubspace(b)));  // true
+var kernel = f.Kernel();                                                              // the line of (1, 0, 1, -1)
+
+// The adjoint moves the map to the other side of an inner product.
+var (u, v) = (DenseVector.OfArray([1, 2, 3, 4]), DenseVector.OfArray([1, -1, 2]));
+var left = output.InnerProduct(f.MapVector(u), v);                                    // 15
+var right = space.InnerProduct(u, f.Adjoint().MapVector(v));                          // 15
+
+// A map of one space has a determinant and more. A mirror is its own inverse.
+var mirror = Outermorphism.HyperplaneReflection(space, DenseVector.OfArray([1, 1, 0, 0]));
+var determinant = mirror.Determinant();                                               // -1
+----
+
+=== The parts of a deformation
+
+A map that stretches and turns a sheet is split into its parts. The logarithm gives the constant velocity that produces it.
+
+[source,csharp]
+----
+// The deformation of a sheet, which stretches and turns it.
+var plane = EuclideanQuadraticSpace.Euclidean(2);
+var f = Outermorphism.FromMatrix(plane, DenseMatrix.OfArray(new double[,] { { 1.2, 0.5 }, { 0, 0.9 } }));
+
+// The stretches, and the parts "first stretch, then turn".
+var stretches = f.SingularValueDecomposition().SingularValues;       // 1.3709 and 0.7878
+var area = f.Determinant();                                          // 1.08
+var (_, isometry, stretch) = f.PolarDecomposition();                 // f = isometry ∘ stretch
+var turn = isometry.ToSimilitude();                                  // a rotation by 13.39 degrees
+var kinds = isometry.Classify();                                     // Isometry, Similitude, Rotation and others
+
+// The constant velocity that gives this deformation after the time 1, and the state after half of it.
+var velocity = f.Log();
+var growth = Math.Exp(velocity.Trace());                             // 1.08
+var half = velocity.Exp(0.5);                                        // half ∘ half = f
+----
+
+=== Measurements with different weights
+
+The pseudoinverse uses the metric of the measurements. If this metric holds the inverse variances, the result is the best estimate.
+
+[source,csharp]
+----
+// Three sensors measure two numbers. The metric of the measurements holds the inverse variances.
+var state = EuclideanQuadraticSpace.Euclidean(2);
+var measured = SylvesterQuadraticSpace.Sylvester(DenseMatrix.OfDiagonalArray([1 / (0.1 * 0.1), 1 / (0.1 * 0.1), 1]));
+var f = Outermorphism.FromMatrix(state, measured, DenseMatrix.OfArray(new double[,] { { 1, 0 }, { 1, 1 }, { 0, 1 } }));
+var best = f.Pseudoinverse().MapVector(DenseVector.OfArray([1, 3, 5]));   // (0.9706, 2.0588)
+----
+
+=== The calibration of a camera
+
+The data are simulated. The pixels are rounded, and one of them belongs to a wrong point.
+
+[source,csharp]
+----
+var space = PGaGeometricSpace.Create(3);
+var image = PGaGeometricSpace.Create(2);
+var calibration = DenseMatrix.OfArray(new double[,] { { 800, 0, 320 }, { 0, 800, 240 }, { 0, 0, 1 } });
+var original = space.PinholeCamera(calibration, translation: DenseVector.OfArray([0.1, -0.2, 6]));
+
+// The corners and the face centres of a cube, seen with whole pixels. One corner has a wrong match.
+double[] signs = [-1, 1];
+var corners = from x in signs from y in signs from z in signs select DenseVector.OfArray([x, y, z]);
+var faces = from s in signs from axis in Enumerable.Range(0, 3) select DenseVector.Create(3, i => i == axis ? s : 0);
+RealVector[] points = [.. corners, .. faces];
+var seen = points.Select(p => original.MapPoint(p).PointwiseRound()).ToArray();
+seen[3] += DenseVector.OfArray([40, -25]);
+
+var fit = new ProjectiveMapFit(space, image, options: new MapFitOptions(Loss: new StudentTLoss())).Fit(points, seen);
+var (k, rotation, translation) = fit.Map.GetCameraParameters();      // focal lengths of 801.1 and 800.4 pixels
+var weight = fit.Weights[3];                                         // 0.00025
+var deviation = fit.StandardDeviation;                               // 0.31 pixels
+var uncertainty = fit.GetPointCovariance(new DenseVector(3));        // of the image of the origin
+----
+
+=== The voltage and current of three phases
+
+The bivector stem:[u\wedge i] of voltages and currents holds the reactive power. The reduced Clarke transform maps it to the plane stem:[(\alpha,\beta)] together with the signals. The data are simulated.
+
+[source,csharp]
+----
+// Voltages and currents of a balanced load at one instant. The current lags by 30 degrees.
+var u = DenseVector.Create(3, k => 325 * Math.Cos(0.7 - 2 * Math.PI * k / 3));
+var i = DenseVector.Create(3, k => 10 * Math.Cos(0.7 - 2 * Math.PI * k / 3 - Math.PI / 6));
+
+var clarke = new ClarkeTransform(3).GetPlaneOutermorphism();         // from 3 phases to the plane (alpha, beta)
+var phases = clarke.InputSpace;
+var bivector = phases.BivectorFromOuterProduct(u, i);                // the bivector u ∧ i of the phases
+var image = clarke.MapBivector(bivector);
+
+// The active power and the size of the reactive power, 3/2 U I cos and 3/2 U I sin, are the same in both spaces.
+var active = clarke.MapVector(u).DotProduct(clarke.MapVector(i));    // 4221.874
+var reactive = image.Magnitude();                                    // 2437.5
+
+// With an offset in all three currents, the bivector of the phases changes. The one of the plane does not.
+var other = phases.BivectorFromOuterProduct(u, i + 2);
+var (inPhases, inPlane) = (other.Magnitude(), clarke.MapBivector(other).Magnitude());
+----
+
+=== The pose of a camera from points and lines
+
+The filter finds the pose of a camera from the images of known points and edges. The robust loss ignores the wrong match. The image data are simulated.
+
+[source,csharp]
+----
+var space = PGaGeometricSpace.Create(3);
+var poses = MotorStates.Create(space);
+var random = new Random(4);
+var camera = space.PinholeCamera(DenseMatrix.OfArray(new double[,] { { 800, 0, 320 }, { 0, 800, 240 }, { 0, 0, 1 } }));
+
+// Eight known points and eight known edges of a building, in front of the camera.
+RealVector Position() => DenseVector.OfArray([4 * random.NextDouble() - 2, 4 * random.NextDouble() - 2, 6 + 4 * random.NextDouble()]);
+var points = Enumerable.Range(0, 8).Select(_ => Position()).ToArray();
+var corners = Enumerable.Range(0, 8).Select(_ => Position()).ToArray();
+var edges = Enumerable.Range(0, 8).Select(_ => Position() - Position()).ToArray();
+
+// What the camera sees from the true pose, with errors of 0.5 pixels. One point has a wrong match.
+var (rotation, translation, _) = poses.Decode(poses.Exp(DenseVector.OfArray([0.05, -0.1, 0.08, 0.3, -0.2, 0.1])));
+RealVector See(RealVector x)
+    => camera.MapPoint(rotation.TransposeThisAndMultiply(x - translation))
+       + 0.5 * DenseVector.Create(2, _ => MathNet.Numerics.Distributions.Normal.Sample(random, 0, 1));
+var seen = points.Select(See).ToArray();
+var starts = corners.Select(See).ToArray();
+var ends = corners.Zip(edges, (x, d) => See(x + 0.4 * d)).ToArray();
+seen[3] += DenseVector.OfArray([60, -40]);
+
+var start = poses.CreateGaussian(poses.Exp(new DenseVector(6)), poses.GetCovariance(0.5, 0.2));
+var filter = MotorFilter.Create(start, loss: new StudentTLoss());
+var noise = Covariance.FromVariance(2, 0.25);
+filter.Update(filter.Measurements.CameraLines(camera, corners, edges, starts, ends, noise));
+var weights = filter.Update(filter.Measurements.CameraPoints(camera, points, seen, noise)).Weights!;
+var error = poses.Decode(filter.Mean).Translation - translation;     // about 1 cm at distances of 6 to 10 m
 ----
 
 === Errors and their types

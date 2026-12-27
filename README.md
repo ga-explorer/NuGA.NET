@@ -25,10 +25,10 @@ NuGA.NET is the original implementation of NuGA. It grew out of the `QuadraticSp
 [GeometricAlgebraFulcrumLib](https://github.com/ga-explorer/GeometricAlgebraFulcrumLib), and is now
 developed together with its Python port [NuGApy](https://github.com/ga-explorer/NuGApy).
 
-This is version **0.11.0**. NuGA.NET is one of five libraries with the same capabilities, in C#,
+This is version **0.13.0**. NuGA.NET is one of five libraries with the same capabilities, in C#,
 Python, Julia, MATLAB and Rust/TypeScript: see [The NuGA family](#the-nuga-family).
 
-**Contents:** [The NuGA family](#the-nuga-family) · [What's new](#whats-new-in-v0110) · [Why NuGA.NET?](#why-nuganet) · [Space families](#the-space-families) · [Library map](#library-map) · [Installation](#installation) · [Quick start](#quick-start) · [Numerics](#numerics) · [Geometry](#geometry-on-top-pga-cga-and-affine-subspaces) · [Multivectors, symmetry, rigid motions](#full-multivectors-symmetry-operators-and-rigid-motions) · [Calculus and estimation](#geometric-calculus-and-estimation) · [Kalman filters](#kalman-filters) · [Symmetric systems and signals](#symmetric-systems-and-signals) · [Working in C#](#working-in-c) · [Conventions](#conventions) · [Tests and validations](#tests-and-validations) · [Documentation](#documentation) · [Repository layout](#repository-layout) · [Background](#background-and-related-work) · [Citation](#citation) · [License](#license)
+**Contents:** [The NuGA family](#the-nuga-family) · [What's new](#whats-new-in-v0130) · [Why NuGA.NET?](#why-nuganet) · [Space families](#the-space-families) · [Library map](#library-map) · [Installation](#installation) · [Quick start](#quick-start) · [Numerics](#numerics) · [Geometry](#geometry-on-top-pga-cga-and-affine-subspaces) · [Multivectors, symmetry, rigid motions](#full-multivectors-symmetry-operators-and-rigid-motions) · [Calculus and estimation](#geometric-calculus-and-estimation) · [Kalman filters](#kalman-filters) · [Symmetric systems and signals](#symmetric-systems-and-signals) · [Working in C#](#working-in-c) · [Conventions](#conventions) · [Tests and validations](#tests-and-validations) · [Documentation](#documentation) · [Repository layout](#repository-layout) · [Background](#background-and-related-work) · [Citation](#citation) · [License](#license)
 
 ## The NuGA family
 
@@ -46,22 +46,33 @@ The five libraries have the same version number, the same capabilities and simil
 examples on this page give the same numbers in each of them. NuGA.NET computes a file of reference
 values, and NuGApy records test cases for random inputs. The tests of the other libraries read both.
 
-## What's new in v0.11.0
+## What's new in v0.13.0
 
-- **Robust updates.** A robust loss gives wrong measurements a small weight: pass
-  `loss: new HuberLoss()` or `loss: new StudentTLoss()` to a filter update, optionally per group of
-  measurements. Use Huber's loss if wrong values are rare, and Student's t distribution if they are
-  common.
-- **Unknown noise.** `NoiseEstimate` learns the process and measurement noise while the filter runs,
-  and `NoiseFit.Find` finds the most likely noise for recorded data. See
-  [Wrong measurements and unknown noise](#wrong-measurements-and-unknown-noise).
-- **Fixed:** with a completely unknown start, a direction that no sensor had shown yet could get a
-  wrong covariance.
-- **Fixed:** if the noise of a step depends on the state, the smoother stopped slightly beside the
-  most probable path.
+- **The parts of a linear map.** `SingularValueDecomposition` and `PolarDecomposition` split a map into
+  stretches and an isometry, for the metrics of both spaces. `Pseudoinverse` gives the best
+  estimate from weighted measurements, and `LowRankApproximation` the closest simpler map.
+- **Flows.** `OuterDerivation<TSpace>` is the constant velocity of a linear flow. Its exponential is a map,
+  and the logarithm of a map gives it back. `FractionalPower` and `Interpolate` use both.
+- **Fits.** `ProjectiveMapFit` and `OutermorphismFit` find affine maps, homographies, cameras and
+  other linear maps from measured points and lines, with robust losses and with the uncertainty of
+  the result. `GetCameraParameters` gives the calibration and the pose of a camera.
+- **Classification.** `IsAutomorphism`, `IsIsometry`, `IsSimilitude` and 15 more tests, or all of
+  them in one step with `Classify`.
+- **Invariants.** `Determinant`, `SignAndLogDeterminant`, `Adjugate`, `VolumeFactor`, the
+  trace and `CharacteristicCoefficients`.
+- **Conversion to similitudes.** `ToSimilitude` works between two spaces too, if they have the same
+  metric matrix. `NearestSimilitude` gives the closest similitude of any invertible map.
+- **Also new:** `SymmetricPart`, `SkewBivector`, `Restrict` (to a subspace) and `DirectSum`.
+- **All five libraries.** NuGA.jl, NuGA-MATLAB and NuGA-Rust now have the linear maps of 0.12.0 and
+  0.13.0 too.
+
+Version 0.12.0 introduced the linear maps between two spaces, affine maps, homographies and cameras for
+PGA, camera measurements for Kalman filters, and reduced Clarke transforms. See
+[Linear maps between spaces](#linear-maps-between-spaces).
 
 Full multivectors, symmetry operators and dual quaternions came with version 0.6, geometric calculus
-with 0.7 and 0.8, estimation with 0.8, Kalman filters with 0.9, and symmetric systems with 0.10. The
+with 0.7 and 0.8, estimation with 0.8, Kalman filters with 0.9, symmetric systems with 0.10,
+and robust updates and unknown noise with 0.11. The
 [NuGApy release notes](https://github.com/ga-explorer/NuGApy/releases) describe these versions.
 
 ## Why NuGA.NET?
@@ -119,7 +130,8 @@ One project (`net10.0`) with these namespaces, all under `NuGA.NET`:
 |---|---|
 | Spaces, blades, bivectors and similitudes of the five families | `QuadraticSpaces.Spaces`, `.Subspaces`, `.Bivectors`, `.Similitudes` |
 | Converters between metrics and coordinate layouts | `QuadraticSpaces.Converters` |
-| PGA, CGA and affine subspaces | `QuadraticSpaces.Geometry` |
+| Linear maps between two spaces | `QuadraticSpaces.Outermorphisms` |
+| PGA, CGA, affine subspaces, cameras | `QuadraticSpaces.Geometry` |
 | Sparse full multivectors in any metric, rotors, versors, outermorphisms, frames | `GeometricAlgebra` (the `XGa` classes: sparse multivectors over an unbounded basis, with Euclidean, projective, conformal or any other `Cl(p, q, r)` metric) |
 | Quaternions, dual quaternions, and linear maps stored by planes and directions | `LinearAlgebra` (also vectors in 2D, 3D, 4D and N-D, angles, frames) |
 | Geometric calculus | `GeometricAlgebra.Calculus`, `QuadraticSpaces.Calculus`, `QuadraticSpaces.Geometry.Calculus` |
@@ -175,6 +187,7 @@ using NuGA.NET.QuadraticSpaces.Estimation;
 using NuGA.NET.QuadraticSpaces.Filtering;
 using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Geometry.Calculus;
+using NuGA.NET.QuadraticSpaces.Outermorphisms;
 using NuGA.NET.QuadraticSpaces.Spaces;
 using NuGA.NET.SymmetryOperators.Filtering;
 using NuGA.NET.SymmetryOperators.Operators;
@@ -247,6 +260,75 @@ cga.DecodeIpnsBlade(moved).Center;                                      // → (
   computation in one metric into a computation in another: symmetric to diagonal, inertia or
   Euclidean coordinates, bilinear spaces, and Witt to canonical coordinates.
 
+### Linear maps between spaces
+
+An outermorphism extends a linear map to blades by `f(a ∧ b) = f(a) ∧ f(b)`. Use it for maps between two
+spaces, and for maps that are not similitudes, such as projections and stretches.
+
+```csharp
+var spacetime = CanonicalQuadraticSpace.FromSignature(3, 1, 0);
+var output = EuclideanQuadraticSpace.Euclidean(3);
+var f = Outermorphism.FromMatrix(spacetime, output, DenseMatrix.OfArray(new double[,] { { 1, 0, 0, 1 }, { 0, 2, 0, 0 }, { 0, 0, 1, 1 } }));
+f.MapVector(V(1, 2, 3, 4));                                             // → (5, 4, 7)
+f.MapSubspace(spacetime.Vector(1, 0, 0, 0).GaOp(spacetime.Vector(0, 1, 1, 0)));   // the image of a plane, a EuclideanSubspace
+f.Kernel();                                                             // the line of (1, 0, 1, -1)
+f.Adjoint();                                                            // f(x)·y = x·f̄(y) for the metrics of both spaces
+
+var mirror = Outermorphism.HyperplaneReflection(spacetime, V(1, 1, 0, 0));
+mirror.Determinant();                                                   // → -1
+```
+
+A map has the decompositions of its matrix, for the metrics of its spaces, and tests for its kind:
+
+```csharp
+var sheet = EuclideanQuadraticSpace.Euclidean(2);
+var g = Outermorphism.FromMatrix(sheet, DenseMatrix.OfArray(new double[,] { { 1.2, 0.5 }, { 0, 0.9 } }));     // the deformation of a sheet
+var stretches = g.SingularValueDecomposition().SingularValues;          // → 1.3709 and 0.7878
+g.Determinant();                                                        // → 1.08
+var (_, isometry, stretch) = g.PolarDecomposition();                    // first the stretch, then the isometry
+var turn = isometry.ToSimilitude();                                     // a rotation by 13.39 degrees
+(g.IsAutomorphism(), g.IsSimilitude(), isometry.IsRotation());          // → (true, false, true)
+var halfway = g.Log().Exp(0.5);                                         // the state after half of the time
+```
+
+For PGA, `AffineMap`, `Homography` and `PinholeCamera` create maps of points, lines and planes:
+
+```csharp
+var pga = PGaGeometricSpace.Create(3);
+var camera = pga.PinholeCamera(DenseMatrix.OfArray(new double[,] { { 800, 0, 320 }, { 0, 800, 240 }, { 0, 0, 1 } }));
+camera.MapPoint(V(1, 0.5, 4));                                          // → (520, 340)
+var line = camera.MapFlat(pga.Line(V(1, 0.5, 4), V(0, 1, 1)));          // the image of a line
+camera.PullBackFlat(line);                                              // the plane through the camera and the line
+```
+
+Maps can be found from measured data. Here a camera is found from the corners and the face centres of a
+cube, seen with whole pixels (simulated data). One corner has a wrong match, which the robust loss
+almost ignores:
+
+```csharp
+var original = pga.PinholeCamera(DenseMatrix.OfArray(new double[,] { { 800, 0, 320 }, { 0, 800, 240 }, { 0, 0, 1 } }), translation: V(0.1, -0.2, 6));
+double[] signs = [-1, 1];
+RealVector[] cube =
+[
+    .. from x1 in signs from x2 in signs from x3 in signs select V(x1, x2, x3),
+    .. from sign in signs from axis in Enumerable.Range(0, 3) select DenseVector.Create(3, i => i == axis ? sign : 0)
+];
+var pixels = cube.Select(p => original.MapPoint(p).PointwiseRound()).ToArray();
+pixels[3] += V(40, -25);                                                // a wrong match
+
+var found = new ProjectiveMapFit(pga, PGaGeometricSpace.Create(2), options: new MapFitOptions(Loss: new StudentTLoss())).Fit(cube, pixels);
+var (k, rotation, translation) = found.Map.GetCameraParameters();       // focal length 801.1 pixels, translation (0.111, -0.190, 6.004)
+var weight = found.Weights[3];                                          // → 0.00025
+```
+
+- In a space with an indefinite metric, some maps have no singular value decomposition or no polar
+  decomposition. These methods then give an error. The metric of PGA is degenerate, so for an affine map
+  use its linear part.
+- Not every map has a real logarithm: a reflection has none.
+
+The [README of the outermorphisms](NuGA.NET/QuadraticSpaces/Outermorphisms/README.md) has the complete
+examples of the voltage-current bivector and of a camera pose from points and lines.
+
 ## Full multivectors, symmetry operators, and rigid motions
 
 Multivectors hold only their nonzero terms, in any metric, with rotors, versors, outermorphisms and
@@ -279,6 +361,7 @@ derivatives are exact up to rounding, and there is no step size to choose.
 | Rates of points, lines, planes, circles, spheres and motions in PGA and CGA, and velocities of moving bodies | the methods of the PGA and CGA spaces accept arguments with rates; `DecodeMotion`, `GetVelocity`, `RigidVelocity` |
 | Fits of flats, circles and spheres | `FittedObjects` |
 | Fits of motors, similarities and conformal maps | `TransformationFit`, `LeastSquares` |
+| Fits of linear maps, affine maps, homographies and cameras, from points and lines | `ProjectiveMapFit`, `OutermorphismFit` |
 
 ```csharp
 XGaFloat64Calculus.Gradient(y => y.Norm(), ga.Vector(1, 2, 2), 3);      // x / |x|, → (1/3, 2/3, 2/3)
@@ -288,7 +371,6 @@ var spin = e3.BivectorFromOuterProduct(V(1, 0, 0), V(0, 0, 1));
 e3.GetCalculus().Differential(x => x.Exp().MapVector(V(1, 2, 3)), spin * 0.5, spin);     // → (2.1533, 0, -2.3159)
 
 // The rigid motion that fits measured points best
-var pga = PGaGeometricSpace.Create(3);
 RealVector[] points = [V(0, 0, 0), V(1, 0, 0), V(0, 2, 0), V(0, 0, 3)];
 RealVector[] measured = [V(1, 0, 0), V(1, 1, 0.01), V(-1, 0, 0), V(1, 0, 3)];
 var fit = TransformationFit.Create(pga).FitPoints(points, measured);
@@ -303,7 +385,7 @@ covariance of bivectors, so every estimate is again a motor. Covariances are sto
 | State | Use |
 |---|---|
 | Vector with linear functions; exact measurements and an unknown start are allowed | `LinearKalmanFilter` |
-| Rotation, rigid motion or similarity, from points, directions, lines, planes, spheres or poses | `MotorFilter` |
+| Rotation, rigid motion or similarity, from points, directions, lines, planes, spheres, poses, or images of points and lines | `MotorFilter` |
 | Rotation, velocity, position, landmarks and sensor errors of a body with an inertial sensor | `InertialFilter` |
 | Subspace that turns | `SubspaceMotionFilter` |
 | Circle or sphere | `RoundFilter` |
@@ -469,7 +551,7 @@ VectorSignalsEuclideanValidations.ValidateAll("fixtures/signals.json");
 |---|---|
 | Math Guide ([AsciiDoc](NuGA.NET/QuadraticSpaces/NuGA_Math_Guide.adoc), [PDF](NuGA.NET/QuadraticSpaces/NuGA_Math_Guide.pdf)) | The mathematics: metric classification, isometry groups, blades, bivectors, similitudes, and every algorithm with its tolerance and cost |
 | API Guide ([AsciiDoc](NuGA.NET/QuadraticSpaces/NuGA_API_Guide.adoc), [PDF](NuGA.NET/QuadraticSpaces/NuGA_API_Guide.pdf)) | The system design and the public API of every class family, with worked examples |
-| READMEs of the parts | [GeometricAlgebra](NuGA.NET/GeometricAlgebra/README.md) and its [Calculus](NuGA.NET/GeometricAlgebra/Calculus/README.md), [LinearAlgebra](NuGA.NET/LinearAlgebra/README.md), [SymmetryOperators](NuGA.NET/SymmetryOperators/README.md), [calculus of the spaces](NuGA.NET/QuadraticSpaces/Calculus/README.md) and [of the geometry](NuGA.NET/QuadraticSpaces/Geometry/Calculus/README.md), [Estimation](NuGA.NET/QuadraticSpaces/Estimation/README.md), [Filtering](NuGA.NET/QuadraticSpaces/Filtering/README.md) |
+| READMEs of the parts | [GeometricAlgebra](NuGA.NET/GeometricAlgebra/README.md) and its [Calculus](NuGA.NET/GeometricAlgebra/Calculus/README.md), [LinearAlgebra](NuGA.NET/LinearAlgebra/README.md), [SymmetryOperators](NuGA.NET/SymmetryOperators/README.md), [calculus of the spaces](NuGA.NET/QuadraticSpaces/Calculus/README.md) and [of the geometry](NuGA.NET/QuadraticSpaces/Geometry/Calculus/README.md), [Estimation](NuGA.NET/QuadraticSpaces/Estimation/README.md), [Outermorphisms](NuGA.NET/QuadraticSpaces/Outermorphisms/README.md), [Filtering](NuGA.NET/QuadraticSpaces/Filtering/README.md) |
 | Validation notes | [GeometricAlgebra/Validations](NuGA.NET/GeometricAlgebra/Validations/README.md), [LinearAlgebra/Validations](NuGA.NET/LinearAlgebra/Validations/README.md) |
 | Design notes | [Witt layout](NuGA.NET/QuadraticSpaces/Spaces/WittSpace_Guide.md), [its converter](NuGA.NET/QuadraticSpaces/Converters/WittMetricConverter.md), [symmetry operators](NuGA.NET/SymmetryOperators/symmetry-operators-design.md) |
 
@@ -511,7 +593,7 @@ all four.
 
 | | Fontijne Ch. 5 | TbGAL | GeometricAlgebra.jl | NuGA.NET |
 |---|---|---|---|---|
-| Origin | 2007 PhD thesis, ch. 5 | 2020, *Adv. Appl. Cliff. Algebras* ([DOI](https://doi.org/10.1007/s00006-020-1053-1)) | 2022, Velexi Research (v0.1.1) | 2026, v0.11.0 |
+| Origin | 2007 PhD thesis, ch. 5 | 2020, *Adv. Appl. Cliff. Algebras* ([DOI](https://doi.org/10.1007/s00006-020-1053-1)) | 2022, Velexi Research (v0.1.1) | 2026, v0.13.0 |
 | Language | Java (Colt, a LAPACK port) | C++17 templates + optional Python front-end (Eigen) | Julia | C# (.NET 10, MathNet.Numerics) |
 | License | research prototype | GPL-3.0 | Apache-2.0 | MIT |
 | Metrics | products and duals in general metric `M`; versor simplification only in `R^{n,0}`, `R^{0,n}`, `R^{n−1,1}`, `R^{1,n−1}` | non-degenerate diagonal `(p, q)`; predefined Euclidean, projective, spacetime and conformal models | Euclidean only (no metric parameter exists in the package) | any symmetric `M`, possibly singular — five families, degenerate metrics included |
@@ -632,7 +714,7 @@ normalization and the exp/log round trip for a reduced form in the identity comp
 If you use NuGA.NET in academic or scientific work, please cite the Zenodo archive of NuGApy,
 https://doi.org/10.5281/zenodo.25012349:
 
-> Ahmad Hosny Eid. (2026). *NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature* (v0.11.0). Zenodo. https://doi.org/10.5281/zenodo.25012349
+> Ahmad Hosny Eid. (2026). *NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature* (v0.13.0). Zenodo. https://doi.org/10.5281/zenodo.25012349
 
 ```bibtex
 @software{nugapy_25012349,
@@ -640,7 +722,7 @@ https://doi.org/10.5281/zenodo.25012349:
   title        = {NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature},
   year         = {2026},
   publisher    = {Zenodo},
-  version      = {v0.11.0},
+  version      = {v0.13.0},
   doi          = {10.5281/zenodo.25012349},
   url          = {https://doi.org/10.5281/zenodo.25012349}
 }

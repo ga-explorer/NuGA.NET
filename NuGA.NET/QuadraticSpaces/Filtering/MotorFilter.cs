@@ -1,5 +1,6 @@
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.QuadraticSpaces.Calculus;
+using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Geometry.Calculus;
 
 namespace NuGA.NET.QuadraticSpaces.Filtering;
@@ -310,6 +311,101 @@ public sealed class MotorMeasurements<TSubspace, TBivector, TSimilitude>
 
                 return (DenseVector.OfArray([y.DotProduct(n[k]) - a[k]]), fields.Select(f => (RealVector)DenseVector.OfArray([f.At(y).DotProduct(n[k])])).ToArray());
             }, false);
+    }
+
+    private static (RealMatrix Linear, RealVector Constant) SplitCamera(PGaProjectiveMap camera, int dimensions, int? imageDimensions = null)
+    {
+        var p = camera.GetMatrix();
+        if (p.ColumnCount != dimensions + 1 || (imageDimensions ?? p.RowCount - 1) != p.RowCount - 1)
+            throw new ArgumentException($"Expected a camera that maps the points of {dimensions} dimensions.", nameof(camera));
+
+        return (p.SubMatrix(0, p.RowCount, 0, dimensions), p.Column(dimensions));
+    }
+
+    /// <summary>The image points of known points, seen by a camera. NaN means that a number is missing.</summary>
+    /// <remarks>
+    /// The camera takes the coordinates of the sensor frame to the image. Leave out points behind the camera, because its matrix cannot
+    /// tell them from the ones in front of it.
+    /// </remarks>
+    /// <param name="camera">The camera, from <see cref="PGaGeometricSpace.PinholeCamera"/>.</param>
+    /// <param name="points">The known points.</param>
+    /// <param name="measured">The measured image points.</param>
+    /// <param name="noise">The covariance of an image point, or of all numbers.</param>
+    /// <param name="seenFrom">The place of the camera.</param>
+    public StateMeasurement<TSimilitude, SimilitudeTangent<TSubspace, TBivector, TSimilitude>> CameraPoints(
+        PGaProjectiveMap camera, IReadOnlyList<RealVector> points, IReadOnlyList<RealVector> measured, Covariance noise, Frame seenFrom = Frame.Body)
+    {
+        var x = Points(points);
+        var (a, b) = SplitCamera(camera, _states.SpaceDimensions);
+        var m = a.RowCount - 1;
+        if (measured.Count != x.Length || measured.Any(v => v.Count != m))
+            throw new ArgumentException($"Expected one image point with {m} components for each point.", nameof(measured));
+
+        return Create(measured, noise, seenFrom, (map, fields, k) =>
+        {
+            var y = map.MapPoint(x[k]);
+            var h = a * y + b;
+            var depth = h[m];
+            if (depth == 0.0) throw new ArgumentException("A point has no image, because it is in the plane of the camera centre.");
+            var u = h.SubVector(0, m) / depth;
+
+            return (u, fields.Select(f =>
+            {
+                var rate = a * f.At(y);
+
+                return (rate.SubVector(0, m) - u * rate[m]) / depth;
+            }).ToArray());
+        }, false);
+    }
+
+    /// <summary>The images of known lines of the three-dimensional space, seen by a camera.</summary>
+    /// <remarks>
+    /// A measured line is given by two of its points, such as the ends of a segment that a line detector found. They need not be the images
+    /// of special points of the known line. The numbers of an object are the distances of the two points from the image of the known line.
+    /// </remarks>
+    /// <param name="camera">The camera, from <see cref="PGaGeometricSpace.PinholeCamera"/>.</param>
+    /// <param name="points">A point of each known line.</param>
+    /// <param name="directions">The directions of the known lines.</param>
+    /// <param name="measuredStarts">The first measured image point of each line.</param>
+    /// <param name="measuredEnds">The second measured image point of each line.</param>
+    /// <param name="noise">The covariance of the two distances, or of all numbers.</param>
+    /// <param name="seenFrom">The place of the camera.</param>
+    public StateMeasurement<TSimilitude, SimilitudeTangent<TSubspace, TBivector, TSimilitude>> CameraLines(
+        PGaProjectiveMap camera, IReadOnlyList<RealVector> points, IReadOnlyList<RealVector> directions,
+        IReadOnlyList<RealVector> measuredStarts, IReadOnlyList<RealVector> measuredEnds, Covariance noise, Frame seenFrom = Frame.Body)
+    {
+        if (_states.SpaceDimensions != 3) throw new InvalidOperationException("CameraLines needs three dimensions.");
+        var (x, d) = (Points(points), Units(directions, points.Count));
+        var (a, b) = SplitCamera(camera, 3, 2);
+        if (measuredStarts.Count != x.Length || measuredEnds.Count != x.Length || measuredStarts.Concat(measuredEnds).Any(v => v.Count != 2))
+            throw new ArgumentException("Expected two image points for each line.", nameof(measuredStarts));
+
+        static RealVector Cross(RealVector u, RealVector v)
+            => DenseVector.OfArray([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
+
+        // l·(z, 1) for the two measured points.
+        RealVector Ends(RealVector l, int k)
+            => DenseVector.OfArray([.. new[] { measuredStarts[k], measuredEnds[k] }.Select(z => l[0] * z[0] + l[1] * z[1] + l[2])]);
+
+        return Create(x.Select(_ => (RealVector)new DenseVector(2)).ToArray(), noise, seenFrom, (map, fields, k) =>
+        {
+            // The image of the blade x ∧ d of two homogeneous points is the outer product of their images.
+            var (y, v) = (map.MapPoint(x[k]), map.Rotation * d[k]);
+            var (p, q) = (a * y + b, a * v);
+            var line = Cross(p, q);
+            var size = Math.Sqrt(line[0] * line[0] + line[1] * line[1]);
+            if (!(size > 1e-12 * p.L2Norm() * q.L2Norm()))
+                throw new ArgumentException("A line has no image, because it goes through the camera centre or lies at infinity.");
+            var distances = Ends(line, k) / size;
+
+            return (distances, fields.Select(f =>
+            {
+                var rate = Cross(a * f.At(y), q) + Cross(p, a * (f.Angular * v));
+                var growth = (line[0] * rate[0] + line[1] * rate[1]) / (size * size);
+
+                return Ends(rate, k) / size - growth * distances;
+            }).ToArray());
+        }, false);
     }
 
     /// <summary>A measured pose with its own uncertainty.</summary>

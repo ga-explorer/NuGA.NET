@@ -55,4 +55,44 @@ var centerRate = plane.Center.Derivative();
 
 * `LeastSquares.Minimize` is the solver for problems of your own.
 
-The Math Guide of NuGApy explains the methods, in the section "Fits with derivatives".
+## Linear maps, homographies and cameras
+
+`ProjectiveMapFit` and `OutermorphismFit` find maps that are not motions. The data of this example are simulated.
+
+```csharp
+var space = PGaGeometricSpace.Create(3);
+var image = PGaGeometricSpace.Create(2);
+var calibration = DenseMatrix.OfArray(new double[,] { { 800, 0, 320 }, { 0, 800, 240 }, { 0, 0, 1 } });
+var original = space.PinholeCamera(calibration, translation: DenseVector.OfArray([0.1, -0.2, 6]));
+
+// The corners and the face centres of a cube, seen with whole pixels. One corner has a wrong match.
+double[] signs = [-1, 1];
+var corners = from x in signs from y in signs from z in signs select DenseVector.OfArray([x, y, z]);
+var faces = from s in signs from axis in Enumerable.Range(0, 3) select DenseVector.Create(3, i => i == axis ? s : 0);
+RealVector[] points = [.. corners, .. faces];
+var seen = points.Select(p => original.MapPoint(p).PointwiseRound()).ToArray();
+seen[3] += DenseVector.OfArray([40, -25]);
+
+var fit = new ProjectiveMapFit(space, image, options: new MapFitOptions(Loss: new StudentTLoss())).Fit(points, seen);
+var (k, rotation, translation) = fit.Map.GetCameraParameters();      // focal lengths of 801.1 and 800.4 pixels
+var weight = fit.Weights[3];                                         // 0.00025
+var deviation = fit.StandardDeviation;                               // 0.31 pixels
+var uncertainty = fit.GetPointCovariance(new DenseVector(3));        // of the image of the origin
+```
+
+| Member | Purpose |
+| --- | --- |
+| `new ProjectiveMapFit(inputSpace, outputSpace, isAffine, options)` | A homography if both spaces have the same dimension, a camera if the output space has one dimension less, or an affine map between any two spaces. |
+| `Fit(source, target, weights)`, `Fit(source, target, sourceLines, targetLines, weights, lineWeights)` | The map for points, or for points and lines. Two points give each line, and the measured points of a line need not be the images of the given ones. |
+| `OutermorphismFit.Fit(inputSpace, outputSpace, source, target, weights, options)` | A linear map between two quadratic spaces. |
+| `MapFitOptions` | The loss, a known standard deviation, and the limits of the iteration. |
+| `MapFitResult` | `Map`, `Matrix`, `Covariance` of the numbers of the matrix by rows, `GetPointCovariance(point)`, `Residuals`, `LineResiduals`, `Weights` of the loss, `StandardDeviation`, `Error`, `IsConverged` and `Iterations`. |
+
+* The errors are distances in the output space. The matrix of a homography or a camera has the norm 1.
+* With a loss, such as `new StudentTLoss()`, a wrong measurement gets a weight near 0. The fit then starts from small sets of
+  the data and takes the best one.
+* If the data do not determine the map, for example a camera from points of one plane, the fit throws.
+* The covariance is a linear approximation for small errors. With a loss it is less exact.
+
+The Math Guide of NuGApy explains the first methods, in the section "Fits with derivatives". The fits of maps are in both Math Guides, in the
+section "Fits of linear maps, homographies and cameras".

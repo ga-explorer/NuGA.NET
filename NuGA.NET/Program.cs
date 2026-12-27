@@ -78,6 +78,7 @@ namespace NuGA.NET
             // QuadraticSpaces.Validations.Calculus.SpaceCalculusAccuracyEvaluator.RunFullBenchmarks([3, 4, 5], trials);
             // new QuadraticSpaces.Validations.Calculus.GeometryCalculusAccuracyEvaluator(trials).Run(isVerbose: true);
             // QuadraticSpaces.Validations.Filtering.FilterEvaluator.RunFullBenchmarks(trials);
+            // QuadraticSpaces.Validations.Outermorphisms.OutermorphismAccuracyEvaluator.RunFullBenchmarks(trials);
             // LinearMapAccuracyEvaluator.RunFullBenchmarks(dimensionList, trials);
             // FixedSizeVectorAccuracyEvaluator.RunFullBenchmarks([2, 3, 4], trials);
             // Rotation3DAccuracyEvaluator.RunFullBenchmarks(trials);

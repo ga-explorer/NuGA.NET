@@ -120,7 +120,7 @@ public sealed class XGaQuadraticSpaceAlgebra
 
     // The outermorphism with the given images of the basis vectors. The terms are visited in the order of their index
     // lists, so the outer products of common first factors are computed once.
-    private static XGaFloat64Multivector Map(XGaFloat64Multivector source, XGaFloat64Vector[] images, XGaFloat64Processor target)
+    internal static XGaFloat64Multivector Map(XGaFloat64Multivector source, XGaFloat64Vector[] images, XGaFloat64Processor target)
     {
         var composer = target.CreateMultivectorComposer();
         var indices = new List<int>();

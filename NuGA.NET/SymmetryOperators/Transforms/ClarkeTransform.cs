@@ -1,5 +1,7 @@
 using Complex = System.Numerics.Complex;
 using MathNet.Numerics.LinearAlgebra;
+using NuGA.NET.QuadraticSpaces.Outermorphisms;
+using NuGA.NET.QuadraticSpaces.Spaces;
 
 namespace NuGA.NET.SymmetryOperators.Transforms;
 
@@ -59,6 +61,25 @@ public sealed class ClarkeTransform
 
     /// <summary>The real orthogonal matrix Cₙ.</summary>
     public Matrix<double> Matrix { get; }
+
+    /// <summary>
+    /// The reduced transform from the n channels to the planes of some sequence pairs k. It has the two rows cosₖ, sinₖ for each pair.
+    /// </summary>
+    /// <remarks>
+    /// This is an outermorphism between Euclidean spaces, so it also maps bivectors, such as the voltage-current bivector u ∧ i. The rows
+    /// are orthonormal. The components it leaves out are lost.
+    /// </remarks>
+    /// <param name="pairs">Different numbers from 1 to <see cref="PairCount"/>, or nothing for all pairs.</param>
+    public Outermorphism<EuclideanQuadraticSpace, EuclideanQuadraticSpace> GetPlaneOutermorphism(params int[] pairs)
+    {
+        if (pairs.Length == 0) pairs = Enumerable.Range(1, PairCount).ToArray();
+        if (pairs.Distinct().Count() != pairs.Length || pairs.Any(k => k < 1 || k > PairCount))
+            throw new ArgumentException($"Expected different pairs from 1 to {PairCount}.", nameof(pairs));
+
+        return Outermorphism.FromMatrix(
+            EuclideanQuadraticSpace.Euclidean(Phases), EuclideanQuadraticSpace.Euclidean(2 * pairs.Length),
+            Matrix<double>.Build.DenseOfRowVectors(pairs.SelectMany(k => new[] { Matrix.Row(2 * k - 1), Matrix.Row(2 * k) })));
+    }
 
     /// <summary>Z = Cₙ u, with Cₙ applied to the complex phasor vector entrywise (real matrix, complex data).</summary>
     public ClarkeComponents Analyze(Vector<Complex> u)

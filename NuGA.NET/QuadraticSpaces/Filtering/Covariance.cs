@@ -4,6 +4,8 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using NuGA.NET.Matrices;
 using NuGA.NET.Matrices.MatrixFunctions;
+using NuGA.NET.QuadraticSpaces.Outermorphisms;
+using NuGA.NET.QuadraticSpaces.Spaces;
 using static NuGA.NET.QuadraticSpaces.Filtering.FilterMatrices;
 
 namespace NuGA.NET.QuadraticSpaces.Filtering;
@@ -183,6 +185,10 @@ public sealed class Covariance
     }
 
     // ------------------------------------------------------------------------------------------------- operations
+
+    /// <summary>The covariance of f(x) for the linear map f of an outermorphism.</summary>
+    public Covariance Map<TInSpace, TOutSpace>(Outermorphism<TInSpace, TOutSpace> map)
+        where TInSpace : QuadraticSpaceBase where TOutSpace : QuadraticSpaceBase => Map(map.Matrix);
 
     /// <summary>The covariance of F·x.</summary>
     public Covariance Map(RealMatrix matrix)
