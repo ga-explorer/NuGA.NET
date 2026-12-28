@@ -25,9 +25,28 @@ public partial class Outermorphism<TInSpace, TOutSpace>
     /// <exception cref="InvalidOperationException">A metric is not positive definite.</exception>
     public double Norm() => SingularValueDecomposition().SingularValues[0];
 
-    /// <summary>The largest stretch divided by the smallest one. It is infinite if a direction maps to 0.</summary>
+    /// <summary>The largest factor for the volume of a k-blade divided by the smallest one. It is infinite if a k-blade maps to 0.</summary>
+    /// <remarks>
+    /// For the grade 1 these are the lengths of vectors. For the grade of the whole space there is only one factor, so the number is 1.
+    /// </remarks>
+    /// <param name="grade">The grade k.</param>
     /// <exception cref="InvalidOperationException">A metric is not positive definite.</exception>
-    public double ConditionNumber() => SingularValueDecomposition().ConditionNumber();
+    public double ConditionNumber(int grade = 1) => SingularValueDecomposition().ConditionNumber(grade);
+
+    /// <summary>
+    /// The number √(Σ log² sᵢ) for the stretches sᵢ: the size of the logarithm of the stretch (the Hencky strain).
+    /// </summary>
+    /// <remarks>
+    /// It is 0 for an isometry, and f and its inverse have the same distance. It is infinite if a vector maps to 0. Both metrics must be
+    /// positive definite.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">A metric is not positive definite.</exception>
+    public double DistanceToIsometry()
+    {
+        var svd = SingularValueDecomposition();
+
+        return svd.Rank < Matrix.ColumnCount ? double.PositiveInfinity : Math.Sqrt(svd.SingularValues.Sum(s => Math.Log(s) * Math.Log(s)));
+    }
 
     /// <summary>
     /// The nearest map whose image has at most <paramref name="rank"/> dimensions. Both metrics must be positive definite.
@@ -123,17 +142,42 @@ public sealed class OutermorphismSvd<TInSpace, TOutSpace>
     /// <summary>The number of stretches above the Rank tolerance times the largest one.</summary>
     public int Rank => SingularValues.Count(s => s > Outermorphism.InputSpace.Tolerances.Rank * SingularValues[0]);
 
-    /// <summary>The largest stretch divided by the smallest one. It is infinite if a direction maps to 0.</summary>
-    public double ConditionNumber()
-        => SingularValues.Count == InputVectors.RowCount && SingularValues[^1] > 0.0 ? SingularValues[0] / SingularValues[^1] : double.PositiveInfinity;
+    /// <summary>The largest gain divided by the smallest one for k-blades. It is infinite if a k-blade maps to 0.</summary>
+    /// <param name="grade">The grade k.</param>
+    public double ConditionNumber(int grade = 1)
+    {
+        CheckGrade(grade);
+        var n = SingularValues.Count;
+        if (grade > 0 && (n < InputVectors.RowCount || SingularValues[^1] == 0.0)) return double.PositiveInfinity;
 
-    /// <summary>The largest factor for the volume of a k-blade: a length for the grade 1, an area for 2, and so on.</summary>
-    public double LargestGain(int grade = 1)
+        // The common stretches cancel.
+        var k = Math.Min(grade, n - grade);
+
+        return Enumerable.Range(0, Math.Max(k, 0)).Aggregate(1.0, (x, i) => x * (SingularValues[i] / SingularValues[n - 1 - i]));
+    }
+
+    private void CheckGrade(int grade)
     {
         if (grade < 0 || grade > InputVectors.RowCount)
             throw new ArgumentOutOfRangeException(nameof(grade), "The grade must be between 0 and the dimension of the input space.");
+    }
+
+    /// <summary>The largest factor for the volume of a k-blade: a length for the grade 1, an area for 2, and so on.</summary>
+    /// <param name="grade">The grade k.</param>
+    public double LargestGain(int grade = 1)
+    {
+        CheckGrade(grade);
 
         return grade > SingularValues.Count ? 0.0 : SingularValues.Take(grade).Aggregate(1.0, (x, y) => x * y);
+    }
+
+    /// <summary>The smallest factor for the volume of a k-blade. It is 0 if a k-blade maps to 0.</summary>
+    /// <param name="grade">The grade k.</param>
+    public double SmallestGain(int grade = 1)
+    {
+        CheckGrade(grade);
+
+        return grade > 0 && SingularValues.Count < InputVectors.RowCount ? 0.0 : SingularValues.TakeLast(grade).Aggregate(1.0, (x, y) => x * y);
     }
 
     internal void CheckCount(int count)
@@ -155,6 +199,10 @@ public sealed class OutermorphismSvd<TInSpace, TOutSpace>
 
         return Combine(InputVectors, i => 1.0 / SingularValues[i], _outputRows, Math.Min(rank ?? Rank, Rank));
     }
+
+    internal RealMatrix Solve(RealMatrix y)
+        => InputVectors * (_outputRows * y).MapIndexed(
+            (i, _, v) => i < Rank ? v / SingularValues[i] : 0.0, MathNet.Numerics.LinearAlgebra.Zeros.Include);
 
     /// <summary>The matrix of the isometry, and its inverse if it is square.</summary>
     internal (RealMatrix Matrix, RealMatrix? Inverse) IsometryMatrices()

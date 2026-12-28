@@ -1770,6 +1770,14 @@ The factories for similitudes, reflections and projections also accept a second 
 
 |`Compose(first)`, `Inverse()` |Composition and inverse.
 
+|`Solve(y)`, `SolveMany(columns)` |The x with f(x) = y, for one vector or for the columns of a matrix. It has a smaller error than the inverse map, and it keeps its factors for the next vector.
+
+|`SolveLeastSquares(y)` |The shortest x for which f(x) is as near as possible to y, in the lengths of the two metrics. For a vector or for columns.
+
+|`Outermorphism.GetMean(maps, weights)` |The map m with Σ wᵢ log(m⁻¹ fᵢ) = 0, for invertible maps between the same spaces. The mean of similitudes is a similitude. It throws if the maps are too far apart.
+
+|`Outermorphism.RandomWithSingularValues(random, inputSpace, outputSpace, values)` |A random map with given stretches, between spaces with positive definite metrics.
+
 |`Transpose()`, `Adjoint()` |The map with the matrix Aᵀ, and the map with f(X)·Y = X·f̄(Y). The adjoint needs an input space with a metric that is not degenerate.
 
 |`InverseTranspose()`, `InverseAdjoint()` |The maps for the coefficients and for the normals of hyperplanes.
@@ -1794,6 +1802,14 @@ The factories for similitudes, reflections and projections also accept a second 
 |`SymmetricPart()`, `SkewPart()`, `SkewBivector()` |The self-adjoint part, the part x ↦ B·x, and its bivector B. The metric must not be degenerate.
 
 |`Log()`, `FractionalPower(exponent)` |The generator of the map, as an `OuterDerivation`, and exp(p log f). The square root is the power 1/2. They throw if a real eigenvalue is negative or 0, except for a rotation by 180°.
+
+|`ConjugateBy(change)` |The same operator for another observer, g ∘ f ∘ g⁻¹ for an invertible map g to the space of the observer.
+
+|`GetOrder(maxOrder)`, `IsFiniteOrder(maxOrder)` |The smallest k > 0 with fᵏ = 1, or null, and whether there is one.
+
+|`VolumePreservingPart()` |f / \|det f\|^(1/n), with the determinant 1 or -1.
+
+|`BoostAndRotation(observer)` |The parts f = `Boost` ∘ `Rotation` of a Lorentz transformation for an observer with the given time axis, with the `Rapidity`, the `Velocity` and the `Bivector` of the boost. The map must be an isometry that keeps the direction of time.
 
 |`ToXGaOutermorphism()`, `Outermorphism.FromXGaOutermorphism` |Conversions to and from the outermorphisms of `NuGA.NET.GeometricAlgebra`.
 |===
@@ -1845,9 +1861,11 @@ The tests share their results, so a second one costs almost nothing. They are re
 
 |`VolumeFactor()`, `VolumeFactor(subspace)` |The factor of the metric volume in the whole input space, or in a subspace: a length for a vector, an area for a 2-blade.
 
-|`Norm()`, `ConditionNumber()` |The largest stretch, and its ratio to the smallest one.
+|`Norm()`, `ConditionNumber(grade)` |The largest stretch, and the ratio of the largest to the smallest factor for the volume of a k-blade.
 
-|`SingularValueDecomposition()` |The principal directions and stretches, as an `OutermorphismSvd`. `LargestGain(grade)` is the largest factor for the volume of a k-blade, and `InputSubspace(grade)` and `OutputSubspace(grade)` are the blade that grows most and the direction of its image.
+|`DistanceToIsometry()` |The size √(Σ log² sᵢ) of the logarithms of the stretches. It is 0 for an isometry, and infinite if a vector maps to 0.
+
+|`SingularValueDecomposition()` |The principal directions and stretches, as an `OutermorphismSvd`. `LargestGain(grade)` and `SmallestGain(grade)` are the largest and the smallest factor for the volume of a k-blade, and `InputSubspace(grade)` and `OutputSubspace(grade)` are the blade that grows most and the direction of its image.
 
 |`PolarDecomposition()` |The parts with f = `Isometry` ∘ `Stretch` = `OutputStretch()` ∘ `Isometry`.
 
@@ -1856,7 +1874,7 @@ The tests share their results, so a second one costs almost nothing. They are re
 |`Pseudoinverse(rank)` |The map that takes y to the shortest x for which f(x) is as near as possible to y. Lengths are those of the two metrics, so a metric can hold the weights of measurements. `rank` keeps only the largest stretches, which suppresses noise.
 |===
 
-The last six rows, except the volume factor, need positive definite metrics. There are two exceptions: an invertible map has a pseudoinverse in every metric, and an invertible map between other metrics that are not degenerate can have a polar decomposition. If it has none, `PolarDecomposition()` throws.
+The last seven rows, except the volume factor, need positive definite metrics. There are two exceptions: an invertible map has a pseudoinverse in every metric, and an invertible map between other metrics that are not degenerate can have a polar decomposition. If it has none, `PolarDecomposition()` throws.
 
 === Generators of flows (`OuterDerivation<TSpace>`)
 
@@ -1870,6 +1888,10 @@ The extension D(a ∧ b) = D(a) ∧ b + a ∧ D(b) of a linear operator is the v
 
 |`Exp(time)` |The outermorphism exp(t D) that moves every object by a time.
 
+|`OuterDerivation.MagnusExp(derivation, start, end, steps)` |The flow of a derivation that depends on the time, given as a function. The error is of fourth order in the size of the steps.
+
+|`OuterDerivation.MagnusExp(times, derivations)` |The same for a derivation that is known at some times.
+
 |`MapVector`, `MapBivector`, `MapMultivector` |The rate of an object.
 
 |`RateOf(subspace)` |A blade with its rate, as a `SubspaceTangent`.
@@ -1880,6 +1902,41 @@ The extension D(a ∧ b) = D(a) ∧ b + a ∧ D(b) of a linear operator is the v
 
 |`GeneratesIsometries()`, `CompoundMatrix(grade)`, `ToOutermorphism()` |Whether the flow keeps all inner products, the matrix on k-vectors, and the outermorphism of the same operator.
 |===
+
+=== Bilinear forms (`BilinearForm<TSpace>`)
+
+A bilinear form is a number b(x, y) = xᵀ B y for two vectors of a space, such as an inertia, a stiffness, a weight or a power. The class is in the namespace `NuGA.NET.QuadraticSpaces.Forms`. The values do not depend on the metric, so it works in every space, including the one of PGA. The metric matters only for the conversions and the principal axes. The object cannot be changed.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`BilinearForm.FromMatrix(space, matrix)`, `FromMetric(space)` |The form xᵀ B y, and the inner product of the space.
+
+|`BilinearForm.FromOperator(map)`, `FromBivector(bivector)` |The forms ⟨x, f(y)⟩ and ⟨x, K·y⟩.
+
+|`Evaluate(x, y)`, `EvaluateQuadratic(x)`, `EvaluateMany(x, y)` |b(x, y), b(x, x), and the matrix of all values for the columns of two matrices, or of one with itself.
+
+|`EvaluateBlades(x, y)`, `CompoundMatrix(grade)` |The extension to blades, det(b(xᵢ, yⱼ)), and its matrix for the basis blades of a grade.
+
+|`+`, `-`, `*`, `/`, `Transpose()`, `SymmetricPart()`, `SkewPart()` |Sums, products with a number, b(y, x), and the two parts.
+
+|`IsSymmetric()`, `IsSkew()`, `Rank`, `IsDegenerate` |Properties. The rank does not depend on the units of the coordinates.
+
+|`Signature`, `IsPositiveDefinite()`, `IsPositiveSemidefinite()`, `IsIndefinite()` |The numbers of positive, negative and zero squares of the symmetric part, and what follows from them.
+
+|`Radical()`, `OrthogonalComplement(subspace)` |The subspace of all x with b(y, x) = 0 for all y, and the one of all y with b(x, y) = 0 for the x of a subspace.
+
+|`PullBack(map)` |The form b(f(x), f(y)) on the input space of a map.
+
+|`ToOperator()`, `ToBivector()`, `ToQuadraticSpace()` |The operator f with b(x, y) = ⟨x, f(y)⟩, the bivector of the skew part, and the `SylvesterQuadraticSpace` with the symmetric part as its metric. The first two need a metric that is not degenerate.
+
+|`GetPrincipalAxes(relativeTo)` |The solutions of B v = λ M v for a symmetric form, as `PrincipalAxes<TSpace>`. M is the metric or the matrix of a second form, and it must be positive definite.
+
+|`NearestPositive(lowerLimit, relativeTo)` |The nearest symmetric form without principal values below a limit.
+|===
+
+The members that take or return a subspace or a bivector are extension methods, as for the outermorphisms. `PrincipalAxes<TSpace>` has the `Values` in ascending order and the `Vectors`, one axis in each column, with m(vᵢ, vⱼ) = δᵢⱼ. `Subspace(first, count)` is the outer product of some axes, and `ToForm(values)` the form with these axes and, if given, with other values.
 
 === Affine maps, homographies and cameras
 
@@ -1933,17 +1990,20 @@ The classes are in the namespace `NuGA.NET.QuadraticSpaces.Estimation`.
 
 |`MapFitOptions` |The loss, a known standard deviation, and the limits of the iteration.
 
-|`MapFitResult` |`Map`, `Matrix`, `Covariance` of the numbers of the matrix by rows, `GetPointCovariance(point)`, `Residuals`, `LineResiduals`, `Weights` of the loss, `StandardDeviation`, `Error`, `IsConverged` and `Iterations`.
+|`MapFitResult` |`Map`, `Matrix`, `Covariance` of the numbers of the matrix by rows, `GetPointCovariance(point)`, `GetSubspaceCovariance(subspace, covariance)`, `Residuals`, `LineResiduals`, `Weights` of the loss, `StandardDeviation`, `Error`, `IsConverged` and `Iterations`.
 |===
 
 * The errors are distances in the output space. The matrix of a homography or a camera has the norm 1.
 * With a loss, such as `new StudentTLoss()`, a wrong measurement gets a weight near 0. The fit then starts from small sets of the data and takes the best one.
 * If the data do not determine the map, for example a camera from points of one plane, the fit throws.
 * The covariance is a linear approximation for small errors. With a loss it is less exact.
+* `GetSubspaceCovariance` gives the image of a subspace with its covariance, as a `Gaussian` of `SubspaceStates`, because of the uncertainty of the map and of the subspace. For a homography or a camera, the subspaces belong to Euclidean spaces of homogeneous coordinates: a point is the vector (x, 1), and a line is the span of two of them.
 
 === Outermorphisms in filters and transforms
 
 `MotorMeasurements` has the measurements `CameraPoints` and `CameraLines` for the Kalman filter of a pose. `Covariance.Map` accepts an outermorphism, and `ClarkeTransform.GetPlaneOutermorphism` returns the reduced Clarke transform as one.
+
+`InertialFilter` has the option `hasConingCorrection`. A step then takes into account that the angular velocity and the acceleration change during the step. This needs steps that follow each other without a gap.
 
 [[sec-examples]]
 == Usage examples
@@ -2723,6 +2783,59 @@ var deviation = fit.StandardDeviation;                               // 0.31 pix
 var uncertainty = fit.GetPointCovariance(new DenseVector(3));        // of the image of the origin
 ----
 
+=== Equations, means and flows that depend on the time
+
+[source,csharp]
+----
+var e3 = EuclideanQuadraticSpace.Euclidean(3);
+var f = Outermorphism.FromMatrix(e3, DenseMatrix.OfArray(new double[,] { { 2, 1, 0 }, { 0, 1, 0.5 }, { 0, 0, 0.5 } }));
+var solution = f.Solve(DenseVector.OfArray([3, 1.5, 0.5]));          // (1, 1, 1)
+var condition = f.ConditionNumber(2);                                // 5.435 for areas
+var distance = f.DistanceToIsometry();                               // 1.1978
+
+// The mean of three deformations keeps the mean of the logarithms of their volumes.
+Outermorphism<EuclideanQuadraticSpace> Stretch(params double[] s) => Outermorphism.FromMatrix(e3, DenseMatrix.OfDiagonalArray(s));
+var mean = Outermorphism.GetMean([Stretch(1.1, 1, 1), Stretch(1, 1.2, 1), Stretch(1, 1, 0.9)], [2, 1, 1]);   // diagonal 1.0488, 1.0466, 0.974
+
+// A body whose axis moves on a cone. The angular velocity changes during each step.
+OuterDerivation<EuclideanQuadraticSpace> Turn(double t)
+{
+    var (x, y, z) = (3 * Math.Cos(5 * t), 3 * Math.Sin(5 * t), 2);
+    return OuterDerivation.FromMatrix(e3, DenseMatrix.OfArray(new double[,] { { 0, -z, y }, { z, 0, -x }, { -y, x, 0 } }));
+}
+var attitude = OuterDerivation.MagnusExp(Turn, 0, 1, steps: 20);     // an error of 2e-5, and 9e-3 without the correction
+
+// A Lorentz transformation, split for an observer
+var space = CanonicalQuadraticSpace.FromSignature(3, 1, 0);
+var g = OuterDerivation.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 0, -0.3, 0, 0.5 }, { 0.3, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0.5, 0, 0, 0 } })).Exp();
+var parts = g.BoostAndRotation(DenseVector.OfArray([0, 0, 0, 1]));   // rapidity 0.4982, velocity (0.4557, 0.0675, 0, 0)
+----
+
+=== Vibrations of a building
+
+The masses and the stiffnesses are two forms on the space of the displacements. Their common axes are the modes of the vibration. The numbers are only an example.
+
+[source,csharp]
+----
+// A building with three floors. The masses are in tonnes, and the stiffnesses in MN/m.
+var space = EuclideanQuadraticSpace.Euclidean(3);
+var mass = BilinearForm.FromMatrix(space, DenseMatrix.OfDiagonalArray([20, 20, 15]));
+var stiffness = BilinearForm.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 40, -20, 0 }, { -20, 35, -15 }, { 0, -15, 15 } }));
+var energy = stiffness.EvaluateQuadratic(DenseVector.OfArray([0.01, 0.02, 0.03])) / 2;       // 0.00275 MJ
+
+var modes = stiffness.GetPrincipalAxes(mass);                        // K v = λ M v
+var frequencies = modes.Values.Select(v => Math.Sqrt(1000 * v) / (2 * Math.PI)).ToArray();   // 2.375, 6.099 and 8.802 Hz
+
+// A model with two coordinates: the displacement of the roof, and the bending between the floors
+var f = Outermorphism.FromMatrix(EuclideanQuadraticSpace.Euclidean(2), space, DenseMatrix.OfArray(new double[,] { { 0.4, 1 }, { 0.75, 0.5 }, { 1, -1 } }));
+var small = stiffness.PullBack(f).GetPrincipalAxes(mass.PullBack(f));                        // 2.375 and 6.104 Hz
+
+// Correlations that were measured one by one do not belong together. This is the nearest matrix that can be a covariance.
+var measured = BilinearForm.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 1, 0.9, 0.2 }, { 0.9, 1, 0.9 }, { 0.2, 0.9, 1 } }));
+var signature = measured.Signature;                                  // (2, 1, 0)
+var nearest = measured.NearestPositive().GetMatrix();                // the first row is 1.0407, 0.8377, 0.2407
+----
+
 === The voltage and current of three phases
 
 The bivector stem:[u\wedge i] of voltages and currents holds the reactive power. The reduced Clarke transform maps it to the plane stem:[(\alpha,\beta)] together with the signals. The data are simulated.
@@ -3118,7 +3231,7 @@ The CGA classes are implemented in the following source files, which sit beside 
 [[sec-multivectors-api]]
 == Full multivectors in a quadratic space
 
-The subspace, bivector and similitude classes keep blades and versors in factored form. For sums of different grades, use the namespace `NuGA.NET.GeometricAlgebra`. Its processors have an orthonormal basis. The class `XGaQuadraticSpaceAlgebra` of `NuGA.NET.GeometricAlgebra.Spaces` connects them to a quadratic space of any metric. The mathematics is in the last appendix of the Math Guide.
+The subspace, bivector and similitude classes keep blades and versors in factored form. For sums of different grades, use the namespace `NuGA.NET.GeometricAlgebra`. Its processors have an orthonormal basis. The class `XGaQuadraticSpaceAlgebra` of `NuGA.NET.GeometricAlgebra.Spaces` connects them to a quadratic space of any metric. The mathematics is in the appendix "Full multivectors in a general metric" of the Math Guide.
 
 A *coordinate multivector* has its coefficients on the wedges of the basis of the space, and is stored with the Euclidean processor. The conversions from subspaces, bivectors and similitudes return multivectors of `Processor`, on which all products and maps of `NuGA.NET.GeometricAlgebra` work.
 
@@ -3170,6 +3283,128 @@ Console.WriteLine((algebra.VersorToMatrix(versor) - similitude.GetSimilarityMatr
 
 var blade = algebra.FromSubspace(plane);
 Console.WriteLine(space.SubspaceFromBlade(algebra, blade).IsSameSpan(plane));   // True
+----
+
+[appendix]
+[[sec-integration]]
+== Integrals and differential forms
+
+The namespaces `NuGA.NET.GeometricAlgebra.Calculus.Integration` and `NuGA.NET.GeometricAlgebra.Forms` use the multivectors and the calculus of the previous appendix. The argument n is the number of dimensions, because a processor has none. The mathematics is in the last appendix of the Math Guide.
+
+=== Integrals
+
+`XGaFloat64IntegrationDomain` is an oriented curve, surface or solid in the vectors of a processor, or a mesh of flat pieces. `order` is the number of Gauss nodes for each coordinate, by default 8, or one number for each of them. A periodic coordinate gets four times as many nodes, at equal distances.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`FromParametrization(processor, n, f, bounds, periodic, isSimplex)` |The points f(u₁, …, uₘ) for coordinates between the bounds. The coordinates and the result carry derivatives. `periodic` says which coordinates close on themselves.
+
+|`Curve(processor, n, f, start, end, isPeriodic)` |The curve f(t).
+
+|`Simplex`, `Polyline`, `Box` |Flat pieces: a triangle or a tetrahedron, the segments between points, and a rectangle or a brick.
+
+|`Mesh(processor, points, simplices)` |A mesh of segments, triangles or tetrahedra. The order of the corners gives the orientation.
+
+|Operators |Sums and differences of domains, and the opposite orientation.
+
+|`GetBoundary()`, `GetCone(apex)` |The oriented boundary, or null, and all segments from a point to the domain. The cone of a closed surface with outward orientation is the solid inside.
+
+|`Integrate(f, order)`, `IntegrateDirected(f, order)` |∫ f(x) of numbers or multivectors with the length, area or volume, and ∫ f(x, dX) of a function that is linear in the directed measure.
+
+|`IntegrateAdaptive`, `IntegrateDirectedAdaptive` |The same with an `IntegralEstimate<T>`: `Value`, `Error`, `Evaluations` and `HasConverged`. The options are `AdaptiveIntegrationOptions`.
+
+|`GetMeasure()`, `GetDirectedMeasure()` |The length, area or volume, and ∫ dX.
+
+|`GetMoments(density, isSigned, order)` |`XGaFloat64Moments` with `Mass`, `Centroid`, `GetSecondMoment(point)` and `GetInertia(point)`, a `BilinearForm`. `isSigned` counts pieces with the opposite orientation as negative, as the cone of a surface needs it.
+|===
+
+A fixed order has no error estimate. The adaptive methods cut the pieces until the estimated error is within the tolerance.
+
+=== Alternating forms
+
+An `XGaFloat64AlternatingForm` is a number ω(v₁, …, vₖ) that is linear in k vectors and changes its sign when two of them change places. A form of degree 1 is a linear form. The forms also work in a degenerate metric.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`Linear`, `Coordinate`, `Volume`, `FromKVector`, `FromBilinear` |A linear form, dxⁱ ∧ dxʲ ∧ …, the signed volume, the form of a k-vector, and the skew part of a `BilinearForm`.
+
+|`Evaluate(vectors)`, `Evaluate(blade)`, `[i, j, …]` |The value for vectors or for a k-vector, and the values for basis vectors.
+
+|`Wedge`, `InteriorProduct`, `PullBack` |α ∧ β, the form with a vector in the first place, and ω(f(v₁), …) for a matrix or an `Outermorphism`.
+
+|`ToKVector`, `ToBilinear`, `InnerProduct`, `HodgeDual` |The k-vector, a form of degree 2 as a `BilinearForm`, ⟨α, β⟩ and ⋆ω. Except for `ToBilinear`, they need a metric that is not degenerate.
+|===
+
+=== Differential forms
+
+An `XGaFloat64DifferentialForm` is an alternating form at every point. Its components are a function of the position on multivectors with derivatives, so the exterior derivative is exact and can be applied again.
+
+[cols="2,3"]
+|===
+|Member |Purpose
+
+|`FromComponents`, `Function`, `Constant`, `Coordinate` |Σ f(x) dxⁱ ∧ dxʲ ∧ … from functions, a function as a form of degree 0, the same form at every point, and dxⁱ ∧ dxʲ ∧ ….
+
+|`FromField`, `Flux`, `ToField` |The form of a field of k-vectors, whose integral along a curve is the work of a vector field; the flux of a vector field through a hypersurface; and the field of a form.
+
+|`At(x)`, `GetComponents(x)` |The alternating form at a point, and its components, also for a point with derivatives.
+
+|`Wedge`, `InteriorProduct`, `Times`, `PullBack` |Products, and the form in other coordinates.
+
+|`ExteriorDerivative`, `Codifferential`, `Laplacian`, `HodgeDual` |dω, δω, -(dδ + δd)ω and ⋆ω. They can be nested.
+
+|`Integrate(domain, order)`, `IntegrateAdaptive(domain, options)` |The integral over an oriented domain whose dimension is the degree.
+
+|`IsClosed(points, tolerance)`, `GetPotential(center, order)` |Whether dω = 0 at some points, and a form α with dα = ω for a closed form that is smooth on all segments from the center.
+|===
+
+=== Example: work, induced voltage, a swept area and an inertia
+
+[source,csharp]
+----
+using NuGA.NET.GeometricAlgebra.Calculus;
+using NuGA.NET.GeometricAlgebra.Calculus.Integration;
+using NuGA.NET.GeometricAlgebra.Forms;
+using static System.Math;
+
+var ga = XGaFloat64Processor.Euclidean;
+// The work of the force (y, x, -9.81) along a part of a helix, and the potential of the force
+XGaFloat64Vector[] e = [ga.Vector(1, 0, 0), ga.Vector(0, 1, 0), ga.Vector(0, 0, 1)];
+var origin = ga.VectorZero;
+var force = XGaFloat64DifferentialForm.FromComponents(ga, 3, 1, ([0], x => x[1]), ([1], x => x[0]))
+    - 9.81 * XGaFloat64DifferentialForm.Coordinate(ga, 3, 2);
+var helix = XGaFloat64IntegrationDomain.Curve(ga, 3, t => XGaFloat64MultivectorJet.FromScalar(e[0], t.Cos())
+    + XGaFloat64MultivectorJet.FromScalar(e[1], t.Sin()) + XGaFloat64MultivectorJet.FromScalar(e[2], 0.1 * t), 0, PI / 4);
+var work = force.Integrate(helix);                                      // -0.27048 J
+var isClosed = force.IsClosed([e[0], ga.Vector(0, 1, 1)]);              // true, so the work depends only on the end points
+var potential = force.GetPotential();
+var end = ga.Vector(Sqrt(0.5), Sqrt(0.5), 0.025 * PI);
+var difference = potential.At(end).Evaluate() - potential.At(e[0]).Evaluate();       // -0.27048 J
+
+// Faraday's law for a ring of 10 cm, in a magnetic field along its axis that falls by 50π T/s
+var electric = XGaFloat64DifferentialForm.FromComponents(ga, 3, 1, ([0], x => x[1] * (-25 * PI)), ([1], x => x[0] * (25 * PI)));
+var disk = XGaFloat64IntegrationDomain.FromParametrization(ga, 3,
+    u => XGaFloat64MultivectorJet.FromScalar(e[0], u[0] * u[1].Cos()) + XGaFloat64MultivectorJet.FromScalar(e[1], u[0] * u[1].Sin()),
+    [(0, 0.1), (0, 2 * PI)], [false, true]);
+var voltage = electric.Integrate(disk.GetBoundary()!);                                // 4.9348 V along the ring
+var flux = electric.ExteriorDerivative().Integrate(disk);                          // 4.9348, the same through the disk
+
+// The area that a three-phase voltage sweeps in one period. A drop in phase 2 tilts its plane.
+var period = XGaFloat64IntegrationDomain.Curve(ga, 3,
+    t => XGaFloat64MultivectorJet.FromScalar(e[0], 325 * t.Cos()) + XGaFloat64MultivectorJet.FromScalar(e[1], 260 * (t - 2 * PI / 3).Cos())
+        + XGaFloat64MultivectorJet.FromScalar(e[2], 325 * (t + 2 * PI / 3).Cos()), 0, 2 * PI, true);
+var area = period.GetCone(origin).GetDirectedMeasure();                            // 229899 e01 - 287374 e02 + 229899 e12
+
+// Mass and inertia of a steel body from the triangles of its surface
+var surface = XGaFloat64IntegrationDomain.Mesh(ga,
+    [[0, 0, 0], [0.3, 0, 0], [0, 0.3, 0], [0, 0, 0.3]], [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]);
+var body = surface.GetCone(origin).GetMoments(_ => 7850, isSigned: true);
+var mass = body.Mass;                                                   // 35.325 kg
+var row = body.GetInertia().GetMatrix().Row(0);                                   // 0.2384, 0.0397, 0.0397 kg m²
 ----
 
 [appendix]

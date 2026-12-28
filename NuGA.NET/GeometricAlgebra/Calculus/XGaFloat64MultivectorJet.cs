@@ -94,17 +94,72 @@ public sealed class XGaFloat64MultivectorJet
 
     private XGaFloat64MultivectorJet Lift(double value) => Constant(Truncation, Processor.Scalar(value));
 
-    private XGaFloat64MultivectorJet Lift(Float64ScalarJet value)
-    {
-        Check(value.Truncation);
+    private XGaFloat64MultivectorJet Lift(Float64ScalarJet value) => FromScalar(Processor, value);
 
-        return FromScalar(Processor, value);
+    /// <summary>The same multivector in a product that begins with its truncation. It does not depend on the other variables.</summary>
+    internal XGaFloat64MultivectorJet Embedded(JetTruncation truncation)
+    {
+        if (ReferenceEquals(Truncation, truncation)) return this;
+        var stride = Truncation.StrideIn(truncation);
+        if (stride == 0)
+            throw new ArgumentException("The jets have different truncations.");
+
+        var c = new XGaFloat64Multivector[truncation.Size];
+        Array.Fill(c, Processor.ScalarZero);
+        for (var i = 0; i < _c.Length; i++) c[i * stride] = _c[i];
+
+        return new XGaFloat64MultivectorJet(c, truncation);
     }
 
-    private void Check(JetTruncation truncation)
+    private static JetTruncation Align(ref XGaFloat64MultivectorJet a, ref XGaFloat64MultivectorJet b)
     {
-        if (!ReferenceEquals(Truncation, truncation))
-            throw new ArgumentException("The jets have different truncations.");
+        if (ReferenceEquals(a.Truncation, b.Truncation)) return a.Truncation;
+        var t = JetTruncation.Common(a.Truncation, b.Truncation);
+        (a, b) = (a.Embedded(t), b.Embedded(t));
+
+        return t;
+    }
+
+    /// <summary>
+    /// For each value the jet value + Σ t_k·terms[k] with the coefficients k of a truncation. If the values and terms carry
+    /// derivatives, the results have a <see cref="JetTruncation.Product"/>, and <see cref="InnerDerivative"/> gives the new
+    /// derivatives as jets.
+    /// </summary>
+    internal static XGaFloat64MultivectorJet[] Nested(
+        JetTruncation outer, JetTruncation truncation, IReadOnlyList<XGaFloat64MultivectorJet> values,
+        Func<int, IEnumerable<(int Index, XGaFloat64MultivectorJet Term)>> terms)
+    {
+        var t = JetTruncation.Product(outer, truncation);
+
+        return values.Select((value, i) =>
+        {
+            var c = new XGaFloat64Multivector[t.Size];
+            Array.Fill(c, value.Processor.ScalarZero);
+            foreach (var (k, term) in terms(i).Prepend((0, value)))
+            {
+                var x = term.Embedded(outer);
+                for (var j = 0; j < outer.Size; j++) c[j * truncation.Size + k] = x._c[j];
+            }
+
+            return new XGaFloat64MultivectorJet(c, t);
+        }).ToArray();
+    }
+
+    /// <summary>
+    /// Derivative k of the inner series of a <see cref="JetTruncation.Product"/>, as a series in the outer variables.
+    /// </summary>
+    public XGaFloat64MultivectorJet InnerDerivative(int k = 1)
+    {
+        var (outer, inner) = (Truncation.Outer, Truncation.Inner);
+        if (outer is null || inner is null)
+            throw new InvalidOperationException("The jet has no inner series.");
+
+        var c = new XGaFloat64Multivector[outer.Size];
+        var factor = inner.Factors[k];
+        for (var i = 0; i < c.Length; i++)
+            c[i] = factor == 1 ? _c[i * inner.Size + k] : _c[i * inner.Size + k].Times(factor);
+
+        return new XGaFloat64MultivectorJet(c, outer);
     }
 
     /// <summary>
@@ -152,30 +207,32 @@ public sealed class XGaFloat64MultivectorJet
         XGaFloat64MultivectorJet other,
         Func<XGaFloat64Multivector, XGaFloat64Multivector, XGaFloat64Multivector> product)
     {
-        Check(other.Truncation);
-        var c = new XGaFloat64Multivector[_c.Length];
+        var a = this;
+        var t = Align(ref a, ref other);
+        var c = new XGaFloat64Multivector[t.Size];
         for (var k = 0; k < c.Length; k++)
         {
             XGaFloat64Multivector? sum = null;
-            foreach (var (i, j) in Truncation.Pairs[k])
+            foreach (var (i, j) in t.Pairs[k])
             {
-                if (_c[i].IsZero || other._c[j].IsZero) continue;
-                var term = product(_c[i], other._c[j]);
+                if (a._c[i].IsZero || other._c[j].IsZero) continue;
+                var term = product(a._c[i], other._c[j]);
                 sum = sum is null ? term : sum.Add(term);
             }
 
             c[k] = sum ?? Processor.ScalarZero;
         }
 
-        return new XGaFloat64MultivectorJet(c, Truncation);
+        return new XGaFloat64MultivectorJet(c, t);
     }
 
     private Float64ScalarJet ScalarBilinear(XGaFloat64MultivectorJet other, Func<XGaFloat64Multivector, XGaFloat64Multivector, double> product)
     {
-        Check(other.Truncation);
+        var a = this;
+        var t = Align(ref a, ref other);
 
-        return new Float64ScalarJet(Truncation, Array.ConvertAll(Truncation.Pairs, pairs =>
-            pairs.Sum(p => _c[p.First].IsZero || other._c[p.Second].IsZero ? 0d : product(_c[p.First], other._c[p.Second]))));
+        return new Float64ScalarJet(t, Array.ConvertAll(t.Pairs, pairs =>
+            pairs.Sum(p => a._c[p.First].IsZero || other._c[p.Second].IsZero ? 0d : product(a._c[p.First], other._c[p.Second]))));
     }
 
     /// <summary>The geometric product.</summary>
@@ -345,10 +402,9 @@ public sealed class XGaFloat64MultivectorJet
 
     private static XGaFloat64MultivectorJet Combine(XGaFloat64MultivectorJet a, XGaFloat64MultivectorJet b, bool subtract)
     {
-        a.Check(b.Truncation);
+        var t = Align(ref a, ref b);
 
-        return new XGaFloat64MultivectorJet(
-            a._c.Zip(b._c, (x, y) => subtract ? x.Subtract(y) : x.Add(y)).ToArray(), a.Truncation);
+        return new XGaFloat64MultivectorJet(a._c.Zip(b._c, (x, y) => subtract ? x.Subtract(y) : x.Add(y)).ToArray(), t);
     }
 
     /// <summary>The negative.</summary>

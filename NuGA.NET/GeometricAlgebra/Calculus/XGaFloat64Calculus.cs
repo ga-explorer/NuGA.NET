@@ -42,8 +42,12 @@ public sealed record XGaFloat64Jacobian(Matrix<double> Matrix, IReadOnlyList<Ind
 /// the operators that sum over a basis need it. Either give the number of dimensions n, or give the vectors of the
 /// subspace of the variable.
 /// </para>
+/// <para>
+/// A function can use these operators itself. The overloads for points of the type <see cref="XGaFloat64MultivectorJet"/> keep
+/// the derivatives of the point, so that Curl(y => Curl(f, y, n), x, n) is an exact second derivative.
+/// </para>
 /// </remarks>
-public static class XGaFloat64Calculus
+public static partial class XGaFloat64Calculus
 {
     private const int MaxBlades = 1 << 14;
 
@@ -54,11 +58,11 @@ public static class XGaFloat64Calculus
 
     /// <summary>A ∗ ∂F(X), the derivative of F at X in the direction A.</summary>
     public static XGaFloat64Multivector Differential(JetFunction f, XGaFloat64Multivector x, XGaFloat64Multivector a)
-        => f(XGaFloat64MultivectorJet.Variable(x, a)).Derivative();
+        => Along(f, x, a, 1).Derivative(1);
 
     /// <summary>A ∗ ∂φ(X), the derivative of a function with real values.</summary>
     public static double Differential(ScalarJetFunction f, XGaFloat64Multivector x, XGaFloat64Multivector a)
-        => f(XGaFloat64MultivectorJet.Variable(x, a)).Derivative();
+        => Along(Lift(f), x, a, 1).Derivative(1).Scalar();
 
     /// <summary>The derivative of a function of several multivectors, along one direction for each of them.</summary>
     public static XGaFloat64Multivector Differential(
@@ -69,36 +73,33 @@ public static class XGaFloat64Calculus
         if (x.Count != a.Count)
             throw new ArgumentException("Each argument needs a direction.");
 
-        return f(x.Zip(a, (v, d) => XGaFloat64MultivectorJet.Variable(v, d)).ToArray()).Derivative();
+        return new Evaluation(f, JetTruncation.Taylor(1), x, i => [(1, a[i])]).Derivative(1);
     }
 
     /// <summary>The value and the differential from one evaluation of F.</summary>
     public static (XGaFloat64Multivector Value, XGaFloat64Multivector Differential) ValueAndDifferential(
         JetFunction f, XGaFloat64Multivector x, XGaFloat64Multivector a)
     {
-        var result = f(XGaFloat64MultivectorJet.Variable(x, a));
+        var result = Along(f, x, a, 1);
 
-        return (result.Value, result.Derivative());
+        return (result.Derivative(0), result.Derivative(1));
     }
 
     /// <summary>(A ∗ ∂)^order F(X), the derivative of the given order along one direction.</summary>
     public static XGaFloat64Multivector HigherDifferential(JetFunction f, XGaFloat64Multivector x, XGaFloat64Multivector a, int order)
-        => f(XGaFloat64MultivectorJet.Variable(x, a, order)).Derivative(order);
+        => Along(f, x, a, order).Derivative(order);
 
     /// <summary>(A ∗ ∂)^order φ(X) for a function with real values.</summary>
     public static double HigherDifferential(ScalarJetFunction f, XGaFloat64Multivector x, XGaFloat64Multivector a, int order)
-        => f(XGaFloat64MultivectorJet.Variable(x, a, order)).Derivative(order);
+        => Along(Lift(f), x, a, order).Derivative(order).Scalar();
 
     /// <summary>A₁∗∂ A₂∗∂ … F(X) for different directions. The order of the directions does not matter.</summary>
     public static XGaFloat64Multivector MixedDifferential(JetFunction f, XGaFloat64Multivector x, params XGaFloat64Multivector[] directions)
     {
         var truncation = JetTruncation.Multilinear(directions.Length);
-        var c = new XGaFloat64Multivector[truncation.Size];
-        Array.Fill(c, x.Processor.ScalarZero);
-        c[0] = x;
-        for (var i = 0; i < directions.Length; i++) c[1 << i] = directions[i];
 
-        return f(new XGaFloat64MultivectorJet(truncation, c)).Derivative(truncation.Size - 1);
+        return new Evaluation(y => f(y[0]), truncation, [x], _ => directions.Select((d, i) => (1 << i, d)))
+            .Derivative(truncation.Size - 1);
     }
 
     // ------------------------------------------------------------------------------------- bases and reciprocal blades
@@ -210,7 +211,8 @@ public static class XGaFloat64Calculus
         DerivativePairing pairing, Func<XGaFloat64KVector, XGaFloat64Multivector, XGaFloat64Multivector> term)
     {
         var basis = BasisAndReciprocals(frame.Count == 0 ? frame : OrthogonalFrame(frame, pairing), grades, pairing);
-        var result = f(XGaFloat64MultivectorJet.FromDirections(x, basis.Select(b => b.Blade)));
+        var result = new Evaluation(y => f(y[0]), JetTruncation.Directions(basis.Count), [x],
+            _ => basis.Select((b, i) => (i + 1, (XGaFloat64Multivector)b.Blade)));
         XGaFloat64Multivector sum = x.Processor.ScalarZero;
         for (var i = 0; i < basis.Count; i++)
         {
@@ -324,18 +326,9 @@ public static class XGaFloat64Calculus
             if (index.Distinct().Count() == r) // the outer product of equal reciprocal vectors is zero
             {
                 XGaFloat64Multivector up = processor.ScalarOne;
-                var jets = new XGaFloat64MultivectorJet[r];
-                for (var i = 0; i < r; i++)
-                {
-                    var c = new XGaFloat64Multivector[truncation.Size];
-                    Array.Fill(c, processor.ScalarZero);
-                    c[0] = vectors[i];
-                    c[1 << i] = frame[index[i]];
-                    jets[i] = new XGaFloat64MultivectorJet(truncation, c);
-                    up = ((XGaFloat64Multivector)reciprocal[index[i]]).Op(up);
-                }
-
-                sum = sum.Add(up.Gp(f(jets).Derivative(truncation.Size - 1)));
+                foreach (var i in index) up = ((XGaFloat64Multivector)reciprocal[i]).Op(up);
+                var result = new Evaluation(f, truncation, vectors, i => [(1 << i, frame[index[i]])]);
+                sum = sum.Add(up.Gp(result.Derivative(truncation.Size - 1)));
             }
 
             var j = r - 1;
@@ -363,8 +356,8 @@ public static class XGaFloat64Calculus
 
         var outputs = Blades(outputGrades);
         var position = outputs.Select((b, i) => (b, i)).ToDictionary(p => p.b, p => p.i);
-        var result = f(XGaFloat64MultivectorJet.FromDirections(
-            x, inputs.Select(b => (XGaFloat64Multivector)x.Processor.KVectorTerm(b, 1))));
+        var result = new Evaluation(y => f(y[0]), JetTruncation.Directions(inputs.Length), [x],
+            _ => inputs.Select((b, i) => (i + 1, (XGaFloat64Multivector)x.Processor.KVectorTerm(b, 1))));
 
         var matrix = new DenseMatrix(outputs.Length, inputs.Length);
         for (var j = 0; j < inputs.Length; j++)

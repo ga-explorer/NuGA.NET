@@ -38,6 +38,7 @@ var second = XGaFloat64Calculus.HigherDifferential(y => y.Inverse(), x, a, 2);
   frame of the subspace in which the variable moves.
 * The sums need reciprocal vectors, which a degenerate metric does not have. There they throw
   `InvalidOperationException`, unless you pass `DerivativePairing.Euclidean`.
+* The operators can be nested: `Curl(y => Curl(f, y, n), x, n)` is an exact second derivative.
 * Fixed multivectors can be arguments of the methods of a jet. To call a method on a fixed multivector `m`, write
   `XGaFloat64MultivectorJet.Constant(y.Truncation, m)`.
 
@@ -84,3 +85,38 @@ var laplacian = surface.At(p.Position).Laplacian(y => y[0] * y[2]);
 
 For blades, bivectors and similitudes in many dimensions use `QuadraticSpaces/Calculus`, whose cost is polynomial in the
 dimension. `Validations/MultivectorCalculusAccuracyEvaluator.cs` compares the derivatives with a 128-bit reference.
+
+## Integrals
+
+`XGaFloat64IntegrationDomain` is an oriented curve, surface or solid in the vectors of a processor, or a mesh of flat pieces.
+It is in the namespace `NuGA.NET.GeometricAlgebra.Calculus.Integration`. The integrals of differential forms are in
+[`Forms`](../Forms/README.md).
+
+```csharp
+var ga = XGaFloat64Processor.Euclidean;
+var origin = ga.VectorZero;
+
+// Mass and inertia of a steel body from the triangles of its surface
+var surface = XGaFloat64IntegrationDomain.Mesh(ga,
+    [[0, 0, 0], [0.3, 0, 0], [0, 0.3, 0], [0, 0, 0.3]], [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]);
+var body = surface.GetCone(origin).GetMoments(_ => 7850, isSigned: true);
+var mass = body.Mass;                                                   // 35.325 kg
+var row = body.GetInertia().GetMatrix().Row(0);                                   // 0.2384, 0.0397, 0.0397 kg m²
+```
+
+| Member | Purpose |
+| --- | --- |
+| `FromParametrization(processor, n, f, bounds, periodic, isSimplex)` | The points f(u₁, …, uₘ) for coordinates between the bounds. The coordinates and the result carry derivatives. `periodic` says which coordinates close on themselves. |
+| `Curve(processor, n, f, start, end, isPeriodic)` | The curve f(t). |
+| `Simplex`, `Polyline`, `Box` | Flat pieces: a triangle or a tetrahedron, the segments between points, and a rectangle or a brick. |
+| `Mesh(processor, points, simplices)` | A mesh of segments, triangles or tetrahedra. The order of the corners gives the orientation. |
+| Operators | Sums and differences of domains, and the opposite orientation. |
+| `GetBoundary()`, `GetCone(apex)` | The oriented boundary, or null, and all segments from a point to the domain. The cone of a closed surface with outward orientation is the solid inside. |
+| `Integrate(f, order)`, `IntegrateDirected(f, order)` | ∫ f(x) of numbers or multivectors with the length, area or volume, and ∫ f(x, dX) of a function that is linear in the directed measure. |
+| `IntegrateAdaptive`, `IntegrateDirectedAdaptive` | The same with an `IntegralEstimate<T>`: `Value`, `Error`, `Evaluations` and `HasConverged`. The options are `AdaptiveIntegrationOptions`. |
+| `GetMeasure()`, `GetDirectedMeasure()` | The length, area or volume, and ∫ dX. |
+| `GetMoments(density, isSigned, order)` | `XGaFloat64Moments` with `Mass`, `Centroid`, `GetSecondMoment(point)` and `GetInertia(point)`, a `BilinearForm`. `isSigned` counts pieces with the opposite orientation as negative, as the cone of a surface needs it. |
+
+* `order` is the number of Gauss nodes for each coordinate, by default 8. A periodic coordinate gets four times as many nodes,
+  at equal distances. `QuadratureRule` has the rules.
+* A fixed order has no error estimate. Use the adaptive methods for functions with peaks or corners.

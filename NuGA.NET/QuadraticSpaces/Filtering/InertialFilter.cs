@@ -23,6 +23,7 @@ public sealed class InertialFilter : KalmanFilter<(CanonicalSimilitude First, Re
     private static readonly VectorStates Biases6 = new(6);
     private readonly RealVector _gravity;
     private ExtendedPoseStates _poses;
+    private (RealVector AngularVelocity, RealVector Acceleration, double Time)? _lastStep;
 
     /// <summary>A filter with a first estimate.</summary>
     /// <param name="pose">The extended pose, with its error on the body side.</param>
@@ -34,14 +35,22 @@ public sealed class InertialFilter : KalmanFilter<(CanonicalSimilitude First, Re
     /// <param name="gate">The probability of the outlier test, such as 0.999, or null for no test.</param>
     /// <param name="keepsHistory">False if the smoother is not needed.</param>
     /// <param name="loss">The loss that lowers the influence of wrong measurements, or null for normal errors.</param>
+    /// <param name="hasConingCorrection">The value of <see cref="HasConingCorrection"/>.</param>
     public InertialFilter(Gaussian<CanonicalSimilitude, PoseTangent> pose, Gaussian<RealVector, EuclideanVectorTangent>? biases = null,
         RealVector? gravity = null, UpdateMode mode = UpdateMode.Iterated, double? gate = null, bool keepsHistory = true,
-        RobustLoss? loss = null)
+        RobustLoss? loss = null, bool hasConingCorrection = false)
         : base(Join(pose, biases ?? Gaussian.OfVector(new DenseVector(6))), mode, gate, keepsHistory, loss)
     {
         _poses = (ExtendedPoseStates)pose.States;
         _gravity = gravity ?? DenseVector.OfArray([0, 0, -9.80665]);
+        HasConingCorrection = hasConingCorrection;
     }
+
+    /// <summary>
+    /// True if a step takes into account that the angular velocity and the acceleration change during the step.
+    /// </summary>
+    /// <remarks>Their slopes come from the difference to the step before, so this needs steps that follow each other without a gap.</remarks>
+    public bool HasConingCorrection { get; }
 
     private static Gaussian<(CanonicalSimilitude First, RealVector Second), (PoseTangent First, EuclideanVectorTangent Second)> Join(
         Gaussian<CanonicalSimilitude, PoseTangent> pose, Gaussian<RealVector, EuclideanVectorTangent> biases)
@@ -100,9 +109,17 @@ public sealed class InertialFilter : KalmanFilter<(CanonicalSimilitude First, Re
     public void PredictInertial(RealVector angularVelocity, RealVector acceleration, double time, Covariance? noise = null, Covariance? biasNoise = null)
     {
         var (q, change, s, n) = (noise?.For(6) ?? Covariance.Zero(6), biasNoise?.For(6) ?? Covariance.Zero(6), _poses, _poses.Dimension);
+        (RealVector, RealVector)? slopes = null;
+        if (HasConingCorrection)
+        {
+            if (_lastStep is var (w0, a0, time0))
+                slopes = (2.0 / (time + time0) * (angularVelocity - w0), 2.0 / (time + time0) * (acceleration - a0));
+            _lastStep = (angularVelocity.Clone(), acceleration.Clone(), time);
+        }
+
         Predict(x =>
         {
-            var (y, f, g) = s.GetInertialStep(x.First, angularVelocity - x.Second.SubVector(0, 3), acceleration - x.Second.SubVector(3, 3), time, _gravity);
+            var (y, f, g) = s.GetInertialStep(x.First, angularVelocity - x.Second.SubVector(0, 3), acceleration - x.Second.SubVector(3, 3), time, _gravity, slopes);
             var full = DenseMatrix.CreateIdentity(n + 6);
             full.SetSubMatrix(0, 0, f);
             full.SetSubMatrix(0, n, -g);

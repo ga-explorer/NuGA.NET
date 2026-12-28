@@ -6,6 +6,7 @@ using NuGA.NET.QuadraticSpaces.Spaces;
 namespace NuGA.NET.QuadraticSpaces.Outermorphisms;
 
 using RealMatrix = MathNet.Numerics.LinearAlgebra.Matrix<double>;
+using RealVector = MathNet.Numerics.LinearAlgebra.Vector<double>;
 
 /// <summary>The outermorphism of a linear operator, which maps a quadratic space to itself.</summary>
 /// <typeparam name="TSpace">The class of the space.</typeparam>
@@ -131,6 +132,83 @@ public sealed class Outermorphism<TSpace> : Outermorphism<TSpace, TSpace>
            | If(IsSkewAdjoint(), OutermorphismKinds.SkewAdjoint)
            | If(!Space.IsDegenerate && IsNormal(), OutermorphismKinds.Normal);
 
+    /// <summary>The smallest k > 0 with fᵏ = 1, or null if there is none up to a limit.</summary>
+    /// <param name="maxOrder">The limit.</param>
+    public int? GetOrder(int maxOrder = 120)
+    {
+        // All powers of a map of finite order are bounded, so an eigenvalue with another size settles it.
+        if (Matrix.Evd().EigenValues.Any(e => Math.Abs(e.Magnitude - 1.0) > 1e-3)) return null;
+
+        var (identity, size) = (DenseMatrix.CreateIdentity(Space.Dimensions), Matrix.FrobeniusNorm());
+        RealMatrix power = Matrix;
+        var largest = size;
+        for (var k = 1; k <= maxOrder; k++)
+        {
+            if (IsNear(power - identity, Math.Max(1.0, largest * size))) return k;
+            power *= Matrix;
+            largest = Math.Max(largest, power.FrobeniusNorm());
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// True if the map returns to the identity after at most <paramref name="maxOrder"/> steps. See <see cref="GetOrder"/>.
+    /// </summary>
+    public bool IsFiniteOrder(int maxOrder = 120) => GetOrder(maxOrder) is not null;
+
+    /// <summary>The same map for another observer, g ∘ f ∘ g⁻¹ for an invertible map g from this space to the one of the observer.</summary>
+    public Outermorphism<TOtherSpace> ConjugateBy<TOtherSpace>(Outermorphism<TSpace, TOtherSpace> change) where TOtherSpace : QuadraticSpaceBase
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var result = change.Compose<TSpace>(this).Compose(change.Inverse());
+
+        return new Outermorphism<TOtherSpace>(change.OutputSpace, result.Matrix, result.KnownInverse);
+    }
+
+    /// <summary>The map f/|det f|^(1/n), whose determinant is 1 or −1. In mechanics it is the isochoric part of a deformation.</summary>
+    /// <exception cref="InvalidOperationException">The map is singular.</exception>
+    public Outermorphism<TSpace> VolumePreservingPart()
+    {
+        var (sign, size) = SignAndLogDeterminant();
+        if (sign == 0) throw new InvalidOperationException("The map is singular, so it has no volume-preserving part.");
+        var factor = Math.Exp(-size / Matrix.RowCount);
+
+        return new Outermorphism<TSpace>(Space, factor * Matrix, KnownInverse is null ? null : KnownInverse / factor);
+    }
+
+    /// <summary>The parts f = boost ∘ rotation for an observer in a Lorentzian space.</summary>
+    /// <remarks>The rotation keeps the observer, and the boost turns the observer into its image.</remarks>
+    /// <param name="observer">The vector of the time axis of the observer.</param>
+    /// <exception cref="ArgumentException">The observer is not a timelike vector of a space with one time dimension.</exception>
+    /// <exception cref="InvalidOperationException">The map is not an isometry, or it reverses the time direction.</exception>
+    public BoostAndRotation<TSpace> BoostAndRotation(RealVector observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        if (observer.Count != Space.Dimensions) throw new ArgumentException("The observer must have the dimension of the space.", nameof(observer));
+
+        var (p, q, r) = Space.Signature;
+        var square = Space.InnerProduct(observer, observer);
+        if (r > 0 || !((q == 1 && square < 0.0) || (p == 1 && square > 0.0)))
+            throw new ArgumentException("The observer must be a timelike vector of a space with one time dimension.", nameof(observer));
+        if (!IsIsometry()) throw new InvalidOperationException("The map is not an isometry.");
+
+        double sign = Math.Sign(square);
+        var u = observer / Math.Sqrt(Math.Abs(square));
+        var v = MapVector(u);
+        if (!(sign * Space.InnerProduct(u, v) > 0.0)) throw new InvalidOperationException("The map reverses the time direction of the observer.");
+
+        var d = v - u;
+        var rapidity = 2.0 * Math.Asinh(0.5 * Math.Sqrt(Math.Max(-sign * Space.InnerProduct(d, d), 0.0)));
+        // The reflection in the hyperplane of u and then the one of u + v take u to v and keep all vectors orthogonal to both.
+        var boost = Outermorphism.HyperplaneReflection(Space, u + v) * Outermorphism.HyperplaneReflection(Space, u);
+        var velocity = v / Math.Cosh(rapidity) - u;
+        var w = velocity * (rapidity == 0.0 ? 1.0 : rapidity / Math.Tanh(rapidity));
+        var generator = sign * (w.OuterProduct(Space.GetMetricWeightedVector(u)) - u.OuterProduct(Space.GetMetricWeightedVector(w)));
+
+        return new BoostAndRotation<TSpace>(u, boost, boost.Inverse() * this, rapidity, velocity, new OuterDerivation<TSpace>(Space, generator));
+    }
+
     // ------------------------------------------------------------------------------------------------------- invariants
 
     /// <summary>The sum of the eigenvalues.</summary>
@@ -181,3 +259,17 @@ public sealed class Outermorphism<TSpace> : Outermorphism<TSpace, TSpace>
     public XGaFloat64LinearMapOutermorphism ToXGaOutermorphism()
         => (InputAlgebra.ToProcessorMatrix * Matrix * InputAlgebra.ToCoordinatesMatrix).ColumnsToOutermorphism(InputAlgebra.Processor);
 }
+
+/// <summary>The parts f = boost ∘ rotation of an isometry of a Lorentzian space for one observer.</summary>
+/// <param name="Observer">The unit vector of the time axis of the observer.</param>
+/// <param name="Boost">The boost, which acts last.</param>
+/// <param name="Rotation">The rotation or rotoreflection of the space of the observer, which acts first.</param>
+/// <param name="Rapidity">The angle φ of the boost. It is not negative.</param>
+/// <param name="Velocity">
+/// The velocity of the image of the observer in units of the speed of light. It is orthogonal to the observer and has the length tanh φ.
+/// </param>
+/// <param name="Generator">The derivation whose exponential is the boost. The method SkewBivector gives its bivector.</param>
+public sealed record BoostAndRotation<TSpace>(
+    RealVector Observer, Outermorphism<TSpace> Boost, Outermorphism<TSpace> Rotation, double Rapidity, RealVector Velocity,
+    OuterDerivation<TSpace> Generator)
+    where TSpace : QuadraticSpaceBase;

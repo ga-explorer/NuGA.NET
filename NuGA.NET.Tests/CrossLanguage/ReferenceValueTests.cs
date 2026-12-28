@@ -350,6 +350,9 @@ public partial class ReferenceValueTests
         AddSymmetricFiltering();
         AddRobustFiltering();
         AddOutermorphisms();
+        AddMapOperations();
+        AddForms();
+        AddIntegration();
 
         if (Environment.GetEnvironmentVariable("NUGA_WRITE_REFERENCE") == "1")
         {

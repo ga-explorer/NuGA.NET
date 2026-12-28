@@ -165,6 +165,75 @@ public static class OuterDerivation
         where TSimilitude : QuadraticSimilitude<TSpace, TSubspace, TBivector, TSimilitude>
         => new(bivector.BaseSpace, bivector.GetIsometryGeneratorMatrix());
 
+    /// <summary>The flow from one time to another one of a derivation that depends on the time.</summary>
+    /// <remarks>
+    /// The result is the map Φ with X(end) = Φ(X(start)) for X′ = D(t)(X). Each step uses the Magnus expansion of fourth order: D at two
+    /// times and one commutator. The error falls with the fourth power of the number of steps. If all D(t) generate isometries, the
+    /// result is an isometry for any number of steps.
+    /// </remarks>
+    /// <param name="derivation">The derivation D(t).</param>
+    /// <param name="start">The first time.</param>
+    /// <param name="end">The last time.</param>
+    /// <param name="steps">The number of steps.</param>
+    public static Outermorphism<TSpace> MagnusExp<TSpace>(Func<double, OuterDerivation<TSpace>> derivation, double start, double end, int steps = 1)
+        where TSpace : QuadraticSpaceBase
+    {
+        ArgumentNullException.ThrowIfNull(derivation);
+        ArgumentOutOfRangeException.ThrowIfLessThan(steps, 1);
+
+        return Magnus(derivation, Enumerable.Range(0, steps + 1).Select(i => start + i * ((end - start) / steps)).ToArray());
+    }
+
+    /// <summary>The flow from the first to the last time of a derivation that is known at some times.</summary>
+    /// <remarks>
+    /// Between the samples the derivation is a cubic polynomial through the four nearest ones, so the error falls with the fourth power of
+    /// their distance.
+    /// </remarks>
+    /// <param name="times">The times, at least two, in ascending order.</param>
+    /// <param name="derivations">The derivations at these times.</param>
+    public static Outermorphism<TSpace> MagnusExp<TSpace>(IReadOnlyList<double> times, IReadOnlyList<OuterDerivation<TSpace>> derivations)
+        where TSpace : QuadraticSpaceBase
+    {
+        ArgumentNullException.ThrowIfNull(times);
+        ArgumentNullException.ThrowIfNull(derivations);
+        var t = times.ToArray();
+        if (t.Length < 2 || t.Length != derivations.Count || Enumerable.Range(1, t.Length - 1).Any(i => !(t[i] > t[i - 1])))
+            throw new ArgumentException("Expected at least two samples with ascending times.");
+        var space = derivations[0].Space;
+        foreach (var d in derivations) RequireMember(space, d.Space);
+
+        return Magnus(time =>
+        {
+            var count = Math.Min(4, t.Length);
+            var next = Array.FindIndex(t, x => x >= time);
+            var first = Math.Clamp(Math.Clamp(next - 1, 0, t.Length - 2) - 1, 0, t.Length - count);
+            RealMatrix sum = new DenseMatrix(space.Dimensions, space.Dimensions);
+            for (var i = first; i < first + count; i++)
+            {
+                var factor = 1.0;
+                for (var j = first; j < first + count; j++)
+                    if (j != i) factor *= (time - t[j]) / (t[i] - t[j]);
+                sum += factor * derivations[i].Matrix;
+            }
+
+            return new OuterDerivation<TSpace>(space, sum);
+        }, t);
+    }
+
+    private static Outermorphism<TSpace> Magnus<TSpace>(Func<double, OuterDerivation<TSpace>> derivation, double[] times) where TSpace : QuadraticSpaceBase
+    {
+        Outermorphism<TSpace>? result = null;
+        for (var i = 1; i < times.Length; i++)
+        {
+            var (h, middle) = (times[i] - times[i - 1], 0.5 * (times[i] + times[i - 1]));
+            var (a, b) = (derivation(middle - h * Math.Sqrt(3.0) / 6.0), derivation(middle + h * Math.Sqrt(3.0) / 6.0));
+            var step = (0.5 * h * (a + b) + Math.Sqrt(3.0) / 12.0 * h * h * b.Commutator(a)).Exp();
+            result = result is null ? step : step * result;
+        }
+
+        return result!;
+    }
+
     private static void RequireMember(QuadraticSpaceBase space, QuadraticSpaceBase objectSpace)
     {
         if (!OutermorphismCore.HaveSameMetric(space, objectSpace))

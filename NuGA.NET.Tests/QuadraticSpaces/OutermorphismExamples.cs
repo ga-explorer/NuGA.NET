@@ -1,6 +1,7 @@
 using MathNet.Numerics.LinearAlgebra.Double;
 using NuGA.NET.QuadraticSpaces.Estimation;
 using NuGA.NET.QuadraticSpaces.Filtering;
+using NuGA.NET.QuadraticSpaces.Forms;
 using NuGA.NET.QuadraticSpaces.Geometry;
 using NuGA.NET.QuadraticSpaces.Geometry.Calculus;
 using NuGA.NET.QuadraticSpaces.Outermorphisms;
@@ -116,6 +117,70 @@ public class OutermorphismExamples
         Assert.InRange((rotation - DenseMatrix.CreateIdentity(3)).L2Norm(), 0, 0.005);
         Assert.InRange((translation - DenseVector.OfArray([0.111, -0.19, 6.004])).L2Norm(), 0, 0.002);
         Assert.Equal(0.10, Math.Sqrt(uncertainty[0, 0]), 0.01);
+    }
+
+    [Fact]
+    public void EquationsMeansAndFlows()
+    {
+        var e3 = EuclideanQuadraticSpace.Euclidean(3);
+        var f = Outermorphism.FromMatrix(e3, DenseMatrix.OfArray(new double[,] { { 2, 1, 0 }, { 0, 1, 0.5 }, { 0, 0, 0.5 } }));
+        var solution = f.Solve(DenseVector.OfArray([3, 1.5, 0.5]));          // (1, 1, 1)
+        var condition = f.ConditionNumber(2);                                // 5.435 for areas
+        var distance = f.DistanceToIsometry();                               // 1.1978
+
+        // The mean of three deformations keeps the mean of the logarithms of their volumes.
+        Outermorphism<EuclideanQuadraticSpace> Stretch(params double[] s) => Outermorphism.FromMatrix(e3, DenseMatrix.OfDiagonalArray(s));
+        var mean = Outermorphism.GetMean([Stretch(1.1, 1, 1), Stretch(1, 1.2, 1), Stretch(1, 1, 0.9)], [2, 1, 1]);   // diagonal 1.0488, 1.0466, 0.974
+
+        // A body whose axis moves on a cone. The angular velocity changes during each step.
+        OuterDerivation<EuclideanQuadraticSpace> Turn(double t)
+        {
+            var (x, y, z) = (3 * Math.Cos(5 * t), 3 * Math.Sin(5 * t), 2);
+            return OuterDerivation.FromMatrix(e3, DenseMatrix.OfArray(new double[,] { { 0, -z, y }, { z, 0, -x }, { -y, x, 0 } }));
+        }
+        var attitude = OuterDerivation.MagnusExp(Turn, 0, 1, steps: 20);     // an error of 2e-5, and 9e-3 without the correction
+
+        // A Lorentz transformation, split for an observer
+        var space = CanonicalQuadraticSpace.FromSignature(3, 1, 0);
+        var g = OuterDerivation.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 0, -0.3, 0, 0.5 }, { 0.3, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0.5, 0, 0, 0 } })).Exp();
+        var parts = g.BoostAndRotation(DenseVector.OfArray([0, 0, 0, 1]));   // rapidity 0.4982, velocity (0.4557, 0.0675, 0, 0)
+
+        Assert.InRange((solution - 1).L2Norm(), 0, 1e-14);
+        Assert.Equal(5.435, condition, 1e-3);
+        Assert.Equal(1.1978, distance, 1e-4);
+        Assert.InRange((mean.GetMatrix().Diagonal() - DenseVector.OfArray([1.0488, 1.0466, 0.974])).L2Norm(), 0, 1e-4);
+        var exact = OuterDerivation.MagnusExp(Turn, 0, 1, 1000).GetMatrix();
+        Assert.InRange((attitude.GetMatrix() - exact).L2Norm(), 1e-6, 3e-5);
+        Assert.Equal(0.4982, parts.Rapidity, 1e-4);
+        Assert.InRange((parts.Velocity - DenseVector.OfArray([0.4557, 0.0675, 0, 0])).L2Norm(), 0, 1e-4);
+    }
+
+    [Fact]
+    public void VibrationsOfABuilding()
+    {
+        // A building with three floors. The masses are in tonnes, and the stiffnesses in MN/m.
+        var space = EuclideanQuadraticSpace.Euclidean(3);
+        var mass = BilinearForm.FromMatrix(space, DenseMatrix.OfDiagonalArray([20, 20, 15]));
+        var stiffness = BilinearForm.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 40, -20, 0 }, { -20, 35, -15 }, { 0, -15, 15 } }));
+        var energy = stiffness.EvaluateQuadratic(DenseVector.OfArray([0.01, 0.02, 0.03])) / 2;       // 0.00275 MJ
+
+        var modes = stiffness.GetPrincipalAxes(mass);                        // K v = λ M v
+        var frequencies = modes.Values.Select(v => Math.Sqrt(1000 * v) / (2 * Math.PI)).ToArray();   // 2.375, 6.099 and 8.802 Hz
+
+        // A model with two coordinates: the displacement of the roof, and the bending between the floors
+        var f = Outermorphism.FromMatrix(EuclideanQuadraticSpace.Euclidean(2), space, DenseMatrix.OfArray(new double[,] { { 0.4, 1 }, { 0.75, 0.5 }, { 1, -1 } }));
+        var small = stiffness.PullBack(f).GetPrincipalAxes(mass.PullBack(f));                        // 2.375 and 6.104 Hz
+
+        // Correlations that were measured one by one do not belong together. This is the nearest matrix that can be a covariance.
+        var measured = BilinearForm.FromMatrix(space, DenseMatrix.OfArray(new double[,] { { 1, 0.9, 0.2 }, { 0.9, 1, 0.9 }, { 0.2, 0.9, 1 } }));
+        var signature = measured.Signature;                                  // (2, 1, 0)
+        var nearest = measured.NearestPositive().GetMatrix();                // the first row is 1.0407, 0.8377, 0.2407
+
+        Assert.Equal(0.00275, energy, 1e-15);
+        Assert.Equal([2.375, 6.099, 8.802], frequencies.Select(x => Math.Round(x, 3)));
+        Assert.Equal([2.375, 6.104], small.Values.Select(v => Math.Round(Math.Sqrt(1000 * v) / (2 * Math.PI), 3)));
+        Assert.Equal((2, 1, 0), signature);
+        Assert.InRange((nearest.Row(0) - DenseVector.OfArray([1.0407, 0.8377, 0.2407])).L2Norm(), 0, 1e-4);
     }
 
     [Fact]

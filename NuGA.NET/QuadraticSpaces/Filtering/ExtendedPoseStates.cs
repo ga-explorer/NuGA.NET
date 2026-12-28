@@ -193,17 +193,41 @@ public sealed class ExtendedPoseStates : VersorStates<CanonicalSubspace, Canonic
     /// <param name="acceleration">The measured acceleration.</param>
     /// <param name="time">The time.</param>
     /// <param name="gravity">The acceleration of gravity in the world.</param>
-    /// <returns>The state, the derivative F by a change of x, and the derivative by the six numbers of the sensor.</returns>
+    /// <param name="slopes">
+    /// The changes per second of the angular velocity and of the acceleration, for values that change linearly around their given means, or
+    /// null for constant values. The first commutator of the Magnus expansion then corrects the result, and the error is of fifth order in
+    /// the time. This is the coning and sculling correction of inertial navigation.
+    /// </param>
+    /// <returns>
+    /// The state, the derivative F by a change of x, and the derivative by the six numbers of the sensor. The last one keeps the slopes
+    /// fixed, as for a bias.
+    /// </returns>
     public (CanonicalSimilitude State, RealMatrix Derivative, RealMatrix SensorDerivative) GetInertialStep(
-        CanonicalSimilitude x, RealVector angularVelocity, RealVector acceleration, double time, RealVector gravity)
+        CanonicalSimilitude x, RealVector angularVelocity, RealVector acceleration, double time, RealVector gravity,
+        (RealVector AngularVelocity, RealVector Acceleration)? slopes = null)
     {
         if (Count < 2) throw new InvalidOperationException("An inertial step needs a velocity and a position.");
         if (angularVelocity.Count != 3 || acceleration.Count != 3 || gravity.Count != 3) throw new ArgumentException("Expected vectors with 3 components.");
+
+        RealVector offset = new DenseVector(3);
+        var bySensor = new DenseMatrix(9, 6);
+        for (var i = 0; i < 6; i++) bySensor[i, i] = 1.0;
+        if (slopes is var (slopeW, slopeA))
+        {
+            // The correction is t²/12 times the commutator of L with its slope.
+            var (hatW, hatA) = (time * time / 12.0 * Hat(slopeW), time * time / 12.0 * Hat(slopeA));
+            bySensor.SetSubMatrix(0, 0, Identity(3) - hatW);
+            bySensor.SetSubMatrix(3, 3, Identity(3) - hatW);
+            bySensor.SetSubMatrix(3, 0, -hatA);
+            (angularVelocity, acceleration, offset) = (angularVelocity - hatW * angularVelocity,
+                acceleration - hatW * acceleration - hatA * angularVelocity, -time * time / 12.0 * slopeA);
+        }
 
         // The step is the matrix exp(L). It has the block [1 t; 0 1] below, which moves the position with the velocity.
         var step = new DenseMatrix(5, 5) { [3, 4] = time };
         step.SetSubMatrix(0, 0, time * Hat(angularVelocity));
         step.SetColumn(3, 0, 3, time * acceleration);
+        step.SetColumn(4, 0, 3, time * offset);
         var e = step.ExpViaPade().Result;
         var turn = e.SubMatrix(0, 3, 0, 3);
         var (r, t) = Decode(x);
@@ -221,12 +245,13 @@ public sealed class ExtendedPoseStates : VersorStates<CanonicalSubspace, Canonic
         }
 
         l.SetSubMatrix(3, 0, -time * Hat(acceleration));
+        l.SetSubMatrix(6, 0, -time * Hat(offset));
         var (exp, phi) = ExpAndPhi(l);
         var f = new DenseMatrix(Dimension, Dimension);
         f.SetSubMatrix(0, 0, exp);
         for (var i = 2; i < Count; i++) f.SetSubMatrix(3 + 3 * i, 3 + 3 * i, turn.Transpose());
         var g = new DenseMatrix(Dimension, 6);
-        g.SetSubMatrix(0, 0, time * phi.SubMatrix(0, 9, 0, 6));
+        g.SetSubMatrix(0, 0, time * phi * bySensor);
         if (IsBody) return (y, f, g);
 
         var up = GetAdjoint(y);

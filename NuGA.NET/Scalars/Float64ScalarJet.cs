@@ -79,19 +79,51 @@ public sealed class Float64ScalarJet : IQuadraticTangent<double>
 
     private Float64ScalarJet Map(Func<double, double> f) => new(Array.ConvertAll(_c, x => f(x)), Truncation);
 
-    private void Check(Float64ScalarJet other)
+    /// <summary>The same number in a product that begins with its truncation. It does not depend on the other variables.</summary>
+    internal Float64ScalarJet Embedded(JetTruncation truncation)
     {
-        if (!ReferenceEquals(Truncation, other.Truncation))
+        if (ReferenceEquals(Truncation, truncation)) return this;
+        var stride = Truncation.StrideIn(truncation);
+        if (stride == 0)
             throw new ArgumentException("The jets have different truncations.");
+
+        var c = new double[truncation.Size];
+        for (var i = 0; i < _c.Length; i++) c[i * stride] = _c[i];
+
+        return new Float64ScalarJet(c, truncation);
     }
 
-    private static double[] Zip(Float64ScalarJet a, Float64ScalarJet b, Func<double, double, double> f)
+    /// <summary>
+    /// Derivative k of the inner series of a <see cref="JetTruncation.Product"/>, as a series in the outer variables.
+    /// </summary>
+    public Float64ScalarJet InnerDerivative(int k = 1)
     {
-        a.Check(b);
+        var (outer, inner) = (Truncation.Outer, Truncation.Inner);
+        if (outer is null || inner is null)
+            throw new InvalidOperationException("The jet has no inner series.");
+
+        var c = new double[outer.Size];
+        for (var i = 0; i < c.Length; i++) c[i] = _c[i * inner.Size + k] * inner.Factors[k];
+
+        return new Float64ScalarJet(c, outer);
+    }
+
+    private static JetTruncation Align(ref Float64ScalarJet a, ref Float64ScalarJet b)
+    {
+        if (ReferenceEquals(a.Truncation, b.Truncation)) return a.Truncation;
+        var t = JetTruncation.Common(a.Truncation, b.Truncation);
+        (a, b) = (a.Embedded(t), b.Embedded(t));
+
+        return t;
+    }
+
+    private static Float64ScalarJet Zip(Float64ScalarJet a, Float64ScalarJet b, Func<double, double, double> f)
+    {
+        var t = Align(ref a, ref b);
         var c = new double[a._c.Length];
         for (var i = 0; i < c.Length; i++) c[i] = f(a._c[i], b._c[i]);
 
-        return c;
+        return new Float64ScalarJet(c, t);
     }
 
     private Float64ScalarJet WithValue(double value)
@@ -109,7 +141,7 @@ public sealed class Float64ScalarJet : IQuadraticTangent<double>
     public static Float64ScalarJet operator -(Float64ScalarJet a) => a.Map(x => -x);
 
     /// <summary>The sum.</summary>
-    public static Float64ScalarJet operator +(Float64ScalarJet a, Float64ScalarJet b) => new(Zip(a, b, (x, y) => x + y), a.Truncation);
+    public static Float64ScalarJet operator +(Float64ScalarJet a, Float64ScalarJet b) => Zip(a, b, (x, y) => x + y);
 
     /// <summary>The sum.</summary>
     public static Float64ScalarJet operator +(Float64ScalarJet a, double b) => a.WithValue(a.Value + b);
@@ -118,7 +150,7 @@ public sealed class Float64ScalarJet : IQuadraticTangent<double>
     public static Float64ScalarJet operator +(double a, Float64ScalarJet b) => b + a;
 
     /// <summary>The difference.</summary>
-    public static Float64ScalarJet operator -(Float64ScalarJet a, Float64ScalarJet b) => new(Zip(a, b, (x, y) => x - y), a.Truncation);
+    public static Float64ScalarJet operator -(Float64ScalarJet a, Float64ScalarJet b) => Zip(a, b, (x, y) => x - y);
 
     /// <summary>The difference.</summary>
     public static Float64ScalarJet operator -(Float64ScalarJet a, double b) => a.WithValue(a.Value - b);
@@ -135,7 +167,7 @@ public sealed class Float64ScalarJet : IQuadraticTangent<double>
     /// <summary>The product.</summary>
     public static Float64ScalarJet operator *(Float64ScalarJet a, Float64ScalarJet b)
     {
-        a.Check(b);
+        Align(ref a, ref b);
         var c = new double[a._c.Length];
         for (var k = 0; k < c.Length; k++)
             foreach (var (i, j) in a.Truncation.Pairs[k])
@@ -153,7 +185,7 @@ public sealed class Float64ScalarJet : IQuadraticTangent<double>
     /// <summary>The quotient.</summary>
     public static Float64ScalarJet operator /(Float64ScalarJet a, Float64ScalarJet b)
     {
-        a.Check(b);
+        Align(ref a, ref b);
         var q = new double[a._c.Length];
         for (var k = 0; k < q.Length; k++)
         {

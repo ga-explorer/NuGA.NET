@@ -25,10 +25,10 @@ NuGA.NET is the original implementation of NuGA. It grew out of the `QuadraticSp
 [GeometricAlgebraFulcrumLib](https://github.com/ga-explorer/GeometricAlgebraFulcrumLib), and is now
 developed together with its Python port [NuGApy](https://github.com/ga-explorer/NuGApy).
 
-This is version **0.13.0**. NuGA.NET is one of five libraries with the same capabilities, in C#,
+This is version **0.15.0**. NuGA.NET is one of five libraries with the same capabilities, in C#,
 Python, Julia, MATLAB and Rust/TypeScript: see [The NuGA family](#the-nuga-family).
 
-**Contents:** [The NuGA family](#the-nuga-family) · [What's new](#whats-new-in-v0130) · [Why NuGA.NET?](#why-nuganet) · [Space families](#the-space-families) · [Library map](#library-map) · [Installation](#installation) · [Quick start](#quick-start) · [Numerics](#numerics) · [Geometry](#geometry-on-top-pga-cga-and-affine-subspaces) · [Multivectors, symmetry, rigid motions](#full-multivectors-symmetry-operators-and-rigid-motions) · [Calculus and estimation](#geometric-calculus-and-estimation) · [Kalman filters](#kalman-filters) · [Symmetric systems and signals](#symmetric-systems-and-signals) · [Working in C#](#working-in-c) · [Conventions](#conventions) · [Tests and validations](#tests-and-validations) · [Documentation](#documentation) · [Repository layout](#repository-layout) · [Background](#background-and-related-work) · [Citation](#citation) · [License](#license)
+**Contents:** [The NuGA family](#the-nuga-family) · [What's new](#whats-new-in-v0150) · [Why NuGA.NET?](#why-nuganet) · [Space families](#the-space-families) · [Library map](#library-map) · [Installation](#installation) · [Quick start](#quick-start) · [Numerics](#numerics) · [Geometry](#geometry-on-top-pga-cga-and-affine-subspaces) · [Multivectors, symmetry, rigid motions](#full-multivectors-symmetry-operators-and-rigid-motions) · [Calculus and estimation](#geometric-calculus-and-estimation) · [Kalman filters](#kalman-filters) · [Symmetric systems and signals](#symmetric-systems-and-signals) · [Working in C#](#working-in-c) · [Conventions](#conventions) · [Tests and validations](#tests-and-validations) · [Documentation](#documentation) · [Repository layout](#repository-layout) · [Background](#background-and-related-work) · [Citation](#citation) · [License](#license)
 
 ## The NuGA family
 
@@ -46,34 +46,23 @@ The five libraries have the same version number, the same capabilities and simil
 examples on this page give the same numbers in each of them. NuGA.NET computes a file of reference
 values, and NuGApy records test cases for random inputs. The tests of the other libraries read both.
 
-## What's new in v0.13.0
+## What's new in v0.15.0
 
-- **The parts of a linear map.** `SingularValueDecomposition` and `PolarDecomposition` split a map into
-  stretches and an isometry, for the metrics of both spaces. `Pseudoinverse` gives the best
-  estimate from weighted measurements, and `LowRankApproximation` the closest simpler map.
-- **Flows.** `OuterDerivation<TSpace>` is the constant velocity of a linear flow. Its exponential is a map,
-  and the logarithm of a map gives it back. `FractionalPower` and `Interpolate` use both.
-- **Fits.** `ProjectiveMapFit` and `OutermorphismFit` find affine maps, homographies, cameras and
-  other linear maps from measured points and lines, with robust losses and with the uncertainty of
-  the result. `GetCameraParameters` gives the calibration and the pose of a camera.
-- **Classification.** `IsAutomorphism`, `IsIsometry`, `IsSimilitude` and 15 more tests, or all of
-  them in one step with `Classify`.
-- **Invariants.** `Determinant`, `SignAndLogDeterminant`, `Adjugate`, `VolumeFactor`, the
-  trace and `CharacteristicCoefficients`.
-- **Conversion to similitudes.** `ToSimilitude` works between two spaces too, if they have the same
-  metric matrix. `NearestSimilitude` gives the closest similitude of any invertible map.
-- **Also new:** `SymmetricPart`, `SkewBivector`, `Restrict` (to a subspace) and `DirectSum`.
-- **All five libraries.** NuGA.jl, NuGA-MATLAB and NuGA-Rust now have the linear maps of 0.12.0 and
-  0.13.0 too.
+- **Integrals.** `XGaFloat64IntegrationDomain` is an oriented curve, surface or solid, from a formula or from a
+  mesh of flat pieces. It integrates numbers, multivectors and forms, and `IntegrateAdaptive` also
+  gives an error estimate. `GetMoments` has the mass, the centroid and the inertia. The `GetCone` of a
+  closed surface is the solid inside, so the triangles of a surface are enough. See
+  [Integrals and differential forms](#integrals-and-differential-forms).
+- **Alternating forms.** `XGaFloat64AlternatingForm` holds linear forms and forms of higher degree, with
+  the wedge product, the pullback and the Hodge dual. The values and the pullback also work in PGA.
+- **Differential forms.** `XGaFloat64DifferentialForm` has an exact `ExteriorDerivative`, the
+  Laplacian, the pullback along a map, integrals with the sign of Stokes' theorem, and the
+  `GetPotential` of a closed form.
+- **Derivatives of derivatives.** The operators of the calculus can be nested, as in
+  `Curl(y => Curl(f, y, n), x, n)`.
 
-Version 0.12.0 introduced the linear maps between two spaces, affine maps, homographies and cameras for
-PGA, camera measurements for Kalman filters, and reduced Clarke transforms. See
-[Linear maps between spaces](#linear-maps-between-spaces).
-
-Full multivectors, symmetry operators and dual quaternions came with version 0.6, geometric calculus
-with 0.7 and 0.8, estimation with 0.8, Kalman filters with 0.9, symmetric systems with 0.10,
-and robust updates and unknown noise with 0.11. The
-[NuGApy release notes](https://github.com/ga-explorer/NuGApy/releases) describe these versions.
+Version 0.14.0 introduced [bilinear forms](#bilinear-forms), the solution of equations, means and the
+uncertainty of [linear maps](#linear-maps-between-spaces).
 
 ## Why NuGA.NET?
 
@@ -131,6 +120,8 @@ One project (`net10.0`) with these namespaces, all under `NuGA.NET`:
 | Spaces, blades, bivectors and similitudes of the five families | `QuadraticSpaces.Spaces`, `.Subspaces`, `.Bivectors`, `.Similitudes` |
 | Converters between metrics and coordinate layouts | `QuadraticSpaces.Converters` |
 | Linear maps between two spaces | `QuadraticSpaces.Outermorphisms` |
+| Bilinear forms: inertias, stiffnesses, weights | `QuadraticSpaces.Forms` |
+| Alternating and differential forms, and integrals over curves, surfaces, solids and meshes | `GeometricAlgebra.Forms`, `GeometricAlgebra.Calculus.Integration` |
 | PGA, CGA, affine subspaces, cameras | `QuadraticSpaces.Geometry` |
 | Sparse full multivectors in any metric, rotors, versors, outermorphisms, frames | `GeometricAlgebra` (the `XGa` classes: sparse multivectors over an unbounded basis, with Euclidean, projective, conformal or any other `Cl(p, q, r)` metric) |
 | Quaternions, dual quaternions, and linear maps stored by planes and directions | `LinearAlgebra` (also vectors in 2D, 3D, 4D and N-D, angles, frames) |
@@ -329,6 +320,32 @@ var weight = found.Weights[3];                                          // → 0
 The [README of the outermorphisms](NuGA.NET/QuadraticSpaces/Outermorphisms/README.md) has the complete
 examples of the voltage-current bivector and of a camera pose from points and lines.
 
+### Bilinear forms
+
+A bilinear form is a number `b(x, y)` that is linear in two vectors. Here the masses and the
+stiffnesses of a building with three floors are two forms, and their common axes are the modes of its
+vibration. The numbers are only an example, in tonnes and MN/m.
+
+```csharp
+using NuGA.NET.QuadraticSpaces.Forms;
+
+var floors = EuclideanQuadraticSpace.Euclidean(3);
+var mass = BilinearForm.FromMatrix(floors, DenseMatrix.OfDiagonalArray([20, 20, 15]));
+var stiffness = BilinearForm.FromMatrix(floors, DenseMatrix.OfArray(new double[,] { { 40, -20, 0 }, { -20, 35, -15 }, { 0, -15, 15 } }));
+stiffness.EvaluateQuadratic(DenseVector.OfArray([0.01, 0.02, 0.03]));    // → 0.0055, twice the energy in MJ
+var modes = stiffness.GetPrincipalAxes(mass);                            // K v = λ M v
+modes.Values.Select(v => Math.Sqrt(1000 * v) / (2 * Math.PI));           // → 2.375, 6.099, 8.802 Hz
+
+// Correlations that were measured one by one do not belong together. The nearest covariance matrix:
+var measured = BilinearForm.FromMatrix(floors, DenseMatrix.OfArray(new double[,] { { 1, 0.9, 0.2 }, { 0.9, 1, 0.9 }, { 0.2, 0.9, 1 } }));
+var signature = measured.Signature;                                      // → (2, 1, 0)
+measured.NearestPositive().GetMatrix().Row(0);                           // → 1.0407, 0.8377, 0.2407
+```
+
+- The values of a form do not depend on the metric, so it works in every space, including the one of PGA.
+  The principal axes need a positive definite metric or second form.
+- A bivector is a skew form. A symmetric form has no blade, which is why it has its own class.
+
 ## Full multivectors, symmetry operators, and rigid motions
 
 Multivectors hold only their nonzero terms, in any metric, with rotors, versors, outermorphisms and
@@ -359,6 +376,7 @@ derivatives are exact up to rounding, and there is no step size to choose.
 | Derivatives of functions of vectors, bivectors, blades and similitudes, in all five families; shortest paths between subspaces and parallel transport | `e3.GetCalculus()` (`QuadraticSpaceCalculus`) |
 | Curved surfaces: covariant derivatives, shape operator, curvature | `XGaFloat64VectorManifold` |
 | Rates of points, lines, planes, circles, spheres and motions in PGA and CGA, and velocities of moving bodies | the methods of the PGA and CGA spaces accept arguments with rates; `DecodeMotion`, `GetVelocity`, `RigidVelocity` |
+| Integrals over curves, surfaces, solids and meshes; alternating and differential forms | `XGaFloat64IntegrationDomain`, `XGaFloat64DifferentialForm` |
 | Fits of flats, circles and spheres | `FittedObjects` |
 | Fits of motors, similarities and conformal maps | `TransformationFit`, `LeastSquares` |
 | Fits of linear maps, affine maps, homographies and cameras, from points and lines | `ProjectiveMapFit`, `OutermorphismFit` |
@@ -376,6 +394,45 @@ RealVector[] measured = [V(1, 0, 0), V(1, 1, 0.01), V(-1, 0, 0), V(1, 0, 3)];
 var fit = TransformationFit.Create(pga).FitPoints(points, measured);
 pga.DecodeMotion(fit.Transformation).Translation;                       // → (1.0005, 0.0011, 0.0025)
 ```
+
+### Integrals and differential forms
+
+An integration domain is an oriented curve, surface or solid. A differential form is a function that
+such a domain can integrate: a force along a path, a flux through a surface, or a density in a solid.
+The numbers of these examples are not measured.
+
+```csharp
+using NuGA.NET.GeometricAlgebra.Calculus.Integration;
+using NuGA.NET.GeometricAlgebra.Forms;
+using static System.Math;
+
+XGaFloat64Vector[] e = [ga.Vector(1, 0, 0), ga.Vector(0, 1, 0), ga.Vector(0, 0, 1)];
+var origin = ga.VectorZero;
+// Faraday's law for a ring of 10 cm, in a magnetic field along its axis that falls by 50π T/s
+var electric = XGaFloat64DifferentialForm.FromComponents(ga, 3, 1, ([0], x => x[1] * (-25 * PI)), ([1], x => x[0] * (25 * PI)));
+var disk = XGaFloat64IntegrationDomain.FromParametrization(ga, 3,
+    u => XGaFloat64MultivectorJet.FromScalar(e[0], u[0] * u[1].Cos()) + XGaFloat64MultivectorJet.FromScalar(e[1], u[0] * u[1].Sin()),
+    [(0, 0.1), (0, 2 * PI)], [false, true]);
+electric.Integrate(disk.GetBoundary()!);                                // → 4.9348 V along the ring
+electric.ExteriorDerivative().Integrate(disk);                          // → 4.9348, the same through the disk
+
+// The area that a three-phase voltage sweeps in one period. A drop in phase 2 tilts its plane.
+var period = XGaFloat64IntegrationDomain.Curve(ga, 3,
+    t => XGaFloat64MultivectorJet.FromScalar(e[0], 325 * t.Cos()) + XGaFloat64MultivectorJet.FromScalar(e[1], 260 * (t - 2 * PI / 3).Cos())
+        + XGaFloat64MultivectorJet.FromScalar(e[2], 325 * (t + 2 * PI / 3).Cos()), 0, 2 * PI, true);
+period.GetCone(origin).GetDirectedMeasure();                            // → 229899 e01 - 287374 e02 + 229899 e12
+
+// Mass and inertia of a steel body from the triangles of its surface
+var surface = XGaFloat64IntegrationDomain.Mesh(ga,
+    [[0, 0, 0], [0.3, 0, 0], [0, 0.3, 0], [0, 0, 0.3]], [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]);
+var body = surface.GetCone(origin).GetMoments(_ => 7850, isSigned: true);
+var mass = body.Mass;                                                   // → 35.325 kg
+body.GetInertia().GetMatrix().Row(0);                                   // → 0.2384, 0.0397, 0.0397 kg m²
+```
+
+- A fixed order has no error estimate. Use the adaptive integrals for functions with peaks or corners.
+- The test for a closed form looks at some points and is not a proof.
+- The number of components grows as 2ⁿ, so the forms are for small dimensions.
 
 ## Kalman filters
 
@@ -551,7 +608,7 @@ VectorSignalsEuclideanValidations.ValidateAll("fixtures/signals.json");
 |---|---|
 | Math Guide ([AsciiDoc](NuGA.NET/QuadraticSpaces/NuGA_Math_Guide.adoc), [PDF](NuGA.NET/QuadraticSpaces/NuGA_Math_Guide.pdf)) | The mathematics: metric classification, isometry groups, blades, bivectors, similitudes, and every algorithm with its tolerance and cost |
 | API Guide ([AsciiDoc](NuGA.NET/QuadraticSpaces/NuGA_API_Guide.adoc), [PDF](NuGA.NET/QuadraticSpaces/NuGA_API_Guide.pdf)) | The system design and the public API of every class family, with worked examples |
-| READMEs of the parts | [GeometricAlgebra](NuGA.NET/GeometricAlgebra/README.md) and its [Calculus](NuGA.NET/GeometricAlgebra/Calculus/README.md), [LinearAlgebra](NuGA.NET/LinearAlgebra/README.md), [SymmetryOperators](NuGA.NET/SymmetryOperators/README.md), [calculus of the spaces](NuGA.NET/QuadraticSpaces/Calculus/README.md) and [of the geometry](NuGA.NET/QuadraticSpaces/Geometry/Calculus/README.md), [Estimation](NuGA.NET/QuadraticSpaces/Estimation/README.md), [Outermorphisms](NuGA.NET/QuadraticSpaces/Outermorphisms/README.md), [Filtering](NuGA.NET/QuadraticSpaces/Filtering/README.md) |
+| READMEs of the parts | [GeometricAlgebra](NuGA.NET/GeometricAlgebra/README.md) and its [Calculus](NuGA.NET/GeometricAlgebra/Calculus/README.md), [LinearAlgebra](NuGA.NET/LinearAlgebra/README.md), [SymmetryOperators](NuGA.NET/SymmetryOperators/README.md), [calculus of the spaces](NuGA.NET/QuadraticSpaces/Calculus/README.md) and [of the geometry](NuGA.NET/QuadraticSpaces/Geometry/Calculus/README.md), [Estimation](NuGA.NET/QuadraticSpaces/Estimation/README.md), [Outermorphisms](NuGA.NET/QuadraticSpaces/Outermorphisms/README.md), [bilinear forms](NuGA.NET/QuadraticSpaces/Forms/README.md), [Filtering](NuGA.NET/QuadraticSpaces/Filtering/README.md) |
 | Validation notes | [GeometricAlgebra/Validations](NuGA.NET/GeometricAlgebra/Validations/README.md), [LinearAlgebra/Validations](NuGA.NET/LinearAlgebra/Validations/README.md) |
 | Design notes | [Witt layout](NuGA.NET/QuadraticSpaces/Spaces/WittSpace_Guide.md), [its converter](NuGA.NET/QuadraticSpaces/Converters/WittMetricConverter.md), [symmetry operators](NuGA.NET/SymmetryOperators/symmetry-operators-design.md) |
 
@@ -562,7 +619,7 @@ NuGA.NET/
 ├─ NuGA.NET/                 the library (a console project)
 │  ├─ QuadraticSpaces/       spaces, subspaces, bivectors, similitudes, converters, geometry, calculus,
 │  │                         estimation, filtering, signals, samples, validations, the two guides
-│  ├─ GeometricAlgebra/      sparse full multivectors and their calculus
+│  ├─ GeometricAlgebra/      sparse full multivectors, their calculus, integrals and forms
 │  ├─ SymmetryOperators/     operators that commute with a symmetry group, filters, walkthroughs
 │  ├─ LinearAlgebra/         vectors, quaternions, dual quaternions, linear maps
 │  ├─ Matrices/              Schur decomposition, matrix functions, factorisations
@@ -593,7 +650,7 @@ all four.
 
 | | Fontijne Ch. 5 | TbGAL | GeometricAlgebra.jl | NuGA.NET |
 |---|---|---|---|---|
-| Origin | 2007 PhD thesis, ch. 5 | 2020, *Adv. Appl. Cliff. Algebras* ([DOI](https://doi.org/10.1007/s00006-020-1053-1)) | 2022, Velexi Research (v0.1.1) | 2026, v0.13.0 |
+| Origin | 2007 PhD thesis, ch. 5 | 2020, *Adv. Appl. Cliff. Algebras* ([DOI](https://doi.org/10.1007/s00006-020-1053-1)) | 2022, Velexi Research (v0.1.1) | 2026, v0.15.0 |
 | Language | Java (Colt, a LAPACK port) | C++17 templates + optional Python front-end (Eigen) | Julia | C# (.NET 10, MathNet.Numerics) |
 | License | research prototype | GPL-3.0 | Apache-2.0 | MIT |
 | Metrics | products and duals in general metric `M`; versor simplification only in `R^{n,0}`, `R^{0,n}`, `R^{n−1,1}`, `R^{1,n−1}` | non-degenerate diagonal `(p, q)`; predefined Euclidean, projective, spacetime and conformal models | Euclidean only (no metric parameter exists in the package) | any symmetric `M`, possibly singular — five families, degenerate metrics included |
@@ -714,7 +771,7 @@ normalization and the exp/log round trip for a reduced form in the identity comp
 If you use NuGA.NET in academic or scientific work, please cite the Zenodo archive of NuGApy,
 https://doi.org/10.5281/zenodo.25012349:
 
-> Ahmad Hosny Eid. (2026). *NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature* (v0.13.0). Zenodo. https://doi.org/10.5281/zenodo.25012349
+> Ahmad Hosny Eid. (2026). *NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature* (v0.15.0). Zenodo. https://doi.org/10.5281/zenodo.25012349
 
 ```bibtex
 @software{nugapy_25012349,
@@ -722,7 +779,7 @@ https://doi.org/10.5281/zenodo.25012349:
   title        = {NuGApy: Numerical geometric algebra for Python — over real quadratic spaces of any signature},
   year         = {2026},
   publisher    = {Zenodo},
-  version      = {v0.13.0},
+  version      = {v0.15.0},
   doi          = {10.5281/zenodo.25012349},
   url          = {https://doi.org/10.5281/zenodo.25012349}
 }

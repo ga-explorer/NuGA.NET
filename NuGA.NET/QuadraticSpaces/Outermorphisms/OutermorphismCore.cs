@@ -431,7 +431,7 @@ internal static class OutermorphismCore
     }
 
     /// <summary>A similitude in canonical coordinates. This works for a space of any class.</summary>
-    private static CanonicalSimilitude? CanonicalSimilitudeOf<TSpace>(Outermorphism<TSpace> map, out RealMatrix to, out RealMatrix from)
+    internal static CanonicalSimilitude? CanonicalSimilitudeOf<TSpace>(Outermorphism<TSpace> map, out RealMatrix to, out RealMatrix from)
         where TSpace : QuadraticSpaceBase
     {
         var algebra = new GeometricAlgebra.Spaces.XGaQuadraticSpaceAlgebra(map.Space);

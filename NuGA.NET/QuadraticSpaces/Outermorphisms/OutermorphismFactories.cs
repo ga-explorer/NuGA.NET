@@ -503,6 +503,75 @@ public static class Outermorphism
             throw new ArgumentException("The metric of the space must consist of the metrics of the maps.");
     }
 
+    // --------------------------------------------------------------------------------------------- means and random maps
+
+    /// <summary>The map m with Σ wᵢ·log(m⁻¹·fᵢ) = 0, for invertible maps between the same two spaces.</summary>
+    /// <remarks>
+    /// For rotations about one axis it has the mean angle, and for commuting stretches the geometric mean. If all maps are composed with a
+    /// map on either side, so is the mean. For similitudes it is a similitude.
+    /// </remarks>
+    /// <param name="maps">The maps.</param>
+    /// <param name="weights">The weights, or null for equal ones.</param>
+    /// <param name="maxIterations">The largest number of steps.</param>
+    /// <exception cref="InvalidOperationException">
+    /// The maps are too far apart for a mean, for example because their determinants have different signs.
+    /// </exception>
+    public static Outermorphism<TInSpace, TOutSpace> GetMean<TInSpace, TOutSpace>(
+        IReadOnlyList<Outermorphism<TInSpace, TOutSpace>> maps, IReadOnlyList<double>? weights = null, int maxIterations = 200)
+        where TInSpace : QuadraticSpaceBase where TOutSpace : QuadraticSpaceBase
+    {
+        var (matrix, inverse) = OutermorphismMean.Of(maps, weights, maxIterations);
+
+        return new Outermorphism<TInSpace, TOutSpace>(maps[0].InputSpace, maps[0].OutputSpace, matrix, inverse);
+    }
+
+    /// <summary>The map m with Σ wᵢ·log(m⁻¹·fᵢ) = 0, for invertible maps of a space to itself.</summary>
+    /// <param name="maps">The maps.</param>
+    /// <param name="weights">The weights, or null for equal ones.</param>
+    /// <param name="maxIterations">The largest number of steps.</param>
+    /// <exception cref="InvalidOperationException">
+    /// The maps are too far apart for a mean, for example because their determinants have different signs.
+    /// </exception>
+    public static Outermorphism<TSpace> GetMean<TSpace>(
+        IReadOnlyList<Outermorphism<TSpace>> maps, IReadOnlyList<double>? weights = null, int maxIterations = 200)
+        where TSpace : QuadraticSpaceBase
+    {
+        var (matrix, inverse) = OutermorphismMean.Of<TSpace, TSpace>(maps, weights, maxIterations);
+
+        return new Outermorphism<TSpace>(maps[0].Space, matrix, inverse);
+    }
+
+    /// <summary>A random map with given stretches between spaces with positive definite metrics.</summary>
+    /// <param name="random">The random generator. It draws two orthonormal frames, one for each space.</param>
+    /// <param name="inputSpace">The input space.</param>
+    /// <param name="outputSpace">The output space.</param>
+    /// <param name="singularValues">The stretches, one for each dimension of the smaller space.</param>
+    public static Outermorphism<TInSpace, TOutSpace> RandomWithSingularValues<TInSpace, TOutSpace>(
+        Random random, TInSpace inputSpace, TOutSpace outputSpace, params double[] singularValues)
+        where TInSpace : QuadraticSpaceBase where TOutSpace : QuadraticSpaceBase
+        => new(inputSpace, outputSpace, RandomMatrix(random, inputSpace, outputSpace, singularValues));
+
+    /// <summary>A random map of a space with a positive definite metric to itself, with given stretches.</summary>
+    /// <param name="random">The random generator.</param>
+    /// <param name="space">The space.</param>
+    /// <param name="singularValues">The stretches, one for each dimension.</param>
+    public static Outermorphism<TSpace> RandomWithSingularValues<TSpace>(Random random, TSpace space, params double[] singularValues)
+        where TSpace : QuadraticSpaceBase
+        => new(space, RandomMatrix(random, space, space, singularValues));
+
+    private static RealMatrix RandomMatrix(Random random, QuadraticSpaceBase input, QuadraticSpaceBase output, double[] singularValues)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        if (singularValues.Length != Math.Min(input.Dimensions, output.Dimensions) || !singularValues.All(s => s >= 0.0))
+            throw new ArgumentException("Expected one non-negative number for each dimension of the smaller space.", nameof(singularValues));
+
+        var (toIn, fromOut) = (OutermorphismCore.OrthonormalCoordinates(input).To, OutermorphismCore.OrthonormalCoordinates(output).From);
+        RealMatrix Frame(int n) => DenseMatrix.Create(n, singularValues.Length, (_, _) => MathNet.Numerics.Distributions.Normal.Sample(random, 0.0, 1.0))
+            .QR(MathNet.Numerics.LinearAlgebra.Factorization.QRMethod.Thin).Q;
+
+        return fromOut * Frame(output.Dimensions) * DenseMatrix.OfDiagonalArray(singularValues) * Frame(input.Dimensions).Transpose() * toIn;
+    }
+
     // ------------------------------------------------------------------------------------------------------ other forms
 
     /// <summary>The operator with the same matrix, for a map from a space to itself that is stored with two type arguments.</summary>
