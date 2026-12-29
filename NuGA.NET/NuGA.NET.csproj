@@ -5,6 +5,13 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Package metadata lives in NuGA.NET.nuspec (single source of truth) -->
+    <NuspecFile>NuGA.NET.nuspec</NuspecFile>
+    <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>
+    <NuspecProperties>configuration=$(Configuration);tfm=$(TargetFramework)</NuspecProperties>
   </PropertyGroup>
 
   <ItemGroup>

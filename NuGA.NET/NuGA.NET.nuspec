@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata minClientVersion="5.10">
+
+    <id>NuGA.NET</id>
+    <version>0.15.0</version>
+    <title>NuGA.NET</title>
+    <authors>Ahmad Hosny Eid</authors>
+    <owners>Ahmad Hosny Eid</owners>
+    <copyright>Copyright © 2026 Ahmad Hosny Eid</copyright>
+
+    <license type="expression">MIT</license>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectUrl>https://github.com/ga-explorer/NuGA.NET</projectUrl>
+    <repository type="git" url="https://github.com/ga-explorer/NuGA.NET" />
+
+    <readme>README.md</readme>
+
+    <description>Numerical geometric algebra library — C# implementation of NuGA. Computes with subspaces (blades), bivectors and similitudes (scaled versors) over real quadratic spaces of any signature: Euclidean, anti-Euclidean, Lorentzian, Galilean and degenerate metrics. Includes projective (PGA) and conformal (CGA) geometric algebra, affine subspaces, full multivectors in any metric, quaternions and dual quaternions, symmetry operators, exact derivatives, fits of objects and motions to data, and square-root Kalman filters.</description>
+    <releaseNotes>See https://github.com/ga-explorer/NuGA.NET#whats-new-in-v0150 for the full change log.</releaseNotes>
+    <tags>geometric-algebra clifford-algebra linear-algebra lie-algebra lie-groups geometric-calculus signal-processing kalman-filters</tags>
+
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="alglib.net" version="3.19.0" />
+        <dependency id="FluentAssertions" version="8.12.0" />
+        <dependency id="MathNet.Numerics" version="5.0.0" />
+        <dependency id="Open.Numeric.Primes" version="4.0.4" />
+      </group>
+    </dependencies>
+
+  </metadata>
+
+  <files>
+    <!-- Compiled library and XML documentation (tokens are replaced by dotnet pack) -->
+    <file src="bin\$configuration$\$tfm$\NuGA.NET.dll" target="lib/net10.0/" />
+    <file src="bin\$configuration$\$tfm$\NuGA.NET.xml" target="lib/net10.0/" />
+
+    <!-- Rendered as the package README on nuget.org (declared by <readme> above) -->
+    <file src="docs\README.md" target="" />
+  </files>
+</package>
